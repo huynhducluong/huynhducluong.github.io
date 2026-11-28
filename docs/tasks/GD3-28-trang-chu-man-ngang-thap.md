@@ -1,6 +1,6 @@
 # GD3-28 — Trang chủ: khung ảnh hero không sụp ở màn ngang rất thấp (nhóm N29)
 
-> **Trạng thái:** CHỜ REVIEW · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1) · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -63,4 +63,10 @@ W-43 (người vận hành chốt phương án A): ở màn ngang rất thấp (
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-28, `6e53ab8` (dev server cổng 5199; đo thêm web thật).
+- **Token:** dự báo ~3 % (2 – 4 %); người vận hành báo **8 % → 14 % = ~6 %** (cao hơn dự báo).
+- **Checklist (UI-16; ui-guidelines §9, docs/92 §2):** `verify:admin` **393** test, Admin CSS 27,0 / 28,0 kB; `home-viewport-check` 408 dòng PASS, còn **8 FAIL `block-words`** (phép mới của Claude, xem dưới); mọi phép cũ PASS, gồm `hero-frame`, `no-hscroll` ở bộ `landscape` (mốc 9 FAIL → 0) và `sheet-clip` ở mọi cỡ.
+- **Lỗi đang có trên web thật (từ GD3-25), do review của Claude bỏ sót:** đo trên `huynhducluong.github.io`: ô SHEET **bị cắt** 180 px ở 1024 × 600 và 1280 × 600, 71 px ở 1366 × 650, 107 px ở 651 × 700; tên "HUYNH", "LUONG" cũng bị chẻ. Công cụ chỉ kiểm `display`, và khi review GD3-25 Claude không đo màn thấp. **Nhánh này sửa hết phần bị cắt.** Công cụ đã thêm `sheet-clip`, `block-words` và bộ cỡ `short`; quy tắc mới UI-19.
+- **Phải sửa:** không. **Nên sửa:** không (ngắt giữa từ là việc cần chốt, và web thật hiện còn tệ hơn).
+- **Cần người vận hành chốt:** (a) **duyệt gộp** (khuyến nghị gộp ngay: web đang cắt ô SHEET); (b) chữ trong bảng tên **ngắt giữa từ** ở cột hẹp (651 × 900 preview, màn thấp): Claude thử trên trình duyệt: sàn ảnh **15 rem** hết ngắt ở 844 / 900 / 1024 / 1280 / 1366 nhưng còn ngắt ở 651; **15 rem + bảng tên một cột khi khung hẹp hơn 13,5 rem (container query)** hết ngắt ở cả 8 cỡ đo và **1440 × 731 không đổi** (ảnh 263, khung 506 px). Phương án A (khuyến nghị): làm cả hai ở đề bài nhỏ sau khi gộp; B: giữ như nhánh này.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
