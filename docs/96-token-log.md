@@ -13,6 +13,7 @@
 |---|---|---|---|---|
 | GD3-23 màu từ logo | Vừa | **~10 % (8 – 14 %)** | +3 % nếu có sửa | hàm trích màu + UI + công cụ đo + test; ràng buộc CSS không tăng có thể thêm việc |
 | GD3-26 Project index phân trang | Vừa | **~10 % (7 – 13 %)** | +4 % | phân trang ba layout, công cụ đo mới, Admin / bút chì, snapshot |
+| GD3-29 bảng tên không chẻ chữ | Nhỏ | **~3 % (2 – 5 %)** | +1 % | một khối CSS `home.css` + test; phép đo có sẵn (ước nới hơn vì GD3-28 vượt dự báo) |
 | GD3-28 màn ngang thấp | Nhỏ | **~3 % (2 – 4 %)** | +1 % | một khối CSS `home.css` + test; phép đo có sẵn |
 | GD3-27 link web CV / Portfolio | Vừa | **~7 % (5 – 10 %)** | +3 % | hai trình dựng, nhiều layout bìa / kết, công cụ đo mới + PDF |
 | GD3-25 ô SHEET + header kính mờ | Nhỏ | **~4 % (3 – 6 %)** | +2 % | CSS `home.css`, một trình nghe cuộn, test; phép đo có sẵn |
@@ -56,6 +57,7 @@
 | 2026-11-24 | GD3-24 | Nhỏ | | | |
 | 2026-11-24 | GD3-25 | Nhỏ | 22 % | 25 % | **~3 %** (dự báo 4 %) |
 | 2026-11-28 | GD3-26 | Vừa | 13 % | 18 % | **~5 %** (dự báo 10 %) |
-| 2026-11-28 | GD3-28 | Nhỏ | | | |
+| 2026-11-28 | GD3-28 | Nhỏ | 8 % | 14 % | **~6 %** (dự báo 3 %) |
+| 2026-11-28 | GD3-29 | Nhỏ | | | |
 | 2026-11-28 | GD3-27 | Vừa | | | |
 | 2026-11-17 | GD3-14 | Vừa | | | | N12: ô Hero tagline Admin + migration |

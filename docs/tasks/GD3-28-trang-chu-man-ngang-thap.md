@@ -1,6 +1,6 @@
 # GD3-28 — Trang chủ: khung ảnh hero không sụp ở màn ngang rất thấp (nhóm N29)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1) · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-28, người vận hành duyệt; ngắt giữa từ làm tiếp ở GD3-29) · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
