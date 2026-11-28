@@ -1,6 +1,6 @@
 # GD3-25 — Trang chủ: ô SHEET luôn hiện trên điện thoại + header kiểu kính mờ (nhóm N24, N25)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/25-trang-chu-sheet-hien-tren-dien-thoai` từ `main` (sau khi GD3-23 đã gộp, một thư mục làm việc) · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~4 file) · **Bổ sung 2026-11-28:** header kính mờ (ADR-042); làm **sau** GD3-26 · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-28, người vận hành duyệt) · **Nhánh:** `gd3/25-trang-chu-sheet-hien-tren-dien-thoai` từ `main` (sau khi GD3-23 đã gộp, một thư mục làm việc) · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~4 file) · **Bổ sung 2026-11-28:** header kính mờ (ADR-042); làm **sau** GD3-26 · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt** trước khi gộp. Không có migration.
 
 ## 1. Mục tiêu

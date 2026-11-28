@@ -23,6 +23,8 @@
 //   header-sticky (≤ 900) header **dính trên cùng** khi cuộn: sau khi cuộn 700 px, đỉnh header = 0, nền không trong suốt, vẫn thấy menu (ADR-040, W-34)
 //   nav-line     (≤ 900) menu **không đường kẻ** dưới cả hàng (border-bottom = 0; ADR-040)
 //   anchor-clear (≤ 900) bấm một mục menu: tiêu đề section đích nằm **dưới** header dính, không bị che (ADR-040)
+//   hero-frame   khung ảnh hero không sụp: ảnh hồ sơ ≥ 160 × 160 px ở mọi cỡ; thêm bộ cỡ `landscape` 844×390, 900×500, 932×430
+//                (màn ngang thấp: không đòi first-screen / peek vì không thể vừa) (W-43)
 //   sheet-cell   ô "SHEET 01 / 01" của khung bản vẽ **hiện ở mọi cỡ màn hình**, kể cả laptop thấp; hero hai cột co ảnh để vẫn vừa màn hình đầu (`first-screen`, `peek`) (ADR-044, Sổ #37, #41)
 //   nav-flat     (≤ 900) menu **phẳng** như hình 2 của Sổ #33: mục không viền, nền trong suốt (chỉ được có một đường kẻ dưới cả hàng); mỗi mục cao ≥ 44 px, rộng ≥ 44 px, chữ ≥ 12 px (ADR-039)
 //   buttons-equal (điện thoại ≤ 650) các nút hero cùng độ rộng, xếp 2 × 2 (ADR-037 c, W-28)
@@ -38,6 +40,7 @@ const sets = {
   phone: [[320, 568], [360, 640], [360, 800], [375, 667], [390, 844], [393, 852], [412, 915], [430, 932]],
   desktop: [[1440, 731], [1920, 940], [2560, 1300]],
   preview: [[1440, 900], [1280, 800], [900, 800], [768, 1024], [651, 900], [390, 844]],
+  landscape: [[844, 390], [900, 500], [932, 430]],
 };
 const wanted = section === "all" ? Object.keys(sets) : [section];
 
@@ -104,17 +107,19 @@ for (const kind of wanted) {
       }
       const sheetEl = document.querySelector(".hero__cell--sheet");
       const sheetShown = sheetEl ? getComputedStyle(sheetEl).display !== "none" && sheetEl.getBoundingClientRect().height > 0 : null;
+      const photoSize = photo ? Math.round(Math.min(photo.getBoundingClientRect().width, photo.getBoundingClientRect().height)) : null;
       const broken = [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length;
-      return { sheetShown, navFlat, nav, buttons, gridAlpha, alphaRaw, cardSpread, cardRowsChecked, photoGapBelow, stripGap, photoGap, hscroll: document.documentElement.scrollWidth > innerWidth + 1, overflow, ctaBottom, nextTop, navLinks, smallTargets, tinyText, smallParagraphs, broken, vh: innerHeight };
+      return { photoSize, sheetShown, navFlat, nav, buttons, gridAlpha, alphaRaw, cardSpread, cardRowsChecked, photoGapBelow, stripGap, photoGap, hscroll: document.documentElement.scrollWidth > innerWidth + 1, overflow, ctaBottom, nextTop, navLinks, smallTargets, tinyText, smallParagraphs, broken, vh: innerHeight };
     }, { phone: isPhone });
     report(!r.hscroll && r.overflow.length === 0, `${tag}  no-hscroll`, r.overflow.length ? `(${r.overflow.join(", ")})` : "");
-    report(r.ctaBottom !== null && r.ctaBottom <= r.vh, `${tag}  first-screen`, `(nút chính kết thúc ở ${r.ctaBottom} px / ${r.vh} px)`);
-    if (!isPhone) report(r.nextTop !== null && r.nextTop <= r.vh - 24, `${tag}  peek`, `(tiêu đề section kế tiếp ở ${r.nextTop} px / ${r.vh} px)`);
+    if (kind !== "landscape") report(r.ctaBottom !== null && r.ctaBottom <= r.vh, `${tag}  first-screen`, `(nút chính kết thúc ở ${r.ctaBottom} px / ${r.vh} px)`);
+    if (!isPhone && kind !== "landscape") report(r.nextTop !== null && r.nextTop <= r.vh - 24, `${tag}  peek`, `(tiêu đề section kế tiếp ở ${r.nextTop} px / ${r.vh} px)`);
     if (isPhone) {
       report(r.navLinks >= 3, `${tag}  nav`, `(${r.navLinks} link thấy được)`);
       report(r.smallTargets.length === 0, `${tag}  tap`, r.smallTargets.length ? `(${r.smallTargets.join("; ")})` : "");
     }
     report(r.tinyText.length === 0 && r.smallParagraphs === 0, `${tag}  font`, r.tinyText.length || r.smallParagraphs ? `(${[...r.tinyText, r.smallParagraphs ? `${r.smallParagraphs} đoạn văn < 14 px` : ""].filter(Boolean).join("; ")})` : "");
+    if (r.photoSize !== null) report(r.photoSize >= 160, `${tag}  hero-frame`, `(cạnh nhỏ nhất của ảnh hồ sơ ${r.photoSize} px; phải ≥ 160)`);
     if (r.photoGap !== null) report(r.photoGap <= 0.08, `${tag}  photo-fit`, `(tỉ lệ khung lệch tỉ lệ ảnh ${r.photoGap}; ảnh hồ sơ phải hiện nguyên, không bị cắt)`);
     if (r.stripGap !== null) report(r.stripGap <= 2 && r.photoGapBelow <= 4, `${tag}  titleblock-fit`, `(khung bản vẽ: dải trống ${r.stripGap} px dưới bảng tên, ${r.photoGapBelow} px giữa ảnh và bảng tên; phải ≤ 2 và ≤ 4)`);
     if (width <= 900) {
