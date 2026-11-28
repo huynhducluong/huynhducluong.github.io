@@ -1,6 +1,6 @@
 # GD3-25 — Trang chủ: ô SHEET luôn hiện trên điện thoại + header kiểu kính mờ (nhóm N24, N25)
 
-> **Trạng thái:** CHỜ REVIEW · **Nhánh:** `gd3/25-trang-chu-sheet-hien-tren-dien-thoai` từ `main` (sau khi GD3-23 đã gộp, một thư mục làm việc) · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~4 file) · **Bổ sung 2026-11-28:** header kính mờ (ADR-042); làm **sau** GD3-26 · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/25-trang-chu-sheet-hien-tren-dien-thoai` từ `main` (sau khi GD3-23 đã gộp, một thư mục làm việc) · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~4 file) · **Bổ sung 2026-11-28:** header kính mờ (ADR-042); làm **sau** GD3-26 · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt** trước khi gộp. Không có migration.
 
 ## 1. Mục tiêu
@@ -76,4 +76,16 @@ Sổ #37 / W-36: ở điện thoại 360 × 800 (và 320 × 568, 360 × 640, 375
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-28, `c8f6069` (dev server cổng 5199 từ thư mục chính đang ở nhánh này).
+- **Token:** dự báo ~4 % (3 – 6 %); người vận hành báo **22 % → 25 % = ~3 %**.
+- **Checklist (UI-16; ui-guidelines §9, docs/92 §2), Claude chạy lại:**
+  - §9 mục 1 đạt: `verify:admin` **392** test; Admin CSS 27,0 / 28,0 kB.
+  - Mục 2, 3 đạt: `home-viewport-check` **All PASS, 268 dòng, 0 FAIL** (mốc 31 FAIL), gồm `sheet-cell` ở mọi cỡ, `header-top-clear`, `header-frosted`, `header-sticky`, `anchor-clear`, `first-screen`, `peek`.
+  - **Đo trên trình duyệt:** 360 × 800, 390 × 844 VI, 768 × 1024: chưa cuộn header trong suốt, không blur, không bóng; đã cuộn nền trắng alpha 0,88, `blur(10px)`, có bóng; 1440 VI và 1920 không đổi header, ô SHEET hiện (ảnh 263 × 263 và 405 × 405).
+  - **Bàn phím** (coder chưa thử): Tab 30 lần ở 360 × 800, không phần tử nào bị header che.
+  - **Tiếng Việt máy tính** (coder chưa thử): 1440 × 731 hero đủ bốn nút, khung bản vẽ có ô SHEET, tiêu đề section kế tiếp lộ ra.
+  - Ảnh đã xem: 360 chưa cuộn (lưới liền tới đỉnh), 360 đã cuộn (kính mờ), 1440 × 731 VI.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) hero hai cột thấp: ảnh nhỏ đi 48 px (1440 × 731: 311 → 263), đúng ADR-044. (2) **Lỗi có sẵn ở màn ngang rất thấp:** 844 × 390 và 900 × 500 khung bản vẽ rộng **4 px**, cao **1263 px**, ảnh 0 (tôi đo lại; coder báo `main` cũng hỏng, cao 1136 px). Điện thoại xoay ngang gặp lỗi này. Ghi W-43, đề bài riêng (phương án A, chờ người vận hành chốt).
+- **Cần người vận hành chốt:** (a) **duyệt gộp**; (b) lỗi màn ngang: **A** đề bài riêng (khuyến nghị) hoặc **B** sửa trong nhánh này.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
