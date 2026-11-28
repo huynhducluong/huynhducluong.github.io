@@ -3,6 +3,7 @@ import homeCss from "../styles/home.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import type { Profile } from "../types/career";
 import { heroStack, renderHero, type HeroInput } from "./homeHero";
+import { watchHeaderScroll } from "./stickyHeader";
 
 const profile: Profile = {
   name: { en: "Tom & <Jerry>", vi: "Tôm & <Jerry>" },
@@ -85,10 +86,52 @@ describe("renderHero", () => {
   });
 });
 
+describe("watchHeaderScroll (ADR-042)", () => {
+  it("marks the header only while the page is scrolled, with a passive listener", () => {
+    const classes = new Set<string>();
+    const header = { classList: { toggle: (name: string, on: boolean) => (on ? classes.add(name) : classes.delete(name)) } };
+    const root = { querySelector: (selector: string) => (selector === ".site-header" ? header : null) } as unknown as ParentNode;
+    let listener = (): void => {};
+    let options: unknown;
+    const view = { scrollY: 0, addEventListener: (_: string, fn: () => void, value: unknown) => { listener = fn; options = value; } };
+    const sync = watchHeaderScroll(root, view as unknown as Window);
+    expect(options).toEqual({ passive: true });
+    expect(classes.has("is-scrolled")).toBe(false);
+    view.scrollY = 700;
+    listener();
+    expect(classes.has("is-scrolled")).toBe(true);
+    // A re-render (language switch) re-applies the state without a new scroll event.
+    classes.clear();
+    sync();
+    expect(classes.has("is-scrolled")).toBe(true);
+    view.scrollY = 0;
+    listener();
+    expect(classes.has("is-scrolled")).toBe(false);
+  });
+});
+
 describe("home Blueprint CSS contract", () => {
+  it("shows the SHEET cell at every size and sizes the two-column photo for it (ADR-044)", () => {
+    expect(homeCss).toMatch(/\.hero__cell--sheet \{\s*grid-column: 1 \/ -1;/);
+    expect(homeCss).not.toMatch(/\.hero__cell--sheet[^{]*\{[^}]*display: none/);
+    expect(homeCss).not.toContain("min-height: 821px");
+    const twoColumns = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
+    expect(twoColumns).toMatch(/\.hero__layout \{[^}]*--hero-titleblock: 14rem;[^}]*--hero-photo-size: calc\([^;]*var\(--hero-titleblock\)\);/);
+  });
+
+  it("is clear at the top and frosted once scrolled, up to 900 px only (ADR-042)", () => {
+    const tablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
+    expect(tablet).toMatch(/\.site-header \{[^}]*transition: background-color 0\.18s ease, box-shadow 0\.18s ease;/);
+    expect(tablet).not.toMatch(/\.site-header \{[^}]*(background:|box-shadow: \d)/);
+    expect(tablet).toMatch(/\.site-header\.is-scrolled \{[^}]*background: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
+    expect(tablet).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
+    expect(homeCss.split(".site-header.is-scrolled")).toHaveLength(3);
+    expect(tablet).not.toContain("!important");
+  });
+
   it("keeps the header on top up to 900 px, without a rule under the menu, and clears anchors (ADR-040)", () => {
     const tablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
-    expect(tablet).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*background: var\(--color-surface\)/);
+    expect(tablet).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;/);
     expect(tablet).toMatch(/\.section \{[^}]*scroll-margin-top: var\(--home-header-h\)/);
     const menu = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
     expect(menu).not.toContain("border-bottom");

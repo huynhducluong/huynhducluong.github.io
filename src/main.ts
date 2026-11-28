@@ -19,6 +19,7 @@ import {
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
 import { readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
+import { watchHeaderScroll } from "./site/stickyHeader";
 
 document.body.classList.add("home-page");
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -26,6 +27,8 @@ const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) {
   throw new Error("App container was not found.");
 }
+
+const syncHeader = watchHeaderScroll(app, window);
 
 const copy = {
   en: {
@@ -332,6 +335,7 @@ const renderPage = (language: Language): void => {
   `;
 
   bindProjectFilter(app, language);
+  syncHeader();
 
   app.querySelector<HTMLButtonElement>("[data-language-toggle]")?.addEventListener(
     "click",
