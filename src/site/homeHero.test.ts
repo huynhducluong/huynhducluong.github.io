@@ -116,7 +116,15 @@ describe("home Blueprint CSS contract", () => {
     expect(homeCss).not.toMatch(/\.hero__cell--sheet[^{]*\{[^}]*display: none/);
     expect(homeCss).not.toContain("min-height: 821px");
     const twoColumns = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
-    expect(twoColumns).toMatch(/\.hero__layout \{[^}]*--hero-titleblock: 14rem;[^}]*--hero-photo-size: calc\([^;]*var\(--hero-titleblock\)\);/);
+    expect(twoColumns).toMatch(/\.hero__layout \{[^}]*--hero-titleblock: 14rem;[^}]*--hero-photo-size: max\(12rem, calc\([^;]*var\(--hero-titleblock\)\)\);/);
+  });
+
+  it("never squeezes the hero on a very low screen: 12rem photo floor and no max-height (W-43)", () => {
+    const twoColumns = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
+    expect(twoColumns).toMatch(/\.hero \{[^}]*min-height: min\(calc\(100svh [^;]*, 44rem\);/);
+    expect(twoColumns).toMatch(/--hero-photo-size: max\(12rem,/);
+    expect(twoColumns).not.toContain("max-height:");
+    expect(twoColumns).not.toContain("!important");
   });
 
   it("is clear at the top and frosted once scrolled, up to 900 px only (ADR-042)", () => {

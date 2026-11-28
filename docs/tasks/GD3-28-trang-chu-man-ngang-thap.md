@@ -1,6 +1,6 @@
 # GD3-28 — Trang chủ: khung ảnh hero không sụp ở màn ngang rất thấp (nhóm N29)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** CHỜ REVIEW · **Nhánh:** `gd3/28-trang-chu-man-ngang-thap` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -32,15 +32,34 @@ W-43 (người vận hành chốt phương án A): ở màn ngang rất thấp (
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
-- `tools/home-viewport-check.mjs` (mốc → sau):
+- Đã xong bước: 1 – 4
+- Người code · đã dùng trước / sau: Claude — cửa sổ code · chưa ghi token
+- Nhánh, commit cuối: gd3/28-trang-chu-man-ngang-thap (commit fix(GD3-28))
+- File đã đổi: `src/styles/home.css` (dùng chung trang chủ và preview Website trong Admin; chỉ khối `min-width: 651px`), `src/site/homeHero.test.ts`.
+- `verify:admin`: đạt, 48 file / 393 test; Admin JS 92,8 / 115,0 kB, CSS 27,0 / 28,0 kB.
+- `tools/home-viewport-check.mjs` (mốc → sau): **9 FAIL** (317 PASS) → **326 PASS, 0 FAIL**, gồm bộ `landscape` (ảnh 188 × 188 px).
+- **Đã làm:** `--hero-photo-size: max(12rem, calc(…))` và **bỏ hẳn `max-height`** của `.hero` (còn `overflow: hidden`, giữ trần chiều cao thì phần cao hơn bị cắt). Không breakpoint mới, không `!important`.
+- **Số đo (trước → sau; "cắt" = phần khung cao hơn hero, bị `overflow: hidden` giấu):**
+
+  | Cỡ | Ảnh (px) | Cắt (px) | Đỉnh tiêu đề section kế |
+  |---|---|---|---|
+  | 844×390 EN / VI | 0 → 188 | 1157 / 1122 → 0 | 262 → 657 / 641 |
+  | 900×500 · 932×430 · 651×500 | 0 → 188 | ~1050 → 0 | 314 – 372 → 609 – 657 |
+  | 1280×600 · 1024×600 | 132 → 188 | **182 → 0** | 484 → 609 |
+  | 1366×650 | 182 → 188 | **73 → 0** | 534 → 609 |
+  | 651×700 | 172 → 188 | **109 → 0** | 572 → 657 |
+  | 1440×731 | 263 → 263 | 0 → 0 | 615 → 630 |
+  | 1440×900 · 1920×940 | 405 → 405 | 0 → 0 | không đổi |
+
+- **Sai sót của GD3-25 (người code tự tìm thấy khi đo mốc):** ở 1280×600, 1024×600, 1366×650, 651×700, khung bản vẽ trên `main` bị cắt 73 – 182 px, tức **ô SHEET (và có cỡ cả hàng STACK) không nhìn thấy**, trong khi báo cáo GD3-25 ghi "hiện". Phép `sheet-cell` chỉ hỏi `display` / chiều cao, không hỏi ô có bị cắt không, và ma trận không có các cỡ này. Nhánh này sửa. Đề nghị Claude: thêm phép "ô SHEET nằm trong hero" và cỡ 1366×650 vào `home-viewport-check`; cân nhắc ghi `docs/91`.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+
+  `ui-guidelines` §9: 1 đạt. 2 đo 844×390 EN và VI, còn lại EN; công cụ có desktop / ~900 / ≤ 650; **chưa kiểm chỉ bàn phím** (không thêm điều khiển). 3 `no-hscroll` PASS từ 320 px; alt, tham số ngôn ngữ không đổi. 4, 5, 7 – 10 không áp dụng (không đổi tài liệu / Portfolio / màu). 6 preview Admin: dùng cùng CSS, công cụ đo bộ cỡ preview PASS; **không mở iframe Admin** lần này.
+
+  `docs/92` §2: 1 như trên. 2 UI-01: đo trên trang thật. 3 không có toggle mới; EN / VI ở 844×390. 4 dữ liệu thật đang đăng; không thử chuỗi dài giả. 5 bảng số trên. 6 `home.css`. 7 lỗi: cắt khung ở GD3-25 (trên) và ngắt giữa từ (Câu hỏi).
+  Ảnh đã xem: 844×390 trước / sau và trọn hero; 900×500 trước / sau; 1280×600 sau.
+- Chỗ làm khác đề bài và lý do: không. Hệ quả cần biết: ở 1440×731 hero cao thêm 15 px (nội dung 538 px vốn cao hơn trần 523), tiêu đề section kế vẫn lộ 101 px. Ở các cỡ cao ~600 – 700 px, section kế tiếp không còn lộ ở màn hình đầu (đúng §2.1 "hero cao hơn màn hình").
+- Câu hỏi: **Bảng tên ngắt giữa từ ở khung 12 rem.** Ví dụ laptop 1280×600 hoặc 1366×650 (và 844×390): ô ROLE in "BIM / Coordinat / or - / Infrastruct / ure", ô STACK "Naviswork / s". Trên `main` cũng ngắt ở các cỡ này, nhưng trước đây phần dưới còn bị cắt. Đo bằng cách đổi sàn tạm trong `home.css`: 14 rem còn ngắt "Infrastructure"; **15 rem hết ngắt** ở 844×390 (EN, VI), 1024×600, 1280×600, 1366×650 (khung 240 × 497 px, thấp hơn 20 px so với 517 px của sàn 12 rem); riêng 651×700 vẫn ngắt vì cột chỉ rộng 205 px. **A (khuyến nghị):** nâng sàn 12 → 15 rem (sửa một số và câu trong §2.1); chữ đọc được trên laptop, hero không cao thêm; giá: khung to hơn trong cột chữ, và chưa giải quyết 651 – 680 px. **B:** giữ 12 rem như đã chốt; không phải đổi gì, nhưng laptop màn thấp tiếp tục thấy từ bị chẻ. Trả lời: "A" hoặc "B".
 
 ## 6. Review của Claude
 
