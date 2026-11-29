@@ -15,9 +15,10 @@ import { profileName, type Language } from "../shared/format";
 import { validateProfileDocument } from "../shared/profileDocumentValidation";
 import {
   bindDocumentPrintButton,
+  bindDocumentReadiness,
   renderDocumentPrintStatus,
   renderDocumentPrintToolbar,
-  updateDocumentPrintStatus,
+  showDocumentImageNotice,
 } from "../shared/documentPrintPreview";
 import { renderDynamicCv } from "./renderDynamicCv";
 
@@ -66,21 +67,17 @@ const renderPrintPreviewChrome = (documentId: string, internalTitle: string, sta
     renderDocumentPrintStatus({ kind: "checking", title: "Checking PDF readiness…", detail: "Verifying required content and fixed A4 page boundaries." }),
   ].join(""));
 
-  const readiness = (): string[] => [
-    ...validateProfileDocument("cv", data),
-    ...(checkOverflow() ? ["Content exceeds one or more fixed A4 page boundaries."] : []),
-  ];
-  const updateReadiness = (): boolean => {
-    const issues = readiness();
-    updateDocumentPrintStatus(app, issues.length
-      ? { kind: "error", title: "PDF export needs attention", detail: issues.join(" ") }
-      : { kind: "success", title: `Ready for ${pageCount}-page A4 PDF`, detail: `Version ${data.content.version} · selectable text · saved theme` });
-    return !issues.length;
-  };
-  bindDocumentPrintButton(app, updateReadiness);
-  requestAnimationFrame(updateReadiness);
-  document.fonts.ready.then(updateReadiness).catch(updateReadiness);
-  window.addEventListener("beforeprint", updateReadiness);
+  const readiness = bindDocumentReadiness(app, {
+    issues: () => [
+      ...validateProfileDocument("cv", data),
+      ...(checkOverflow() ? ["Content exceeds one or more fixed A4 page boundaries."] : []),
+    ],
+    ready: { title: `Ready for ${pageCount}-page A4 PDF`, detail: `Version ${data.content.version} · selectable text · saved theme` },
+  });
+  bindDocumentPrintButton(app, readiness.update);
+  requestAnimationFrame(readiness.refresh);
+  document.fonts.ready.then(readiness.update).catch(readiness.update);
+  window.addEventListener("beforeprint", readiness.update);
 };
 
 const initialize = async (): Promise<void> => {
@@ -111,12 +108,14 @@ const initialize = async (): Promise<void> => {
   }
   const data = await loadCvData({ adminPreview, preferRelease: !adminPreview });
   render(data);
+  showDocumentImageNotice(app);
   requestAnimationFrame(checkOverflow);
   document.fonts.ready.then(checkOverflow).catch(checkOverflow);
   window.addEventListener("beforeprint", checkOverflow);
   if (adminPreview) {
     previewReceiver?.activate((previewData) => {
       render(previewData, previewData.previewLanguage ?? "en");
+      showDocumentImageNotice(app);
       requestAnimationFrame(checkOverflow);
     });
   } else {

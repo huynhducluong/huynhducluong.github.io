@@ -139,14 +139,14 @@ body.document-print-preview--landscape {
 }
 
 .document-print-status-wrap {
-  padding: 1.5rem max(1rem, calc((100vw - var(--document-print-content-width)) / 2)) 0;
+  padding: 1.5rem max(1rem, calc((100vw - var(--document-print-content-width, 210mm)) / 2)) 0;
 }
 
 .document-print-status {
   display: grid;
   width: min(100%, 50rem);
   min-height: 5rem;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.9rem;
   align-items: center;
   margin-inline: auto;
@@ -196,6 +196,43 @@ body.document-print-preview--landscape {
   line-height: 1.45;
 }
 
+.document-print-status__retry {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #0788b7;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #05648a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.document-print-status__retry:focus-visible {
+  outline: 3px solid #f6b73c;
+  outline-offset: 3px;
+}
+
+.document-print-status__retry[hidden] {
+  display: none;
+}
+
+/* Public document pages: the notice floats so the pages never shift. */
+.document-print-status-wrap--floating {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 1rem;
+  left: 0;
+  padding: 0 1rem;
+}
+
+.document-print-status-wrap--floating .document-print-status {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
 @media (max-width: 720px) {
   .document-print-toolbar__inner {
     min-height: auto;
@@ -207,6 +244,9 @@ body.document-print-preview--landscape {
   .document-print-toolbar__identity { grid-row: 2; grid-column: 1 / -1; }
   .document-print-toolbar__action { grid-column: 2; grid-row: 1; }
   .document-print-status-wrap { padding-top: 1rem; }
+  .document-print-status-wrap--floating { padding-top: 0; }
+  .document-print-status { grid-template-columns: auto minmax(0, 1fr); }
+  .document-print-status__retry { grid-column: 2; justify-self: start; }
 }
 
 @media print {

@@ -205,6 +205,9 @@
 
 .admin-document-more :is(button, a):hover { background: var(--admin-color-hover); }
 
+/* Print / PDF while preview images load or are broken (ADR-048). */
+.admin-document-more button:disabled { background: transparent; color: var(--admin-color-text-muted); cursor: not-allowed; opacity: .55; }
+
 .admin-document-layout {
   display: grid;
   align-items: start;
