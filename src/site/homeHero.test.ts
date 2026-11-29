@@ -116,13 +116,22 @@ describe("home Blueprint CSS contract", () => {
     expect(homeCss).not.toMatch(/\.hero__cell--sheet[^{]*\{[^}]*display: none/);
     expect(homeCss).not.toContain("min-height: 821px");
     const twoColumns = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
-    expect(twoColumns).toMatch(/\.hero__layout \{[^}]*--hero-titleblock: 14rem;[^}]*--hero-photo-size: max\(12rem, calc\([^;]*var\(--hero-titleblock\)\)\);/);
+    expect(twoColumns).toMatch(/\.hero__layout \{[^}]*--hero-titleblock: 14rem;[^}]*--hero-photo-size: max\(15rem, calc\([^;]*var\(--hero-titleblock\)\)\);/);
   });
 
-  it("never squeezes the hero on a very low screen: 12rem photo floor and no max-height (W-43)", () => {
+  it("stacks the title block in a narrow drawing frame so words never break midway (W-44)", () => {
+    expect(homeCss).toMatch(/\.hero__sheet \{\s*container-type: inline-size;/);
+    const narrow = homeCss.slice(homeCss.indexOf("@container (max-width: 13.5rem)"), homeCss.indexOf(".expertise-grid {"));
+    expect(narrow).toMatch(/^@container \(max-width: 13\.5rem\) \{\s*\.hero__titleblock \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+    expect(narrow).toMatch(/\.hero__cell \{\s*border-right: 0;/);
+    expect(narrow).not.toContain("border-bottom");
+    expect(narrow).not.toContain("!important");
+  });
+
+  it("never squeezes the hero on a very low screen: 15rem photo floor and no max-height (W-43)", () => {
     const twoColumns = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
     expect(twoColumns).toMatch(/\.hero \{[^}]*min-height: min\(calc\(100svh [^;]*, 44rem\);/);
-    expect(twoColumns).toMatch(/--hero-photo-size: max\(12rem,/);
+    expect(twoColumns).toMatch(/--hero-photo-size: max\(15rem,/);
     expect(twoColumns).not.toContain("max-height:");
     expect(twoColumns).not.toContain("!important");
   });
