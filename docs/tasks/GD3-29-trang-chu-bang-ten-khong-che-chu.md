@@ -35,15 +35,48 @@ W-44 (người vận hành chốt phương án A): ở cột hẹp chữ trong b
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
-- `tools/home-viewport-check.mjs` (mốc → sau):
+- Đã xong bước: 1 (một bước duy nhất, đủ phạm vi §3). Còn một câu hỏi bên dưới.
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không xem được bảng token từ trong phiên; người vận hành đọc ở giao diện.
+- Nhánh, commit cuối: `gd3/29-trang-chu-bang-ten-khong-che-chu`, code `a67353b` (sau đó chỉ commit báo cáo này).
+- File đã đổi: `src/styles/home.css`, `src/site/homeHero.test.ts`. Không đổi file token, theme, `vite.config.ts`.
+  - `home.css`: `.hero__sheet` thêm `container-type: inline-size`; `@container (max-width: 13.5rem)` → `.hero__titleblock` một cột, `.hero__cell` không viền phải; sàn `--hero-photo-size` 12 → 15 rem.
+- `verify:admin`: đạt từ `D:\…`, 48 file / **394 test**; Admin JS 92,8 / 115,0 kB, CSS 27,0 / 28,0 kB (gzip). Chạy từ Git Bash `/d/…` thì lỗi E-006.
+- `tools/home-viewport-check.mjs` (mốc → sau): **8 FAIL `block-words` → All PASS**.
+- Số đo (rộng ảnh · khung bản vẽ, px; EN):
+
+| Cỡ | Trước | Sau | Bảng tên sau |
+|---|---|---|---|
+| 1440 × 731 | 263 · 267 × 506 | 263 · 267 × 506 | hai cột |
+| 1920 × 940, 2560 × 1300 | 405 · 409 × 611 | không đổi | hai cột |
+| 320 / 360 / 390 | 284 / 324 / 354 | không đổi | hai cột |
+| 900 × 800 | 272 · 276 × 497 | không đổi | hai cột |
+| 651 × 700 | 188 · 192 × 485 | 201 · 205 × 536 | một cột |
+| 651 × 900 | 201 · 205 × 499 | 201 · 205 × 536 | một cột |
+| 1280 × 600, 1366 × 650, 844 × 390 | 188 · 192 × 485 | 236 · 240 × 497 | hai cột |
+
+  - 1440 × 731, 1920 × 940, 2560 × 1300, 390 × 844: ảnh màn hình trước / sau **trùng từng điểm ảnh** (che vùng ảnh hồ sơ, vì thời điểm vẽ ảnh khác nhau giữa các lần chụp).
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `ui-guidelines` §9:
+    1. `verify:admin`: đạt.
+    2. EN và `?lang=vi`: đạt ở các cỡ chụp; desktop, 900, ≤ 650 đã đo. **Bàn phím: không chạy lại** (không đổi phần tử tương tác nào).
+    3. Không cuộn ngang ở 360: đạt (`no-hscroll`). `alt` ảnh và link giữ `?lang`: không đổi, không kiểm lại.
+    4, 5, 7, 8, 9, 10. Tài liệu in / Portfolio: không áp dụng.
+    6. Preview nhúng trong Admin: **không mở Admin để kiểm**; công cụ đã đo trang công khai ở các độ rộng preview (1440, 1280, 768, 390).
+  - `docs/92` §2:
+    1. Guideline: như trên.
+    2. UI-19: đã **mở xem** ảnh 651 × 700 (EN toàn màn hình, VI khung), 651 × 900 (EN khung, VI toàn màn hình), 1280 × 600 (EN toàn màn hình, VI khung), 844 × 390 (EN toàn màn hình, VI khung). Một cột: đường kẻ giữa các ô liền, không viền đôi, ô SHEET đủ và không đổi. Hai cột (240 px): không chẻ chữ. 844 × 390: màn đầu chỉ thấy ảnh và đầu bảng tên, phần còn lại cuộn tới (đúng §2.1). UI-08: không đổi thẻ dự án.
+    3. Trạng thái toggle: EN / VI.
+    4. Dữ liệu dài (120 ký tự ở cả bốn ô, chèn trên trình duyệt) ở 360, 651, 720, 1280, 1440: không ô nào tràn, không cuộn ngang, ô SHEET không bị cắt.
+    5. Số đo: bảng trên.
+    6. File dùng chung đã đổi: không (`home.css` chỉ của trang chủ).
+    7. Lỗi giao diện mới: xem câu hỏi (ngưỡng 13,5 rem).
+- Chỗ làm khác đề bài và lý do: không. Có sửa thêm con số trong một comment CSS và tên một test (12 → 15 rem).
+- Câu hỏi: **ngưỡng 13,5 rem chưa đủ, mục tiêu "mỗi từ một dòng" còn hở một dải.**
+  - Ví dụ: EN ở viewport **693 – 731 px** (khung rộng 220 – 233 px, vẫn hai cột) chữ "Infrastructure" ở ô ROLE bị chẻ. VI không bị. 651 – 692 và 732 – 1440 không bị. Bộ cỡ của công cụ không có độ rộng nào trong dải này nên vẫn All PASS. Lỗi có từ trước, đề bài này chưa che hết.
+  - Phương án A: đổi ngưỡng thành **14,5 rem**. Đã chèn thử trên trình duyệt: không còn từ nào bị chẻ từ 651 đến 1440 px, EN và VI. Khung ở sàn 15 rem (nội dung 14,75 rem) vẫn hai cột, 1440 × 731 không đổi.
+  - Phương án B: giữ 13,5 rem, chấp nhận dải 693 – 731 px.
+  - **Khuyến nghị A:** đổi một số, đóng hết lỗi W-44. Cái giá: ở 693 – 731 px khung cao hơn vì một cột; khoảng dư so với chỗ bắt đầu chẻ chỉ vài px, phông hệ khác (macOS) cần xem lại. B để lại đúng lỗi người vận hành đã báo. Nếu chọn A: Claude sửa số ở `ui-guidelines` §2.1, người code sửa `home.css` và test; nên thêm cỡ 720 × 900 vào bộ `short` của công cụ.
+  - Mẫu trả lời: "A" hoặc "B".
 
 ## 6. Review của Claude
 
