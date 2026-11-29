@@ -151,7 +151,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-31](GD3-31-tuong-phan-moi-bo-mau.md) | Tương phản đạt với mọi bộ màu (N32: W-45) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-33](GD3-33-index-suc-chua-theo-noi-dung.md) | Portfolio index: sức chứa Classic / Editorial theo nội dung thật (N35: W-59, ADR-051) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-34](GD3-34-portfolio-khung-anh-du-an.md) | Portfolio: khung ảnh trang dự án đồng nhất như trang Automation (N36: W-60, ADR-052) | `ĐẠT` (gộp 2026-11-29) |
-| [GD3-32](GD3-32-trang-chu-tablet-laptop-header.md) | Trang chủ: nút 2 × 2 ở tablet, khung bản vẽ rộng hơn (5 : 4), header kính mờ mọi cỡ, 320 có thanh cuộn (N33: W-48 – W-51, ADR-050) | `ĐẠT, CHỜ DUYỆT` (review 1 sạch) |
+| [GD3-32](GD3-32-trang-chu-tablet-laptop-header.md) | Trang chủ: nút 2 × 2 ở tablet, khung bản vẽ rộng hơn (5 : 4), header kính mờ mọi cỡ, 320 có thanh cuộn (N33: W-48 – W-51, ADR-050) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-35](GD3-35-cv-portfolio-cong-khai-tieng-viet.md) | CV và Portfolio công khai có tiếng Việt (N37: W-62, ADR-054) | `GIAO CODE` (Nhỏ; sau GD3-34, trước GD3-27; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `GIAO CODE` (Vừa; làm sau GD3-25; cần người vận hành duyệt gộp) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

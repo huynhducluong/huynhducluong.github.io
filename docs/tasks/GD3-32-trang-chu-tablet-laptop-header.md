@@ -1,6 +1,6 @@
 # GD3-32 — Trang chủ: tablet, khung bản vẽ laptop, header mọi cỡ, 320 có thanh cuộn (nhóm N33)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/32-trang-chu-tablet-laptop-header` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt) · **Nhánh:** `gd3/32-trang-chu-tablet-laptop-header` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
