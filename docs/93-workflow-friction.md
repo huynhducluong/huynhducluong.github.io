@@ -87,6 +87,8 @@
 | W-56 | 2026-11-29 | Trang chủ › khối liên hệ (Sổ #54) | Có nên đổi kiểu khối "Let's work together"? | Cải thiện | Khối nền tối; chữ nhỏ màu Primary không đạt tương phản (W-45) | `ĐÃ CHỐT` (phương án A: Claude làm demo trước, người vận hành chọn rồi mới code) |
 | W-57 | 2026-11-29 | Trang Projects và chi tiết dự án (Sổ #55) | Kiểu chưa đồng bộ với trang chủ | Cải thiện | Trang con còn giao diện cũ (hero nền tối, thẻ bo tròn) | `ĐÃ CHỐT` (phương án A: Claude làm demo trước, người vận hành chọn rồi mới code) |
 | W-58 | 2026-11-29 | Trang Automation và chi tiết công cụ (Sổ #56) | Cũng chưa đồng bộ | Cải thiện | Như W-57; "Delivery impact: None" và "PROJECT VISUALS COMING SOON" đang hiện công khai | `ĐÃ CHỐT` (phương án A: Claude làm demo trước, người vận hành chọn rồi mới code) |
+| W-59 | 2026-11-29 | Portfolio › Project index (Sổ #57) | Classic (10 / trang) và Editorial (8 / trang) còn trống nhiều ở dưới; Visual Grid (12) thì ổn (chỉ cần đồng bộ cỡ, W-47) | Cải thiện | Sức chứa của GD3-26 đo theo **trường hợp cao nhất** (tên ~105 ký tự, xuống nhiều dòng); tên thật ngắn nên trang còn trống (ảnh sổ: Classic ~55 % chiều cao nội dung, Editorial ~70 %). Phương án và khuyến nghị: xem tin nhắn đọc sổ 2026-11-29 | `ĐANG BÀN` |
+| W-60 | 2026-11-29 | Portfolio › trang dự án: khung ảnh của Balanced, Editorial, Technical, Evidence (Sổ #58) | Muốn ảnh trình bày có viền khung "như hình bên dưới" cho phù hợp hơn; xin phương án đẹp nhất | Cải thiện | Bốn ảnh đính kèm đều có khoanh đỏ, **chưa rõ ảnh nào là mẫu khung muốn theo**; hiện mỗi layout đóng khung ảnh một kiểu (nền nhạt, khung trắng trên rail, không khung). Cần người vận hành chỉ ảnh mẫu | `ĐANG BÀN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
@@ -124,6 +126,8 @@
 | **N32 Tương phản luôn đạt** → [GD3-31](tasks/GD3-31-tuong-phan-moi-bo-mau.md) | Chữ trên Accent; chữ Primary trên nền tối của website; test quét màu | W-45 | Nhỏ | Người vận hành chọn |
 | **N33 Trang chủ: tablet, laptop, header máy tính** (chưa có đề bài) | Nút 2 × 2 ở tablet, khung bản vẽ, header kính mờ mọi cỡ | W-49, W-50, W-51 | Vừa | Người vận hành chọn |
 | **N34 Website đồng bộ Blueprint** (chưa có đề bài; làm demo trước) | Expertise, Experience, Automation, liên hệ, trang Projects / Automation và chi tiết | W-53 – W-58 | Lớn | Người vận hành xem demo và chọn |
+| **N35 Portfolio index: sức chứa theo nội dung thật** (chưa có đề bài) | Classic / Editorial chứa nhiều hơn khi tên ngắn, vẫn không tràn | W-59 | Nhỏ | Người vận hành chọn; làm sau GD3-30 |
+| **N36 Portfolio: khung ảnh đồng nhất** (chưa có đề bài; demo trước) | Một kiểu khung cho mọi layout dự án | W-60 | Vừa | Người vận hành chỉ mẫu / chọn demo |
 | **N20 Màu từ logo công ty** → [GD3-23](tasks/GD3-23-admin-mau-tu-logo.md) | Lấy 2 màu từ logo, điền Custom, giữ 4,5 : 1; có thể thêm thư viện bảng màu | W-33 | Vừa | Người vận hành chọn phương án |
 | **N21 Trang chủ: header dính và bỏ đường kẻ** → [GD3-22](tasks/GD3-22-trang-chu-header-dinh-sheet.md) (đã gộp 2026-11-24) | Header dính khi cuộn, không đường kẻ, giữ khoảng trống màn nhỏ | W-34 | Nhỏ | Người vận hành chọn phương án; duyệt gộp |
 | **N22 Trang chủ: ô "SHEET 01 / 01" của hero** → [GD3-22](tasks/GD3-22-trang-chu-header-dinh-sheet.md) | Giữ chữ SHEET ở cả VI (nhất quán thẻ dự án) hoặc bỏ | W-35 | Rất nhỏ | Người vận hành chọn; duyệt gộp |
