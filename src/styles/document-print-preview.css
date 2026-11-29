@@ -301,3 +301,36 @@ body.document-print-preview--landscape {
     display: none !important;
   }
 }
+
+/* Public CV and Portfolio on screens narrower than the paper (ADR-055, documentFit.ts). Screen only: print keeps
+   the fixed paper size. The switch and the notice join the flow above the pages, so they cover nothing. */
+@media screen {
+  html.document-fit #app {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html.document-fit [data-document-fit-shell] {
+    padding: 0.5rem;
+  }
+
+  html.document-fit [data-document-fit-target] {
+    margin: 0 var(--document-fit-trim-x) var(--document-fit-trim-y) 0;
+    transform: scale(var(--document-fit-scale));
+    transform-origin: top left;
+  }
+
+  html.document-fit .document-language-bar {
+    position: static;
+    display: flex;
+    order: -2;
+    justify-content: flex-end;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  html.document-fit .document-print-status-wrap--floating {
+    position: static;
+    order: -1;
+    padding: 0.5rem 0.5rem 0;
+  }
+}

@@ -25,6 +25,7 @@ import {
 import type { PortfolioRuntimeData } from "../types/portfolio";
 import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
+import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "../shared/documentLanguage";
 import { findPortfolioLayoutIssues } from "./safeArea";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
@@ -163,10 +164,12 @@ const initialize = async (): Promise<void> => {
     return;
   }
   const data = adminPreview ? await loadPortfolioDraftData() : await loadPublishedPortfolioRelease();
+  const fit = createDocumentFit(app, ".portfolio-document");
   const show = (next: PortfolioRuntimeData, language: Language): void => {
     render(next, language);
     app.insertAdjacentHTML("afterbegin", renderDocumentLanguageSwitch(language, window.location.href));
     showDocumentImageNotice(app);
+    fit();
   };
   show(data, readDocumentLanguage());
   if (adminPreview) {

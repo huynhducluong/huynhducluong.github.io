@@ -20,6 +20,7 @@ import {
   renderDocumentPrintToolbar,
   showDocumentImageNotice,
 } from "../shared/documentPrintPreview";
+import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "../shared/documentLanguage";
 import { renderDynamicCv } from "./renderDynamicCv";
 
@@ -108,10 +109,12 @@ const initialize = async (): Promise<void> => {
     return;
   }
   const data = await loadCvData({ adminPreview, preferRelease: !adminPreview });
+  const fit = createDocumentFit(app, ".cv-preview");
   const show = (next: CvRuntimeData, language: Language): void => {
     render(next, language);
     app.insertAdjacentHTML("afterbegin", renderDocumentLanguageSwitch(language, window.location.href));
     showDocumentImageNotice(app);
+    fit();
   };
   show(data, readDocumentLanguage());
   requestAnimationFrame(checkOverflow);
