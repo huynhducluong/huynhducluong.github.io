@@ -16,6 +16,7 @@ import type {
 import { pickCredentialPreview } from "../shared/credentialPreviews";
 import { PORTFOLIO_CREDENTIALS_PER_PAGE, credentialsLayoutDocumentProfile, PORTFOLIO_PROFILE_CARD_ITEMS, portfolioCapabilityGroups, portfolioIndexPages, portfolioContributionLimit, portfolioCredentialPages, portfolioProjectResponsibilities, type PortfolioCredentialPage, portfolioPageCount, resolveAutomationLayout, resolveProjectLayout } from "./layouts";
 import { resolvePortfolioMedia } from "./mediaSlots";
+import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
 
 // Every visible string lives here so the Vietnamese PDF never falls back to English chrome.
@@ -141,7 +142,6 @@ const keyFactMarkup = (value: string, label: string): string => {
   const inner = parts.map((part) => `<b class="portfolio-fact__${part.kind}">${escapeHtml(part.text)}</b>`).join(" ");
   return `<div${isWideFact(value) ? ' class="is-wide"' : ""}><strong class="portfolio-fact__value">${inner}</strong>${caption}</div>`;
 };
-const projectMeta = (project: PortfolioProject, language: Language): string => [localized(project.location, language), project.role ? localized(project.role, language) : ""].filter(Boolean).join(" · ");
 // Unknown content is omitted (§8.4): a project without responsibilities prints no contribution block at all.
 const contributionItems = (data: PortfolioRuntimeData, project: PortfolioProject, layout: ProjectLayout) =>
   portfolioProjectResponsibilities(data, project).slice(0, portfolioContributionLimit(layout));
@@ -221,7 +221,7 @@ const gridMeta = (project: PortfolioProject, language: Language): string => {
 
 const indexRow = (project: PortfolioProject, index: number, language: Language): string => {
   const video = videoLink(project.youtubeUrl, localized(project.name, language), language);
-  return `<li${video ? ' class="has-video"' : ""}><span>${twoDigits(index + 1)}</span><div><strong>${escapeHtml(localized(project.name, language))}</strong><small>${escapeHtml(projectMeta(project, language))}</small></div>${video}</li>`;
+  return `<li${video ? ' class="has-video"' : ""}><span>${twoDigits(index + 1)}</span><div><strong>${escapeHtml(localized(project.name, language))}</strong><small>${escapeHtml(indexMetaLine(project, language))}</small></div>${video}</li>`;
 };
 
 /**
@@ -231,7 +231,7 @@ const indexRow = (project: PortfolioProject, index: number, language: Language):
 const renderIndex = (data: PortfolioRuntimeData, language: Language, projects: PortfolioProject[]): string[] => {
   const text = copy[language];
   const layout = data.content.layouts.index;
-  const pages = portfolioIndexPages(projects, layout);
+  const pages = portfolioIndexPages(projects, layout, language);
   // Every grid page takes the card size of the fullest one; a short last page stays empty below (ADR-049).
   const dense = pages.some((items) => items.length > 8);
   let offset = 0;
@@ -360,7 +360,7 @@ const renderPortfolioPages = (data: PortfolioRuntimeData, language: Language): s
   const selectedProjects = data.projects.filter((project) => project.includeInPortfolio).sort((a, b) => a.portfolioOrder - b.portfolioOrder);
   const selectedTools = data.tools.filter((tool) => tool.includeInPortfolio).sort((a, b) => a.portfolioOrder - b.portfolioOrder);
   const layouts = data.content.layouts;
-  const totalPages = portfolioPageCount(data);
+  const totalPages = portfolioPageCount(data, language);
   const displayName = profileName(data.content.profile.name, language);
   const footerText = localized(data.content.footerText, language);
   let pageNumber = 0;

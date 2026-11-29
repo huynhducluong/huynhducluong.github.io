@@ -5,12 +5,15 @@ import type {
   CredentialsLayout,
   PortfolioCredential,
   PortfolioLayoutPreferences,
+  PortfolioProject,
   PortfolioRuntimeData,
   ProfileLayout,
   ProjectIndexLayout,
   ProjectLayout,
 } from "../types/portfolio";
 import type { CredentialPreviewProfile } from "../types/credential";
+import type { Language } from "../shared/format";
+import { estimateIndexEntryHeight, splitIndexByHeight } from "./indexFit";
 
 export interface PortfolioLayoutOption<T extends string> {
   id: T;
@@ -38,8 +41,9 @@ export const indexLayoutOptions: readonly PortfolioLayoutOption<ProjectIndexLayo
 ];
 
 /**
- * Projects one index page holds (ADR-043), measured on the A4 landscape page with every row at its tallest:
+ * Projects one index page always holds (ADR-043), measured on the A4 landscape page with every row at its tallest:
  * ~100-character name, long location and role, video link (`node tools/portfolio-index-check.mjs --probe`).
+ * Visual Grid prints exactly this many; Classic and Editorial take more when the text is short (ADR-051).
  */
 export const PORTFOLIO_INDEX_CAPACITY: Record<ProjectIndexLayout, number> = {
   "index.classic": 10,
@@ -47,10 +51,24 @@ export const PORTFOLIO_INDEX_CAPACITY: Record<ProjectIndexLayout, number> = {
   "index.editorial": 8,
 };
 
-/** Splits the selection into index pages, in order. An empty selection still prints one page. */
-export const portfolioIndexPages = <T>(items: readonly T[], layout: ProjectIndexLayout): T[][] => {
-  const size = PORTFOLIO_INDEX_CAPACITY[layout] ?? PORTFOLIO_INDEX_CAPACITY["index.classic"];
-  return Array.from({ length: Math.max(1, Math.ceil(items.length / size)) }, (_, page) => items.slice(page * size, (page + 1) * size));
+/** The most a page holds with one-line entries, measured on the page (ADR-051). */
+export const PORTFOLIO_INDEX_MAXIMUM: Record<ProjectIndexLayout, number> = {
+  "index.classic": 16,
+  "index.visual": 12,
+  "index.editorial": 10,
+};
+
+/**
+ * Splits the selection into index pages, in order. An empty selection still prints one page. The pages depend on
+ * the language: its strings decide how tall the entries are.
+ */
+export const portfolioIndexPages = (projects: readonly PortfolioProject[], layout: ProjectIndexLayout, language: Language = "en"): PortfolioProject[][] => {
+  const known: ProjectIndexLayout = PORTFOLIO_INDEX_CAPACITY[layout] ? layout : "index.classic";
+  const size = PORTFOLIO_INDEX_CAPACITY[known];
+  if (known === "index.visual") {
+    return Array.from({ length: Math.max(1, Math.ceil(projects.length / size)) }, (_, page) => projects.slice(page * size, (page + 1) * size));
+  }
+  return splitIndexByHeight(projects, (project) => estimateIndexEntryHeight(project, language, known), known, size, PORTFOLIO_INDEX_MAXIMUM[known]);
 };
 
 export const projectLayoutOptions: readonly PortfolioLayoutOption<Exclude<ProjectLayout, "feature" | "standard" | "compact">>[] = [
@@ -198,7 +216,7 @@ export const portfolioCredentialPages = (data: PortfolioRuntimeData): PortfolioC
   }, []);
 };
 
-export const portfolioPageCount = (data: PortfolioRuntimeData): number => {
+export const portfolioPageCount = (data: PortfolioRuntimeData, language: Language = "en"): number => {
   const selectedTools = data.tools.filter((tool) => tool.includeInPortfolio);
   const toolLayouts = selectedTools.map((tool) => resolveAutomationLayout(data, tool.id));
   const automationPages = (toolLayouts.includes("automation.classic") ? 1 : 0)
@@ -206,7 +224,7 @@ export const portfolioPageCount = (data: PortfolioRuntimeData): number => {
   const projects = data.projects.filter((project) => project.includeInPortfolio);
   // Cover, profile and closing, then the index pages (as many as the selection needs) and one page per project.
   return 3
-    + portfolioIndexPages(projects, data.content.layouts.index).length
+    + portfolioIndexPages(projects, data.content.layouts.index, language).length
     + projects.length
     + automationPages
     + portfolioCredentialPages(data).length;

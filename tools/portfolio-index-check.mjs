@@ -6,10 +6,12 @@
 //      node tools/portfolio-index-check.mjs --probe    (dò số mục tối đa một trang chịu được, trường hợp xấu nhất)
 //
 // Cần phiên đăng nhập `.auth/admin.json` (npm run shots:login) để mở trang preview (chỉ dùng CSS của nó).
-// Ba layout index × EN / VI × 1, 8, 9, 12, 13, 19, 40 dự án (một số mục tên ~100 ký tự, thiếu ảnh / địa điểm / vai trò),
-// và "worst": 40 dự án mà mục nào cũng tên dài, địa điểm + vai trò dài, có video. Mỗi tổ hợp:
+// Ba layout index × EN / VI × các bộ dữ liệu: "mixed" 1, 8, 9, 12, 13, 19, 40 dự án (một số mục tên ~100 ký tự, thiếu ảnh /
+// địa điểm / vai trò); "short" 19, 40 (tên, địa điểm, vai trò như thật); "long" 19, 40 (mọi tên ~105 ký tự); "worst" 40
+// (tên, địa điểm, vai trò dài, có video); "random-1…6" 40 (độ dài và video ngẫu nhiên cố định; chỉ Classic, Editorial). Mỗi tổ hợp:
 //   once       mỗi dự án đúng một lần trong các trang index, đúng thứ tự, số thứ tự 01 … N
-//   pages      số trang index = trần(N / sức chứa) theo PORTFOLIO_INDEX_CAPACITY
+//   pages      số mục mỗi trang đúng như portfolioIndexPages; trừ trang cuối, trong khoảng tối thiểu – tối đa (ADR-051)
+//   estimate   (Classic, Editorial) chiều cao danh sách ước tính không thấp hơn chiều cao thật
 //   no-issue   findPortfolioLayoutIssues không báo trang index nào
 //   band       mục thấp nhất nằm trên dải dưới (198 mm; Editorial full-bleed: 192 mm, --pf-bottom)
 //   numbering  chân trang NN / TT liên tục, TT = tổng số trang = portfolioPageCount
@@ -31,7 +33,9 @@ const page = await context.newPage();
 await page.goto(`${origin}/portfolio/?preview=1`, { waitUntil: "load", timeout: 90_000 });
 await page.waitForSelector(".portfolio-page", { timeout: 60_000 });
 
-const measure = (options) => page.evaluate(async ({ layout, language, count, worst }) => {
+const measure = (options) => page.evaluate(async ({ layout, language, count, kind }) => {
+  const worst = kind === "worst";
+  const fit = await import("/src/portfolio/indexFit.ts");
   const { renderPortfolio } = await import("/src/portfolio/renderPortfolioV2.ts");
   const { findPortfolioLayoutIssues } = await import("/src/portfolio/safeArea.ts");
   const layoutsModule = await import("/src/portfolio/layouts.ts");
@@ -50,13 +54,29 @@ const measure = (options) => page.evaluate(async ({ layout, language, count, wor
     project.includeInPortfolio = true;
     project.portfolioOrder = index;
     const tag = `P${String(index + 1).padStart(2, "0")}`;
-    const long = worst || index % 3 === 0;
+    const long = worst || kind === "long" || (kind === "mixed" && index % 3 === 0);
     project.name = long ? { en: `${tag} ${longName.en}`, vi: `${tag} ${longName.vi}` } : { en: `${tag} Bridge model`, vi: `${tag} Mô hình cầu` };
-    if (worst) {
+    if (kind === "short") {
+      const real = portfolioProjectSeed[index % portfolioProjectSeed.length];
+      project.name = { en: `${tag} ${real.name.en}`, vi: `${tag} ${real.name.vi || real.name.en}` };
+    } else if (kind.startsWith("random")) {
+      // Fixed pseudo-random lengths: the same seed always builds the same list.
+      let state = (Number(kind.split("-")[1]) * 7919 + index * 104729) % 2147483647 || 1;
+      const next = (limit) => { state = (state * 48271) % 2147483647; return state % limit; };
+      const words = "Interchange elevated viaduct coordination WWW MMM northern ring road expansion package bridge model illit Quảng Trị Đường vành đai".split(" ");
+      const sentence = (length) => { let out = ""; while (out.length < length) out += ` ${words[next(words.length)]}`; return out.trim(); };
+      const name = `${tag} ${sentence(4 + next(100))}`;
+      project.name = { en: name, vi: name };
+      const place = next(4) ? sentence(4 + next(34)) : "";
+      const role = next(4) ? sentence(4 + next(40)) : "";
+      project.location = { en: place, vi: place };
+      project.role = role ? { en: role, vi: role } : undefined;
+      project.youtubeUrl = next(3) ? "" : "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    } else if (worst) {
       project.location = longPlace;
       project.role = longRole;
       project.youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-    } else {
+    } else if (kind === "mixed") {
       if (index % 4 === 1) project.images = [];
       if (index % 5 === 2) project.location = { en: "", vi: "" };
       if (index % 5 === 3) project.role = undefined;
@@ -89,7 +109,19 @@ const measure = (options) => page.evaluate(async ({ layout, language, count, wor
   });
   const indexNumbers = new Set(indexPages.map((pageElement) => all.indexOf(pageElement) + 1));
   const issues = findPortfolioLayoutIssues(root);
+  const expected = layoutsModule.portfolioIndexPages(projects, layout, language);
+  // Real list height against the estimate, per page (Classic, Editorial).
+  const estimates = layout === "index.visual" ? [] : indexPages.map((pageElement, pageIndex) => {
+    const mm = pageElement.getBoundingClientRect().height / 210;
+    const boxes = [...pageElement.querySelectorAll(itemSelector)].map((item) => item.getBoundingClientRect());
+    const real = (Math.max(...boxes.map((box) => box.bottom)) - Math.min(...boxes.map((box) => box.top))) / mm;
+    const guess = fit.estimateIndexListHeight(expected[pageIndex].map((project) => fit.estimateIndexEntryHeight(project, language, layout)), layout);
+    return { real: Math.round(real * 10) / 10, guess: Math.round(guess * 10) / 10 };
+  });
   return {
+    expected: expected.map((items) => items.length),
+    estimates,
+    maximum: layoutsModule.PORTFOLIO_INDEX_MAXIMUM[layout],
     pages: indexPages.length,
     perPage: indexPages.map((pageElement) => pageElement.querySelectorAll(itemSelector).length),
     capacity: layoutsModule.PORTFOLIO_INDEX_CAPACITY?.[layout],
@@ -98,7 +130,7 @@ const measure = (options) => page.evaluate(async ({ layout, language, count, wor
     issues: issues.filter((issue) => indexNumbers.has(Number(/Page (\d+)/.exec(issue)?.[1]))),
     footers: all.map((pageElement) => (pageElement.querySelector(".portfolio-page-footer, .portfolio-page-number")?.textContent ?? "").match(/\d{2} \/ \d{2}/)?.[0] ?? ""),
     total: all.length,
-    expectedTotal: layoutsModule.portfolioPageCount(data),
+    expectedTotal: layoutsModule.portfolioPageCount(data, language),
   };
 }, options);
 
@@ -113,7 +145,7 @@ if (probe) {
     for (const language of ["en", "vi"]) {
       const rows = [];
       for (let count = 1; count <= 24; count += 1) {
-        const r = await measure({ layout, language, count, worst: true });
+        const r = await measure({ layout, language, count, kind: "worst" });
         const fits = r.pages === 1 && r.issues.length === 0 && r.lowest[0] <= bottomLimit(layout);
         rows.push(`${count}:${fits ? "ok" : "x"}(${r.lowest[0]})`);
         if (!fits) break;
@@ -122,30 +154,39 @@ if (probe) {
     }
   }
 } else {
-  const cases = [...[1, 8, 9, 12, 13, 19, 40].map((count) => ({ count, worst: false })), { count: 40, worst: true }];
+  const cases = [
+    ...[1, 8, 9, 12, 13, 19, 40].map((count) => ({ count, kind: "mixed" })),
+    ...["short", "long"].flatMap((kind) => [19, 40].map((count) => ({ count, kind }))),
+    { count: 40, kind: "worst" },
+    ...[1, 2, 3, 4, 5, 6].map((seed) => ({ count: 40, kind: `random-${seed}` })),
+  ];
   for (const layout of layoutIds) {
     for (const language of ["en", "vi"]) {
-      for (const { count, worst } of cases) {
-        const r = await measure({ layout, language, count, worst });
-        const tag = `${layout} ${language} ${worst ? "worst" : count}`;
+      // The random sets exercise the height estimate; Visual Grid prints a fixed count with no estimate.
+      for (const { count, kind } of cases.filter((item) => layout !== "index.visual" || !item.kind.startsWith("random"))) {
+        const r = await measure({ layout, language, count, kind });
+        const tag = `${layout} ${language} ${kind} ${count}`;
         const expected = Array.from({ length: count }, (_, index) => `P${two(index + 1)}|${two(index + 1)}`);
         const got = r.entries.map((entry) => `${entry.name}|${entry.number}`);
         const once = got.join() === expected.join();
-        const wanted = r.capacity ? Math.ceil(count / r.capacity) : undefined;
-        const pagesOk = r.pages === wanted;
+        const pagesOk = r.perPage.join() === r.expected.join()
+          && r.perPage.slice(0, -1).every((value) => value >= r.capacity && value <= r.maximum)
+          && r.perPage.at(-1) <= r.maximum;
+        const estimateOk = r.estimates.every(({ real, guess }) => guess >= real - 0.5);
         const noIssue = r.issues.length === 0;
         const band = r.lowest.every((value) => value <= bottomLimit(layout));
         const numbering = r.total === r.expectedTotal && r.footers.slice(1, -1).every((text, index) => text === `${two(index + 2)} / ${two(r.total)}`);
-        const failed = [!once && "once", !pagesOk && "pages", !noIssue && "no-issue", !band && "band", !numbering && "numbering"].filter(Boolean);
-        report(!failed.length, tag, `(${r.pages} trang index [${r.perPage.join(", ")}], cần ${wanted ?? "? (chưa có sức chứa)"}; đáy ${Math.max(...r.lowest)} mm; tổng ${r.total}${failed.length ? `; hỏng: ${failed.join(", ")}` : ""})`);
-        if (out && count === 19 && language === "en") {
+        const failed = [!once && "once", !pagesOk && "pages", !estimateOk && "estimate", !noIssue && "no-issue", !band && "band", !numbering && "numbering"].filter(Boolean);
+        const slack = r.estimates.length ? `; dư ước tính thấp nhất ${Math.min(...r.estimates.map(({ real, guess }) => Math.round((guess - real) * 10) / 10))} mm` : "";
+        report(!failed.length, tag, `(${r.pages} trang index [${r.perPage.join(", ")}]; đáy ${Math.max(...r.lowest)} mm; tổng ${r.total}${slack}${failed.length ? `; hỏng: ${failed.join(", ")}` : ""})`);
+        if (out && count === 19 && (kind === "short" || kind === "long")) {
           const handles = await page.$$('.portfolio-page[data-portfolio-layout^="index."]');
-          for (const [index, handle] of handles.entries()) await handle.screenshot({ path: `${out}/${layout}-19-${index + 1}.png` });
+          for (const [index, handle] of handles.entries()) await handle.screenshot({ path: `${out}/${layout}-${language}-${kind}-19-${index + 1}.png` });
         }
       }
     }
     if (out) {
-      const r = await measure({ layout, language: "en", count: 19, worst: false });
+      const r = await measure({ layout, language: "en", count: 19, kind: "short" });
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       writeFileSync(`${out}/${layout}-19.pdf`, pdf);
       const printed = (pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;

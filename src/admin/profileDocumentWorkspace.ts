@@ -1211,7 +1211,7 @@ export const profileDocumentWorkspaceView = (kind: ProfileDocumentKind): string 
   const archived = selected.status === "archived";
   const initialPageCount = kind === "cv"
     ? 2
-    : portfolioPageCount(runtime as PortfolioRuntimeData);
+    : portfolioPageCount(runtime as PortfolioRuntimeData, state.previewLanguage.portfolio);
   const languageControl = renderAdminPreviewLanguageToggle(state.previewLanguage[kind], "data-document-language-toggle");
   const zoomControls = renderPreviewZoomControls(state.zoom[kind]);
   const previewToolbar = renderAdminPreviewToolbar({
