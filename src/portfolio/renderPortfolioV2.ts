@@ -232,6 +232,8 @@ const renderIndex = (data: PortfolioRuntimeData, language: Language, projects: P
   const text = copy[language];
   const layout = data.content.layouts.index;
   const pages = portfolioIndexPages(projects, layout);
+  // Every grid page takes the card size of the fullest one; a short last page stays empty below (ADR-049).
+  const dense = pages.some((items) => items.length > 8);
   let offset = 0;
   return pages.map((items, pageIndex) => {
     const first = offset;
@@ -240,7 +242,7 @@ const renderIndex = (data: PortfolioRuntimeData, language: Language, projects: P
     const title = `<p class="portfolio-kicker">${text.selectedWork} / ${twoDigits(projects.length)} ${text.projectsUnit}</p><h2 class="portfolio-title">${heading}</h2>`;
     if (!projects.length) return `<div class="portfolio-page__inner">${title}<p class="portfolio-empty">${text.noProjects}</p></div>`;
     const rows = (): string => items.map((project, index) => indexRow(project, first + index, language)).join("");
-    if (layout === "index.visual") return `<div class="portfolio-page__inner portfolio-index-page portfolio-index-page--visual">${title}<div class="portfolio-index-visual${items.length > 8 ? " is-dense" : ""}">${items.map((project, index) => {
+    if (layout === "index.visual") return `<div class="portfolio-page__inner portfolio-index-page portfolio-index-page--visual">${title}<div class="portfolio-index-visual${dense ? " is-dense" : ""}">${items.map((project, index) => {
       const media = resolvePortfolioMedia(project.images, data.content.mediaAssignments.projects[project.id]).primary;
       return `<article><div>${imageMarkup(media, project.name, language, "wide", "portfolio-index__image")}<span>${twoDigits(first + index + 1)}</span>${videoLink(project.youtubeUrl, localized(project.name, language), language)}</div><h3>${escapeHtml(localized(project.name, language))}</h3>${gridMeta(project, language)}</article>`;
     }).join("")}</div></div>`;

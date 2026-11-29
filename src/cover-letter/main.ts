@@ -15,9 +15,9 @@ import { renderCoverLetterMarkup } from "./renderCoverLetter";
 import { coverLetterOverflows, validateCoverLetter } from "./validation";
 import {
   bindDocumentPrintButton,
+  bindDocumentReadiness,
   renderDocumentPrintStatus,
   renderDocumentPrintToolbar,
-  updateDocumentPrintStatus,
 } from "../shared/documentPrintPreview";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -57,18 +57,13 @@ const initialize = async (): Promise<void> => {
     const page = app.querySelector<HTMLElement>("[data-cover-letter-page]");
     if (page) applyDocumentTheme(page, createCustomDocumentTheme(record.theme.primary, record.theme.accent));
     await document.fonts.ready;
-    const overflow = page ? coverLetterOverflows(page) : false;
-    const blockers = [...validation.errors, ...(overflow ? ["Content exceeds the one-page A4 boundary."] : [])];
-    updateDocumentPrintStatus(app, blockers.length
-      ? { kind: "error", title: "PDF export needs attention", detail: blockers.join(" ") }
-      : { kind: "success", title: "Ready for one-page A4 PDF", detail: `${validation.wordCount} body words · selectable text · saved theme` });
-    bindDocumentPrintButton(app, () => {
-      if (!page || coverLetterOverflows(page)) {
-        updateDocumentPrintStatus(app, { kind: "error", title: "PDF export needs attention", detail: "Content exceeds the one-page A4 boundary." });
-        return false;
-      }
-      return true;
+    const readiness = bindDocumentReadiness(app, {
+      issues: () => [...validation.errors, ...(!page || coverLetterOverflows(page) ? ["Content exceeds the one-page A4 boundary."] : [])],
+      ready: { title: "Ready for one-page A4 PDF", detail: `${validation.wordCount} body words · selectable text · saved theme` },
     });
+    readiness.refresh();
+    bindDocumentPrintButton(app, readiness.update);
+    window.addEventListener("beforeprint", readiness.update);
   } catch (error) {
     showError(error instanceof Error ? error.message : "Cover letter could not be loaded.");
   }

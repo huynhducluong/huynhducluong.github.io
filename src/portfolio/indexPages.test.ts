@@ -98,8 +98,17 @@ describe.each(layoutIds)("rendered %s", (layout) => {
 });
 
 describe("grid index density", () => {
-  it("follows the number of cards on each page", () => {
-    const pages = indexPages(renderPortfolio(build("index.visual", 19)));
-    expect(pages.map((page) => page.includes("portfolio-index-visual is-dense"))).toEqual([true, false]);
+  const dense = (count: number): boolean[] => indexPages(renderPortfolio(build("index.visual", count)))
+    .map((page) => page.includes("portfolio-index-visual is-dense"));
+
+  it("uses the card size of the fullest page on every page (ADR-049)", () => {
+    expect(dense(13)).toEqual([true, true]);
+    expect(dense(19)).toEqual([true, true]);
+    expect(dense(40)).toEqual([true, true, true, true]);
+  });
+
+  it("keeps a single page as before", () => {
+    expect(dense(8)).toEqual([false]);
+    expect(dense(9)).toEqual([true]);
   });
 });

@@ -18,6 +18,7 @@ import { degreeClassificationValue, escapeHtml, type Language } from "../shared/
 import { sortByMasterContentOrder } from "../shared/contentOrder";
 import { profileDocumentRecommendations, validateProfileDocument } from "../shared/profileDocumentValidation";
 import { bindPreviewSender, type PreviewSender } from "../shared/previewProtocol";
+import { documentImageMessages, reloadDocumentImages, scanDocumentImages, waitForDocumentImages, type DocumentImageIssue } from "../shared/documentImages";
 import { documentThemes, resolveDocumentTheme } from "../themes/documentThemes";
 import { backgroundEntryKey, newCvBackgroundKeys, resolveCvBackgroundSelection } from "../cv/backgroundOrder";
 import type { LocalizedText, Profile } from "../types/career";
@@ -1251,7 +1252,7 @@ export const profileDocumentWorkspaceView = (kind: ProfileDocumentKind): string 
         </aside>
       </div>
       <dialog id="${kind}-release-history-dialog" class="admin-dialog admin-release-history" data-document-history-dialog aria-labelledby="${kind}-release-history-title"><form method="dialog"><div><p class="section-kicker">${documentLabel(kind)}</p><h2 id="${kind}-release-history-title">Release history</h2><p>Published releases remain read-only snapshots.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="${documentLabel(kind)} history status" hidden></section></div>${releaseHistory}<div class="admin-actions"><button class="button button--secondary" type="button" data-document-history-close>Close</button></div></form></dialog>
-      <dialog id="${kind}-validation-dialog" class="admin-dialog admin-document-check-dialog" data-document-validation-dialog aria-labelledby="${kind}-validation-title"><form method="dialog"><div><p class="section-kicker">${documentLabel(kind)}</p><h2 id="${kind}-validation-title">Pre-publish check</h2><p>Required fixes block publishing; recommendations do not.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="${documentLabel(kind)} validation status" hidden></section></div><div class="admin-document-check-dialog__content" data-document-validation-content>${validationContent}</div><div class="admin-actions"><button class="button button--secondary" type="button" data-document-validation-close>Close</button></div></form></dialog>
+      <dialog id="${kind}-validation-dialog" class="admin-dialog admin-document-check-dialog" data-document-validation-dialog aria-labelledby="${kind}-validation-title"><form method="dialog"><div><p class="section-kicker">${documentLabel(kind)}</p><h2 id="${kind}-validation-title">Pre-publish check</h2><p>Required fixes block publishing; recommendations do not.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="${documentLabel(kind)} validation status" hidden></section></div><div class="admin-document-check-dialog__content" data-document-validation-content>${validationContent}</div><div class="admin-actions"><button class="button button--secondary" type="button" data-document-validation-close>Close</button><button class="button button--secondary" type="button" data-document-images-retry hidden>Reload images</button></div></form></dialog>
     </section></div></section>`;
 };
 
@@ -1320,6 +1321,10 @@ export const markProfileDocumentWorkspaceStale = (): void => {
 
 export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocumentKind, callbacks: WorkspaceCallbacks): void => {
   let layoutIssues: string[] = [];
+  // Images of the rendered preview (ADR-048): loading or broken ones block Print / PDF, broken ones are listed.
+  let brokenImages: DocumentImageIssue[] = [];
+  let imagesLoading = true;
+  let imageCheck = 0;
   bindAdminSelectionCounts(root);
   bindCvProjectRows(root);
   bindPortfolioProjectRows(root);
@@ -1390,14 +1395,17 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       const pageCount = iframe.contentDocument?.querySelectorAll(kind === "cv" ? ".cv-page" : ".portfolio-page").length ?? 0;
       const pageCountLabel = root.querySelector<HTMLElement>("[data-preview-page-count]");
       if (pageCountLabel && pageCount) pageCountLabel.textContent = `${pageCount} page${pageCount === 1 ? "" : "s"}`;
-      if (kind === "portfolio" && iframe.contentDocument) {
-        layoutIssues = findPortfolioLayoutIssues(iframe.contentDocument);
-        recheckDocument();
-      }
+      if (kind === "portfolio" && iframe.contentDocument) layoutIssues = findPortfolioLayoutIssues(iframe.contentDocument);
+      checkPreviewImages();
     })
     : undefined;
   iframe?.addEventListener("load", sendEditMode);
-  iframe?.addEventListener("error", () => previewController?.setError(`${documentLabel(kind)} preview is unavailable.`));
+  iframe?.addEventListener("error", () => {
+    // No preview to inspect: the print preview page still checks its own images.
+    imagesLoading = false;
+    recheckDocument();
+    previewController?.setError(`${documentLabel(kind)} preview is unavailable.`);
+  });
   root.querySelector<HTMLButtonElement>("[data-document-language-toggle]")?.addEventListener("click", (event) => {
     state.previewLanguage[kind] = state.previewLanguage[kind] === "en" ? "vi" : "en";
     const button = event.currentTarget as HTMLButtonElement;
@@ -1597,21 +1605,47 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
   );
   // Layout issues come from the rendered preview; they are reported but do not block publishing.
   const updateValidation = (contentIssues: string[], notes: string[] = []): void => {
-    const issues = [...contentIssues, ...layoutIssues];
+    const issues = [...contentIssues, ...layoutIssues, ...documentImageMessages(brokenImages)];
     const status = root.querySelector<HTMLButtonElement>("[data-document-validation-open]");
     const content = root.querySelector<HTMLElement>("[data-document-validation-content]");
     if (status) {
-      status.dataset.kind = issues.length ? "warning" : "success";
-      status.textContent = documentCheckStatus(issues, notes);
+      status.dataset.kind = issues.length || imagesLoading ? "warning" : "success";
+      status.textContent = imagesLoading ? "Loading images…" : documentCheckStatus(issues, notes);
     }
     if (content) {
       content.innerHTML = documentCheckContent(issues, notes);
     }
+    const print = root.querySelector<HTMLButtonElement>(".admin-document-more [data-document-print]");
+    if (print) {
+      print.disabled = imagesLoading || brokenImages.length > 0;
+      print.title = imagesLoading ? "Loading images…" : brokenImages.length ? "PDF export needs attention: see the pre-publish check." : "";
+    }
+    const retry = root.querySelector<HTMLButtonElement>("[data-document-images-retry]");
+    if (retry) retry.hidden = !brokenImages.length;
   };
   const recheckDocument = (): void => {
     const payload = previewPayload(kind, form);
     updateValidation(validateProfileDocument(kind, payload), profileDocumentRecommendations(kind, payload));
   };
+  const checkPreviewImages = (): void => {
+    const preview = iframe?.contentDocument;
+    if (!preview) return;
+    const run = ++imageCheck;
+    const apply = (): void => {
+      if (run !== imageCheck || !form) return;
+      const images = scanDocumentImages(preview);
+      imagesLoading = images.pending.length > 0;
+      brokenImages = images.broken;
+      recheckDocument();
+    };
+    apply();
+    if (imagesLoading) void waitForDocumentImages(preview).then(apply);
+  };
+  root.querySelector<HTMLButtonElement>("[data-document-images-retry]")?.addEventListener("click", () => {
+    void reloadDocumentImages(brokenImages).then(checkPreviewImages);
+    checkPreviewImages();
+  });
+  if (form) recheckDocument();
   const markDirty = (previewMode: "full" | "appearance" = "full"): void => {
     if (activeDocument?.status === "archived") return;
     state.dirty[kind] = true;
