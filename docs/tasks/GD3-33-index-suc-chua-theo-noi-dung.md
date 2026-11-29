@@ -30,14 +30,37 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
+- Đã xong bước: 1 (một bước, đủ phạm vi §3).
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không xem được bảng token từ trong phiên.
+- Nhánh, commit cuối: `gd3/33-index-suc-chua-theo-noi-dung`, code `0274416` (sau đó chỉ commit báo cáo này).
 - File đã đổi:
-- `verify:admin`:
-- Công cụ đo (số mục mỗi trang trước → sau):
+  - `src/portfolio/indexFit.ts` (mới): ước số dòng và chiều cao từ chuỗi in ra + số đo trang A4; chia trang.
+  - `src/portfolio/layouts.ts`: `PORTFOLIO_INDEX_CAPACITY` giờ là mức tối thiểu; `PORTFOLIO_INDEX_MAXIMUM` 16 / 12 / 10; `portfolioIndexPages` và `portfolioPageCount` nhận ngôn ngữ.
+  - `src/portfolio/renderPortfolioV2.ts` (dùng chung dòng meta với bộ ước lượng; truyền ngôn ngữ), `src/admin/profileDocumentWorkspace.ts` (một dòng: số trang ban đầu theo ngôn ngữ preview).
+  - Test `indexPages.test.ts` + snapshot (2 snapshot Classic / Editorial đổi có chủ ý: dữ liệu mẫu cần 17 / 11 mục mới sang trang hai). `tools/portfolio-index-check.mjs`.
+  - Không đổi CSS, cỡ chữ, khoảng cách, token, `vite.config.ts`; không migration, không dependency.
+- `verify:admin`: đạt từ `D:\…`, 50 file / **414 test**; Admin JS 92,8 / 115,0 kB, CSS 27,1 / 28,0 kB (gzip).
+- Công cụ đo (số mục mỗi trang trước → sau; EN và VI như nhau):
+
+| Dữ liệu | Classic trước → sau | Editorial trước → sau |
+|---|---|---|
+| **Thật, 19 dự án** | 10 + 9 → **16 + 3** (đáy 183 mm) | 8 + 8 + 3 → **10 + 9** (đáy 178 mm) |
+| Tên ngắn như thật, 40 | 10 × 4 → 16 + 16 + 8 | 8 × 5 → 10 × 4 |
+| Tên ~105 ký tự, 40 | 10 × 4 → 12 + 12 + 12 + 4 | 8 × 5 → 8 × 5 |
+| Xấu nhất (dài + video), 40 | 10 × 4 → 10 × 4 | 8 × 5 → 8 × 5 |
+
+  - `portfolio-index-check`: **All PASS** (99): mốc trước khi sửa cũng All PASS với bộ cũ (đáy ở mức 10 / 8: 151,8 – 174,3 mm Classic, 159,3 – 183,3 mm Editorial). Thêm bộ "short", "long", 6 bộ ngẫu nhiên cố định; phép `estimate`: chiều cao ước tính chưa lần nào thấp hơn thật (dư nhỏ nhất +0,1 mm). Không trang nào chạm dải dưới; PDF đúng số trang.
+  - `--probe`: 10 / 8 mục xấu nhất vẫn vừa. `portfolio-video-link-check`: All PASS.
+  - Tối đa 16 / 10 là giới hạn vật lý đo được với mục một dòng (hàng thứ 9 Classic / mục thứ 11 Editorial vượt trang).
+- Checklist `ui-guidelines` §9: 1 đạt. 4: Print preview đúng số trang (công cụ in PDF; dữ liệu thật `portfolioPageCount` = số trang dựng, không lỗi layout). 5: không đổi màu. 6: preview Admin dùng cùng renderer; **không mở Admin để xem**. 7: Classic / Editorial EN và VI, dữ liệu thật và dài: không lỗi layout, không chạm header / footer. 8: kicker và tiêu đề không đổi vị trí. 9, 10: không đổi. 2, 3: Website không đổi.
+- `docs/92` §2: UI-19 đã mở xem ảnh: Classic EN trang 1 và VI trang 2 (thật), Editorial VI trang 1 (thật), Classic VI tên dài trang 1. Dữ liệu dài: có (trên). Số đo: trên. File dùng chung: `layouts.ts`. Lỗi mới: xem ghi nhận.
 - Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - **Số trang index phụ thuộc ngôn ngữ:** chuỗi VI dài hơn thì bản VI có thể nhiều trang hơn bản EN. Dữ liệu thật hiện hai bản giống nhau. Vẫn tất định theo dữ liệu + ngôn ngữ.
+  - Bộ dữ liệu ngẫu nhiên chỉ chạy cho Classic / Editorial (xem ghi nhận).
+- Ghi nhận ngoài phạm vi (nên vào sổ vướng mắc): **Visual Grid** (không đổi) tràn dải dưới (đáy 199,5 – 203,1 mm) khi địa điểm và vai trò đều dài với nhiều chữ rộng (bộ ngẫu nhiên 2, 4, 5, 6; thẻ 12 mục). Admin có báo qua `findPortfolioLayoutIssues`. Dữ liệu thật không bị.
+- Lưu ý bảo trì: bộ ước lượng bám số đo CSS hiện tại (cột 114 / 94,5 mm Classic, 169 / 153,5 mm Editorial, cỡ 9 / 7 pt). Đổi CSS hoặc phông của index thì phải chạy lại `portfolio-index-check`; phép `estimate` sẽ báo nếu lệch.
+- Cần Claude ghi vào docs khi review: `ui-guidelines` §8.4 (tối đa 16 / 10, số trang theo ngôn ngữ).
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
