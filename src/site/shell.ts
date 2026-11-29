@@ -61,8 +61,8 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
       <nav class="page-nav" aria-label="${text.navigation}">
         <a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/"), language)}">${localized(websiteNavigationLabels.projects, language)}</a>
         <a ${active === "tools" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("tools/"), language)}">${localized(websiteNavigationLabels.automation, language)}</a>
-        <a href="${rootUrl("cv/")}">CV</a>
-        <a href="${rootUrl("portfolio/")}">${text.portfolio}</a>
+        <a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a>
+        <a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a>
         <a class="page-nav__language" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
         <a class="page-nav__admin" href="${rootUrl("admin/")}">
           <span aria-hidden="true"></span>${text.admin}
