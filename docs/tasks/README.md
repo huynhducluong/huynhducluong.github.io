@@ -149,5 +149,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-29](GD3-29-trang-chu-bang-ten-khong-che-chu.md) | Trang chủ: bảng tên hero không ngắt giữa từ (N30: W-44) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-30](GD3-30-anh-tai-lieu-va-co-the-index.md) | CV / Portfolio / Cover Letter chờ ảnh và chặn xuất khi hỏng; thẻ index cùng cỡ (N31: W-46, W-47) | `GIAO CODE` (Vừa; sau GD3-29; cần người vận hành duyệt gộp) |
 | [GD3-31](GD3-31-tuong-phan-moi-bo-mau.md) | Tương phản đạt với mọi bộ màu (N32: W-45) | `GIAO CODE` (Nhỏ; sau GD3-30; cần người vận hành duyệt gộp) |
+| [GD3-33](GD3-33-index-suc-chua-theo-noi-dung.md) | Portfolio index: sức chứa Classic / Editorial theo nội dung thật (N35: W-59, ADR-051) | `GIAO CODE` (Nhỏ; sau GD3-31; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `GIAO CODE` (Vừa; làm sau GD3-25; cần người vận hành duyệt gộp) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

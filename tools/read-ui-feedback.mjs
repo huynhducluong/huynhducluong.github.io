@@ -76,6 +76,8 @@ for (const table of xml.split("<w:tbl>").slice(1)) {
     console.log(`\n#${text(no ?? "").replace(/\.$/, "")} [${id}]${seen.has(id) ? ` (đã xử lý: ${seen.get(id)})` : ""} · ${text(screen) || "(không ghi màn hình)"} · Trạng thái: ${text(status) || "(trống)"}`);
     console.log(`  Nội dung: ${text(content)}`);
     for (const image of images(picture)) console.log(`  Ảnh: ${image}`);
+    // Reference pictures pasted inside the "Nội dung" cell (the owner's target look), not screenshots.
+    for (const image of images(content)) console.log(`  Ảnh trong Nội dung (mẫu tham chiếu): ${image}`);
   }
 }
 console.log(`\n${shown} dòng${onlyNew ? ` mới, bỏ qua ${skipped} dòng đã xử lý` : ""}.`);
