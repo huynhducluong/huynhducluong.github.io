@@ -51,7 +51,8 @@ ul {
 }
 
 body {
-  min-width: 320px;
+  /* Never wider than the page: a classic scrollbar at 320 px must not cause sideways scrolling. */
+  min-width: min(320px, 100%);
   min-height: 100vh;
 }
 

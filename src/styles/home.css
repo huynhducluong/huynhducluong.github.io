@@ -17,11 +17,39 @@
   padding-block: clamp(var(--space-16), 9vw, var(--space-24));
 }
 
+/* The header stays on top while scrolling at every width (ADR-040, ADR-050); anchors clear it. */
 .site-header {
-  position: relative;
+  position: sticky;
   z-index: 10;
+  top: 0;
   padding-block: var(--space-2);
   color: var(--color-dark);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* ADR-042: clear at the top so the grid runs to the edge; frosted once content passes under it. */
+.site-header.is-scrolled {
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--color-dark) 10%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  }
+}
+
+.home-page .section {
+  scroll-margin-top: var(--home-header-h);
+}
+
+/* Focus moved by keyboard stops below the header too. */
+.home-page main a,
+.home-page main button,
+.home-page .site-footer a {
+  scroll-margin-top: var(--home-header-h);
 }
 
 body.website-embedded {
@@ -683,37 +711,23 @@ body.website-embedded {
 }
 
 @media (max-width: 900px) {
-  /* ADR-040: the two-row header stays on top while scrolling; anchors clear it. */
-  .site-header {
-    position: sticky;
-    top: 0;
-    transition: background-color 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  /* ADR-042: clear at the top so the grid runs to the edge; frosted once content passes under it. */
-  .site-header.is-scrolled {
-    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-    box-shadow: 0 2px 12px color-mix(in srgb, var(--color-dark) 10%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-header.is-scrolled {
-      background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-    }
-  }
-
-  .section {
-    scroll-margin-top: var(--home-header-h);
-  }
-
   .contact__inner {
     grid-template-columns: 1fr;
   }
 
   .expertise-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__actions .button {
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
   }
 }
 
@@ -730,8 +744,32 @@ body.website-embedded {
     /* Title block height incl. the SHEET row, shown at every size (ADR-044): the photo gives up the room. */
     --hero-titleblock: 14rem;
     --hero-photo-size: max(15rem, calc(100svh - 24px - var(--home-header-h) - var(--home-peek) - var(--space-8) - var(--hero-titleblock)));
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    /* The frame needs 22.5rem for every title-block value to fit two lines (EN and VI), where the row allows it. */
+    --hero-frame-min: min(22.5rem, 48vw);
+    grid-template-columns: minmax(0, 1.3fr) minmax(var(--hero-frame-min), 0.7fr);
     gap: var(--space-8);
+  }
+
+  /* --hero-photo-size is the height the photo may take: square when there is room, down to 5 : 4 when there is not
+     (ADR-050), kept from the top so the head is never cut. */
+  .hero__sheet {
+    width: min(100%, max(22.5rem, calc(var(--hero-photo-size) * 1.25)));
+  }
+
+  .hero__viewport {
+    height: clamp(80cqw, var(--hero-photo-size), 100cqw);
+    aspect-ratio: auto;
+  }
+
+  .hero__photo {
+    object-position: center top;
+  }
+
+  /* Tablet: the frame is wider than its old column, so the photo is always 5 : 4 and the frame does not grow. */
+  @media (max-width: 900px) {
+    .hero__viewport {
+      height: 80cqw;
+    }
   }
 
   .hero + .section {
@@ -787,17 +825,6 @@ body.website-embedded {
 @media (max-width: 650px) {
   :root {
     --grid-alpha: 8%;
-  }
-
-  .hero__actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hero__actions .button {
-    min-height: 44px;
-    padding-inline: var(--space-2);
-    white-space: nowrap;
   }
 
   .project-card {

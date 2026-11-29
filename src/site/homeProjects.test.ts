@@ -175,7 +175,9 @@ describe("home project CSS", () => {
     expect(homeCss).toMatch(/\.project-card__body \{\s*display: contents/);
     const phone = homeCss.slice(homeCss.indexOf("@media (max-width: 650px)"));
     expect(phone).toMatch(/--grid-alpha: 8%/);
-    expect(phone).toMatch(/\.hero__actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+    // The 2 x 2 hero buttons start at tablet width (ADR-050).
+    const upToTablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
+    expect(upToTablet).toMatch(/\.hero__actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
     expect(homeCss).not.toMatch(/scroll-snap/);
   });
   it("has no !important in the project block", () => {
