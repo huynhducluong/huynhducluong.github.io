@@ -1,6 +1,6 @@
 # GD3-32 — Trang chủ: tablet, khung bản vẽ laptop, header mọi cỡ, 320 có thanh cuộn (nhóm N33)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/32-trang-chu-tablet-laptop-header` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/32-trang-chu-tablet-laptop-header` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -74,4 +74,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `7fe5c13` (dev server cổng 5199).
+- **Token:** dự báo ~8 % (6 – 14 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` **427** test, Admin CSS 27,1 / 28,0 kB; `home-viewport-check` **All PASS, 563 dòng** (mốc 38 FAIL: header mọi cỡ, nút 2 × 2 tới 900, `block-lines`, 320 có thanh cuộn). **Đo trên trình duyệt:** 1440, 1920 VI, 768, 360 VI, 320: cuộn 500 px thì header đỉnh 0, nền trắng 0,88, `blur(10px)`; khung bản vẽ 360 × 491 (1440), 409 × 611 (1920). **Bàn phím** (Shift+Tab 30 lần từ chân trang, 1440): 27 phần tử kiểm, **0 bị header che**. **Ảnh đã mở:** 1440 × 731 (ảnh 5 : 4, đầu không cắt, bốn ô bảng tên 2 dòng, tiêu đề section kế lộ ra), 768 × 1024 (nút 2 × 2, khung rộng), header máy tính khi cuộn (kính mờ).
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) VI ở 651 – 731 px ô "Địa điểm" vẫn 3 dòng (khung 312 – 351 px, cần 360): nới thêm thì cột chữ quá hẹp; chấp nhận. (2) 901 × 800 khung cao thêm 29 px, nút chính và section kế vẫn trong màn đầu. (3) Coder sửa thêm đúng đắn: mục focus khi Shift+Tab không bị header che.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi giao diện công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
