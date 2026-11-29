@@ -6,9 +6,15 @@ export type DocumentPrintStatusKind = "checking" | "success" | "error";
 export interface DocumentPrintToolbarOptions {
   backHref: string;
   backLabel: string;
-  state: string;
   title: string;
-  meta: string;
+  /** Draft state chip and the line under the title: print preview only. */
+  state?: string;
+  meta?: string;
+  /** Markup placed before the action button; the caller escapes it. */
+  controls?: string;
+  actionLabel?: string;
+  /** The public CV and Portfolio variant (ADR-056). */
+  isPublic?: boolean;
 }
 
 export interface DocumentPrintStatus {
@@ -22,17 +28,25 @@ export interface DocumentPrintStatus {
 
 const backIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" focusable="false"><path d="m11.75 4.5-5.5 5.5 5.5 5.5M6.5 10h8"/></svg>';
 
-export const renderDocumentPrintToolbar = (options: DocumentPrintToolbarOptions): string => `
-  <header class="document-print-toolbar" data-print-toolbar>
+export const renderDocumentPrintToolbar = (options: DocumentPrintToolbarOptions): string => {
+  const state = options.state
+    ? `<span class="document-print-toolbar__state" data-state="${escapeHtml(options.state.toLowerCase())}">${escapeHtml(options.state)}</span>`
+    : "";
+  const meta = options.meta ? `<small>${escapeHtml(options.meta)}</small>` : "";
+  const action = `<button class="document-print-toolbar__action" type="button" data-document-print disabled>${escapeHtml(options.actionLabel ?? "Print / Save PDF")}</button>`;
+  // The label is hidden on narrow screens, so the link also carries it as its accessible name.
+  return `
+  <header class="document-print-toolbar${options.isPublic ? " document-print-toolbar--public" : ""}" data-print-toolbar>
     <div class="document-print-toolbar__inner">
-      <a class="document-print-toolbar__back" href="${escapeHtml(options.backHref)}">${backIcon}<span>${escapeHtml(options.backLabel)}</span></a>
+      <a class="document-print-toolbar__back" href="${escapeHtml(options.backHref)}" aria-label="${escapeHtml(options.backLabel)}">${backIcon}<span>${escapeHtml(options.backLabel)}</span></a>
       <div class="document-print-toolbar__identity">
-        <div><span class="document-print-toolbar__state" data-state="${escapeHtml(options.state.toLowerCase())}">${escapeHtml(options.state)}</span><strong title="${escapeHtml(options.title)}">${escapeHtml(options.title)}</strong></div>
-        <small>${escapeHtml(options.meta)}</small>
+        <div>${state}<strong title="${escapeHtml(options.title)}">${escapeHtml(options.title)}</strong></div>
+        ${meta}
       </div>
-      <button class="document-print-toolbar__action" type="button" data-document-print disabled>Print / Save PDF</button>
+      ${options.controls ? `<div class="document-print-toolbar__end">${options.controls}${action}</div>` : action}
     </div>
   </header>`;
+};
 
 export const renderDocumentPrintStatus = (status: DocumentPrintStatus): string => `
   <div class="document-print-status-wrap" data-print-status>
@@ -107,14 +121,22 @@ const publicImageCopy: Record<Language, { message: string; retry: string }> = {
 };
 
 /**
- * Public document pages have no print toolbar: nothing is shown while images load; a floating notice appears
- * only when one failed. Its words follow the language the document is rendered in.
+ * Public document pages: nothing is announced while images load; a floating notice appears only when one failed,
+ * in the language the document is rendered in. The toolbar's download button opens only once every image has
+ * loaded (ADR-048, ADR-056).
  */
 export const showDocumentImageNotice = (container: HTMLElement): void => {
   const notice = (): Element | null => container.querySelector("[data-print-status]");
   notice()?.remove();
+  const allowPrint = (loading: boolean, ready: boolean): void => {
+    const print = container.querySelector<HTMLButtonElement>("[data-document-print]");
+    if (!print) return;
+    print.disabled = !ready;
+    print.toggleAttribute("aria-busy", loading);
+  };
   const report = (): void => {
     const { pending, broken } = scanDocumentImages(container);
+    allowPrint(pending.length > 0, !pending.length && !broken.length);
     if (pending.length) return;
     if (!broken.length) {
       notice()?.remove();
@@ -138,6 +160,7 @@ export const showDocumentImageNotice = (container: HTMLElement): void => {
       void reloadDocumentImages(scanDocumentImages(container).broken).then(report);
     });
   };
+  allowPrint(true, false);
   void waitForDocumentImages(container).then(report);
 };
 

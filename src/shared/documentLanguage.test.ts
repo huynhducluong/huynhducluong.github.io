@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import cvMain from "../cv/dynamicMain.ts?raw";
 import portfolioMain from "../portfolio/main.ts?raw";
 import previewCss from "../styles/document-print-preview.css?raw";
-import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "./documentLanguage";
+import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch, renderPublicDocumentToolbar } from "./documentLanguage";
 
 describe("public CV and Portfolio language (ADR-054)", () => {
   const setLocation = (search: string): void => {
@@ -37,10 +37,26 @@ describe("public CV and Portfolio language (ADR-054)", () => {
 
   it("is added to the public pages only: not to print preview or the Admin's embedded preview", () => {
     for (const source of [cvMain, portfolioMain]) {
-      expect(source.split("renderDocumentLanguageSwitch(")).toHaveLength(2);
-      expect(source.indexOf("renderDocumentLanguageSwitch(language")).toBeGreaterThan(source.indexOf("if (embeddedPreview)"));
+      expect(source.split("mountPublicDocumentToolbar(")).toHaveLength(2);
+      expect(source.indexOf("mountPublicDocumentToolbar(app")).toBeGreaterThan(source.indexOf("if (embeddedPreview)"));
       expect(source).toContain("readDocumentLanguage()");
     }
+  });
+
+  it("renders the public toolbar: home in the same language, name, switch and a download that waits (ADR-056)", () => {
+    const english = renderPublicDocumentToolbar("cv", "en", "https://example.test/cv/");
+    expect(english).toContain('href="/" aria-label="Home"');
+    expect(english).toContain('<strong title="CV">CV</strong>');
+    expect(english).toContain('href="/cv/?lang=vi"');
+    expect(english).toContain("data-document-print disabled>Download PDF</button>");
+    expect(english).toContain("document-print-toolbar--public");
+    expect(english).not.toContain("document-print-toolbar__state");
+    expect(english).not.toContain("<small>");
+    const vietnamese = renderPublicDocumentToolbar("portfolio", "vi", "https://example.test/portfolio/?lang=vi");
+    expect(vietnamese).toContain('href="/?lang=vi" aria-label="Trang chủ"');
+    expect(vietnamese).toContain('href="/portfolio/"');
+    expect(vietnamese).toContain(">Tải PDF</button>");
+    expect(previewCss).toContain("[data-print-toolbar],");
   });
 
   it("has Vietnamese load errors for every English one", () => {

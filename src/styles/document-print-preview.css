@@ -258,12 +258,50 @@ body.document-print-preview--landscape {
   .document-print-status__retry { grid-column: 2; justify-self: start; }
 }
 
-/* Public CV and Portfolio: the EN / VI switch floats above the pages (ADR-054). */
-.document-language-bar {
-  position: fixed;
-  z-index: 40;
-  top: 0.75rem;
-  right: 0.75rem;
+/* Public CV and Portfolio: the same toolbar, with the name centred and the EN / VI switch beside the download
+   button (ADR-056). One row on every screen; it is never scaled with the pages. */
+.document-print-toolbar--public .document-print-toolbar__inner {
+  width: min(100% - 1rem, 96rem);
+  min-height: 3.75rem;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  gap: 0.5rem;
+}
+
+.document-print-toolbar--public .document-print-toolbar__back {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  justify-self: start;
+}
+
+.document-print-toolbar--public .document-print-toolbar__identity {
+  text-align: center;
+}
+
+.document-print-toolbar--public .document-print-toolbar__identity > div {
+  justify-content: center;
+}
+
+.document-print-toolbar__end {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.5rem;
+}
+
+.document-print-toolbar--public .document-print-toolbar__action {
+  min-height: 44px;
+  padding-inline: 0.85rem;
+  white-space: nowrap;
+}
+
+.document-print-toolbar__action[aria-busy]:disabled {
+  cursor: wait;
+}
+
+/* Focused links inside the pages stay clear of the sticky toolbar. */
+html:has(.document-print-toolbar--public) {
+  scroll-padding-top: 4.5rem;
 }
 
 .document-language-switch {
@@ -272,21 +310,46 @@ body.document-print-preview--landscape {
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  padding-inline: 0.75rem;
-  border: 1px solid #0788b7;
-  border-radius: 999px;
-  background: #fff;
-  color: #05648a;
-  box-shadow: 0 4px 14px rgb(16 45 59 / 18%);
-  font-family: system-ui, sans-serif;
-  font-size: 0.82rem;
+  padding-inline: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 0.5rem;
+  color: #fff;
+  font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
 }
 
 .document-language-switch:hover {
-  background: #05648a;
-  color: #fff;
+  border-color: rgb(255 255 255 / 50%);
+  background: rgb(255 255 255 / 9%);
+}
+
+/* The public toolbar stays on one row where the print preview's wraps. */
+@media (max-width: 720px) {
+  .document-print-toolbar--public .document-print-toolbar__inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    padding-block: 0.4rem;
+  }
+
+  .document-print-toolbar--public .document-print-toolbar__back,
+  .document-print-toolbar--public .document-print-toolbar__identity,
+  .document-print-toolbar--public .document-print-toolbar__action {
+    grid-area: auto;
+  }
+
+  .document-print-toolbar--public .document-print-toolbar__back {
+    padding-inline: 0.5rem;
+  }
+
+  .document-print-toolbar__end {
+    gap: 0.4rem;
+  }
+
+  .document-print-toolbar--public .document-print-toolbar__action {
+    padding-inline: 0.55rem;
+    font-size: 0.82rem;
+  }
 }
 
 .document-language-switch:focus-visible {
@@ -303,7 +366,7 @@ body.document-print-preview--landscape {
 }
 
 /* Public CV and Portfolio on screens narrower than the paper (ADR-055, documentFit.ts). Screen only: print keeps
-   the fixed paper size. The switch and the notice join the flow above the pages, so they cover nothing. */
+   the fixed paper size. The notice joins the flow between the toolbar and the pages, so it covers nothing. */
 @media screen {
   html.document-fit #app {
     display: flex;
@@ -320,12 +383,8 @@ body.document-print-preview--landscape {
     transform-origin: top left;
   }
 
-  html.document-fit .document-language-bar {
-    position: static;
-    display: flex;
+  html.document-fit .document-print-toolbar--public {
     order: -2;
-    justify-content: flex-end;
-    padding: 0.5rem 0.5rem 0;
   }
 
   html.document-fit .document-print-status-wrap--floating {
