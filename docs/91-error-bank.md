@@ -78,6 +78,14 @@
 - **Bài học:** muốn khẳng định "người dùng sẽ gặp lỗi" phải tái hiện bằng **đúng thao tác của người dùng** (bấm nút) hoặc đọc mã của luồng đó, không mở thẳng URL nội bộ; và không đưa lời khuyên thao tác cho người vận hành trước khi xác minh.
 - **Phòng ngừa:** mọi phát hiện kiểu "PDF / bản xuất sai" kèm một dòng "đã đi qua nút nào"; nếu thao tác thật ghi vào dữ liệu thì đọc mã trước, nói rõ phần chưa chạy thử. Xem [W-10](93-workflow-friction.md) (đã rút lại).
 
+<a id="e-010"></a>
+## E-010 — Gộp báo xung đột nhưng chuỗi lệnh vẫn commit và push dấu xung đột (2026-11-29)
+
+- **Hiện tượng:** gộp GD3-36 báo `Automatic merge failed` ở `docs/tasks/README.md`; lệnh sau đó (sửa docs, `git add -A`, `commit`, `push`) vẫn chạy, đẩy ba dòng `<<<<<<<` / `=======` / `>>>>>>>` lên `main`.
+- **Nguyên nhân:** gộp và commit nối trong một lệnh bằng `;` giữa `git merge` và phần sau, nên lỗi gộp không dừng chuỗi; `git add -A` đánh dấu file xung đột là đã giải quyết.
+- **Bài học:** `git add -A` sau khi gộp lỗi commit nguyên dấu xung đột mà không cảnh báo; test và deploy vẫn xanh vì file hỏng là tài liệu.
+- **Phòng ngừa:** chạy `git merge` **riêng một lệnh**, xem `git diff --name-only --diff-filter=U` rỗng mới làm tiếp; trước khi push chạy `git grep -n "^<<<<<<< \|^>>>>>>> " HEAD` (không được có dòng nào).
+
 ## Mẫu
 
 ```markdown
