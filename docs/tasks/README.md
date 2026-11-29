@@ -157,5 +157,5 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-38](GD3-38-preview-cao-va-nut-hero.md) | Preview Website không thừa khoảng trắng; nút hero không 3 + 1 (N41: W-69, W-70) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-39](GD3-39-thanh-cong-cu-cv-portfolio.md) | CV / Portfolio công khai: thanh công cụ quay lại, EN / VI, Tải PDF (N40: W-68, ADR-056) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-37](GD3-37-cv-escape-noi-dung.md) | CV: mọi nội dung chèn vào trang đi qua `escapeHtml` (N39: W-66) | `GIAO CODE` (Nhỏ; sau GD3-24; tự gộp được nếu đầu ra không đổi) |
-| [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `GIAO CODE` (Vừa; làm sau GD3-25; cần người vận hành duyệt gộp) |
+| [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |
