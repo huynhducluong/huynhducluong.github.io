@@ -1,6 +1,6 @@
 # GD3-27 — CV và Portfolio: dòng link web kèm icon (nhóm N28)
 
-> **Trạng thái:** PHẢI SỬA (review 1: một mục Nên sửa) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 2 sạch) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF và trang công khai `/cv/` → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -100,3 +100,13 @@
 - **Cần người vận hành chốt:** (a) ca tên và chức danh cực dài lấn 1,3 mm: khuyến nghị **A (chấp nhận)**; EN với dữ liệu đó đã tràn sẵn khi chưa có link, và Admin báo trước khi in. (b) Duyệt gộp (đổi PDF và `/cv/`) sau khi sửa xong.
 - **Ghi nhận:** (1) Portfolio và CV chỉ in địa chỉ trang chủ thành chữ; đường tới tài liệu kia là nhãn bấm được, đúng ADR-045. (2) Chưa in ra giấy thật.
 - Kết luận: **PHẢI SỬA** (một mục).
+
+### Review 2 (2026-11-29, `7d2e883`)
+
+- **Người vận hành (2026-11-29):** chọn **1A** (chấp nhận ca tên và chức danh cực dài) và **2A** (sửa preview trên nhánh).
+- **Đã sửa:** mục Nên sửa (1). Chỉ nhánh `embeddedPreview` của Portfolio thêm xử lý bấm; trang công khai và PDF không đổi so với review 1.
+- **Đo:** `verify:admin` 449 test; `document-web-links-check` 277 PASS, 1 FAIL (`cv vi dài fits`, đã chấp nhận), gồm `preview` link bìa và "▶ Video": khung giữ nguyên, mở tab mới, đủ 26 trang; `portfolio-video-link-check`, `preview-language-check` All PASS.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** bản nháp chưa có video nên phép "▶ Video" dùng link chèn giả (cùng bộ xử lý).
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF và `/cv/`).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
