@@ -77,7 +77,7 @@ describe("GD3-10: presentation CSS", () => {
     for (const rule of rules) for (const selector of rule.selector.split(",")) expect(selector.trim(), selector).toMatch(/^\.portfolio-page\b/);
   });
   it("frames Automation images in a white hairline border with 4 mm padding", () => {
-    expect(added).toMatch(/\.portfolio-page \.portfolio-automation figure\s*\{[^}]*padding: 4mm[^}]*border: \.25mm solid var\(--document-border\)[^}]*background: var\(--document-surface\)/);
+    expect(added).toMatch(/\.portfolio-page \.portfolio-project figure,\s*\.portfolio-page \.portfolio-automation figure\s*\{[^}]*padding: 4mm[^}]*border: \.25mm solid var\(--document-border\)[^}]*background: var\(--document-surface\)/);
   });
   it("centres contribution numbers using --document-leading-relaxed", () => {
     expect(added).toMatch(/\.portfolio-contributions article > span\s*\{[^}]*--document-leading-relaxed[^}]*line-height: var\(--document-leading-none\)/);

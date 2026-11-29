@@ -258,10 +258,9 @@ html, body { background: #dfe8ec; }
 .portfolio-project--editorial { grid-template-columns: var(--pf-rail-left) 1fr; }
 .portfolio-project--editorial > section .portfolio-project-heading h2,
 .portfolio-project--technical > aside .portfolio-project-heading h2 { font-size: var(--pf-title-rail-size); }
-.portfolio-project--editorial > section figure { margin-top: 12mm; padding: 4mm; background: var(--document-surface); color: var(--document-text-muted); }
+.portfolio-project--editorial > section figure { margin-top: 12mm; }
 .portfolio-project--editorial > aside { display: flex; flex-direction: column; }
 .portfolio-project--editorial > aside > .portfolio-project__summary { display: -webkit-box; max-width: 125mm; margin-top: 0 !important; overflow: hidden; font-size: var(--document-type-xl); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-.portfolio-project--editorial > aside .portfolio-project-facts,
 .portfolio-project--technical > aside .portfolio-project-facts { padding: 0; background: transparent; }
 /* Challenge → Approach → Outcome (Technical, Editorial). Clamped, so a long story never pushes the page past its frame. */
 .portfolio-project-story { display: grid; gap: 3.5mm; margin: 7mm 0 0; }
@@ -272,15 +271,14 @@ html, body { background: #dfe8ec; }
 .portfolio-project--editorial .portfolio-project-story dd { -webkit-line-clamp: 2; }
 .portfolio-project__editorial-note { margin: 6mm 0; }
 .portfolio-project__editorial-note > p:last-child { margin-top: 2mm !important; }
-.portfolio-project--editorial > aside figure { width: 82mm; }
 .portfolio-project--technical { grid-template-columns: var(--pf-rail-left) 1fr; }
 .portfolio-project--technical > aside .portfolio-project-facts { margin-top: 8mm; }
 .portfolio-project--technical > aside .portfolio-project-facts :is(strong, span) { color: inherit; }
 .portfolio-project--technical > aside > p { display: -webkit-box; margin-top: 12mm !important; overflow: hidden; font-size: var(--document-type-md); -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
 .portfolio-project--technical > main { display: flex; flex-direction: column; }
 .portfolio-project__technical-detail { display: grid; grid-template-columns: 95mm 1fr; gap: 10mm; margin-top: 8mm; }
-.portfolio-project--portrait { display: grid; grid-template-columns: calc(151mm * 3 / 4 + 10mm) 1fr; gap: 12mm; padding-top: var(--pf-content-top); }
-.portfolio-project--portrait > figure { padding: 5mm; background: var(--document-surface-muted); }
+.portfolio-project--portrait { display: grid; grid-template-columns: calc(151mm * 3 / 4 + 8.5mm) 1fr; gap: 12mm; padding-top: var(--pf-content-top); }
+.portfolio-project--portrait > figure { align-self: start; }
 .portfolio-project--portrait > main { display: flex; flex-direction: column; padding-bottom: 6mm; }
 .portfolio-project--portrait .portfolio-project__summary { margin-block: 10mm !important; font-size: var(--document-type-xl); }
 .portfolio-project--evidence { padding-top: var(--pf-content-top); }
@@ -424,8 +422,40 @@ html, body { background: #dfe8ec; }
    the .2mm lifts it onto the glyphs' own centre, which sits that far above the line box's centre. */
 .portfolio-page .portfolio-contributions article { align-items: start; }
 .portfolio-page .portfolio-contributions article > span { margin-top: calc((var(--document-type-xs) * var(--document-leading-relaxed) - var(--document-type-3xl)) / 2 - .2mm); line-height: var(--document-leading-none); }
-/* Automation images sit in a white, hairline-bordered frame; the padding is outside the image, so crop ratios still hold. */
+/* One frame for every project and Automation image, caption inside (ADR-031, ADR-052): white, hairline border; the
+   padding is outside the image, so crop ratios still hold. */
+.portfolio-page .portfolio-project figure,
 .portfolio-page .portfolio-automation figure { padding: 4mm; border: .25mm solid var(--document-border); background: var(--document-surface); }
+
+/* Framed images that give way to their column's text: the slot has the crop's ratio and may shrink; the image inside
+   is as large as the slot allows, whole and centred, so nothing is cut and the colour overlay stays on the image. */
+.portfolio-page .portfolio-project figure:has(> .portfolio-fit) { display: flex; min-height: 0; flex: 0 1 auto; flex-direction: column; }
+.portfolio-page .portfolio-fit { display: block; width: 100%; min-height: 24mm; flex: 0 1 auto; aspect-ratio: var(--pf-fit-ratio); container-type: size; }
+.portfolio-page .portfolio-fit:has(> [data-crop-profile="wide"]) { --pf-fit-ratio: 21 / 9; --pf-fit-ratio-n: 2.3333; }
+.portfolio-page .portfolio-fit:has(> [data-crop-profile="landscape"]) { --pf-fit-ratio: 4 / 3; --pf-fit-ratio-n: 1.3333; }
+.portfolio-page .portfolio-fit > * { display: grid; width: min(100%, calc(100cqh * var(--pf-fit-ratio-n))); margin-inline: auto; }
+.portfolio-page .portfolio-fit > .portfolio-media { display: block; }
+
+/* Columns holding such a figure have a fixed height; only the figure may shrink. */
+.portfolio-page .portfolio-project--balanced { display: flex; flex-direction: column; }
+.portfolio-page .portfolio-project--balanced > .portfolio-project__balanced-grid { min-height: 0; flex: 1; grid-template-rows: minmax(0, 1fr); }
+.portfolio-page .portfolio-project__balanced-grid > div { display: flex; min-height: 0; flex-direction: column; }
+.portfolio-page .portfolio-project--editorial { grid-template-rows: minmax(0, 1fr); }
+.portfolio-page .portfolio-project--editorial > section { display: flex; flex-direction: column; }
+.portfolio-page .portfolio-project--editorial > section,
+.portfolio-page .portfolio-project--editorial > aside,
+.portfolio-page .portfolio-project--technical > main { min-height: 0; }
+.portfolio-page .portfolio-project--editorial > section > :not(figure),
+.portfolio-page .portfolio-project--editorial > aside > :not(figure),
+.portfolio-page .portfolio-project--technical > main > :not(figure),
+.portfolio-page .portfolio-project__balanced-grid > div > :not(figure) { flex-shrink: 0; }
+
+/* Editorial key facts sit on the rail under the main image, parted by one rule (ADR-053). */
+.portfolio-page .portfolio-project--editorial > section > .portfolio-project-facts { margin-top: 7mm; padding: 6mm 0 0; border-top: .25mm solid var(--document-on-primary); background: transparent; }
+.portfolio-page .portfolio-project--editorial > section > .portfolio-project-facts strong,
+.portfolio-page .portfolio-project--editorial > section > .portfolio-project-facts b,
+.portfolio-page .portfolio-project--editorial > section > .portfolio-project-facts span,
+.portfolio-page .portfolio-project--editorial > section > .portfolio-project-facts p { color: inherit; }
 /* Grid index meta: location (muted) then role (bold, full text colour), two blocks inside the card's <p>. */
 .portfolio-page .portfolio-index-visual article > p > .portfolio-index__location,
 .portfolio-page .portfolio-index-visual article > p > .portfolio-index__role { display: block; }
