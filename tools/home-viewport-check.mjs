@@ -33,6 +33,7 @@
 //   sheet-cell   ô "SHEET 01 / 01" của khung bản vẽ **hiện ở mọi cỡ màn hình**, kể cả laptop thấp; hero hai cột co ảnh để vẫn vừa màn hình đầu (`first-screen`, `peek`) (ADR-044, Sổ #37, #41)
 //   nav-flat     (≤ 900) menu **phẳng** như hình 2 của Sổ #33: mục không viền, nền trong suốt (chỉ được có một đường kẻ dưới cả hàng); mỗi mục cao ≥ 44 px, rộng ≥ 44 px, chữ ≥ 12 px (ADR-039)
 //   buttons-equal (điện thoại ≤ 650) các nút hero cùng độ rộng, xếp 2 × 2 (ADR-037 c, W-28)
+//   buttons-rows (> 900) bốn nút một hàng, hoặc 2 × 2 đều nhau; không bao giờ 3 + 1 (Sổ #62)
 //   grid-alpha   độ đậm lưới `--grid-alpha` ≤ 8 % khi màn ≤ 650 px, 14 % ở máy tính (ADR-037 b, W-28)
 //   cards-aligned (≥ 2 thẻ cùng hàng) tiêu đề, tóm tắt, thẻ công nghệ, link của các thẻ cùng hàng nằm đúng cùng một độ cao (subgrid; ADR-037, W-27, UI-08)
 //   images       không ảnh hỏng
@@ -44,7 +45,7 @@ const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const sets = {
   phone: [[320, 568], [360, 640], [360, 800], [375, 667], [390, 844], [393, 852], [412, 915], [430, 932]],
   desktop: [[1440, 731], [1920, 940], [2560, 1300]],
-  preview: [[1440, 900], [1280, 800], [900, 800], [768, 1024], [651, 900], [390, 844]],
+  preview: [[1440, 900], [1280, 800], [900, 800], [768, 1024], [651, 900], [390, 844], [912, 1368], [960, 1440], [1024, 1366]],
   landscape: [[844, 390], [900, 500], [932, 430]],
   short: [[1024, 600], [1280, 600], [1366, 650], [651, 700], [693, 800], [700, 800], [720, 800], [731, 800]],
 };
@@ -159,6 +160,7 @@ for (const kind of wanted) {
     if (width <= 900) {
       if (r.buttons.count) report(r.buttons.count >= 4 ? r.buttons.rows === 2 && r.buttons.widthSpread <= 2 : r.buttons.widthSpread <= 2, `${tag}  buttons-equal`, `(${r.buttons.count} nút, ${r.buttons.rows} hàng, lệch độ rộng ${r.buttons.widthSpread} px; phải 2 × 2 và lệch ≤ 2)`);
     }
+    if (width > 900 && r.buttons.count >= 4) report(r.buttons.rows === 1 || (r.buttons.rows === 2 && r.buttons.widthSpread <= 2), `${tag}  buttons-rows`, `(${r.buttons.rows} hàng, lệch rộng ${r.buttons.widthSpread} px; > 900 px phải một hàng bốn nút, hoặc 2 × 2 đều nhau, không bao giờ 3 + 1)`);
     if (width <= 900) report(r.navFlat.count >= 4 && r.navFlat.bordered === 0 && r.navFlat.filled === 0 && r.navFlat.small === 0, `${tag}  nav-flat`, `(${r.navFlat.count} mục; ${r.navFlat.bordered} mục còn viền, ${r.navFlat.filled} mục có nền, ${r.navFlat.small} mục nhỏ hơn 44 px; phải phẳng, không viền, không nền, ≥ 44 × 44)`);
     report(width <= 650 ? r.gridAlpha <= 8 : r.gridAlpha === 14, `${tag}  grid-alpha`, `(--grid-alpha = ${r.alphaRaw}; phải ≤ 8 % khi ≤ 650 px, 14 % ở máy tính)`);
     if (r.cardRowsChecked) report(r.cardSpread <= 1, `${tag}  cards-aligned`, `(${r.cardRowsChecked} hàng thẻ; lệch cao nhất ${r.cardSpread} px giữa các thẻ cùng hàng; phải ≤ 1)`);

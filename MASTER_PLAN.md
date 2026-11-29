@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.59.0 · **Cập nhật:** 2026-11-29 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.60.0 · **Cập nhật:** 2026-11-29 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -77,6 +77,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.60.0 | 2026-11-29 | Đọc sổ #60 – #62 → W-68 (đang bàn), W-69, W-70; giao [GD3-38](docs/tasks/GD3-38-preview-cao-va-nut-hero.md) (preview Website thừa khoảng trắng; nút hero 3 + 1) |
 | 1.59.0 | 2026-11-29 | GD3-35 ĐẠT, người vận hành duyệt, **gộp** và push: CV / Portfolio công khai có tiếng Việt; chốt co trang vừa điện thoại ([ADR-055](decisions/ADR-REGISTER.md), [GD3-36](docs/tasks/GD3-36-cv-portfolio-vua-dien-thoai.md), mốc 10 FAIL) và lọc ký tự trong CV ([GD3-37](docs/tasks/GD3-37-cv-escape-noi-dung.md)); thứ tự: GD3-36, GD3-27, GD3-24, GD3-37; coder đã dùng 75 % hạn mức |
 | 1.58.0 | 2026-11-29 | GD3-32 ĐẠT, người vận hành duyệt, **gộp** và push: nút 2 × 2 ở tablet, khung bản vẽ rộng hơn, header kính mờ mọi cỡ, 320 có thanh cuộn; Sổ #46 – #49 đã sửa; tiếp theo GD3-35, GD3-27, GD3-24, rồi review CV theo docs/97 |
 | 1.57.0 | 2026-11-29 | GD3-34 ĐẠT, người vận hành duyệt, **gộp** và push: khung ảnh trang dự án như trang Automation, Editorial chỉ số trên cột màu; Technical tên cực dài: nhận (W-65); giao [GD3-32](docs/tasks/GD3-32-trang-chu-tablet-laptop-header.md) (`home-viewport-check` mốc 38 FAIL) |
