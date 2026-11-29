@@ -1,4 +1,4 @@
-# GD3-34 — Portfolio: khung ảnh trang dự án đồng nhất như trang Automation (nhóm N36)
+# GD3-34 — Portfolio: khung ảnh trang dự án đồng nhất + trang Editorial lấp cột trái (nhóm N36)
 
 > **Trạng thái:** GIAO CODE (làm **sau** GD3-33) · **Nhánh:** `gd3/34-portfolio-khung-anh-du-an` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF → **cần người vận hành duyệt**. Không có migration.
@@ -6,6 +6,8 @@
 ## 1. Mục tiêu
 
 [ADR-052](../../decisions/ADR-REGISTER.md) (Sổ #58, "khung A"): mọi hình trên trang dự án dùng **cùng khung với trang Automation**.
+
+**Mục tiêu 2 (ADR-053, Sổ #59 phương án B):** trang Editorial còn trống lớn dưới ảnh trên cột màu.
 
 ## 2. Căn cứ
 
@@ -22,7 +24,9 @@
 3. Overlay màu ảnh (`::after`) vẫn chỉ nhuộm ảnh, không nhuộm khung / chú thích (§9 mục 9).
 4. Test CSS dương + snapshot cập nhật có chủ ý; công cụ `portfolio-detail-check` / `portfolio-video-link-check` không xấu đi; checklist §9 và `docs/92` §2 (mở ảnh).
 
-**Không làm:** đổi layout, vị trí hay kích thước ảnh ngoài phần lề khung; thẻ index; CV; migration.
+5. **Editorial (ADR-053):** chuyển khối ba chỉ số (`.portfolio-project-facts`, trong `renderPortfolioV2.ts` nhánh `project.editorial`) sang **cột màu (section) ngay dưới `figure`** ảnh đại diện, nền trong suốt, chữ `--document-on-primary`, một đường kẻ `.25mm` ngăn; ảnh đại diện giữ tỉ lệ (không cắt); ảnh phụ ở cột phải rộng hết cột; cột phải bố trí lại sao cho thẻ công nghệ vẫn ở đáy, không đè footer. Không có chỉ số thì không để khung trống. Đủ cả EN / VI, `projectText` "story" và "summary". Demo của Claude: `D:\\wt\\demo-editorial\\B.png` (không vào Git).
+
+**Không làm:** đổi layout, vị trí hay kích thước ảnh ngoài phần lề khung và ADR-053; thẻ index; CV; migration.
 
 ## 4. Tiêu chí nghiệm thu
 

@@ -1,6 +1,6 @@
 # GD3-27 — CV và Portfolio: dòng link web kèm icon (nhóm N28)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-25) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** GIAO CODE (làm **sau** GD3-35: link bản VI cần trang tiếng Việt) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF và trang công khai `/cv/` → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
