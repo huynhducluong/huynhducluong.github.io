@@ -169,6 +169,7 @@ body.website-embedded {
 
 .hero__copy {
   min-width: 0;
+  container: hero-copy / inline-size;
 }
 
 .hero__eyebrow,
@@ -819,6 +820,20 @@ body.website-embedded {
 
   .language-toggle {
     order: 0;
+  }
+
+  /* Four hero buttons: one row when the text column holds them all, else two equal pairs, never three and one. */
+  .hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The widest labels (English) need 542px in one row. */
+  @container hero-copy (min-width: 35rem) {
+    .hero__actions {
+      display: flex;
+      flex-wrap: nowrap;
+    }
   }
 }
 
