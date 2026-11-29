@@ -1,6 +1,6 @@
 # GD3-31 — Tương phản đạt với mọi bộ màu (nhóm N32)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/31-tuong-phan-moi-bo-mau` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt) · **Nhánh:** `gd3/31-tuong-phan-moi-bo-mau` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi màu trên trang công khai / PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
