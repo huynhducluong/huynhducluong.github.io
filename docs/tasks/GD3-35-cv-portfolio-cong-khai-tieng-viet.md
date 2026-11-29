@@ -1,6 +1,6 @@
 # GD3-35 — CV và Portfolio công khai có tiếng Việt (nhóm N37)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-34, **trước** GD3-27) · **Nhánh:** `gd3/35-cv-portfolio-cong-khai-tieng-viet` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/35-cv-portfolio-cong-khai-tieng-viet` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -57,4 +57,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `cd21f01` (dev server cổng 5199; đo thêm web thật).
+- **Token:** dự báo ~5 % (3 – 8 %); người vận hành báo **71 % → 75 % = ~4 %**.
+- **Checklist (UI-16; ui-guidelines §9, docs/92 §2):** `verify:admin` **432** test, Admin CSS 27,1 / 28,0 kB; `public-document-language-check` **All PASS, 29 dòng** (coder còn 2 FAIL do bản CV publish tràn; **bản đang publish hiện không tràn**: đo `/cv/` trên web thật 2 trang, 0 trang `--overflow`, nên người vận hành đã publish lại); `document-images-check` All PASS. **Đo:** `cv/?lang=vi` `lang=vi`, 2 trang, không tràn; `portfolio/?lang=vi` 26 trang, không tràn; công tắc EN / VI 44 × 44. **Ảnh đã mở:** CV VI 1440 (đủ tiếng Việt, công tắc góc trên phải), CV VI 390.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) `escapeHtml` thiếu ở nhiều chỗ của trình dựng CV (có sẵn, trái AGENTS §5.3): ghi W-66. (2) Ở điện thoại trang A4 không co theo màn hình, phải kéo ngang (có sẵn): ghi W-67.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.

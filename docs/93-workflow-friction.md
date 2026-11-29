@@ -94,6 +94,8 @@
 | W-63 | 2026-11-29 | Portfolio › layout dự án Editorial (Sổ #59) | Cột xanh trái trống nhiều dưới ảnh; hỏi có nên làm ảnh dài (đứng) không | Cải thiện | Ảnh đại diện Editorial theo crop ngang nên dưới ảnh còn khoảng trống lớn trên cột. Phương án: xem tin nhắn đọc sổ 2026-11-29 | `ĐÃ XỬ LÝ` (GD3-34 gộp 2026-11-29) |
 | W-64 | 2026-11-29 | Portfolio › Project index, Visual Grid (tìm khi code GD3-33) | Thẻ có thể tràn xuống chân trang khi địa điểm và vai trò đều rất dài | Lỗi | Có sẵn trước GD3-33; dữ liệu thật không bị; Admin có cảnh báo | `GHI NHẬN` |
 | W-65 | 2026-11-29 | Portfolio › layout dự án Technical (tìm khi code GD3-34) | Tên dự án ~105 ký tự làm tiêu đề cao 106 mm, đẩy chỉ số và tóm tắt quá chân trang | Lỗi | Có sẵn, dữ liệu thật tên tối đa ~50 ký tự, Admin có cảnh báo; người vận hành chốt **A**: ghi sổ, sửa ở đề bài riêng sau | `GHI NHẬN` |
+| W-66 | 2026-11-29 | CV (trình dựng) (tìm khi code GD3-35) | Nhiều nội dung được chèn vào trang mà không qua `escapeHtml` | Lỗi | Trái AGENTS §5.3; chỉ người vận hành nhập được nội dung nên rủi ro thấp; khuyến nghị đề bài nhỏ (sửa + test ký tự `<` `&`) | `ĐANG BÀN` |
+| W-67 | 2026-11-29 | `cv/` và `portfolio/` công khai trên điện thoại (tìm khi review GD3-35) | Trang A4 không co theo màn hình: ở 390 px chỉ thấy một phần, phải kéo ngang | Cải thiện | Nhà tuyển dụng hay mở link trên điện thoại; khuyến nghị co trang vừa bề ngang (chỉ trên màn hình, PDF không đổi) | `ĐANG BÀN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
