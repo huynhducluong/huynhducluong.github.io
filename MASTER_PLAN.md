@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.56.0 · **Cập nhật:** 2026-11-29 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.57.0 · **Cập nhật:** 2026-11-29 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -77,6 +77,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.57.0 | 2026-11-29 | GD3-34 ĐẠT, người vận hành duyệt, **gộp** và push: khung ảnh trang dự án như trang Automation, Editorial chỉ số trên cột màu; Technical tên cực dài: nhận (W-65); giao [GD3-32](docs/tasks/GD3-32-trang-chu-tablet-laptop-header.md) (`home-viewport-check` mốc 38 FAIL) |
 | 1.56.0 | 2026-11-29 | GD3-33 ĐẠT, người vận hành duyệt, **gộp** và push: index Classic / Editorial chứa theo nội dung (dữ liệu thật 16 + 3 và 10 + 9); Sổ #57 đã sửa; tiếp theo GD3-34 |
 | 1.55.0 | 2026-11-29 | GD3-31 ĐẠT, người vận hành duyệt, **gộp** và push: chữ trên nền màu đạt 4,5 : 1 với mọi bộ màu (quét 5832 màu), kể cả chữ trên nền tối của Website; tiếp theo GD3-33, GD3-34, GD3-32, GD3-35, GD3-27, GD3-24 |
 | 1.54.0 | 2026-11-29 | Chốt "#59 B" ([ADR-053](decisions/ADR-REGISTER.md), gộp vào GD3-34) và "W-62 A" ([ADR-054](decisions/ADR-REGISTER.md), [GD3-35](docs/tasks/GD3-35-cv-portfolio-cong-khai-tieng-viet.md), trước GD3-27); review GD3-31 đạt, chờ duyệt |

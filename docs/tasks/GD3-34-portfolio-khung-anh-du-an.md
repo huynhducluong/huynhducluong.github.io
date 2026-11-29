@@ -1,6 +1,6 @@
 # GD3-34 — Portfolio: khung ảnh trang dự án đồng nhất + trang Editorial lấp cột trái (nhóm N36)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1; 1 câu cần chốt) · **Nhánh:** `gd3/34-portfolio-khung-anh-du-an` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt; Technical tên cực dài: phương án A, W-65) · **Nhánh:** `gd3/34-portfolio-khung-anh-du-an` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu

@@ -14,6 +14,7 @@
 | GD3-23 màu từ logo | Vừa | **~10 % (8 – 14 %)** | +3 % nếu có sửa | hàm trích màu + UI + công cụ đo + test; ràng buộc CSS không tăng có thể thêm việc |
 | GD3-26 Project index phân trang | Vừa | **~10 % (7 – 13 %)** | +4 % | phân trang ba layout, công cụ đo mới, Admin / bút chì, snapshot |
 | GD3-30 ảnh tài liệu + cỡ thẻ index | Vừa | **~9 % (6 – 12 %)** | +3 % | ba loại tài liệu, công cụ đo mới, CSS index |
+| GD3-32 trang chủ tablet / laptop / header | Vừa | **~8 % (6 – 14 %)** | +3 % | nhiều cỡ màn hình, ảnh 5:4, header mọi cỡ (loại việc hay vượt dự báo) |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
@@ -67,6 +68,7 @@
 | 2026-11-29 | GD3-30 | Vừa | 20 % | 29 % | **~9 %** (đúng dự báo); lượt sửa 33 % → 36 % (~3 %) |
 | 2026-11-29 | GD3-33 | Nhỏ | 47 % | 51 % | **~4 %** (dự báo 6 %) |
 | 2026-11-29 | GD3-34 | Nhỏ | | | |
+| 2026-11-29 | GD3-32 | Vừa | | | |
 | 2026-11-29 | GD3-35 | Nhỏ | | | |
 | 2026-11-29 | GD3-31 | Nhỏ | 40 % | 43 % | **~3 %** (dự báo 4 %) |
 | 2026-11-28 | GD3-27 | Vừa | | | |

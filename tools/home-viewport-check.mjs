@@ -27,6 +27,8 @@
 //                (màn ngang thấp: không đòi first-screen / peek vì không thể vừa) (W-43)
 //   sheet-clip   ô SHEET **không bị cắt**: đáy ô nằm trong mọi tổ tiên có overflow ẩn (review GD3-28: GD3-25 để ô "hiện" nhưng bị cắt mất)
 //   block-words  chữ trong bảng tên không bị ngắt giữa từ (mỗi từ nằm trên một dòng)
+//   block-lines  (hai cột ≥ 651) mỗi ô bảng tên ≤ 2 dòng (ADR-050, Sổ #48)
+//   scrollbar    320 px có thanh cuộn chiếm chỗ không cuộn ngang (W-48)
 //                thêm bộ cỡ `short` 1024×600, 1280×600, 1366×650, 651×700 (máy tính màn thấp)
 //   sheet-cell   ô "SHEET 01 / 01" của khung bản vẽ **hiện ở mọi cỡ màn hình**, kể cả laptop thấp; hero hai cột co ảnh để vẫn vừa màn hình đầu (`first-screen`, `peek`) (ADR-044, Sổ #37, #41)
 //   nav-flat     (≤ 900) menu **phẳng** như hình 2 của Sổ #33: mục không viền, nền trong suốt (chỉ được có một đường kẻ dưới cả hàng); mỗi mục cao ≥ 44 px, rộng ≥ 44 px, chữ ≥ 12 px (ADR-039)
@@ -132,8 +134,10 @@ for (const kind of wanted) {
           }
         }
       }
+      const photoRatio = photo ? Math.round((photo.clientWidth / photo.clientHeight) * 100) / 100 : null;
+      const longCells = [...document.querySelectorAll(".hero__titleblock dd")].filter((dd) => { const r = document.createRange(); r.selectNodeContents(dd); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 2; }).map((dd) => dd.textContent.trim().slice(0, 14));
       const broken = [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length;
-      return { sheetCut, brokenWords, photoSize, sheetShown, navFlat, nav, buttons, gridAlpha, alphaRaw, cardSpread, cardRowsChecked, photoGapBelow, stripGap, photoGap, hscroll: document.documentElement.scrollWidth > innerWidth + 1, overflow, ctaBottom, nextTop, navLinks, smallTargets, tinyText, smallParagraphs, broken, vh: innerHeight };
+      return { photoRatio, longCells, sheetCut, brokenWords, photoSize, sheetShown, navFlat, nav, buttons, gridAlpha, alphaRaw, cardSpread, cardRowsChecked, photoGapBelow, stripGap, photoGap, hscroll: document.documentElement.scrollWidth > innerWidth + 1, overflow, ctaBottom, nextTop, navLinks, smallTargets, tinyText, smallParagraphs, broken, vh: innerHeight };
     }, { phone: isPhone });
     report(!r.hscroll && r.overflow.length === 0, `${tag}  no-hscroll`, r.overflow.length ? `(${r.overflow.join(", ")})` : "");
     if (kind !== "landscape" && kind !== "short") report(r.ctaBottom !== null && r.ctaBottom <= r.vh, `${tag}  first-screen`, `(nút chính kết thúc ở ${r.ctaBottom} px / ${r.vh} px)`);
@@ -146,12 +150,13 @@ for (const kind of wanted) {
     if (r.sheetCut !== null) report(r.sheetCut <= 1, `${tag}  sheet-clip`, `(ô SHEET bị cắt ${Math.max(0, r.sheetCut)} px; phải 0)`);
     report(r.brokenWords.length === 0, `${tag}  block-words`, r.brokenWords.length ? `(ngắt giữa từ: ${r.brokenWords.slice(0, 4).join(", ")})` : "");
     if (r.photoSize !== null) report(r.photoSize >= 160, `${tag}  hero-frame`, `(cạnh nhỏ nhất của ảnh hồ sơ ${r.photoSize} px; phải ≥ 160)`);
-    if (r.photoGap !== null) report(r.photoGap <= 0.08, `${tag}  photo-fit`, `(tỉ lệ khung lệch tỉ lệ ảnh ${r.photoGap}; ảnh hồ sơ phải hiện nguyên, không bị cắt)`);
+    if (r.photoGap !== null) report(width >= 651 ? r.photoRatio >= 0.98 && r.photoRatio <= 1.27 : r.photoGap <= 0.08, `${tag}  photo-fit`, width >= 651 ? `(tỉ lệ khung ảnh ${r.photoRatio}; hai cột cho phép 1 : 1 đến 5 : 4, đầu không bị cắt)` : `(tỉ lệ khung lệch tỉ lệ ảnh ${r.photoGap}; ảnh hồ sơ phải hiện nguyên, không bị cắt)`);
+    if (width >= 651) report(r.longCells.length === 0, `${tag}  block-lines`, r.longCells.length ? `(ô bảng tên quá 2 dòng: ${r.longCells.join(", ")})` : "");
     if (r.stripGap !== null) report(r.stripGap <= 2 && r.photoGapBelow <= 4, `${tag}  titleblock-fit`, `(khung bản vẽ: dải trống ${r.stripGap} px dưới bảng tên, ${r.photoGapBelow} px giữa ảnh và bảng tên; phải ≤ 2 và ≤ 4)`);
     if (width <= 900) {
       report(r.nav.count >= 4 && !r.nav.scrolls && r.nav.outside === 0 && r.nav.rows === 1, `${tag}  nav-fit`, `(${r.nav.count} mục, ${r.nav.rows} hàng, ${r.nav.scrolls ? "còn cuộn ngang, " : ""}${r.nav.outside} mục ngoài khung; phải 4 mục, 1 hàng, không cuộn, không ngoài khung)`);
     }
-    if (width <= 650) {
+    if (width <= 900) {
       if (r.buttons.count) report(r.buttons.count >= 4 ? r.buttons.rows === 2 && r.buttons.widthSpread <= 2 : r.buttons.widthSpread <= 2, `${tag}  buttons-equal`, `(${r.buttons.count} nút, ${r.buttons.rows} hàng, lệch độ rộng ${r.buttons.widthSpread} px; phải 2 × 2 và lệch ≤ 2)`);
     }
     if (width <= 900) report(r.navFlat.count >= 4 && r.navFlat.bordered === 0 && r.navFlat.filled === 0 && r.navFlat.small === 0, `${tag}  nav-flat`, `(${r.navFlat.count} mục; ${r.navFlat.bordered} mục còn viền, ${r.navFlat.filled} mục có nền, ${r.navFlat.small} mục nhỏ hơn 44 px; phải phẳng, không viền, không nền, ≥ 44 × 44)`);
@@ -159,7 +164,7 @@ for (const kind of wanted) {
     if (r.cardRowsChecked) report(r.cardSpread <= 1, `${tag}  cards-aligned`, `(${r.cardRowsChecked} hàng thẻ; lệch cao nhất ${r.cardSpread} px giữa các thẻ cùng hàng; phải ≤ 1)`);
     if (r.sheetShown !== null) report(r.sheetShown, `${tag}  sheet-cell`, `(ô SHEET 01 / 01 ${r.sheetShown ? "hiện" : "bị ẩn"} ở ${width} × ${height}; phải hiện ở mọi cỡ, ADR-044)`);
     report(r.broken === 0, `${tag}  images`, r.broken ? `(${r.broken} ảnh hỏng)` : "");
-    if (width <= 900) {
+    { // ADR-050: sticky frosted header at every width
       await page.evaluate(() => window.scrollTo(0, 0));
       const line = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".site-nav__links")).borderBottomWidth));
       report(line === 0, `${tag}  nav-line`, `(border-bottom của menu = ${line} px; phải 0)`);
@@ -216,6 +221,15 @@ if (wanted.includes("phone")) {
     report(r.bordered === 0 && r.small === 0, `${tag}  nav-flat`, `(${r.bordered} mục còn viền, ${r.small} mục < 44 px)`);
     await context.close();
   }
+}
+// W-48: 320 px with a space-taking scrollbar (desktop emulation) must not scroll sideways
+if (section === "all" || section === "phone") {
+  const classic = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  const page = await (await classic.newContext({ viewport: { width: 320, height: 568 }, reducedMotion: "reduce" })).newPage();
+  await page.goto(origin + "/", { waitUntil: "networkidle" });
+  const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
+  report(w.s <= w.c, "scrollbar 320×568  no-hscroll", `(rộng nội dung ${w.s} px, rộng thấy được ${w.c} px)`);
+  await classic.close();
 }
 await browser.close();
 console.log(failures ? `\n${failures} FAIL` : "\nAll PASS");
