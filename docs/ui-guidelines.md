@@ -93,6 +93,8 @@ Website: `900px`, `760px`, `700px`, `650px`. Màn hình tài liệu: `760px`, v�
 
 ## 6. Hợp đồng trang tài liệu
 
+**Thanh công cụ công khai (ADR-056).** `cv/` và `portfolio/` có thanh tối mỏng trên cùng: "← Home", tên tài liệu, EN / VI, "Download PDF"; chỉ trên màn hình; không bị co theo trang.
+
 **Màn hình điện thoại (ADR-055).** Trang công khai `cv/` và `portfolio/` co trang vừa bề ngang màn hình (dọc và ngang), giữ tỉ lệ, vẫn phóng to được; chỉ áp dụng trên màn hình, **in / PDF không đổi**.
 
 **Ảnh (ADR-048).** Tài liệu chờ tải xong **mọi** ảnh trước khi báo sẵn sàng hoặc cho in; đang tải thì ghi "Loading images…"; ảnh tải hỏng thì báo trang và mục, không cho xuất. **Trang công khai:** không báo "đang tải"; chỉ báo khi ảnh hỏng, câu thân thiện EN / VI kèm nút tải lại (không dùng câu "PDF export needs attention").

@@ -15,6 +15,7 @@
 | GD3-26 Project index phân trang | Vừa | **~10 % (7 – 13 %)** | +4 % | phân trang ba layout, công cụ đo mới, Admin / bút chì, snapshot |
 | GD3-30 ảnh tài liệu + cỡ thẻ index | Vừa | **~9 % (6 – 12 %)** | +3 % | ba loại tài liệu, công cụ đo mới, CSS index |
 | GD3-32 trang chủ tablet / laptop / header | Vừa | **~8 % (6 – 14 %)** | +3 % | nhiều cỡ màn hình, ảnh 5:4, header mọi cỡ (loại việc hay vượt dự báo) |
+| GD3-39 thanh công cụ CV / Portfolio | Nhỏ | **~7 % (5 – 11 %)** | +2 % | hai trang, dùng lại thanh có sẵn, công cụ đo; GD3-36 tốn gấp đôi dự báo nên ước nới |
 | GD3-38 preview cao đúng + nút hero | Nhỏ | **~4 % (2 – 6 %)** | +1 % | hai sửa nhỏ + một công cụ đo preview |
 | GD3-36 CV / Portfolio vừa điện thoại | Nhỏ | **~5 % (3 – 8 %)** | +2 % | co trang trên màn hình, công cụ đo có sẵn |
 | GD3-37 CV escapeHtml | Nhỏ | **~3 % (2 – 5 %)** | +1 % | sửa và test ký tự đặc biệt |
@@ -73,8 +74,9 @@
 | 2026-11-29 | GD3-34 | Nhỏ | | | |
 | 2026-11-29 | GD3-32 | Vừa | | | |
 | 2026-11-29 | GD3-35 | Nhỏ | 71 % | 75 % | **~4 %** (dự báo 5 %) |
-| 2026-11-29 | GD3-36 | Nhỏ | | | |
+| 2026-11-29 | GD3-36 | Nhỏ | 0 % | 10 % | **~10 %** (dự báo 5 %; hạn mức vừa làm mới) |
 | 2026-11-29 | GD3-38 | Nhỏ | | | |
+| 2026-11-29 | GD3-39 | Nhỏ | | | |
 | 2026-11-29 | GD3-37 | Nhỏ | | | |
 | 2026-11-29 | GD3-31 | Nhỏ | 40 % | 43 % | **~3 %** (dự báo 4 %) |
 | 2026-11-28 | GD3-27 | Vừa | | | |
