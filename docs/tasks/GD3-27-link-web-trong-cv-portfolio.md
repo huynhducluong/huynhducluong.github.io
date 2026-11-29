@@ -80,6 +80,15 @@
     - C: khi tràn thì tự ẩn dòng link. Giá: PDF mất link mà người in không biết.
     - Trả lời: "A", "B" hoặc "C".
 
+### Bổ sung sau review 1 (mục "Nên sửa")
+
+- Đã xong bước 3: link trong preview Portfolio của Admin mở **tab mới**, khung giữ nguyên bản nháp. Commit `wip(GD3-27 bước 3)`.
+- File: `src/portfolio/previewLinks.ts` (mới), `src/portfolio/previewLinks.test.ts` (mới, 3 test), `src/portfolio/main.ts` (gắn trong nhánh `embeddedPreview`), `tools/document-web-links-check.mjs` (phép `preview`).
+- Cách làm: bắt `click` trên `a[href^="http"]`, `preventDefault`, `window.open(…, "_blank", "noopener,noreferrer")`. `mailto:` / `tel:`, trang công khai và PDF không đổi. Bàn phím (Enter) đi cùng đường này; Ctrl / bấm giữa vẫn do trình duyệt xử lý.
+- Đo: trước khi sửa, bấm link bìa → khung đổi sang web thật, không có tab mới (FAIL). Sau: link bìa và "▶ Video" đều giữ khung (26 trang) và mở tab mới. Bản nháp **không có link video**, công cụ chèn một link giả vào bìa trong khung để đo.
+- `verify:admin`: đạt (56 file, 449 test; Admin JS 92,8 / 115 kB, CSS 27,1 / 28 kB). `document-web-links-check` 277 PASS, 1 FAIL (vẫn ca `cv vi dài fits`, chờ người vận hành chọn A / B / C). `portfolio-edit-markers-check` 24 PASS, `preview-language-check` 13 PASS.
+- Checklist giao diện: không đổi giao diện (chỉ hành vi khi bấm), các mục ở trên giữ nguyên; §9.6 preview nhúng: đạt.
+
 ## 6. Review của Claude
 
 ### Review 1 (2026-11-29, `dcc431a`)
