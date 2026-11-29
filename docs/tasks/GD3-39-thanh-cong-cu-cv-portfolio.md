@@ -1,6 +1,6 @@
 # GD3-39 — CV và Portfolio công khai: thanh công cụ (quay lại, EN / VI, Tải PDF) (nhóm N40)
 
-> **Trạng thái:** GIAO CODE (làm **sau khi GD3-36 đã gộp**) · **Nhánh:** `gd3/39-thanh-cong-cu-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/39-thanh-cong-cu-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -66,4 +66,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29 (dev server cổng 5199, nhánh `gd3/39-thanh-cong-cu-cv-portfolio`).
+- **Token:** dự báo ~7 % (5 – 11 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` **438** test, Admin CSS 27,1 / 28,0 kB; `public-document-fit-check` **178 PASS, 0 FAIL**; `public-document-language-check` 29 PASS; `document-images-check` 38 PASS. **Đo thêm:** ảnh chậm → nút "Download PDF" bị tắt, tải xong thì bật, Enter gọi in đúng **một lần**. **Ảnh đã mở:** 1440 (CV EN: "← Home", "CV", VI, Download PDF), 360 (CV VI: "←", "CV", EN, "Tải PDF"), 320 (Portfolio: một hàng, không chồng).
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) điện thoại nút quay lại chỉ còn mũi tên (có `aria-label` "Home" / "Trang chủ"): chấp nhận. (2) Nút tải mờ khi ảnh chưa xong, không chữ giải thích: chấp nhận như đề xuất. (3) Trang lỗi "CV is not available" chưa có thanh: ghi W-71. (4) Chưa mở hộp thoại in thật và chưa thử điện thoại thật.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
