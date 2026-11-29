@@ -93,7 +93,7 @@ Website: `900px`, `760px`, `700px`, `650px`. Màn hình tài liệu: `760px`, v�
 
 ## 6. Hợp đồng trang tài liệu
 
-**Ảnh (ADR-048).** Tài liệu chờ tải xong **mọi** ảnh trước khi báo sẵn sàng hoặc cho in; đang tải thì ghi "Loading images…"; ảnh tải hỏng thì báo trang và mục, không cho xuất.
+**Ảnh (ADR-048).** Tài liệu chờ tải xong **mọi** ảnh trước khi báo sẵn sàng hoặc cho in; đang tải thì ghi "Loading images…"; ảnh tải hỏng thì báo trang và mục, không cho xuất. **Trang công khai:** không báo "đang tải"; chỉ báo khi ảnh hỏng, câu thân thiện EN / VI kèm nút tải lại (không dùng câu "PDF export needs attention").
 
 **Tương phản (ADR-047).** Chữ trên mọi nền màu (Primary, Accent, nền tối của Website) đạt ≥ 4,5 : 1 với **mọi** bộ màu, kể cả màu lấy từ logo.
 
