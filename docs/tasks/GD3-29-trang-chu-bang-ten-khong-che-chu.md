@@ -1,6 +1,6 @@
 # GD3-29 — Trang chủ: bảng tên của khung bản vẽ không ngắt giữa từ (nhóm N30)
 
-> **Trạng thái:** CẦN SỬA (review 1: ngưỡng 14,5 rem) · **Nhánh:** `gd3/29-trang-chu-bang-ten-khong-che-chu` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 2 sạch) · **Nhánh:** `gd3/29-trang-chu-bang-ten-khong-che-chu` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -98,3 +98,12 @@ W-44 (người vận hành chốt phương án A): ở cột hẹp chữ trong b
   1. Đổi `@container (max-width: 13.5rem)` thành **14,5 rem** và test CSS tương ứng. Công cụ đã thêm bốn cỡ **693, 700, 720, 731 × 800** vào bộ `short` (dải coder phát hiện); sau sửa `node tools/home-viewport-check.mjs` phải **All PASS** (gồm `block-words`), 1440 × 731 / 1920 / 2560 không đổi.
 - **Nên sửa:** không.
 - Kết luận: **CẦN SỬA** (một chỗ). Dự báo token lượt sửa ~2 % (1 – 4 %).
+
+### Review 2 (2026-11-29, `4e97aa4`)
+
+- **Token lượt sửa:** dự báo ~2 % (1 – 4 %); người vận hành báo **16 % → 17 % = ~1 %**.
+- **Checklist (UI-16, UI-19):** `verify:admin` **394** test, Admin CSS 27,0 / 28,0 kB; `home-viewport-check` **All PASS, 488 dòng** (gồm `block-words`, `sheet-clip` ở 693 – 731). Ảnh đã mở xem: khung ở 720 × 800 (bảng tên một cột, đường kẻ liền, ô SHEET đủ, không chữ chẻ), 1280 × 600 VI (hai cột, mọi từ nguyên).
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** ở 720 px nút "Contact me" rớt một mình thành hàng (3 + 1): chính là W-49 / ADR-050 (1), đã chốt lưới 2 × 2 ≤ 900, làm ở GD3-32; không mở dòng mới.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi giao diện công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
