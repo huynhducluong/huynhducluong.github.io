@@ -1,6 +1,6 @@
 # GD3-27 — CV và Portfolio: dòng link web kèm icon (nhóm N28)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-35: link bản VI cần trang tiếng Việt) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** PHẢI SỬA (review 1: một mục Nên sửa) · **Nhánh:** `gd3/27-link-web-trong-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF và trang công khai `/cv/` → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -82,4 +82,12 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-11-29, `dcc431a`)
+
+- **Token:** dự báo ~7 % (5 – 10 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` 446 test; `document-web-links-check` **275 PASS, 1 FAIL** (`cv vi dài fits`, đúng như mục 5); `portfolio-video-link-check`, `public-document-fit-check`, `public-document-language-check`, `document-images-check`, `preview-language-check` đều PASS. **Ảnh đã mở:** CV EN (dữ liệu thật) và VI dữ liệu dài; bìa Classic EN, Split VI, Horizontal EN; trang kết Classic EN, Blue VI, White EN: dòng link một hàng, không đè, chữ trên nền đậm đọc được.
+- **Phải sửa:** không.
+- **Nên sửa:** (1) **Admin › Portfolio › preview: bấm dòng link thì khung preview nhảy sang web thật** (`/portfolio/?preview=1…` → `https://huynhducluong.github.io/cv/`), mất bản nháp đang xem tới khi tải lại. Link "▶ Video" có sẵn cùng cơ chế, nhưng link mới nằm ngay trang bìa. Preview CV không bị (khung có `pointer-events: none`). Sửa: trong nhánh `embeddedPreview` của `src/portfolio/main.ts`, chặn điều hướng của mọi `a[href^="http"]` và mở **tab mới** (`noopener`); `mailto:` / `tel:` giữ nguyên; không đổi trang công khai và PDF; thêm test; đo: bấm link bìa và "▶ Video" thì khung preview giữ nguyên địa chỉ.
+- **Cần người vận hành chốt:** (a) ca tên và chức danh cực dài lấn 1,3 mm: khuyến nghị **A (chấp nhận)**; EN với dữ liệu đó đã tràn sẵn khi chưa có link, và Admin báo trước khi in. (b) Duyệt gộp (đổi PDF và `/cv/`) sau khi sửa xong.
+- **Ghi nhận:** (1) Portfolio và CV chỉ in địa chỉ trang chủ thành chữ; đường tới tài liệu kia là nhãn bấm được, đúng ADR-045. (2) Chưa in ra giấy thật.
+- Kết luận: **PHẢI SỬA** (một mục).
