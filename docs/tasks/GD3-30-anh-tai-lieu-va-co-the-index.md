@@ -1,6 +1,6 @@
 # GD3-30 — Tài liệu chờ ảnh và chặn xuất khi ảnh hỏng; thẻ Project index cùng cỡ (nhóm N31)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-29) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1; 2 câu cần chốt) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra / hành vi PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -82,4 +82,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `b4e42f8` (dev server cổng 5199).
+- **Token:** dự báo ~9 % (6 – 12 %); người vận hành báo **20 % → 29 % = ~9 %** (đúng dự báo).
+- **Checklist (UI-16; ui-guidelines §9, docs/92 §2, UI-19):** `verify:admin` **399** test, Admin CSS 27,0 / 28,0 kB; `document-images-check` **All PASS, 34 dòng** (CV, Portfolio, Cover Letter: ảnh hỏng báo đúng trang, chặn nút in; ảnh chậm chờ rồi mới sẵn sàng); `portfolio-index-check` và `portfolio-edit-markers-check` All PASS. **Dữ liệu thật:** preview Admin Portfolio "26 pages · Ready", CV "2 pages · Ready" (không kẹt ở trạng thái đang tải). **Ảnh đã mở xem:** trang công khai `portfolio/` với một ảnh bị chặn: thông báo nổi ở đáy "PDF export needs attention · Page 2: profile photo failed to load." và nút "Reload images".
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** Ctrl+P của trình duyệt không chặn được (đã ghi); câu chữ "PDF export needs attention" trên trang công khai là từ kỹ thuật, người xem có thể hiểu là lỗi web (xem câu 1).
+- **Cần người vận hành chốt:** (a) **duyệt gộp**; (b) trang công khai báo gì: **A** giữ (cả "Loading images…"), **B** chỉ báo khi ảnh hỏng, câu chữ thân thiện (khuyến nghị), **C** không báo; (c) câu "Required fixes block publishing" khi ảnh hỏng không chặn Publish: **A** giữ, ghi sổ sửa sau (khuyến nghị), **B** chặn cả Publish.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
