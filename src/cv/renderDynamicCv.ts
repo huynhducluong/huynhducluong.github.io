@@ -1,4 +1,5 @@
 import { documentThemes } from "../themes/documentThemes";
+import { renderDocumentWebLinks } from "../shared/documentWebLinks";
 import { assetUrl, escapeHtml, formatDegreeClassification, formatNumericDate, localize, profileName, type Language } from "../shared/format";
 import type { ContentPoint } from "../types/career";
 import type { CvRuntimeData, CvRuntimeProject } from "../types/cvContent";
@@ -177,7 +178,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
         <section class="cv-page cv-page--one" aria-label="${text.pageLabel(1)}" data-cv-page>
           ${sidebar}
           <main class="cv-page-one-main">
-            <header class="cv-identity"><p class="cv-identity__name">${escapeHtml(displayName)}</p><h1>${localized(profile.professionalTitle, language)}</h1></header>
+            <header class="cv-identity"><p class="cv-identity__name">${escapeHtml(displayName)}</p><h1>${localized(profile.professionalTitle, language)}</h1>${renderDocumentWebLinks("cv", language)}</header>
             <section class="cv-main-section cv-summary">${heading(text.professionalSummary)}<p>${localized(profile.summary, language)}</p></section>
             <section class="cv-main-section cv-professional-experience">${heading(text.professionalExperience)}<div class="cv-experience-list">${pageOneProjects.map((project) => renderProject(project, language)).join("")}</div></section>
           </main>
