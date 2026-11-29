@@ -2,7 +2,7 @@ import { escapeHtml, localize, profileName, type Language } from "../shared/form
 import { websiteNavigationLabels } from "../data/websiteNavigation";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
-import { resolveDocumentTheme } from "../themes/documentThemes";
+import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 
 const rootUrl = (path = ""): string =>
   `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
@@ -47,6 +47,8 @@ export const applyWebsiteTheme = (content: WebsiteContent): void => {
   document.documentElement.style.setProperty("--color-primary-dark", theme.tokens.primaryStrong);
   document.documentElement.style.setProperty("--color-primary-light", theme.tokens.surfaceMuted);
   document.documentElement.style.setProperty("--color-accent", theme.tokens.accent);
+  document.documentElement.style.setProperty("--color-primary-on-dark", readableOnDarkSurface(theme.tokens.primary));
+  document.documentElement.style.setProperty("--color-accent-on-dark", readableOnDarkSurface(theme.tokens.accent));
 };
 
 export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: string, language: Language = "en"): string => {

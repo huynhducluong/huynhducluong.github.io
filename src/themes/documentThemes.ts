@@ -61,14 +61,16 @@ export const getContrastRatio = (
   return (lighter + 0.05) / (darker + 0.05);
 };
 
+// White or the dark ink, whichever reads better; where neither reaches 4.5 : 1, pure black always does (ADR-047).
 const readableTextColor = (background: string): string => {
   const dark = "#111820";
   const light = "#ffffff";
-
-  return getContrastRatio(background, dark) >=
+  const ink = getContrastRatio(background, dark) >=
     getContrastRatio(background, light)
     ? dark
     : light;
+
+  return getContrastRatio(background, ink) >= DOCUMENT_TEXT_CONTRAST ? ink : "#000000";
 };
 
 export const isHexColor = (color: string): boolean =>
@@ -88,6 +90,19 @@ const readablePrimary = (color: string): string => {
       getContrastRatio(candidate, readableTextColor(candidate)) >= DOCUMENT_TEXT_CONTRAST
     ) return candidate;
     candidate = mixColors(color, "#000000", step * 0.02);
+  }
+  return candidate;
+};
+
+/** The dark surface of the public website (`--color-dark` in tokens.css). */
+export const WEBSITE_DARK_SURFACE = "#102d3b";
+
+/** A theme colour as text on that surface: lightened toward white in 2 % steps until it reads (ADR-047). */
+export const readableOnDarkSurface = (color: string): string => {
+  let candidate = color;
+  for (let step = 1; step <= 50; step += 1) {
+    if (getContrastRatio(candidate, WEBSITE_DARK_SURFACE) >= DOCUMENT_TEXT_CONTRAST) return candidate;
+    candidate = mixColors(color, "#ffffff", step * 0.02);
   }
   return candidate;
 };

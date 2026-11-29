@@ -6,7 +6,6 @@ import "./styles/home.css";
 import { getAdminAccess } from "./admin/auth";
 import { websiteNavigationItems } from "./data/websiteNavigation";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "./services/websiteRepository";
-import { resolveDocumentTheme } from "./themes/documentThemes";
 import type { WebsiteRuntimeData } from "./types/website";
 import { createPreviewReceiver } from "./shared/previewProtocol";
 import {
@@ -18,7 +17,7 @@ import {
 } from "./shared/format";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
-import { readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
+import { applyWebsiteTheme, readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 
 document.body.classList.add("home-page");
@@ -153,11 +152,7 @@ const renderPage = (language: Language): void => {
     document.head.append(description);
   }
   description.content = localize(content.seoDescription, language);
-  const theme = resolveDocumentTheme(content.theme);
-  document.documentElement.style.setProperty("--color-primary", theme.tokens.primary);
-  document.documentElement.style.setProperty("--color-primary-dark", theme.tokens.primaryStrong);
-  document.documentElement.style.setProperty("--color-primary-light", theme.tokens.surfaceMuted);
-  document.documentElement.style.setProperty("--color-accent", theme.tokens.accent);
+  applyWebsiteTheme(content);
 
   app.innerHTML = `
     <a class="skip-link" href="#main-content">${text.skip}</a>
