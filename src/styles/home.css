@@ -188,6 +188,7 @@ body.website-embedded {
 }
 
 .hero__sheet {
+  container-type: inline-size;
   width: min(100%, var(--hero-photo-size, 100%));
   min-width: 0;
   justify-self: end;
@@ -277,6 +278,17 @@ body.website-embedded {
 
 .hero__cell--sheet dd {
   font-family: var(--font-mono);
+}
+
+/* A narrow drawing frame stacks the title block so words never break midway (W-44). */
+@container (max-width: 14.5rem) {
+  .hero__titleblock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__cell {
+    border-right: 0;
+  }
 }
 
 .expertise-grid {
@@ -705,7 +717,7 @@ body.website-embedded {
   .hero {
     display: grid;
     min-height: min(calc(100svh - 24px - var(--home-header-h) - var(--home-peek)), 44rem);
-    /* The height is never capped: on a screen too low for the 12rem photo floor the hero grows and the page scrolls. */
+    /* The height is never capped: on a screen too low for the 15rem photo floor the hero grows and the page scrolls. */
     align-items: center;
     padding-block: var(--space-4);
   }
@@ -713,7 +725,7 @@ body.website-embedded {
   .hero__layout {
     /* Title block height incl. the SHEET row, shown at every size (ADR-044): the photo gives up the room. */
     --hero-titleblock: 14rem;
-    --hero-photo-size: max(12rem, calc(100svh - 24px - var(--home-header-h) - var(--home-peek) - var(--space-8) - var(--hero-titleblock)));
+    --hero-photo-size: max(15rem, calc(100svh - 24px - var(--home-header-h) - var(--home-peek) - var(--space-8) - var(--hero-titleblock)));
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
     gap: var(--space-8);
   }
