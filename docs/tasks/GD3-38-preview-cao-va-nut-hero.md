@@ -1,6 +1,6 @@
 # GD3-38 — Preview Website không thừa khoảng trắng; nút hero không xếp 3 + 1 (nhóm N41)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-36) · **Nhánh:** `gd3/38-preview-cao-va-nut-hero` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/38-preview-cao-va-nut-hero` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai (nút hero) → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -70,4 +70,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `c6361fd` (dev server cổng 5199, nhánh `gd3/38-preview-cao-va-nut-hero`).
+- **Token:** dự báo ~4 % (2 – 6 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` 442 test, Admin JS 92,8 / 115 kB, CSS 27,1 / 28 kB; `website-preview-height-check` 94 PASS, 0 FAIL; `home-viewport-check` 632 PASS, 0 FAIL (EN / VI, ≤ 650, ~900, desktop, ngang, thấp, 360 không cuộn ngang); `preview-language-check` 13 PASS. **Đo thêm:** 960 px → 2 × 2 (bốn nút rộng 264 px); 1024 px VI và 1440 px → một hàng. **Ảnh đã mở:** nút ở 960 / 1024 VI / 1440 (đều, không cắt chữ); Admin preview Automation 1440 × 900 (chân trang là đáy khung, hết khoảng trắng). **Diff:** chỉ phần đo của chế độ cuộn ngoài và CSS > 900 px; thứ tự nút trong DOM không đổi.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) `contentHeight` chỉ tính khối con trực tiếp của `body`; đúng với các trang hiện có (công cụ đo mọi trang preview). (2) Chưa bấm thử các mức zoom khác Fit. (3) Test CSS / mã nguồn kiểm theo chuỗi; phép đo thật nằm ở hai công cụ.
+- **Cần người vận hành chốt:** (a) **duyệt gộp** (đổi trang công khai). (b) Ở khoảng 912 – 999 px bản VI xếp 2 × 2 dù một hàng vẫn vừa (một ngưỡng chung cho EN và VI): khuyến nghị **giữ**, vì đổi ngôn ngữ không đổi bố cục.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
