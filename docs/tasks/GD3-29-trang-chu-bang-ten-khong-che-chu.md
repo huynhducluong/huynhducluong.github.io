@@ -78,6 +78,17 @@ W-44 (người vận hành chốt phương án A): ở cột hẹp chữ trong b
   - **Khuyến nghị A:** đổi một số, đóng hết lỗi W-44. Cái giá: ở 693 – 731 px khung cao hơn vì một cột; khoảng dư so với chỗ bắt đầu chẻ chỉ vài px, phông hệ khác (macOS) cần xem lại. B để lại đúng lỗi người vận hành đã báo. Nếu chọn A: Claude sửa số ở `ui-guidelines` §2.1, người code sửa `home.css` và test; nên thêm cỡ 720 × 900 vào bộ `short` của công cụ.
   - Mẫu trả lời: "A" hoặc "B".
 
+### 5.1 Sửa sau review 1 (người vận hành chốt A)
+
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không xem được bảng token từ trong phiên.
+- Commit code: `f52a68c`. `home.css`: `@container (max-width: 13.5rem)` → **14,5 rem**; test CSS đổi theo. Không đổi gì khác.
+- `verify:admin`: đạt từ `D:\…`, 394 test; Admin JS 92,8 kB, CSS 27,0 kB (gzip).
+- `tools/home-viewport-check.mjs`: **All PASS**, gồm `block-words` ở 693, 700, 720, 731 × 800.
+- Quét thêm mọi độ rộng 651 – 1440 px (EN, VI): không từ nào bị chẻ.
+- 1440 × 731, 1920 × 940, 2560 × 1300, 390 × 844: trùng từng điểm ảnh với `main` (che ảnh hồ sơ).
+- Checklist: số đo ở bảng mục 5 không đổi (chỉ khung 220 – 236 px chuyển từ hai cột sang một cột; 720 × 800: khung 230 px). UI-19: đã mở xem 720 × 800 EN và VI: một cột, đường kẻ liền, không viền đôi, ô SHEET đủ. Dữ liệu 120 ký tự ở 360, 651, 720, 1280, 1440: không tràn, không cuộn ngang, SHEET không bị cắt. Bàn phím, preview Admin: như mục 5, không kiểm lại.
+- Chỗ làm khác đề bài: không. Câu hỏi: không.
+
 ## 6. Review của Claude
 
 - Ngày, commit đã review: 2026-11-29, `650d800`.
