@@ -1,6 +1,6 @@
 # GD3-30 — Tài liệu chờ ảnh và chặn xuất khi ảnh hỏng; thẻ Project index cùng cỡ (nhóm N31)
 
-> **Trạng thái:** CẦN SỬA (người vận hành chốt 1B, 2A; duyệt gộp sau lượt sửa) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt sau lượt sửa 1B) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra / hành vi PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -113,3 +113,11 @@
 - **2A:** không đổi câu chữ Pre-publish check (W-61, làm sau).
 - Sau lượt sửa Claude review lại và **gộp luôn** (đã được duyệt).
 - **Dự báo token:** ~2 % (1 – 4 %).
+
+### Review 2 (2026-11-29, `fc146b1`)
+
+- **Token lượt sửa:** dự báo ~2 %; người vận hành báo **33 % → 36 % = ~3 %**.
+- `verify:admin` **402** test; `document-images-check` **All PASS, 38 dòng** (trang công khai: ảnh chậm không báo; ảnh hỏng câu thân thiện EN / VI, nút 44 px, bấm được bằng bàn phím, không in ra; Admin và trang xem trước in giữ nguyên); `portfolio-index-check` All PASS.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** `cv/` và `portfolio/` công khai luôn tiếng Anh, không đọc `?lang=vi` (có sẵn từ trước, trái AGENTS §5.4): ghi W-62.
+- Kết luận: **ĐẠT**; đã được duyệt gộp.
