@@ -12,7 +12,7 @@
 - `docs/92-ui-rules.md` UI-14, UI-18; `docs/admin-ui-guidelines.md` §6.2 (giá trị cắt mang `title`), §14 mục 9; [AGENTS §5](../../AGENTS.md) mục 6.
 - **Số đo của Claude** (stress: thay nhãn dòng meta của 3 hàng bằng chuỗi ~130 ký tự): phần tử trạng thái tràn ở **1440** (mép phải 1066 px, hàng kết thúc ở 717 px) và **1920** (1068 px so với 926 px); không tràn ở 2560, 1180, 768, 390. **Mốc: 2 FAIL** (1440, 1920) ở phép `meta-clip` chưa có (coder thêm). `npm run shots -- --stress` báo *overflows its container → span (in small)* ở laptop và monitor2 › portfolio-projects-tools.
 - Code: `src/styles/admin-documents.css` (khối "Portfolio project / tool rows": `.admin-portfolio-project .admin-cv-project__identity small`, `[data-portfolio-project-state]`; quy tắc cắt hiện nằm trong `@container pf-row (max-width: 22rem)`), `src/admin/portfolioProjectSelection.ts` (đã có `title` cho cả hai span).
-- **Ngân sách CSS Admin** 26,9 / 27,0 kB: không tăng; dời quy tắc cắt từ khối cột hẹp ra ngoài (dùng chung) thay vì thêm bản thứ hai.
+- **Ngân sách CSS Admin** (cập nhật 2026-11-29): hiện 27,1 / 28,0 kB (ADR-041); không tăng quá 27,1 kB; dời quy tắc cắt từ khối cột hẹp ra ngoài (dùng chung) thay vì thêm bản thứ hai.
 
 ## 3. Phạm vi
 
@@ -36,7 +36,7 @@
 
 - [ ] `meta-clip` All PASS ở 6 độ rộng (mốc 2 FAIL → 0); `portfolio-selection-check` và `admin-checkbox-size-check` vẫn All PASS.
 - [ ] `npm run shots -- --stress` không còn *overflows its container → span (in small)*, không có *NO TOOLTIP*.
-- [ ] CSS Admin không tăng (≤ 26,9 kB gzip); `npm run verify:admin` đạt (từ `D:\…`).
+- [ ] CSS Admin không tăng (≤ 27,1 kB gzip); `npm run verify:admin` đạt (từ `D:\…`).
 - [ ] Mục 5 có checklist từng mục và số đo ở 6 độ rộng.
 
 ## 5. Báo cáo của người code
