@@ -1,6 +1,6 @@
 # GD3-35 — CV và Portfolio công khai có tiếng Việt (nhóm N37)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/35-cv-portfolio-cong-khai-tieng-viet` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt) · **Nhánh:** `gd3/35-cv-portfolio-cong-khai-tieng-viet` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
