@@ -632,6 +632,10 @@ body.website-embedded {
   color: #ffffff;
 }
 
+.contact .section-kicker {
+  color: var(--color-primary-on-dark);
+}
+
 .contact__inner {
   display: grid;
   grid-template-columns: 1fr auto;

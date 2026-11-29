@@ -4,6 +4,9 @@
   --color-primary-dark: #075f7d;
   --color-primary-light: #dff5fb;
   --color-accent: #f6b73c;
+  /* Theme colours as text on --color-dark; computed from the two above (ADR-047). */
+  --color-primary-on-dark: #439dba;
+  --color-accent-on-dark: #f6b73c;
   --color-text: #12212b;
   --color-text-muted: #53636d;
   --color-background: #f7fafb;
