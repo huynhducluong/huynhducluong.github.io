@@ -1,6 +1,6 @@
 # GD3-34 — Portfolio: khung ảnh trang dự án đồng nhất + trang Editorial lấp cột trái (nhóm N36)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-33) · **Nhánh:** `gd3/34-portfolio-khung-anh-du-an` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1; 1 câu cần chốt) · **Nhánh:** `gd3/34-portfolio-khung-anh-du-an` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -76,4 +76,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `c5cfe7c` (dev server cổng 5199).
+- **Token:** dự báo ~7 % (5 – 10 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` **425** test, Admin CSS 27,1 / 28,0 kB. **Dữ liệu thật, tám layout dự án × EN / VI:** 0 vấn đề bố cục; mọi `figure` (Balanced 19, Editorial / Technical / Evidence 38, Portrait 19) đều có khung, không hình nào thiếu viền (Classic, Structured, Dual không dùng `figure`). Năm công cụ `portfolio-detail / video-link / edit-markers / index / credentials` đều **0 FAIL** (`detail-check` trước đây 5 FAIL facts, W-42: giờ 0, chưa tìm nguyên nhân). **Ảnh đã mở:** Editorial (khung A, ba chỉ số trên cột xanh dưới ảnh, ảnh phụ rộng hết cột, thẻ công nghệ ở đáy), Technical (khung A).
+- **Khác demo:** ảnh phụ Editorial phóng rộng hết cột đúng ADR-053 (demo chưa làm phần này): đúng.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Cần người vận hành chốt:** (a) **duyệt gộp** (đổi PDF); (b) Technical tràn khi tên dự án ~105 ký tự (tiêu đề cao 106 mm; có sẵn, dữ liệu thật tối đa ~50 ký tự, Admin có cảnh báo): **A** nhận và ghi sổ, sửa đề bài riêng (khuyến nghị); **B** sửa luôn bằng giảm cỡ / cắt dòng tiêu đề.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
