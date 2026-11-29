@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import printPreviewCss from "../styles/document-print-preview.css?raw";
 import { documentImageMessages, scanDocumentImages, waitForDocumentImages } from "./documentImages";
-import { renderDocumentPrintStatus } from "./documentPrintPreview";
+import { renderDocumentPrintStatus, showDocumentImageNotice } from "./documentPrintPreview";
 
 interface FakeImage {
   src: string;
@@ -80,6 +80,33 @@ describe("document images (ADR-048)", () => {
     slow.complete = true;
     slow.listeners.get("error")?.();
     expect((await waiting).map((issue) => issue.item)).toEqual(["image “Slow”"]);
+  });
+
+  const publicNotice = async (language: string, image: FakeImage): Promise<string[]> => {
+    const inserted: string[] = [];
+    const root = fakeDocument([image]) as unknown as Record<string, unknown>;
+    root.ownerDocument = { documentElement: { lang: language } };
+    root.querySelector = () => null;
+    root.insertAdjacentHTML = (_: string, html: string) => { inserted.push(html); };
+    showDocumentImageNotice(root as unknown as HTMLElement);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return inserted;
+  };
+
+  it("says nothing on a public page while images load or when they are fine", async () => {
+    expect(await publicNotice("en", fakeImage({ complete: false }))).toEqual([]);
+    expect(await publicNotice("en", fakeImage())).toEqual([]);
+  });
+
+  it.each([
+    ["en", "Some images didn't load.", "Reload images"],
+    ["vi", "Một số ảnh chưa tải được.", "Tải lại ảnh"],
+  ])("tells a public visitor in %s that an image failed, without pages or PDF words", async (language, message, retry) => {
+    const [html, ...more] = await publicNotice(language, fakeImage({ naturalWidth: 0, alt: "Bridge A" }));
+    expect(more).toEqual([]);
+    expect(html).toContain(`data-print-status-title>${message.replace("'", "&#39;")}</strong><p data-print-status-detail></p>`);
+    expect(html).toContain(`data-print-retry>${retry}</button>`);
+    expect(html).not.toMatch(/PDF|Page \d|Bridge A/);
   });
 
   it("offers Reload images only when asked, and hides it in CSS otherwise", () => {

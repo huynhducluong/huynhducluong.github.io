@@ -1,5 +1,5 @@
 import { documentImageMessages, reloadDocumentImages, scanDocumentImages, waitForDocumentImages } from "./documentImages";
-import { escapeHtml } from "./format";
+import { escapeHtml, type Language } from "./format";
 
 export type DocumentPrintStatusKind = "checking" | "success" | "error";
 
@@ -17,6 +17,7 @@ export interface DocumentPrintStatus {
   detail: string;
   /** Offers "Reload images" next to the message. */
   retry?: boolean;
+  retryLabel?: string;
 }
 
 const backIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" focusable="false"><path d="m11.75 4.5-5.5 5.5 5.5 5.5M6.5 10h8"/></svg>';
@@ -38,7 +39,7 @@ export const renderDocumentPrintStatus = (status: DocumentPrintStatus): string =
     <section class="document-print-status" data-kind="${status.kind}" role="status" aria-live="polite">
       <span class="document-print-status__icon" aria-hidden="true"></span>
       <div><strong data-print-status-title>${escapeHtml(status.title)}</strong><p data-print-status-detail>${escapeHtml(status.detail)}</p></div>
-      <button class="document-print-status__retry" type="button" data-print-retry${status.retry ? "" : " hidden"}>Reload images</button>
+      <button class="document-print-status__retry" type="button" data-print-retry${status.retry ? "" : " hidden"}>${escapeHtml(status.retryLabel ?? "Reload images")}</button>
     </section>
   </div>`;
 
@@ -99,35 +100,44 @@ export const bindDocumentReadiness = (
   return { update, refresh };
 };
 
+// Visitors get plain words, without PDF terms, pages or items (GD3-30, decision 1B).
+const publicImageCopy: Record<Language, { message: string; retry: string }> = {
+  en: { message: "Some images didn't load.", retry: "Reload images" },
+  vi: { message: "Một số ảnh chưa tải được.", retry: "Tải lại ảnh" },
+};
+
 /**
- * Public document pages have no print toolbar: a floating notice appears only while images load (after a short
- * delay, so a quick visit shows nothing) or when one failed.
+ * Public document pages have no print toolbar: nothing is shown while images load; a floating notice appears
+ * only when one failed. Its words follow the language the document is rendered in.
  */
 export const showDocumentImageNotice = (container: HTMLElement): void => {
-  container.querySelector("[data-print-status]")?.remove();
-  const mount = (status: DocumentPrintStatus): void => {
-    if (!container.querySelector("[data-print-status]")) {
-      container.insertAdjacentHTML("beforeend", renderDocumentPrintStatus(status));
-      container.querySelector("[data-print-status]")?.classList.add("document-print-status-wrap--floating");
-      container.querySelector("[data-print-retry]")?.addEventListener("click", () => {
-        const { broken } = scanDocumentImages(container);
-        void reloadDocumentImages(broken).then(report);
-        mount(loadingImages(broken.length));
-      });
-    }
-    updateDocumentPrintStatus(container, status);
-  };
+  const notice = (): Element | null => container.querySelector("[data-print-status]");
+  notice()?.remove();
   const report = (): void => {
-    window.clearTimeout(delay);
     const { pending, broken } = scanDocumentImages(container);
     if (pending.length) return;
-    if (!broken.length) container.querySelector("[data-print-status]")?.remove();
-    else mount({ kind: "error", title: "PDF export needs attention", detail: documentImageMessages(broken).join(" "), retry: true });
+    if (!broken.length) {
+      notice()?.remove();
+      return;
+    }
+    const button = notice()?.querySelector<HTMLButtonElement>("[data-print-retry]");
+    if (button) {
+      // A reload that failed again: the button is usable once more.
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      button.focus();
+      return;
+    }
+    const text = publicImageCopy[container.ownerDocument.documentElement.lang === "vi" ? "vi" : "en"];
+    container.insertAdjacentHTML("beforeend", renderDocumentPrintStatus({ kind: "error", title: text.message, detail: "", retry: true, retryLabel: text.retry }));
+    notice()?.classList.add("document-print-status-wrap--floating");
+    notice()?.querySelector<HTMLButtonElement>("[data-print-retry]")?.addEventListener("click", (event) => {
+      const retry = event.currentTarget as HTMLButtonElement;
+      retry.disabled = true;
+      retry.setAttribute("aria-busy", "true");
+      void reloadDocumentImages(scanDocumentImages(container).broken).then(report);
+    });
   };
-  const delay = window.setTimeout(() => {
-    const { pending } = scanDocumentImages(container);
-    if (pending.length) mount(loadingImages(pending.length));
-  }, 600);
   void waitForDocumentImages(container).then(report);
 };
 

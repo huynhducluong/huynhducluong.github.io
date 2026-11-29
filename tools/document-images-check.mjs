@@ -10,7 +10,8 @@
 //   print     CV / Portfolio ?mode=print: đủ ảnh → không báo lỗi ảnh; ảnh chậm → "Loading images…", nút in bị chặn, xong mới hết;
 //             ảnh lỗi → "PDF export needs attention" nêu trang, nút in bị chặn; "Reload images" tải lại được
 //   letter    Cover Letter không có ảnh: vẫn sẵn sàng; chèn thử một ảnh lỗi (sửa module trong trình duyệt) thì bị chặn
-//   public    cv/ và portfolio/: đủ ảnh → không có thông báo; ảnh lỗi → có thông báo và nút tải lại
+//   public    cv/ và portfolio/: đủ ảnh hoặc ảnh chậm → không có thông báo; ảnh lỗi → câu thân thiện EN / VI (không trang,
+//             không mục, không chữ PDF) và nút tải lại
 //   admin     preview CV / Portfolio trong Admin: chip "Loading images…" / "issues", Print / PDF bị chặn
 //   index     19 dự án giả, index.visual: thẻ trang 1 và trang 2 cùng chiều cao
 // Thoát mã 1 nếu có FAIL.
@@ -152,8 +153,9 @@ for (const kind of ["cv", "portfolio"]) {
   await page.waitForSelector(".cv-page, .portfolio-page", { timeout: 60_000 });
   await page.waitForTimeout(2000);
   const publicSlow = await status(page);
-  const gone = await page.waitForFunction(() => !document.querySelector(".document-print-status"), undefined, { timeout: 60_000 }).then(() => true, () => false);
-  report(/Loading images/i.test(publicSlow.title ?? "") && gone, `public ${kind}  slow image notice, then gone`, describe(publicSlow));
+  await loadedAll(page);
+  await page.waitForTimeout(1000);
+  report(publicSlow.kind === null && !await page.$(".document-print-status"), `public ${kind}  slow image, no notice`, describe(publicSlow));
   await context.close();
   context = await open();
   let publicBroken = true;
@@ -163,7 +165,29 @@ for (const kind of ["cv", "portfolio"]) {
   await page.waitForSelector(".cv-page, .portfolio-page", { timeout: 60_000 });
   await settled(page);
   const notice = await status(page);
-  report(notice.kind === "error" && notice.retry && new RegExp(`Page ${publicTarget.page}\\b`).test(notice.detail), `public ${kind}  broken image notice`, describe(notice));
+  const label = () => page.evaluate(() => document.querySelector("[data-print-retry]")?.textContent ?? "");
+  report(notice.kind === "error" && notice.retry && notice.title === "Some images didn't load." && notice.detail === "" && await label() === "Reload images", `public ${kind}  broken image notice en`, describe(notice));
+  // The public pages are rendered in English only; the Vietnamese words are checked with a Vietnamese document.
+  await page.evaluate(async () => {
+    const { showDocumentImageNotice } = await import("/src/shared/documentPrintPreview.ts");
+    document.documentElement.lang = "vi";
+    showDocumentImageNotice(document.querySelector("#app"));
+  });
+  await settled(page);
+  const vietnamese = await status(page);
+  report(vietnamese.title === "Một số ảnh chưa tải được." && vietnamese.detail === "" && await label() === "Tải lại ảnh", `public ${kind}  broken image notice vi`, describe(vietnamese));
+  if (out) await page.screenshot({ path: `${out}/${kind}-public-broken-vi.png` });
+  await page.evaluate(async () => {
+    const { showDocumentImageNotice } = await import("/src/shared/documentPrintPreview.ts");
+    document.documentElement.lang = "en";
+    showDocumentImageNotice(document.querySelector("#app"));
+  });
+  await settled(page);
+  // Reloading a file that still fails keeps the notice, with a usable button.
+  await page.click("[data-print-retry]");
+  await page.waitForTimeout(1500);
+  const again = await status(page);
+  report(again.retry && await page.evaluate(() => !document.querySelector("[data-print-retry]").disabled), `public ${kind}  failed reload keeps the notice`, describe(again));
   if (out) await page.screenshot({ path: `${out}/${kind}-public-broken.png` });
   await page.emulateMedia({ media: "print" });
   report(await page.evaluate(() => getComputedStyle(document.querySelector("[data-print-status]")).display === "none"), `public ${kind}  notice not printed`);

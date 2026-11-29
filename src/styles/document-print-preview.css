@@ -218,6 +218,15 @@ body.document-print-preview--landscape {
   display: none;
 }
 
+.document-print-status__retry:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.document-print-status p:empty {
+  display: none;
+}
+
 /* Public document pages: the notice floats so the pages never shift. */
 .document-print-status-wrap--floating {
   position: fixed;
