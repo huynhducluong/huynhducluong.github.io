@@ -159,7 +159,8 @@ describe("home Blueprint CSS contract", () => {
   it("puts the four hero buttons in a 2 x 2 grid up to 900 px (ADR-050)", () => {
     expect(tablet).toMatch(/\.hero__actions \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
     expect(tablet).toMatch(/\.hero__actions \.button \{[^}]*min-height: 44px;/);
-    expect(homeCss.match(/\.hero__actions \{\s*display: grid;/g)).toHaveLength(1);
+    // Twice: this block, and the same pairs above 900 px when one row does not fit (Sổ #62).
+    expect(homeCss.match(/\.hero__actions \{\s*display: grid;/g)).toHaveLength(2);
     expect(tablet).not.toContain("!important");
   });
 

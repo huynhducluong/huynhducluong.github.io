@@ -11,16 +11,26 @@ interface EmbeddedPreviewOptions {
   scrollMode?: "outer" | "internal";
 }
 
-const contentHeight = (doc: Document): number => {
+/**
+ * Bottom of what the previewed page shows, or 0 while it shows nothing. The scroll heights of the document and of
+ * body (min-height: 100vh) never drop below the iframe's current height, so a frame sized from them could grow but
+ * never shrink back for a shorter page.
+ */
+export const contentHeight = (doc: Document): number => {
   const body = doc.body;
-  const root = doc.documentElement;
-  return Math.max(
-    body?.scrollHeight ?? 0,
-    body?.offsetHeight ?? 0,
-    root?.scrollHeight ?? 0,
-    root?.offsetHeight ?? 0,
-    1,
-  );
+  const view = doc.defaultView;
+  if (!body || !view) return 0;
+  const bottoms = [...body.children].map((child) => {
+    const box = child.getBoundingClientRect();
+    if (!box.height) return 0;
+    const style = view.getComputedStyle(child);
+    if (style.position === "fixed") return 0;
+    return box.bottom + view.scrollY + (Number.parseFloat(style.marginBottom) || 0);
+  });
+  const bottom = Math.max(0, ...bottoms);
+  if (!bottom) return 0;
+  const bodyStyle = view.getComputedStyle(body);
+  return bottom + (Number.parseFloat(bodyStyle.paddingBottom) || 0) + (Number.parseFloat(bodyStyle.marginBottom) || 0);
 };
 
 export const bindEmbeddedPreview = (
@@ -92,7 +102,7 @@ export const bindEmbeddedPreview = (
       revealIfReady();
       return;
     }
-    const height = Math.ceil(contentHeight(iframe.contentDocument));
+    const height = Math.ceil(contentHeight(iframe.contentDocument) || options.measurementHeight);
     const nextHeight = `${height}px`;
     if (iframe.style.height !== nextHeight) iframe.style.height = nextHeight;
     stage.style.width = `${Math.ceil(width * scale)}px`;
@@ -141,6 +151,8 @@ export const bindEmbeddedPreview = (
       mutationObserver.observe(doc.body, { characterData: true, childList: true, subtree: true });
       resizeObserver = new ResizeObserver(() => scheduleMeasure());
       resizeObserver.observe(doc.body);
+      // body keeps the viewport height when its content shrinks, so watch the content blocks too.
+      for (const child of doc.body.children) resizeObserver.observe(child);
     }
     doc.fonts?.ready.then(() => scheduleMeasure()).catch(() => undefined);
     scheduleMeasure();
