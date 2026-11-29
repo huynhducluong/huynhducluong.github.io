@@ -1,6 +1,6 @@
 # GD3-33 — Portfolio index: sức chứa Classic / Editorial theo nội dung thật (nhóm N35)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-31) · **Nhánh:** `gd3/33-index-suc-chua-theo-noi-dung` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/33-index-suc-chua-theo-noi-dung` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -64,4 +64,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `344ca03` (dev server cổng 5199).
+- **Token:** dự báo ~6 % (4 – 9 %); người vận hành báo **47 % → 51 % = ~4 %**.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` **414** test, Admin CSS 27,1 / 28,0 kB; `portfolio-index-check` và `portfolio-edit-markers-check` All PASS. **Dữ liệu thật, đo trên trình dựng:** Classic **16 + 3** (số 01 – 16, 17 – 19), Editorial **10 + 9** (01 – 10, 11 – 19), EN và VI như nhau, tổng 26 trang, 0 vấn đề bố cục ở trang index. **Ảnh đã mở:** Classic trang 1 và 2, Editorial trang 1: trang đầu đầy, không chạm chân trang, tiêu đề "(1/2)".
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) Classic trang 2 chỉ 3 mục (lấp đầy trang đầu trước, đúng ADR-051). (2) Bản VI và EN có thể khác số trang khi chuỗi VI dài. (3) Visual Grid có thể tràn chân trang khi địa điểm và vai trò rất dài: có sẵn, ghi W-64.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi đầu ra PDF).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.

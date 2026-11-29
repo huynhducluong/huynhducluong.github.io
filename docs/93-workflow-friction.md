@@ -92,6 +92,7 @@
 | W-61 | 2026-11-29 | Admin › Pre-publish check (tìm khi code GD3-30) | Ảnh hỏng / lỗi bố cục nằm dưới "Required fixes" kèm câu "Required fixes block publishing" nhưng **không chặn Publish** | Lỗi | Câu chữ không đúng hành vi (lỗi bố cục đã vậy từ trước). Người vận hành chốt: giữ trong GD3-30, **sửa câu chữ ở đề bài nhỏ sau** | `GHI NHẬN` |
 | W-62 | 2026-11-29 | Trang công khai `cv/` và `portfolio/` (tìm khi code GD3-30) | Luôn hiển thị tiếng Anh, không đọc `?lang=vi` | Lỗi | Trái AGENTS §5.4 (trang công khai đọc `?lang=vi`); có sẵn từ trước; GD3-27 (link web) cũng giả định có bản VI. Đề xuất: đề bài nhỏ, làm trước GD3-27 | `GIAO CODE` (ADR-054, GD3-35) |
 | W-63 | 2026-11-29 | Portfolio › layout dự án Editorial (Sổ #59) | Cột xanh trái trống nhiều dưới ảnh; hỏi có nên làm ảnh dài (đứng) không | Cải thiện | Ảnh đại diện Editorial theo crop ngang nên dưới ảnh còn khoảng trống lớn trên cột. Phương án: xem tin nhắn đọc sổ 2026-11-29 | `GIAO CODE` (ADR-053 "#59 B", gộp GD3-34) |
+| W-64 | 2026-11-29 | Portfolio › Project index, Visual Grid (tìm khi code GD3-33) | Thẻ có thể tràn xuống chân trang khi địa điểm và vai trò đều rất dài | Lỗi | Có sẵn trước GD3-33; dữ liệu thật không bị; Admin có cảnh báo | `GHI NHẬN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
