@@ -11,6 +11,7 @@
 //   fits       không thêm trang tràn so với khi bỏ dòng link; CV vẫn 2 trang; Portfolio findPortfolioLayoutIssues rỗng
 //   contrast   chữ trên nền đạt 4,5 : 1
 //   pdf        mỗi link thành hành động /URI trong PDF in bằng Chrome
+//   preview    Admin › Portfolio: bấm link bìa và "▶ Video" trong khung preview mở tab mới, khung giữ nguyên địa chỉ
 // Thoát mã 1 nếu có FAIL.
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -173,6 +174,43 @@ for (const kind of ["cv", "portfolio"]) {
   }
   await context.close();
 }
+// ---- Admin preview: a link must never replace the draft being previewed. External sites are stubbed.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: authFile, reducedMotion: "reduce" });
+  const external = (url) => url.hostname === "huynhducluong.github.io" || url.hostname === "www.youtube.com";
+  await context.route(external, (route) => route.fulfill({ contentType: "text/html", body: "<p>stub</p>" }));
+  const page = await context.newPage();
+  await page.goto(`${origin}/portfolio/?preview=1`, { waitUntil: "load", timeout: 90_000 });
+  const id = await page.evaluate(async () => {
+    const list = await (await import("/src/services/profileDocumentRepository.ts")).listProfileDocuments("portfolio");
+    return (list.find((item) => item.isActive) ?? list[0]).id;
+  });
+  await page.goto(`${origin}/admin/?view=portfolio&item=${id}`, { waitUntil: "domcontentloaded" });
+  await page.locator("[data-embedded-preview-stage][data-preview-state='ready']").first().waitFor({ timeout: 90_000 });
+  await page.waitForTimeout(2000);
+  const frameAddress = () => page.evaluate(() => { try { return document.querySelector("[data-document-iframe]").contentWindow.location.href; } catch { return "(trang khác origin)"; } });
+  for (const [name, selector] of [["link web ở bìa", ".portfolio-page--cover .document-web-links a"], ["▶ Video", ".portfolio-video-link"]]) {
+    const link = page.frameLocator("[data-document-iframe]").locator(selector).first();
+    if (!(await link.count())) {
+      // The draft has no video: a stand-in link on the cover exercises the same handler.
+      console.log(`INFO  preview  ${name}  (bản nháp không có link này: chèn link giả vào bìa)`);
+      await page.frameLocator("[data-document-iframe]").locator(".portfolio-cover__copy").first().evaluate((holder) => {
+        holder.insertAdjacentHTML("beforeend", '<a class="portfolio-video-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">Video</a>');
+      });
+    }
+    const before = await frameAddress();
+    const popup = context.waitForEvent("page", { timeout: 5000 }).catch(() => null);
+    await link.click();
+    const opened = await popup;
+    await page.waitForTimeout(1500);
+    const after = await frameAddress();
+    const pages = after === before ? await page.frameLocator("[data-document-iframe]").locator(".portfolio-page").count() : 0;
+    report(after === before && Boolean(opened) && pages > 0, `preview  ${name}`, `(khung ${after === before ? "giữ nguyên" : `đổi sang ${after}`}, ${opened ? "mở tab mới" : "không mở tab mới"}, ${pages} trang)`);
+    await opened?.close();
+  }
+  await context.close();
+}
+
 await browser.close();
 console.log(failures ? `\n${failures} FAIL` : "\nAll PASS");
 process.exit(failures ? 1 : 0);

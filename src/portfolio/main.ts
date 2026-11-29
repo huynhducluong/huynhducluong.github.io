@@ -28,6 +28,7 @@ import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
 import { findPortfolioLayoutIssues } from "./safeArea";
+import { openPreviewLinksInNewTab } from "./previewLinks";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
 import type { PortfolioEditModeMessage } from "./editMarkers";
 
@@ -129,6 +130,7 @@ const initialize = async (): Promise<void> => {
     document.body.classList.add("document-preview-scroll");
   }
   if (embeddedPreview) {
+    openPreviewLinksInNewTab(app);
     let editMode = { enabled: false, scale: 1 };
     let lastPreview: PortfolioPreviewData | undefined;
     const renderEmbedded = (): void => {
