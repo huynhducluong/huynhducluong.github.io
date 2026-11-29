@@ -1,6 +1,6 @@
 # GD3-31 — Tương phản đạt với mọi bộ màu (nhóm N32)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-30) · **Nhánh:** `gd3/31-tuong-phan-moi-bo-mau` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/31-tuong-phan-moi-bo-mau` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi màu trên trang công khai / PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -70,4 +70,11 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `e744bf5` (dev server cổng 5199).
+- **Token:** dự báo ~4 % (3 – 6 %); người vận hành báo **40 % → 43 % = ~3 %**.
+- **Checklist (UI-16; ui-guidelines §9, docs/92 §2):** `verify:admin` **408** test, Admin CSS 27,1 / 28,0 kB; test quét 5832 màu 0 lỗi; **đo mọi chữ** trên trang chủ (EN và `?lang=vi`), `/projects/`, `/tools/`, trang chi tiết dự án và công cụ với theme đang dùng: thấp nhất **4,52 : 1**, 0 phần tử dưới 4,5; `home-viewport-check --section=phone` All PASS.
+- **Làm thêm ngoài đề bài** (token Accent cho nền tối ở dòng vai trò trang chi tiết): đúng mục tiêu ADR-047 (không sửa thì 1,17 : 1 ở theme tối); chấp nhận.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** theme rất tối thì nền nút "Watch project video" gần chìm vào nền (chữ vẫn đọc được); độ nổi khối nút ngoài ADR-047.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi màu trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
