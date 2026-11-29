@@ -146,6 +146,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-26](GD3-26-portfolio-index-phan-trang.md) | Portfolio: Project index tự thêm trang khi nhiều dự án (N26: W-39, ADR-043) | `ĐẠT` (gộp 2026-11-28) |
 | [GD3-25](GD3-25-trang-chu-sheet-hien-tren-dien-thoai.md) | Trang chủ: ô SHEET luôn hiện trên điện thoại + header kiểu kính mờ (N24, N25: W-36, W-38) | `ĐẠT` (gộp 2026-11-28) |
 | [GD3-28](GD3-28-trang-chu-man-ngang-thap.md) | Trang chủ: khung ảnh hero không sụp ở màn ngang rất thấp (N29: W-43) | `ĐẠT` (gộp 2026-11-28) |
-| [GD3-29](GD3-29-trang-chu-bang-ten-khong-che-chu.md) | Trang chủ: bảng tên hero không ngắt giữa từ (N30: W-44) | `GIAO CODE` (Nhỏ; làm trước GD3-27; cần người vận hành duyệt gộp) |
+| [GD3-29](GD3-29-trang-chu-bang-ten-khong-che-chu.md) | Trang chủ: bảng tên hero không ngắt giữa từ (N30: W-44) | `CẦN SỬA` (review 1: ngưỡng 14,5 rem) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `GIAO CODE` (Vừa; làm sau GD3-25; cần người vận hành duyệt gộp) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

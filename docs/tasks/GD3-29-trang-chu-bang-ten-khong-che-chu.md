@@ -1,6 +1,6 @@
 # GD3-29 — Trang chủ: bảng tên của khung bản vẽ không ngắt giữa từ (nhóm N30)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/29-trang-chu-bang-ten-khong-che-chu` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** CẦN SỬA (review 1: ngưỡng 14,5 rem) · **Nhánh:** `gd3/29-trang-chu-bang-ten-khong-che-chu` từ `main` · **Ngày giao:** 2026-11-28 · **Cỡ:** Nhỏ (~2 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi giao diện công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -80,4 +80,10 @@ W-44 (người vận hành chốt phương án A): ở cột hẹp chữ trong b
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `650d800`.
+- **Token:** dự báo ~3 % (2 – 5 %); người vận hành báo **0 % → 14 % = ~14 %** (dự báo sai nhiều).
+- **Câu hỏi của người code:** người vận hành chốt **A** (2026-11-29): đổi ngưỡng container **13,5 → 14,5 rem** (`ui-guidelines` §2.1 đã sửa trên `main`).
+- **Phải sửa:**
+  1. Đổi `@container (max-width: 13.5rem)` thành **14,5 rem** và test CSS tương ứng. Công cụ đã thêm bốn cỡ **693, 700, 720, 731 × 800** vào bộ `short` (dải coder phát hiện); sau sửa `node tools/home-viewport-check.mjs` phải **All PASS** (gồm `block-words`), 1440 × 731 / 1920 / 2560 không đổi.
+- **Nên sửa:** không.
+- Kết luận: **CẦN SỬA** (một chỗ). Dự báo token lượt sửa ~2 % (1 – 4 %).
