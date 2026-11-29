@@ -1,6 +1,6 @@
 # GD3-39 — CV và Portfolio công khai: thanh công cụ (quay lại, EN / VI, Tải PDF) (nhóm N40)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/39-thanh-cong-cu-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (gộp 2026-11-29, người vận hành duyệt) · **Nhánh:** `gd3/39-thanh-cong-cu-cv-portfolio` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
