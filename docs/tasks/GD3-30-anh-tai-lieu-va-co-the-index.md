@@ -33,15 +33,52 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc FAIL → sau):
+- Đã xong bước: 1 (một bước, đủ phạm vi §3). Có hai câu hỏi bên dưới.
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không xem được bảng token từ trong phiên.
+- Nhánh, commit cuối: `gd3/30-anh-tai-lieu-va-co-the-index`, code `b9fa9c0` (sau đó chỉ commit báo cáo này).
+- File đã đổi:
+  - **Dùng chung:** `src/shared/documentImages.ts` (mới), `src/shared/documentPrintPreview.ts`, `src/styles/document-print-preview.css`, `src/styles/admin-documents.css` (một quy tắc disabled).
+  - `src/cv/dynamicMain.ts`, `src/portfolio/main.ts`, `src/cover-letter/main.ts`, `src/portfolio/renderPortfolioV2.ts`, `src/admin/profileDocumentWorkspace.ts`.
+  - Test: `src/shared/documentImages.test.ts` (mới), `src/portfolio/indexPages.test.ts` và snapshot (một dòng: `index.visual` trang 2 thêm `is-dense`).
+  - `tools/document-images-check.mjs` (mới). Không đổi token, theme, `vite.config.ts`; không migration, không dependency.
+- `verify:admin`: đạt từ `D:\…`, 49 file / **399 test**; Admin JS 92,8 / 115,0 kB, CSS **27,0 / 28,0 kB** (gzip).
+- Công cụ đo (mốc → sau): `document-images-check` **18 FAIL → All PASS (34)**. Mốc đo bằng bản đầu của công cụ (24 phép); sau đó thêm phép tải lại, thông báo ảnh chậm, không in, 390 px. `portfolio-index-check` (đã có): All PASS.
+  - Mốc: ảnh hỏng vẫn "Ready", nút in mở; Portfolio thật ghi "Ready" khi 17 ảnh còn đang tải; thẻ index trang 1 cao 173,5 px, trang 2 215,4 px.
+  - Sau: thẻ 173,5 px ở cả hai trang (19 dự án giả, EN và VI). PDF: CV 2 / 2 trang, Portfolio EN và VI 26 / 26, Cover Letter 1 / 1.
+- Cách làm:
+  - Print preview: "Loading images…" (nút in chặn) → ảnh hỏng thì "PDF export needs attention", "Page N: … failed to load." và nút **Reload images** (tải lại đúng ảnh hỏng, không tải lại trang).
+  - Trang `cv/`, `portfolio/` (không có thanh in): thông báo nổi ở đáy, chỉ hiện khi ảnh còn tải quá 0,6 giây hoặc hỏng; không in ra PDF.
+  - Preview Admin: chip "Loading images…" / "N issues", More › Print / PDF bị tắt, Pre-publish check liệt kê trang và có nút Reload images. **Không chặn Publish** (như lỗi layout hiện có).
+  - Ảnh không có `src` coi là placeholder chủ ý.
 - **Checklist giao diện từng mục:**
+  - `ui-guidelines` §9:
+    1. `verify:admin`: đạt.
+    2. EN / VI: index và PDF đo cả hai; thông báo trạng thái là tiếng Anh như thanh in hiện có. Desktop và 390 px đã đo; **~900 px không đo**. Bàn phím: Reload images ở trang công khai bấm bằng Enter, có `:focus-visible`.
+    3. 390 px: thông báo nằm trong 16 – 374 px, nút cao 44 px. Website: không đổi.
+    4. Print preview đúng số trang (trên). Trạng thái overflow: không đổi.
+    5. Theme: không đổi màu tài liệu; không kiểm hai preset.
+    6. Preview nhúng trong Admin: vẫn đồng bộ, đã xem ảnh; zoom Fit không đổi.
+    7, 8. Portfolio: chỉ đổi cỡ thẻ `index.visual`; `portfolio-index-check` EN và VI, 1 – 40 dự án và trường hợp xấu nhất: không lỗi layout, không chạm header / footer.
+    9. Overlay ảnh: không đổi. 10. Kiểu chữ tài liệu: không đổi.
+  - Admin §14:
+    1. Đạt. 2. CV và Portfolio cùng hành vi; Cover Letter trong Admin không có ảnh nên không đổi. 3. Mật độ compact: **không kiểm**. 4. Chỉ đo 1440; hộp thoại thêm đo nút ẩn ở 1180 và 390; ảnh chụp ba màn hình mục tiêu để review. 5. Nút mới có chữ, là `<button>`; bàn phím trong Admin không bấm thử. 6. Không có dropdown mới. 7. Hộp Pre-publish: nút "Reload images" đứng sau "Close", cùng kiểu `button--secondary`. 8, 11, 12, 14 – 16: không áp dụng. 9. Không thêm chỗ hiện dữ liệu có cắt; thông điệp dài tự xuống dòng. 10. Nút Print / PDF bị tắt **trông tắt** (ban đầu giống hệt nút bật, đã sửa). 13. Nút `hidden` thật sự vô hình (đo `display: none`).
+  - `docs/92` §2: 1 – 2 như trên (UI-19: đã mở xem ảnh print hỏng, CV đang tải, công khai hỏng 1440 và 390, Pre-publish, menu More, index trang 2). 3. Trạng thái: đang tải, hỏng, tải lại, đủ. 4. Dữ liệu dài: index trường hợp xấu nhất bằng `portfolio-index-check`; thông báo nhiều ảnh hỏng ở trang công khai cuộn trong 40 vh (chưa thử hàng chục ảnh). 5. Số đo ở trên. 6. File dùng chung: liệt kê trên. 7. Lỗi mới: nút disabled trong menu More không có kiểu disabled (đã sửa trong đề bài này).
 - Chỗ làm khác đề bài và lý do:
+  - Cover Letter **không có ảnh** nào, nên phép "ảnh hỏng thì chặn" đo bằng cách chèn một ảnh thử vào module ngay trong trình duyệt (không sửa source).
+  - Thêm quy tắc `.admin-document-more button:disabled` (đề bài không nêu `admin-documents.css`).
+  - `tools/document-images-check.mjs` dùng bản nháp thật (chỉ đọc); số ảnh và số khuyến nghị đổi giữa các lần đo vì dữ liệu nháp đổi. Đã so cùng thời điểm có / không thay đổi Admin: danh sách khuyến nghị giống hệt.
+  - Không chặn được Ctrl+P của trình duyệt (chỉ chặn nút); PDF in bằng Ctrl+P vẫn có thể thiếu ảnh.
+- Cần Claude ghi vào docs khi review: dòng lệnh `node tools/document-images-check.mjs` ở AGENTS §10.
 - Câu hỏi:
+  1. **Thông báo trên trang công khai `cv/`, `portfolio/`.** Ví dụ: nhà tuyển dụng mở `portfolio/` bằng mạng chậm sẽ thấy "Loading images… 55 images are still loading." nổi ở đáy; ảnh hỏng thì thấy "PDF export needs attention" kèm "Reload images" (ảnh `portfolio-public-broken.png`).
+     - A: giữ cả hai (đúng chữ đề bài §3.2, đang làm vậy).
+     - B: trang công khai chỉ báo khi ảnh **hỏng**, không báo đang tải.
+     - C: trang công khai không báo gì, chỉ print preview và Admin báo.
+     - **Khuyến nghị B:** ảnh đang tải là chuyện thường, người xem không cần biết; ảnh hỏng thì đáng báo vì họ có thể tự in PDF. Cái giá: ai bấm Ctrl+P lúc đang tải sẽ không được nhắc. C bỏ cả lời nhắc ảnh hỏng, A làm trang trông như lỗi ở mỗi lần mạng chậm. B sửa vài dòng trong `showDocumentImageNotice`.
+  2. **Pre-publish check.** Ảnh hỏng đang nằm dưới "Required fixes", dưới câu "Required fixes block publishing", nhưng **không chặn Publish** (lỗi layout đã như vậy từ trước).
+     - A: giữ nguyên. B: ảnh hỏng chặn cả Publish. C: đổi câu giải thích.
+     - **Khuyến nghị A cho đề bài này:** ADR-048 chỉ chốt chặn xuất PDF; ảnh hỏng do mạng tạm thời không nên chặn Publish. Câu chữ lệch nên ghi vào sổ vướng mắc, sửa riêng (C). B có rủi ro không publish được vì mạng.
+     - Mẫu trả lời: "1B, 2A".
 
 ## 6. Review của Claude
 
