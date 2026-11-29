@@ -34,15 +34,51 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc FAIL trước → sau):
-- **Checklist giao diện từng mục:**
+- Đã xong bước: 2 / 2 (1: hàm dùng chung, đầu CV, công cụ đo; 2: Portfolio, test, chỉnh canh). Một tiêu chí chưa đạt trọn: xem "Câu hỏi".
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không đọc được số token từ trong phiên, người vận hành điền.
+- Nhánh, commit cuối: `gd3/27-link-web-trong-cv-portfolio` · `wip(GD3-27 bước 2)`, sau đó là commit báo cáo này. Chưa gộp, chưa push.
+- File đã đổi: `src/shared/documentWebLinks.ts` (mới), `src/shared/documentWebLinks.test.ts` (mới, 4 test), `src/cv/renderDynamicCv.ts`, `src/portfolio/renderPortfolioV2.ts`, `src/styles/cv-screen.css`, `src/styles/portfolio-screen.css`, `src/portfolio/__snapshots__/editMarkers.test.ts.snap`, `tools/document-web-links-check.mjs` (mới).
+- File dùng chung: `cv-screen.css` (trang Portfolio cũng nạp; kiểu `.document-web-links` đặt ở đây, một chỗ cho cả hai) và `documentWebLinks.ts`. `renderCv.ts` không đổi: `cv/index.html` chạy `dynamicMain.ts`.
+- Địa chỉ: một hằng `PUBLIC_SITE_ORIGIN` + `BASE_URL`; bản VI thêm `?lang=vi`. Chữ hiện: `huynhducluong.github.io`, `CV`, `Portfolio`.
+- Vị trí: CV dưới chức danh; Portfolio bìa dưới khối tên / câu giới thiệu; trang kết Classic và Blue dưới lời kết, **White nằm trong khung "Let's connect"** (cột chữ bên trái đã sát ảnh).
+- `verify:admin`: đạt từ `D:\…` (55 file, 446 test; Admin JS 92,8 / 115 kB, CSS 27,1 / 28 kB).
+- Công cụ đo (mốc → sau):
+  - `document-web-links-check` (CV và 3 cover × 3 closing, EN / VI, dữ liệu thật và dữ liệu dài): mốc **40 PASS / 84 FAIL → 275 PASS / 1 FAIL** (`cv vi dài fits`).
+  - PDF: CV 2 / 2 và Portfolio 4 / 4 hành động `/URI`, EN và VI.
+  - `public-document-language-check` 29, `public-document-fit-check` 178, `portfolio-video-link-check` 121, `document-images-check` 38: 0 FAIL; `preview-language-check` All PASS.
+  - Snapshot `editMarkers` cập nhật có chủ ý; đã kiểm bằng máy: khác biệt chỉ là khối `<nav class="document-web-links">`.
+  - Trang 1 CV, dữ liệu thật: tiêu đề "Professional Summary" ở 208 px trước và sau (không bị đẩy); còn dư 17,9 mm (EN), 33,6 mm (VI).
+  - Dữ liệu dài (đổi trong bộ nhớ: tên 37 – 38 ký tự, chức danh ~50 ký tự): khối tên đã cao 58,7 mm thay vì 40 mm khi **chưa** có link. EN đã tràn sẵn 9,8 mm (có link: 16,9 mm). VI chưa tràn; thêm link thì lấn **1,3 mm** vào lề đáy.
+- **Checklist giao diện từng mục** (`ui-guidelines` §9):
+  1. `verify:admin`: đạt.
+  2. Website: không áp dụng (không đổi trang website).
+  3. Website: không áp dụng.
+  4. Không tràn, đúng số trang: đạt với dữ liệu thật (CV 2, Portfolio 26); dữ liệu cực dài còn một ca (trên).
+  5. Hai preset: đạt, đo cả 5 preset: Portfolio trên nền Primary 5,31 – 11,67 : 1; CV (chữ muted trên trắng) 6,84 : 1.
+  6. Preview nhúng Admin: `preview-language-check` đạt; chưa thử riêng zoom Fit.
+  7. Layout cover / closing đã đổi: đạt cả 9 tổ hợp, EN / VI, `findPortfolioLayoutIssues` rỗng.
+  8. Kicker, tiêu đề, header / footer: không đổi vị trí; link không vào dải header / footer.
+  9. Overlay ảnh: không đổi.
+  10. Chữ chỉ dùng token (`--document-type-xs`, `--document-weight-semibold`); test thang chữ đạt.
+- Checklist `docs/92` §2:
+  1. Đã chạy §9 ở trên.
+  2. UI-xx: UI-19 (mở xem ảnh), UI-02 (dòng link không xuống hàng, đo `scrollWidth`), UI-01 (mọi layout, EN / VI).
+  3. Dựng bằng trình dựng thật, CSS thật.
+  4. Dữ liệu dài: có, kết quả ở trên.
+  5. Số đo: dòng link nằm trong khối chứa, không đè chữ / ảnh / rail / số trang ở mọi tổ hợp.
+  6. File dùng chung: đã liệt kê.
+  7. Không thấy lỗi giao diện mới.
+  - Ảnh đã mở xem: đầu CV EN, VI, VI dài; bìa Classic EN, Split VI, Horizontal VI dài; trang kết Classic EN, Blue VI, White EN.
 - Chỗ làm khác đề bài và lý do:
+  - Thêm `padding-bottom: 2.5mm` cho `.cv-identity`: tên dài thì dòng link dính sát tiêu đề kế tiếp (công cụ bắt được). Dữ liệu thật không đổi bố cục vì vẫn nằm trong chiều cao tối thiểu 40 mm.
+  - Khoảng trên dòng link ở CV là 1,5 mm (gần chức danh hơn tiêu đề dưới), chỉnh sau khi xem ảnh.
+  - Dòng link dùng thẻ `<nav aria-label="Web links" / "Liên kết web">`: để quy tắc `p`, `div`, `address` của từng trang không đè lên.
 - Câu hỏi:
+  - **Ca còn FAIL.** Ví dụ: nếu tên và chức danh trên CV cùng dài tới mức khối tên cao 66 mm (hiện tại 36 – 40 mm), dòng link làm trang 1 bản VI lấn 1,3 mm vào lề đáy và Admin báo "Content exceeds…".
+    - **A (khuyến nghị): chấp nhận.** Tên của bạn không đổi; chức danh dài hơn nhiều so với hiện nay thì Admin đã báo trước khi in. Giá: tiêu chí "All PASS" còn một ca cực đoan.
+    - B: thu khoảng trên / dưới dòng link còn 1,5 / 1 mm. Ca thử này sẽ qua, nhưng link dính sát tiêu đề dưới, và ca dài hơn chút vẫn tràn.
+    - C: khi tràn thì tự ẩn dòng link. Giá: PDF mất link mà người in không biết.
+    - Trả lời: "A", "B" hoặc "C".
 
 ## 6. Review của Claude
 
