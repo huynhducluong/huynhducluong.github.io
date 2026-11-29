@@ -22,6 +22,8 @@ const copy = {
     pageTwoTitle: "Experience · Projects · Automation",
     pageTwoSubtitle: "Selected professional record",
     present: "Present",
+    portraitOf: "Portrait of",
+    pageLabel: (page: number) => `CV page ${page} of 2`,
   },
   vi: {
     contact: "Liên hệ",
@@ -39,6 +41,8 @@ const copy = {
     pageTwoTitle: "Kinh nghiệm · Dự án · Tự động hóa",
     pageTwoSubtitle: "Hồ sơ chuyên môn tiêu biểu",
     present: "Hiện tại",
+    portraitOf: "Ảnh chân dung",
+    pageLabel: (page: number) => `CV trang ${page} / 2`,
   },
 } as const;
 
@@ -90,7 +94,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
     <aside class="cv-sidebar">
       <div class="cv-photo">
         <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
-        <img class="cv-photo__image" src="${escapeHtml(assetUrl(profile.photoPath))}" alt="Portrait of ${escapeHtml(displayName)}" data-profile-photo>
+        <img class="cv-photo__image" src="${escapeHtml(assetUrl(profile.photoPath))}" alt="${text.portraitOf} ${escapeHtml(displayName)}" data-profile-photo>
       </div>
       <section class="cv-sidebar-section">
         ${heading(text.contact)}
@@ -170,7 +174,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
     </header>
     <div class="cv-preview-shell">
       <div id="cv-document" class="cv-preview">
-        <section class="cv-page cv-page--one" aria-label="CV page 1 of 2" data-cv-page>
+        <section class="cv-page cv-page--one" aria-label="${text.pageLabel(1)}" data-cv-page>
           ${sidebar}
           <main class="cv-page-one-main">
             <header class="cv-identity"><p class="cv-identity__name">${escapeHtml(displayName)}</p><h1>${localized(profile.professionalTitle, language)}</h1></header>
@@ -179,7 +183,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
           </main>
           <span class="cv-page-accent cv-page-accent--top" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--middle" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--bottom" aria-hidden="true"></span>
         </section>
-        <section class="cv-page cv-page--two" aria-label="CV page 2 of 2" data-cv-page>
+        <section class="cv-page cv-page--two" aria-label="${text.pageLabel(2)}" data-cv-page>
           <header class="cv-page-two-header">
             <div class="cv-page-two-header__identity"><p>${escapeHtml(displayName)}</p><span>${localized(profile.professionalTitle, language)}</span></div>
             <div class="cv-page-two-header__title"><span>${text.pageTwoTitle}</span><strong>${text.pageTwoSubtitle}</strong></div>

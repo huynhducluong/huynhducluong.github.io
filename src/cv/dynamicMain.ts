@@ -20,6 +20,7 @@ import {
   renderDocumentPrintToolbar,
   showDocumentImageNotice,
 } from "../shared/documentPrintPreview";
+import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "../shared/documentLanguage";
 import { renderDynamicCv } from "./renderDynamicCv";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -29,7 +30,7 @@ type CvPreviewData = CvRuntimeData & { previewLanguage?: Language };
 
 const render = (data: CvRuntimeData, language: Language = "en"): void => {
   document.documentElement.lang = language;
-  document.title = `${profileName(data.content.profile.name, language)} | ${language === "vi" ? "Vietnamese" : "English"} CV`;
+  document.title = `${profileName(data.content.profile.name, language)} | ${language === "vi" ? "CV tiếng Việt" : "English CV"}`;
   app.innerHTML = renderDynamicCv(data, false, language);
   app.querySelector(".cv-toolbar")?.remove();
   app.querySelector(".cv-skip-link")?.remove();
@@ -107,15 +108,18 @@ const initialize = async (): Promise<void> => {
     return;
   }
   const data = await loadCvData({ adminPreview, preferRelease: !adminPreview });
-  render(data);
-  showDocumentImageNotice(app);
+  const show = (next: CvRuntimeData, language: Language): void => {
+    render(next, language);
+    app.insertAdjacentHTML("afterbegin", renderDocumentLanguageSwitch(language, window.location.href));
+    showDocumentImageNotice(app);
+  };
+  show(data, readDocumentLanguage());
   requestAnimationFrame(checkOverflow);
   document.fonts.ready.then(checkOverflow).catch(checkOverflow);
   window.addEventListener("beforeprint", checkOverflow);
   if (adminPreview) {
     previewReceiver?.activate((previewData) => {
-      render(previewData, previewData.previewLanguage ?? "en");
-      showDocumentImageNotice(app);
+      show(previewData, previewData.previewLanguage ?? "en");
       requestAnimationFrame(checkOverflow);
     });
   } else {
@@ -125,9 +129,10 @@ const initialize = async (): Promise<void> => {
 
 void initialize().catch((error: unknown) => {
   const printMode = new URLSearchParams(window.location.search).get("mode") === "print";
-  app.innerHTML = '<main class="cv-load-error"><h1>CV is not available</h1><p data-cv-load-error></p></main>';
+  const text = documentLoadErrors[printMode ? "en" : readDocumentLanguage()];
+  app.innerHTML = `<main class="cv-load-error"><h1>${text.cvTitle}</h1><p data-cv-load-error></p></main>`;
   const target = app.querySelector<HTMLElement>("[data-cv-load-error]");
   if (target) target.textContent = printMode
     ? error instanceof Error ? error.message : "The CV print preview could not be loaded."
-    : error instanceof Error && !error.message.includes("No published") ? "The published CV could not be loaded. Please try again later." : "The owner has not published a CV release yet.";
+    : error instanceof Error && !error.message.includes("No published") ? text.cvFailed : text.cvNone;
 });

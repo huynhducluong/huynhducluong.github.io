@@ -190,8 +190,8 @@ const renderPage = (language: Language): void => {
         stack: heroStack([...sortedProjects, ...sortedTools].map((item) => item.technologies)),
         actions: {
           projects: "#projects",
-          cv: `${import.meta.env.BASE_URL}cv/`,
-          portfolio: `${import.meta.env.BASE_URL}portfolio/`,
+          cv: withWebsiteLanguage(`${import.meta.env.BASE_URL}cv/`, language),
+          portfolio: withWebsiteLanguage(`${import.meta.env.BASE_URL}portfolio/`, language),
           contact: `mailto:${escapeHtml(profile.email)}`,
         },
         actionLabels: { projects: text.viewProjects, cv: text.viewCv, portfolio: text.viewPortfolio, contact: text.contact },

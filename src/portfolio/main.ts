@@ -25,6 +25,7 @@ import {
 import type { PortfolioRuntimeData } from "../types/portfolio";
 import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
+import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "../shared/documentLanguage";
 import { findPortfolioLayoutIssues } from "./safeArea";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
 import type { PortfolioEditModeMessage } from "./editMarkers";
@@ -162,11 +163,12 @@ const initialize = async (): Promise<void> => {
     return;
   }
   const data = adminPreview ? await loadPortfolioDraftData() : await loadPublishedPortfolioRelease();
-  const show = (next: PortfolioRuntimeData, language?: Language): void => {
+  const show = (next: PortfolioRuntimeData, language: Language): void => {
     render(next, language);
+    app.insertAdjacentHTML("afterbegin", renderDocumentLanguageSwitch(language, window.location.href));
     showDocumentImageNotice(app);
   };
-  show(data);
+  show(data, readDocumentLanguage());
   if (adminPreview) {
     previewReceiver?.activate((previewData) => show(previewData, previewData.previewLanguage ?? "en"));
   } else {
@@ -176,11 +178,12 @@ const initialize = async (): Promise<void> => {
 
 void initialize().catch((error: unknown) => {
   const printMode = new URLSearchParams(window.location.search).get("mode") === "print";
-  app.innerHTML = '<main class="cv-load-error"><h1>Portfolio is not available</h1><p data-portfolio-load-error>The owner has not published a Portfolio release yet.</p></main>';
+  const text = documentLoadErrors[printMode ? "en" : readDocumentLanguage()];
+  app.innerHTML = `<main class="cv-load-error"><h1>${text.portfolioTitle}</h1><p data-portfolio-load-error>${text.portfolioNone}</p></main>`;
   const target = app.querySelector<HTMLElement>("[data-portfolio-load-error]");
   if (target && printMode) {
     target.textContent = error instanceof Error ? error.message : "The Portfolio print preview could not be loaded.";
   } else if (target && error instanceof Error && !error.message.includes("No published")) {
-    target.textContent = "The published Portfolio could not be loaded. Please try again later.";
+    target.textContent = text.portfolioFailed;
   }
 });
