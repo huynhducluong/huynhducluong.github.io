@@ -121,6 +121,9 @@ html, body { background: #dfe8ec; }
 .portfolio-cover__identity strong { font-size: var(--document-type-3xl); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-wide); }
 .portfolio-cover__identity span { font-size: var(--document-type-xl); font-weight: var(--document-weight-bold); }
 .portfolio-cover__year { font-size: var(--document-type-4xl); font-weight: var(--document-weight-black); }
+/* Web links (ADR-045): on the covers under the identity or statement, in the text's own color. */
+.portfolio-cover__copy .document-web-links { margin-top: 6mm; }
+.portfolio-cover--horizontal .portfolio-cover__copy .document-web-links { margin-top: 5mm; }
 .portfolio-cover--classic { position: relative; display: grid; height: 100%; align-content: center; padding: 20mm 26mm 18mm 42mm; }
 .portfolio-cover--classic .portfolio-cover__rail { position: absolute; inset: 0 auto 0 0; width: 18mm; background: var(--document-accent); }
 .portfolio-cover--classic h1 { margin-block: 9mm 23mm; font-size: var(--document-type-hero); letter-spacing: var(--document-tracking-display); line-height: var(--document-leading-display); }
@@ -382,6 +385,10 @@ html, body { background: #dfe8ec; }
 .portfolio-closing--white > aside > span { margin-top: 3mm; font-size: var(--document-type-2xs); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
 .portfolio-closing--white figure { grid-column: 1; grid-row: 2; justify-self: stretch; text-align: left; }
 .portfolio-closing__image { width: 100%; }
+/* Web links on the closing pages; White prints them in the contact panel, which has the room. */
+.portfolio-closing--classic > .document-web-links { margin-top: 10mm; }
+.portfolio-closing--blue > .document-web-links { margin-top: 8mm; }
+.portfolio-closing--white > aside > .document-web-links { justify-content: center; margin-top: 6mm; }
 
 /* Image frame and Primary overlay (docs/ui-guidelines.md §8.4): one rule for every layout. The tint covers the
    image only, never its caption, a placeholder or the profile photo (which is not rendered through imageMarkup). */

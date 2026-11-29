@@ -563,7 +563,8 @@ body.document-embedded .cv-preview-shell {
 }
 
 .cv-identity .document-web-links {
-  margin-top: 2.5mm;
+  /* Closer to the title than to the next heading: it belongs to the name block. */
+  margin-top: 1.5mm;
   color: var(--document-text-muted);
 }
 
