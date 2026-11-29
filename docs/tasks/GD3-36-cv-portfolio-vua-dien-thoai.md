@@ -1,6 +1,6 @@
 # GD3-36 — CV và Portfolio công khai co vừa màn hình điện thoại (nhóm N38)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/36-cv-portfolio-vua-dien-thoai` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/36-cv-portfolio-vua-dien-thoai` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -70,4 +70,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-11-29, `e89a8b9` (dev server cổng 5199).
+- **Token:** dự báo ~5 % (3 – 8 %); người vận hành báo **0 % → 10 %** (hạn mức vừa làm mới; ~10 %).
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` **437** test, Admin CSS 27,1 / 28,0 kB; `public-document-fit-check` **38 PASS**; `public-document-language-check` 29 PASS; `document-images-check` All PASS sau khi Claude sửa công cụ (phép "notice fits 390 px" đo ngay sau khi đổi cỡ, trước khi co lại một khung hình: thêm chờ 600 ms; đo tay: thông báo 8 – 382 px, đúng). **Đổi cỡ / xoay máy sau khi tải** (1440 → 390, 932 × 430 ↔ 430 × 932, 844 × 390 ↔ 390 × 844): trang co đúng, không cuộn ngang. **PDF:** CV 2 trang, Portfolio 26 trang. **Ảnh đã mở:** CV VI 360 × 800 (trọn hai trang, đọc được khi phóng to), Portfolio 932 × 430.
+- **Khác đề bài** (lề thu hẹp ở 794 – 857 px CV / 1123 – 1186 px Portfolio; công tắc và thông báo không nổi cố định trên màn đã co): chấp nhận; GD3-39 (thanh công cụ) thay công tắc nổi.
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Cần người vận hành chốt:** **duyệt gộp** (đổi trang công khai); nên thử trên điện thoại thật.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.

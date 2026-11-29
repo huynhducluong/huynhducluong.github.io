@@ -193,6 +193,7 @@ for (const kind of ["cv", "portfolio"]) {
   report(await page.evaluate(() => getComputedStyle(document.querySelector("[data-print-status]")).display === "none"), `public ${kind}  notice not printed`);
   await page.emulateMedia({ media: "screen" });
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(600); // the on-screen fit (ADR-055) re-scales on the next frames after a resize
   const narrow = await page.evaluate(() => {
     const panel = document.querySelector(".document-print-status").getBoundingClientRect();
     const button = document.querySelector("[data-print-retry]").getBoundingClientRect();
