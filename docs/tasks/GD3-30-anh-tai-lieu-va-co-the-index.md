@@ -80,6 +80,19 @@
      - **Khuyến nghị A cho đề bài này:** ADR-048 chỉ chốt chặn xuất PDF; ảnh hỏng do mạng tạm thời không nên chặn Publish. Câu chữ lệch nên ghi vào sổ vướng mắc, sửa riêng (C). B có rủi ro không publish được vì mạng.
      - Mẫu trả lời: "1B, 2A".
 
+### 5.1 Sửa theo "Người vận hành chốt" (1B)
+
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không xem được bảng token từ trong phiên.
+- Commit code: `03de87e`. File: `src/shared/documentPrintPreview.ts`, `src/styles/document-print-preview.css`, `src/shared/documentImages.test.ts`, `tools/document-images-check.mjs`.
+  - `cv/`, `portfolio/`: ảnh đang tải **không hiện gì**; ảnh hỏng hiện "Some images didn't load." + "Reload images" (VI: "Một số ảnh chưa tải được." + "Tải lại ảnh"), không trang / mục, không chữ PDF. Câu chữ ở một bảng `publicImageCopy`.
+  - Đang tải lại: thông báo giữ nguyên, nút disabled + `aria-busy`; vẫn hỏng thì nút bật lại và nhận lại focus. Trang công khai không có nút in.
+  - Print preview, Admin preview, Pre-publish check: **không đổi** (2A giữ nguyên).
+- `verify:admin`: đạt từ `D:\…`, **402 test**; Admin JS 92,8 kB, CSS 27,0 / 28,0 kB (gzip).
+- `tools/document-images-check.mjs`: **All PASS (38)**: công khai ảnh chậm → không thông báo; ảnh hỏng → câu EN và VI; tải lại vẫn hỏng thì giữ thông báo; tải lại bằng Enter; 390 px; không in ra. Mọi phép print / Admin / Cover Letter / index vẫn PASS.
+- Checklist: đã mở xem ảnh VI 1440 và EN 390: một dòng chữ, nút ≥ 44 px, không tràn. Bàn phím: Enter. Các mục khác như mục 5.
+- Lưu ý: `cv/` và `portfolio/` công khai **luôn dựng tiếng Anh** (không đọc `?lang=vi`, có từ trước), nên khách xem trang công khai hiện chỉ thấy câu EN. Câu VI hiện khi tài liệu được dựng tiếng Việt (đo bằng cách đặt ngôn ngữ trang trong trình duyệt). Nên ghi vào sổ vướng mắc nếu muốn trang công khai có tiếng Việt.
+- Chỗ làm khác đề bài: không. Câu hỏi: không.
+
 ## 6. Review của Claude
 
 - Ngày, commit đã review: 2026-11-29, `b4e42f8` (dev server cổng 5199).
