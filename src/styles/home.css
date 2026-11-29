@@ -281,7 +281,7 @@ body.website-embedded {
 }
 
 /* A narrow drawing frame stacks the title block so words never break midway (W-44). */
-@container (max-width: 13.5rem) {
+@container (max-width: 14.5rem) {
   .hero__titleblock {
     grid-template-columns: minmax(0, 1fr);
   }

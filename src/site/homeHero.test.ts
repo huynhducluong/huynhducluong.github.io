@@ -121,8 +121,8 @@ describe("home Blueprint CSS contract", () => {
 
   it("stacks the title block in a narrow drawing frame so words never break midway (W-44)", () => {
     expect(homeCss).toMatch(/\.hero__sheet \{\s*container-type: inline-size;/);
-    const narrow = homeCss.slice(homeCss.indexOf("@container (max-width: 13.5rem)"), homeCss.indexOf(".expertise-grid {"));
-    expect(narrow).toMatch(/^@container \(max-width: 13\.5rem\) \{\s*\.hero__titleblock \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+    const narrow = homeCss.slice(homeCss.indexOf("@container (max-width: 14.5rem)"), homeCss.indexOf(".expertise-grid {"));
+    expect(narrow).toMatch(/^@container \(max-width: 14\.5rem\) \{\s*\.hero__titleblock \{\s*grid-template-columns: minmax\(0, 1fr\);/);
     expect(narrow).toMatch(/\.hero__cell \{\s*border-right: 0;/);
     expect(narrow).not.toContain("border-bottom");
     expect(narrow).not.toContain("!important");
