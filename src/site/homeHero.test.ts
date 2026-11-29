@@ -136,25 +136,41 @@ describe("home Blueprint CSS contract", () => {
     expect(twoColumns).not.toContain("!important");
   });
 
-  it("is clear at the top and frosted once scrolled, up to 900 px only (ADR-042)", () => {
-    const tablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
-    expect(tablet).toMatch(/\.site-header \{[^}]*transition: background-color 0\.18s ease, box-shadow 0\.18s ease;/);
-    expect(tablet).not.toMatch(/\.site-header \{[^}]*(background:|box-shadow: \d)/);
-    expect(tablet).toMatch(/\.site-header\.is-scrolled \{[^}]*background: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
-    expect(tablet).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
+  const base = homeCss.slice(0, homeCss.indexOf("@media (max-width: 900px)"));
+  const tablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
+  const twoColumnRules = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
+
+  it("keeps the header on top at every width, clear until scrolled, then frosted (ADR-042, ADR-050)", () => {
+    expect(base).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*transition: background-color 0\.18s ease, box-shadow 0\.18s ease;/);
+    expect(base).not.toMatch(/\.site-header \{[^}]*(background:|box-shadow: \d)/);
+    expect(base).toMatch(/\.site-header\.is-scrolled \{[^}]*background: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
+    expect(base).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
     expect(homeCss.split(".site-header.is-scrolled")).toHaveLength(3);
+    expect(homeCss).not.toMatch(/\.site-header \{\s*position: relative;/);
+  });
+
+  it("clears anchors and keyboard focus below the header, without a rule under the menu (ADR-040)", () => {
+    expect(base).toMatch(/\.home-page \.section \{\s*scroll-margin-top: var\(--home-header-h\)/);
+    expect(base).toMatch(/\.home-page main a,\s*\.home-page main button,\s*\.home-page \.site-footer a \{\s*scroll-margin-top: var\(--home-header-h\)/);
+    const menu = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
+    expect(menu).not.toContain("border-bottom");
+  });
+
+  it("puts the four hero buttons in a 2 x 2 grid up to 900 px (ADR-050)", () => {
+    expect(tablet).toMatch(/\.hero__actions \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    expect(tablet).toMatch(/\.hero__actions \.button \{[^}]*min-height: 44px;/);
+    expect(homeCss.match(/\.hero__actions \{\s*display: grid;/g)).toHaveLength(1);
     expect(tablet).not.toContain("!important");
   });
 
-  it("keeps the header on top up to 900 px, without a rule under the menu, and clears anchors (ADR-040)", () => {
-    const tablet = homeCss.slice(homeCss.indexOf("@media (max-width: 900px)"), homeCss.indexOf("@media (min-width: 651px)"));
-    expect(tablet).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;/);
-    expect(tablet).toMatch(/\.section \{[^}]*scroll-margin-top: var\(--home-header-h\)/);
-    const menu = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
-    expect(menu).not.toContain("border-bottom");
-    // Desktop header stays in the flow.
-    expect(homeCss).toMatch(/\.site-header \{\s*position: relative;/);
-    expect(tablet).not.toContain("!important");
+  it("widens the two-column frame and turns the photo landscape only when height is short (ADR-050)", () => {
+    expect(twoColumnRules).toMatch(/--hero-frame-min: min\(22\.5rem, 48vw\);\s*grid-template-columns: minmax\(0, 1\.3fr\) minmax\(var\(--hero-frame-min\), 0\.7fr\);/);
+    expect(twoColumnRules).toMatch(/\.hero__sheet \{\s*width: min\(100%, max\(22\.5rem, calc\(var\(--hero-photo-size\) \* 1\.25\)\)\);/);
+    expect(twoColumnRules).toMatch(/\.hero__viewport \{\s*height: clamp\(80cqw, var\(--hero-photo-size\), 100cqw\);\s*aspect-ratio: auto;/);
+    expect(twoColumnRules).toMatch(/\.hero__photo \{\s*object-position: center top;/);
+    expect(twoColumnRules).toMatch(/@media \(max-width: 900px\) \{\s*\.hero__viewport \{\s*height: 80cqw;/);
+    // One column keeps the square photo.
+    expect(base).toMatch(/\.hero__viewport \{[^}]*aspect-ratio: 1;/);
   });
 
   it("lays the menu out as one flat row up to 900 px, then back to the desktop row (ADR-039)", () => {
