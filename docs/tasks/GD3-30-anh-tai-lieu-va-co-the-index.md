@@ -1,6 +1,6 @@
 # GD3-30 — Tài liệu chờ ảnh và chặn xuất khi ảnh hỏng; thẻ Project index cùng cỡ (nhóm N31)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1; 2 câu cần chốt) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** CẦN SỬA (người vận hành chốt 1B, 2A; duyệt gộp sau lượt sửa) · **Nhánh:** `gd3/30-anh-tai-lieu-va-co-the-index` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra / hành vi PDF → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -89,3 +89,14 @@
 - **Ghi nhận:** Ctrl+P của trình duyệt không chặn được (đã ghi); câu chữ "PDF export needs attention" trên trang công khai là từ kỹ thuật, người xem có thể hiểu là lỗi web (xem câu 1).
 - **Cần người vận hành chốt:** (a) **duyệt gộp**; (b) trang công khai báo gì: **A** giữ (cả "Loading images…"), **B** chỉ báo khi ảnh hỏng, câu chữ thân thiện (khuyến nghị), **C** không báo; (c) câu "Required fixes block publishing" khi ảnh hỏng không chặn Publish: **A** giữ, ghi sổ sửa sau (khuyến nghị), **B** chặn cả Publish.
 - Kết luận: **ĐẠT, CHỜ DUYỆT**.
+
+### Người vận hành chốt (2026-11-29): "gộp GD3-30, 1B, 2A"
+
+- **Phải sửa (1B):** trên **trang công khai** (`cv/`, `portfolio/` và trang công khai khác dùng cùng thông báo):
+  1. **Không** hiện thông báo "Loading images…" khi ảnh đang tải (nút in nếu có vẫn chặn / disabled tới khi tải xong, `aria-busy`).
+  2. Chỉ hiện thông báo khi có ảnh **hỏng**, câu thân thiện qua `copy`: EN "Some images didn't load." / VI "Một số ảnh chưa tải được.", nút "Reload images" / "Tải lại ảnh". Không dùng "PDF export needs attention" và không liệt kê trang / mục ở trang công khai.
+  3. **Admin preview, Pre-publish check và trang xem trước khi in giữ nguyên** (có "Loading images…", trang và mục).
+  4. Cập nhật `tools/document-images-check.mjs` (công khai: ảnh chậm → không thông báo; ảnh hỏng → câu mới EN / VI) và test.
+- **2A:** không đổi câu chữ Pre-publish check (W-61, làm sau).
+- Sau lượt sửa Claude review lại và **gộp luôn** (đã được duyệt).
+- **Dự báo token:** ~2 % (1 – 4 %).
