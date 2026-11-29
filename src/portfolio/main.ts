@@ -26,7 +26,7 @@ import type { PortfolioRuntimeData } from "../types/portfolio";
 import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
-import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch } from "../shared/documentLanguage";
+import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
 import { findPortfolioLayoutIssues } from "./safeArea";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
 import type { PortfolioEditModeMessage } from "./editMarkers";
@@ -167,7 +167,7 @@ const initialize = async (): Promise<void> => {
   const fit = createDocumentFit(app, ".portfolio-document");
   const show = (next: PortfolioRuntimeData, language: Language): void => {
     render(next, language);
-    app.insertAdjacentHTML("afterbegin", renderDocumentLanguageSwitch(language, window.location.href));
+    mountPublicDocumentToolbar(app, "portfolio", language);
     showDocumentImageNotice(app);
     fit();
   };

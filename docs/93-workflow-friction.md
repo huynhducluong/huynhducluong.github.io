@@ -99,6 +99,7 @@
 | W-68 | 2026-11-29 | `cv/` và `portfolio/` công khai (Sổ #60) | Bấm View CV / Portfolio PDF từ trang chủ thì không có nút quay lại; nút EN / VI nằm vị trí lạ; mẫu: thanh tối như trang xem trước Cover Letter ("← Portfolios", trạng thái, tên) | Cải thiện | Hai trang công khai không có thanh công cụ nào (chỉ công tắc nổi của GD3-35). Phương án và khuyến nghị: xem tin nhắn đọc sổ 2026-11-29 | `GIAO CODE` (ADR-056 "#60 A, có nút tải", GD3-39) |
 | W-69 | 2026-11-29 | Admin › Homepage › Website preview: trang Projects / Automation / chi tiết (Sổ #61) | Dưới trang còn khoảng trắng rất dài | Lỗi | `contentHeight` (`embeddedPreview.ts`) lấy cả `documentElement.scrollHeight`, giá trị này **không bao giờ nhỏ hơn chiều cao iframe hiện tại**, nên iframe không co lại sau trang dài | `GIAO CODE` (GD3-38) |
 | W-70 | 2026-11-29 | Trang chủ, cửa sổ 901 – ~970 px (Surface Pro 960 × 1440) (Sổ #62) | Bốn nút hero thành 3 + 1; nhớ là máy tính 1 hàng, điện thoại và tablet 2 × 2 | Lỗi | Đo trên web thật: EN xuống hàng ở 901 – 961 px, VI ở 901 px (cột chữ hẹp). Trái ý ADR-050 | `GIAO CODE` (GD3-38) |
+| W-71 | 2026-11-29 | Trang `cv/` / `portfolio/` khi lỗi tải (tìm khi code GD3-39) | Trang báo "CV is not available" chưa có thanh công cụ, không có đường quay lại | Cải thiện | Đề bài GD3-39 không nêu; việc nhỏ riêng | `GHI NHẬN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
