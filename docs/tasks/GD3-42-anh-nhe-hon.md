@@ -1,8 +1,8 @@
 # GD3-42 — Ảnh nhẹ hơn: nén khi tải lên, nhớ lâu, nén lại ảnh cũ (nhóm N44)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/42-anh-nhe-hon` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** GIAO CODE (làm **sau** GD3-43) · **Nhánh:** `gd3/42-anh-nhe-hon` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi chất lượng ảnh trên web và PDF → **cần người vận hành duyệt**. Dự kiến **không có migration**; nếu cần thì **dừng, báo**.
-> **Hạn:** Supabase áp hạn mức từ **2026-12-30**.
+> **Hạn:** nên xong trước **2026-12-27** (kỳ tính mới). Biểu đồ Usage cho thấy nguồn tốn chính là công cụ đo (đã sửa), nên không gấp; mục tiêu chính còn lại là người xem không phải tải 25 MB.
 
 ## 1. Mục tiêu
 
