@@ -74,6 +74,18 @@
 - Chỗ làm khác đề bài và lý do: không. Ghi chú: `docs/cover-letter.md` đã mô tả sẵn hành vi đích, không sửa.
 - Câu hỏi: không có.
 
+### Bổ sung theo người vận hành (đường kẻ A1, 2026-12-01)
+
+- Đã xong bước 3: đường kẻ mảnh phía trên dòng link của thư. Commit `wip(GD3-40 bước 3)` (phép đo, rồi sửa).
+- File: `src/styles/cover-letter-screen.css` (`padding-top: 3mm; border-top: .25mm solid var(--document-border)` trên `.cover-letter-page > .document-web-links`), `src/cover-letter/renderCoverLetter.test.ts` (+1 test), `tools/document-web-links-check.mjs` (phép `rule`; `placed` kiểm cả lề phải 19 mm). CV, Portfolio không đổi; thư không có dòng link thì không có đường.
+- Đo (mốc → sau): phép `rule` **2 FAIL → 0**. Cả công cụ 289 PASS, 1 FAIL (`cv vi dài fits`, đã chấp nhận).
+  - Đường: liền, .26 mm trên màn (1 px), đệm 3 mm, màu đúng `--document-border`; đổi cặp màu trong bộ nhớ thì đổi theo (đỏ nhạt → xanh lục nhạt).
+  - Khối đường + link: 283,5 – 290 mm, lề 19 / 19 mm. Thư sát ngưỡng: nội dung 276,6 mm; vừa vượt: 281,7 mm, đã báo tràn khi chữ **chưa** chạm đường (cách 1,8 mm).
+  - PDF thư vẫn 1 trang, 3 / 3 `/URI`. Chỉ đọc.
+- `verify:admin`: đạt (58 file, 461 test; Admin CSS 27,3 / 28,0 kB, JS 92,9 / 115 kB).
+- Checklist (§9): 1 đạt; 4 đạt (một trang, kể cả sát ngưỡng); 5 đạt (hai cặp màu, đường trang trí không mang chữ); 10 đạt (không đổi chữ). `docs/92` §2: UI-19 mở xem ảnh thư Draft và thư dài sát ngưỡng.
+- Chỗ làm khác: không. Câu hỏi: không.
+
 ## 6. Review của Claude
 
 - Ngày, commit đã review: 2026-12-01, `b9df720`.
