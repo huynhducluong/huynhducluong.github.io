@@ -1,6 +1,6 @@
 # GD3-37 — CV: mọi nội dung chèn vào trang đi qua escapeHtml (nhóm N39)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-24) · **Nhánh:** `gd3/37-cv-escape-noi-dung` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (review 1 sạch, tự gộp 2026-12-01 theo ADR-018) · **Nhánh:** `gd3/37-cv-escape-noi-dung` từ `main` · **Ngày giao:** 2026-11-29 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** nếu đầu ra không đổi với dữ liệu thật (chỉ đổi cách thoát chuỗi) và không đổi giao diện → Claude tự gộp được; nếu đầu ra đổi → cần người vận hành duyệt.
 
 ## 1. Mục tiêu
@@ -46,4 +46,9 @@ W-66: trình dựng CV chèn nhiều giá trị vào template mà không lọc (
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-01, `619452a`.
+- **Token:** dự báo ~3 % (2 – 5 %); người vận hành chưa ghi.
+- **Checklist:** `verify:admin` 454 test, Admin CSS 27,1 / 28,0 kB. Không đổi giao diện nên không chạy checklist §9. **Đầu ra dữ liệu thường:** snapshot tạo ở commit bước 1 (trước khi sửa) và không đổi ở bước 2. **Diff:** ba chỗ sửa đúng (tiêu đề nhóm kỹ năng thoát hai lần; khoảng ngày kinh nghiệm; năm dự án); đọc toàn bộ `renderDynamicCv.ts` và `renderExperienceDate.ts` không thấy giá trị động nào còn thô.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không.
+- **Ghi nhận:** `src/cv/renderCv.ts` và `src/cv/main.ts` không trang nào nạp (W-75).
+- Kết luận: **ĐẠT**.
