@@ -58,3 +58,33 @@
   --document-tracking-wide: .03em;     /* names and all-caps words in running text */
   --document-tracking-caps: .12em;     /* uppercase kickers and labels */
 }
+
+/* Web link line (ADR-045, ADR-057) of the CV, Portfolio and Cover Letter; each document places it and colors it. */
+.document-web-links {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: var(--document-type-xs);
+  font-weight: var(--document-weight-semibold);
+  line-height: var(--document-leading-tight);
+  white-space: nowrap;
+}
+
+.document-web-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  color: inherit;
+  text-decoration: none;
+}
+
+.document-web-links svg {
+  width: 3mm;
+  height: 3mm;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}

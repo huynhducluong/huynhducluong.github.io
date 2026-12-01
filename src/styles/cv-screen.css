@@ -534,34 +534,6 @@ body.document-embedded .cv-preview-shell {
   letter-spacing: var(--document-tracking-wide);
 }
 
-/* Web link line (ADR-045), shared with the Portfolio; each document places it and gives it a color. */
-.document-web-links {
-  display: flex;
-  align-items: center;
-  gap: 2mm;
-  font-size: var(--document-type-xs);
-  font-weight: var(--document-weight-semibold);
-  line-height: var(--document-leading-tight);
-  white-space: nowrap;
-}
-
-.document-web-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 1mm;
-}
-
-.document-web-links svg {
-  width: 3mm;
-  height: 3mm;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.4;
-}
-
 .cv-identity .document-web-links {
   /* Closer to the title than to the next heading: it belongs to the name block. */
   margin-top: 1.5mm;

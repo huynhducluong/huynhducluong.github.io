@@ -1,4 +1,5 @@
 import { coverLetterSenderDefaults, createCoverLetterDraft } from "../cover-letter/defaults";
+import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { renderCoverLetterMarkup } from "../cover-letter/renderCoverLetter";
 import { coverLetterOverflows, validateCoverLetter } from "../cover-letter/validation";
 import {
@@ -78,7 +79,7 @@ export const updateCoverLetterSharedProfile = (professional: ProfessionalProfile
     email: professional.profile.email,
     phone: professional.profile.phone,
     location: professional.profile.location.en,
-    portfolioUrl: null,
+    portfolioUrl: coverLetterSenderDefaults.portfolioUrl,
   };
 };
 
@@ -621,6 +622,9 @@ export const bindCoverLetterWorkspace = (root: HTMLElement, callbacks: Workspace
   }));
   const previewFrame = root.querySelector<HTMLElement>(".admin-cl-preview-scroll");
   const previewStage = root.querySelector<HTMLElement>(".admin-cl-preview-stage");
+  // The letter is drawn into the Admin page itself: its web links must not take the Admin away.
+  const clPreview = root.querySelector<HTMLElement>("[data-cl-preview]");
+  if (clPreview) openPreviewLinksInNewTab(clPreview);
   previewZoomController = previewFrame && previewStage
     ? bindPreviewZoom(root, {
         frame: previewFrame,

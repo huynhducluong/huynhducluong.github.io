@@ -1,4 +1,4 @@
-.cover-letter-page { box-sizing: border-box; width: 210mm; height: 297mm; overflow: hidden; padding: 20mm 19mm 18mm; background: var(--document-surface, #fff); color: var(--document-text, #111820); font-family: var(--document-font); font-size: var(--document-type-md); line-height: var(--document-leading-relaxed); }
+.cover-letter-page { position: relative; box-sizing: border-box; width: 210mm; height: 297mm; overflow: hidden; padding: 20mm 19mm 18mm; background: var(--document-surface, #fff); color: var(--document-text, #111820); font-family: var(--document-font); font-size: var(--document-type-md); line-height: var(--document-leading-relaxed); }
 .cover-letter-page *, .cover-letter-page *::before, .cover-letter-page *::after { box-sizing: border-box; }
 .cover-letter-page__header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12mm; align-items: end; }
 .cover-letter-page__identity h1 { margin: 0; color: var(--document-primary-strong, #055276); font-family: var(--document-font); font-size: var(--document-type-5xl); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-wide); line-height: var(--document-leading-none); }
@@ -15,4 +15,7 @@
 .cover-letter-page__signoff { margin-top: 9mm; }
 .cover-letter-page__signoff p { margin: 0 0 11mm; }
 .cover-letter-page__signoff strong { color: var(--document-primary-strong, #055276); letter-spacing: var(--document-tracking-wide); }
+/* Web links (ADR-057) sit inside the 18 mm bottom margin: they take no room from the letter, and content that would
+   reach them is already past the page's overflow limit. */
+.cover-letter-page > .document-web-links { position: absolute; right: 19mm; bottom: 7mm; left: 19mm; margin: 0; color: var(--document-text-muted, #4c5d67); }
 [data-preview] { width: 210mm; }

@@ -1,13 +1,14 @@
 /**
- * The line of website links printed in the CV and the Portfolio (ADR-045): each document points to the website and to
- * the other document, in the same language. The addresses are absolute, so they stay clickable in the PDF.
+ * The line of website links printed in the documents (ADR-045, ADR-057): the CV and the Portfolio point to the website
+ * and to each other in the same language, the Cover Letter to all three. The addresses are absolute, so they stay
+ * clickable in the PDF.
  */
 import { escapeHtml, type Language } from "./format";
 
 /** Where the website is published; a PDF cannot use relative addresses. */
 export const PUBLIC_SITE_ORIGIN = "https://huynhducluong.github.io";
 
-export type DocumentWebLinksHost = "cv" | "portfolio";
+export type DocumentWebLinksHost = "cv" | "portfolio" | "cover-letter";
 type Target = "home" | "cv" | "portfolio";
 
 const copy: Record<Language, Record<Target, string> & { label: string }> = {
@@ -23,7 +24,11 @@ const icons: Record<Target, string> = {
   portfolio: '<path d="M1.75 3.5h4.5l1.5 1.75h6.5v8h-12.5z"/>',
 };
 
-const targets: Record<DocumentWebLinksHost, Target[]> = { cv: ["home", "portfolio"], portfolio: ["cv", "home"] };
+const targets: Record<DocumentWebLinksHost, Target[]> = {
+  cv: ["home", "portfolio"],
+  portfolio: ["cv", "home"],
+  "cover-letter": ["home", "cv", "portfolio"],
+};
 
 export const documentWebUrl = (target: Target, language: Language): string => {
   const url = new URL(`${import.meta.env.BASE_URL}${paths[target]}`, PUBLIC_SITE_ORIGIN);
