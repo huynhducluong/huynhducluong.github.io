@@ -14,7 +14,8 @@
 //   preview    Admin › Portfolio: bấm link bìa và "▶ Video" trong khung preview mở tab mới, khung giữ nguyên địa chỉ
 // Cover Letter (ADR-057, GD3-40), chỉ đọc, không lưu, không Final:
 //   links      thư Draft: đúng một dòng ba link (trang chủ, CV, Portfolio), không còn link ở đầu thư
-//   placed     dòng link nằm trọn trong lề dưới 18 mm, theo lề trái 19 mm, một hàng, không đè chữ
+//   placed     đường kẻ và dòng link nằm trọn trong lề dưới 18 mm, rộng bằng cột chữ (lề 19 mm), một hàng, không đè chữ
+//   rule       đường kẻ mảnh .25 mm phía trên, đệm 3 mm, màu --document-border và đổi theo cặp màu (đổi trong bộ nhớ)
 //   fits       thư dài sát ngưỡng vẫn vừa; thư vừa vượt ngưỡng bị báo tràn khi chữ chưa chạm dòng link
 //   final      người gửi cũ (portfolioUrl null, như bản chụp của thư Final cũ) không in dòng link
 //   preview    Admin › Cover letters: bấm link mở tab mới, Admin giữ nguyên; mailto: không bị chặn
@@ -240,7 +241,18 @@ for (const kind of ["cv", "portfolio"]) {
     const links = line ? [...line.querySelectorAll("a")] : [];
     const rect = line?.getBoundingClientRect();
     const lum = (value) => { const [r, g, b] = value.match(/[\d.]+/g).map(Number).map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    // The rule above the line takes the letter's own border color.
+    const probe = sheet.appendChild(document.createElement("i"));
+    probe.style.color = "var(--document-border)";
+    const token = getComputedStyle(probe).color;
+    probe.remove();
+    const style = line ? getComputedStyle(line) : null;
     return {
+      ruleWidth: style ? mm(parseFloat(style.borderTopWidth)) : 0,
+      ruleStyle: style?.borderTopStyle ?? "none",
+      ruleColor: style?.borderTopColor ?? "",
+      token,
+      rulePadding: style ? mm(parseFloat(style.paddingTop)) : 0,
       lines: lines.length,
       links: links.map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim(), icon: a.querySelector("svg")?.getAttribute("aria-hidden") === "true" })),
       headerLinks: sheet.querySelectorAll('header a[href^="http"]').length,
@@ -255,7 +267,8 @@ for (const kind of ["cv", "portfolio"]) {
     };
   });
   const linksOk = (r) => r.lines === 1 && r.links.length === 3 && want.every((item, i) => r.links[i].href === item.href && r.links[i].text === item.text && r.links[i].icon);
-  const placedOk = (r) => r.lines === 1 && r.lineTop >= 297 - 18 && r.lineBottom <= 297 && Math.abs(r.lineLeft - 19) <= 0.5 && r.lineRight >= 18.5 && r.oneRow && r.contentBottom <= r.lineTop;
+  const placedOk = (r) => r.lines === 1 && r.lineTop >= 297 - 18 && r.lineBottom <= 297 && Math.abs(r.lineLeft - 19) <= 0.5 && Math.abs(r.lineRight - 19) <= 0.5 && r.oneRow && r.contentBottom <= r.lineTop;
+  const ruleOk = (r) => r.ruleStyle === "solid" && r.ruleWidth >= 0.2 && r.ruleWidth <= 0.3 && Math.abs(r.rulePadding - 3) <= 0.2 && r.ruleColor === r.token;
   const openLetter = async (id) => {
     await page.goto(`${origin}/cover-letter/?id=${id}`, { waitUntil: "networkidle", timeout: 90_000 });
     await page.waitForSelector("[data-cover-letter-page]", { timeout: 60_000 });
@@ -274,6 +287,7 @@ for (const kind of ["cv", "portfolio"]) {
     }
     report(linksOk(r) && r.headerLinks === 0, `${tag}  links`, linksOk(r) ? `(đầu thư ${r.headerLinks} link)` : `(${r.lines} dòng link, đầu thư ${r.headerLinks} link)`);
     report(placedOk(r), `${tag}  placed`, `(dòng ${r.lineTop} – ${r.lineBottom} mm, lề ${r.lineLeft} / ${r.lineRight} mm; nội dung tới ${r.contentBottom} mm)`);
+    report(ruleOk(r), `${tag}  rule`, `(${r.ruleStyle} ${r.ruleWidth} mm, đệm ${r.rulePadding} mm, màu ${r.ruleColor || "-"}, token ${r.token})`);
     report(r.contrast >= 4.5, `${tag}  contrast`, `(${r.contrast.toFixed(2)})`);
     const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1");
     const uris = want.filter((item) => pdf.includes(`/URI (${item.href})`)).length;
@@ -307,6 +321,15 @@ for (const kind of ["cv", "portfolio"]) {
     await page.evaluate((count) => { window.__draw(count + 1); }, words);
     const over = await measure();
     report(over.overflow && over.lineTop !== null && over.contentBottom <= over.lineTop, "letter vừa vượt ngưỡng  fits", `(báo tràn: ${over.overflow}; nội dung tới ${over.contentBottom} mm, dòng link từ ${over.lineTop} mm)`);
+    const recolored = [];
+    for (const [primary, accent] of [["#7c2432", "#c0556a"], ["#176b5b", "#2fa58c"]]) {
+      await page.evaluate(async ({ primary, accent }) => {
+        const { applyDocumentTheme, createCustomDocumentTheme } = await import("/src/themes/documentThemes.ts");
+        applyDocumentTheme(window.__draw(0), createCustomDocumentTheme(primary, accent));
+      }, { primary, accent });
+      recolored.push(await measure());
+    }
+    report(recolored.every(ruleOk) && recolored[0].ruleColor !== recolored[1].ruleColor, "letter đổi cặp màu  rule", `(${recolored.map((r) => r.ruleColor || "-").join(" → ")})`);
     await page.evaluate(async () => {
       const { coverLetterSenderDefaults } = await import("/src/cover-letter/defaults.ts");
       window.__draw(0, { ...coverLetterSenderDefaults, portfolioUrl: null });
