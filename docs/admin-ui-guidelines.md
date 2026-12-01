@@ -366,6 +366,8 @@ Người vận hành làm việc trên ba màn hình này. Mọi thay đổi lay
 
 Breakpoint mobile (`900px` trở xuống) vẫn được hỗ trợ nhưng không phải mục tiêu hằng ngày.
 
+**Editor và preview trên điện thoại (W-74).** Ở ≤ 720 px, editor và preview xếp dọc và **cả hai đều dùng được**: không pane nào bị hàng kia ép về 0 chiều cao; mọi tab và trường tới được bằng cuộn. Đo phần nhìn thấy thật (UI-19), không chỉ kích thước phần tử.
+
 Thay đổi shell được kiểm tra trên cả ba màn hình và trên laptop có/không có bookmark bar (1440 × 731 và 1440 × 763): đáy brand và header khớp từng pixel, footer rail là một hàng và navigation không scroll. `npm run shots` bao phủ ba màn hình; trường hợp có bookmark bar là chiều cao 731 mà lệnh đã dùng.
 
 ### Kiểm tra hình ảnh
