@@ -1,6 +1,6 @@
 # GD3-41 — Admin trên điện thoại: sửa được CV và Portfolio (nhóm N43)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-40, một thư mục làm việc) · **Nhánh:** `gd3/41-admin-dien-thoai-sua-duoc` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (review 1 sạch, tự gộp 2026-12-01 theo ADR-018) · **Nhánh:** `gd3/41-admin-dien-thoai-sua-duoc` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -68,4 +68,9 @@ W-74: ở bề ngang ≤ 720 px, Admin › Curriculum Vitae và Portfolio **khô
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-01, `cdb6797`.
+- **Token:** dự báo ~5 % (3 – 9 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; admin-ui §14, docs/92 §2):** `verify:admin` 462 test, Admin CSS 27,4 / 28,0 kB; `admin-phone-editor-check` 150 PASS, 0 FAIL; `portfolio-selection-check`, `admin-checkbox-size-check`, `dialog-backdrop-check`, `preview-language-check` All PASS. Diff CSS chỉ nằm trong `@media (max-width: 720px)`; 721 px: editor 698 px như bố cục cũ. **Ảnh đã mở** ở 390: Portfolio editor, CV preview, Homepage editor.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không. Sửa thêm Cover letters (cùng quy tắc, cùng lỗi): chấp nhận.
+- **Ghi nhận (có sẵn, ngoài đề bài):** (1) điện thoại **xoay ngang** (844 × 390, 932 × 430) editor chỉ 88 / 192 px (W-76); (2) thanh preview và breadcrumb chật ở 390 (W-77). (3) Chưa thử trên điện thoại thật.
+- Kết luận: **ĐẠT**.
