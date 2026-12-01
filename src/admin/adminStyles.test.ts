@@ -98,6 +98,19 @@ describe("Admin stylesheet contract", () => {
     expect(narrow).toMatch(/small > span \+ span::before \{\s*content: none/);
   });
 
+  it("clips the Portfolio row meta with an ellipsis at every row width (UI-18)", () => {
+    const documents = Object.values(import.meta.glob<string>("../styles/admin-documents.css", { query: "?raw", import: "default", eager: true }))[0];
+    // Outside any container query: the shared span rule clips, and nothing undoes it for the Portfolio state.
+    const base = documents.slice(0, documents.indexOf("@container pf-row (max-width: 22rem)"));
+    expect(base).toMatch(/\.admin-cv-project__identity small > span \{\s*min-width: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;\s*\}/);
+    expect(documents).not.toMatch(/\[data-portfolio-project-state\][^{]*\{[^}]*(overflow|text-overflow|flex: none)/);
+    expect(base).toMatch(/\.admin-portfolio-project \.admin-cv-project__identity small > span:first-child:not\(:last-child\) \{\s*flex-shrink: 999;/);
+    // The state leaves room for the location; the narrow row, which hides the location, gives it back.
+    expect(base).toMatch(/small > span:first-child \+ span \{\s*max-width: calc\(100% - 4rem\);/);
+    expect(documents.slice(base.length)).toMatch(/small > span:first-child \+ span \{\s*max-width: none;/);
+    expect(base.slice(base.indexOf("UI-18"))).not.toContain("!important");
+  });
+
   it("sizes every Admin checkbox with one shared 1rem rule and no per-row width (UI-17)", () => {
     const css = (name: string) => Object.values(import.meta.glob<string>("../styles/admin*.css", { query: "?raw", import: "default", eager: true })).find((text) => text.includes(name)) ?? "";
     const ui = css("UI-17: one box size");

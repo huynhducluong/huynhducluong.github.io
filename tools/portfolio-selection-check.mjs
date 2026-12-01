@@ -106,9 +106,11 @@ for (const [width, height] of [[2560, 1300], [1920, 940], [1440, 731], [1180, 80
     const past = shown.map(({ row, span }) => Math.round(span.getBoundingClientRect().right - row.getBoundingClientRect().right));
     const noEllipsis = shown.filter(({ span }) => { const style = getComputedStyle(span); return style.textOverflow !== "ellipsis" || style.overflowX !== "hidden"; }).length;
     const noTitle = shown.filter(({ span }) => !span.title).length;
-    return { rows: rows.length, spans: shown.length, worst: Math.max(0, ...past), noEllipsis, noTitle, height: Math.max(...rows.map((row) => Math.round(row.getBoundingClientRect().height))), rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0) };
+    // A location squeezed to nothing leaves the line starting with "·".
+    const vanished = shown.filter(({ span }) => span.matches(":first-child") && span.getBoundingClientRect().width < 32).length;
+    return { vanished, rows: rows.length, spans: shown.length, worst: Math.max(0, ...past), noEllipsis, noTitle, height: Math.max(...rows.map((row) => Math.round(row.getBoundingClientRect().height))), rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0) };
   });
-  report(r.rows === 3 && r.worst === 0 && r.noEllipsis === 0 && r.noTitle === 0 && r.height <= 72, `${width}×${height}  meta-clip`, `(hàng rộng ${r.rowWidth} px, cao ≤ ${r.height}; ${r.spans} span thấy được: tràn quá mép hàng ${r.worst} px, ${r.noEllipsis} không cắt "…", ${r.noTitle} thiếu tooltip)`);
+  report(r.rows === 3 && r.worst === 0 && r.noEllipsis === 0 && r.noTitle === 0 && r.vanished === 0 && r.height <= 72, `${width}×${height}  meta-clip`, `(hàng rộng ${r.rowWidth} px, cao ≤ ${r.height}; ${r.spans} span thấy được: tràn quá mép hàng ${r.worst} px, ${r.noEllipsis} không cắt "…", ${r.noTitle} thiếu tooltip, ${r.vanished} địa điểm bị ép mất)`);
   await context.close();
 }
 await browser.close();
