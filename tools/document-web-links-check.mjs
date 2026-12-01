@@ -12,6 +12,12 @@
 //   contrast   chữ trên nền đạt 4,5 : 1
 //   pdf        mỗi link thành hành động /URI trong PDF in bằng Chrome
 //   preview    Admin › Portfolio: bấm link bìa và "▶ Video" trong khung preview mở tab mới, khung giữ nguyên địa chỉ
+// Cover Letter (ADR-057, GD3-40), chỉ đọc, không lưu, không Final:
+//   links      thư Draft: đúng một dòng ba link (trang chủ, CV, Portfolio), không còn link ở đầu thư
+//   placed     dòng link nằm trọn trong lề dưới 18 mm, theo lề trái 19 mm, một hàng, không đè chữ
+//   fits       thư dài sát ngưỡng vẫn vừa; thư vừa vượt ngưỡng bị báo tràn khi chữ chưa chạm dòng link
+//   final      người gửi cũ (portfolioUrl null, như bản chụp của thư Final cũ) không in dòng link
+//   preview    Admin › Cover letters: bấm link mở tab mới, Admin giữ nguyên; mailto: không bị chặn
 // Thoát mã 1 nếu có FAIL.
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -207,6 +213,136 @@ for (const kind of ["cv", "portfolio"]) {
     const pages = after === before ? await page.frameLocator("[data-document-iframe]").locator(".portfolio-page").count() : 0;
     report(after === before && Boolean(opened) && pages > 0, `preview  ${name}`, `(khung ${after === before ? "giữ nguyên" : `đổi sang ${after}`}, ${opened ? "mở tab mới" : "không mở tab mới"}, ${pages} trang)`);
     await opened?.close();
+  }
+  await context.close();
+}
+
+// ---- Cover Letter: the saved letters, plus in-memory variants. Nothing is written.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: authFile, reducedMotion: "reduce" });
+  await context.route((url) => url.hostname === "huynhducluong.github.io", (route) => route.fulfill({ contentType: "text/html", body: "<p>stub</p>" }));
+  const page = await context.newPage();
+  await page.goto(`${origin}/cover-letter/`, { waitUntil: "load", timeout: 90_000 });
+  const letters = await page.evaluate(async () => (await (await import("/src/services/coverLetterRepository.ts")).listCoverLetters())
+    .map((item) => ({ id: item.id, status: item.status, snapshot: item.senderSnapshot ? (item.senderSnapshot.portfolioUrl ? "with-url" : "old") : null })));
+  console.log(`INFO  cover letter  ${letters.length} thư: ${letters.map((item) => item.status).join(", ") || "không có"}`);
+  const want = [{ href: `${site}/`, text: "huynhducluong.github.io" }, { href: `${site}/cv/`, text: "CV" }, { href: `${site}/portfolio/`, text: "Portfolio" }];
+
+  const measure = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    const { coverLetterOverflows } = await import("/src/cover-letter/validation.ts");
+    const sheet = document.querySelector("[data-cover-letter-page]");
+    const box = sheet.getBoundingClientRect();
+    const mm = (px) => Math.round((px / box.width) * 210 * 10) / 10;
+    const lines = [...sheet.querySelectorAll(".document-web-links")];
+    const line = lines[0];
+    const content = Math.max(...[...sheet.children].filter((child) => !child.matches(".document-web-links")).map((child) => child.getBoundingClientRect().bottom));
+    const links = line ? [...line.querySelectorAll("a")] : [];
+    const rect = line?.getBoundingClientRect();
+    const lum = (value) => { const [r, g, b] = value.match(/[\d.]+/g).map(Number).map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return {
+      lines: lines.length,
+      links: links.map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim(), icon: a.querySelector("svg")?.getAttribute("aria-hidden") === "true" })),
+      headerLinks: sheet.querySelectorAll('header a[href^="http"]').length,
+      overflow: coverLetterOverflows(sheet),
+      contentBottom: mm(content - box.top),
+      lineTop: rect ? mm(rect.top - box.top) : null,
+      lineBottom: rect ? mm(rect.bottom - box.top) : null,
+      lineLeft: rect ? mm(rect.left - box.left) : null,
+      lineRight: rect ? mm(box.right - rect.right) : null,
+      oneRow: links.length ? new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size === 1 : false,
+      contrast: links.length ? Math.min(...links.map((a) => 1.05 / (lum(getComputedStyle(a).color) + 0.05))) : 0,
+    };
+  });
+  const linksOk = (r) => r.lines === 1 && r.links.length === 3 && want.every((item, i) => r.links[i].href === item.href && r.links[i].text === item.text && r.links[i].icon);
+  const placedOk = (r) => r.lines === 1 && r.lineTop >= 297 - 18 && r.lineBottom <= 297 && Math.abs(r.lineLeft - 19) <= 0.5 && r.lineRight >= 18.5 && r.oneRow && r.contentBottom <= r.lineTop;
+  const openLetter = async (id) => {
+    await page.goto(`${origin}/cover-letter/?id=${id}`, { waitUntil: "networkidle", timeout: 90_000 });
+    await page.waitForSelector("[data-cover-letter-page]", { timeout: 60_000 });
+  };
+
+  const draft = letters.find((item) => item.status === "draft");
+  const any = draft ?? letters[0];
+  if (!any) report(false, "cover letter", "(không có thư nào để đo)");
+  for (const letter of letters) {
+    await openLetter(letter.id);
+    const r = await measure();
+    const tag = `letter ${letter.status} ${letter.id.slice(0, 4)}`;
+    if (letter.status !== "draft" && letter.snapshot !== "with-url") {
+      report(r.lines === 0 && r.headerLinks === 0, `${tag}  final`, `(${r.lines} dòng link; phải 0: thư Final cũ không đổi)`);
+      continue;
+    }
+    report(linksOk(r) && r.headerLinks === 0, `${tag}  links`, linksOk(r) ? `(đầu thư ${r.headerLinks} link)` : `(${r.lines} dòng link, đầu thư ${r.headerLinks} link)`);
+    report(placedOk(r), `${tag}  placed`, `(dòng ${r.lineTop} – ${r.lineBottom} mm, lề ${r.lineLeft} / ${r.lineRight} mm; nội dung tới ${r.contentBottom} mm)`);
+    report(r.contrast >= 4.5, `${tag}  contrast`, `(${r.contrast.toFixed(2)})`);
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1");
+    const uris = want.filter((item) => pdf.includes(`/URI (${item.href})`)).length;
+    const sheets = pdf.match(/\/Type\s*\/Page(?![s\w])/g)?.length ?? 0;
+    report(uris === 3 && sheets === 1, `${tag}  pdf`, `(${uris} / 3 hành động /URI, ${sheets} trang)`);
+    if (out) await page.locator("[data-cover-letter-page]").screenshot({ path: `${out}/letter-${letter.status}.png` });
+  }
+
+  if (any) {
+    // Variants drawn by the same renderer: a body grown word by word up to the one-page limit.
+    await openLetter(any.id);
+    const words = await page.evaluate(async () => {
+      const { renderCoverLetterMarkup } = await import("/src/cover-letter/renderCoverLetter.ts");
+      const { coverLetterSenderDefaults, createCoverLetterDraft } = await import("/src/cover-letter/defaults.ts");
+      const { coverLetterOverflows } = await import("/src/cover-letter/validation.ts");
+      const root = document.querySelector("[data-document-root]");
+      const sentence = "I coordinate multidisciplinary infrastructure models and automate repetitive checks with the team. ";
+      const letter = { ...createCoverLetterDraft(), companyName: "Example Company", recipientName: "Hiring Manager", companyAddress: "1 Example Street\nHo Chi Minh City", openingParagraph: sentence, fitParagraph: sentence, companyParagraph: sentence, closingParagraph: sentence };
+      window.__draw = (extra, sender = coverLetterSenderDefaults) => {
+        root.innerHTML = renderCoverLetterMarkup({ ...letter, fitParagraph: sentence + "word ".repeat(extra) }, sender);
+        return root.querySelector("[data-cover-letter-page]");
+      };
+      let count = 0;
+      while (count < 3000 && !coverLetterOverflows(window.__draw(count + 1))) count += 1;
+      return count;
+    });
+    await page.evaluate((count) => { window.__draw(count); }, words);
+    const last = await measure();
+    report(!last.overflow && linksOk(last) && placedOk(last), "letter dài sát ngưỡng  fits", `(thêm ${words} từ vẫn vừa; nội dung tới ${last.contentBottom} mm, dòng link từ ${last.lineTop} mm)`);
+    if (out) await page.locator("[data-cover-letter-page]").screenshot({ path: `${out}/letter-long.png` });
+    await page.evaluate((count) => { window.__draw(count + 1); }, words);
+    const over = await measure();
+    report(over.overflow && over.lineTop !== null && over.contentBottom <= over.lineTop, "letter vừa vượt ngưỡng  fits", `(báo tràn: ${over.overflow}; nội dung tới ${over.contentBottom} mm, dòng link từ ${over.lineTop} mm)`);
+    await page.evaluate(async () => {
+      const { coverLetterSenderDefaults } = await import("/src/cover-letter/defaults.ts");
+      window.__draw(0, { ...coverLetterSenderDefaults, portfolioUrl: null });
+    });
+    const old = await measure();
+    report(old.lines === 0 && old.headerLinks === 0, "letter người gửi cũ (portfolioUrl null)  final", `(${old.lines} dòng link, ${old.headerLinks} link ở đầu thư)`);
+  }
+
+  // Admin preview: the letter is drawn straight into the Admin page.
+  if (!draft) report(false, "letter preview", "(không có thư Draft để mở trong Admin)");
+  else {
+    await page.goto(`${origin}/admin/?view=cover-letters&item=${draft.id}`, { waitUntil: "networkidle", timeout: 90_000 });
+    await page.waitForSelector("[data-cl-preview] [data-cover-letter-page]", { timeout: 90_000 });
+    await page.waitForTimeout(1500);
+    const links = page.locator("[data-cl-preview] .document-web-links a");
+    if (!(await links.count())) report(false, "letter preview  link web", "(preview không có dòng link)");
+    else {
+      const before = page.url();
+      const popup = context.waitForEvent("page", { timeout: 5000 }).catch(() => null);
+      await links.first().click();
+      const opened = await popup;
+      await page.waitForTimeout(1500);
+      const kept = page.url() === before && (await page.locator("[data-cl-preview] [data-cover-letter-page]").count()) === 1;
+      report(kept && Boolean(opened), "letter preview  link web", `(Admin ${kept ? "giữ nguyên" : `đổi sang ${page.url()}`}, ${opened ? "mở tab mới" : "không mở tab mới"})`);
+      await opened?.close();
+      if (kept) {
+        const prevented = await page.evaluate(() => {
+          let value = null;
+          window.addEventListener("click", (event) => { value = event.defaultPrevented; event.preventDefault(); }, { once: true });
+          document.querySelector('[data-cl-preview] a[href^="mailto:"]').click();
+          return value;
+        });
+        report(prevented === false, "letter preview  mailto", "(không bị chặn)");
+        if (out) await page.screenshot({ path: `${out}/letter-admin.png` });
+      }
+    }
   }
   await context.close();
 }
