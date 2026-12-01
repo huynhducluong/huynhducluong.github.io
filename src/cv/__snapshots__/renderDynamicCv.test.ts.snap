@@ -1,0 +1,417 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the output for ordinary data unchanged > en 1`] = `
+"
+    <a class="cv-skip-link" href="#cv-document">Skip to CV</a>
+    <header class="cv-toolbar" aria-label="CV actions">
+      <div class="cv-toolbar__inner">
+        <a class="cv-toolbar__back" href="/">Back to portfolio</a>
+        <div class="cv-toolbar__title"><strong>English CV</strong><span>2-page A4 preview · 2026-09</span></div>
+        <details class="cv-theme-panel" data-theme-controls>
+          <summary>Customize theme</summary>
+          <div class="cv-theme-panel__body">
+            <div class="cv-theme-panel__heading"><strong>Document colors</strong><span>Applies to CV and PDF only</span></div>
+            <label class="cv-theme-field"><span>Preset</span><select data-theme-preset><option value="personal-blue" selected>Personal Blue</option><option value="professional-navy">Professional Navy</option><option value="engineering-green">Engineering Green</option><option value="architectural-burgundy">Architectural Burgundy</option><option value="neutral-graphite">Neutral Graphite</option><option value="custom">Custom colors</option></select></label>
+            <div class="cv-theme-color-grid">
+              <label class="cv-theme-field"><span>Primary</span><input type="color" value="#087fb6" aria-label="Primary document color" data-theme-primary></label>
+              <label class="cv-theme-field"><span>Accent</span><input type="color" value="#14a8d6" aria-label="Accent document color" data-theme-accent></label>
+            </div>
+            <p class="cv-theme-panel__feedback" data-theme-feedback aria-live="polite"></p>
+            <button class="cv-theme-reset" type="button" data-theme-reset>Reset to default</button>
+          </div>
+        </details>
+        <p class="cv-toolbar__status" data-cv-status aria-live="polite"></p>
+        <button class="cv-print-button" type="button" data-print-cv>Print / Save PDF</button>
+      </div>
+    </header>
+    <div class="cv-preview-shell">
+      <div id="cv-document" class="cv-preview">
+        <section class="cv-page cv-page--one" aria-label="CV page 1 of 2" data-cv-page>
+          
+    <aside class="cv-sidebar">
+      <div class="cv-photo">
+        <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
+        <img class="cv-photo__image" src="/assets/profile/profile.jpg" alt="Portrait of HUYNH DUC LUONG" data-profile-photo>
+      </div>
+      <section class="cv-sidebar-section">
+        <h2 class="cv-section-heading">Contact</h2>
+        <address class="cv-contact">
+          <div><strong>Phone</strong><a href="tel:0348299911">0348299911</a></div>
+          <div><strong>Email</strong><a href="mailto:huynhluong321998@gmail.com">huynhluong321998@gmail.com</a></div>
+          <div><strong>Address</strong><span>Thu Duc City, Ho Chi Minh, Viet Nam</span></div>
+        </address>
+      </section>
+      <section class="cv-sidebar-section cv-sidebar-section--education">
+        <h2 class="cv-section-heading">Education</h2>
+        <article class="cv-sidebar-entry">
+            <h3>Transportation Engineering</h3>
+            <p>Mientrung University of Civil Engineering</p>
+            <p class="cv-sidebar-entry__meta">Degree classification: Excellent</p>
+            <p class="cv-sidebar-entry__meta">2016 - 2021</p>
+          </article>
+      </section>
+      
+      
+        <section class="cv-sidebar-section">
+          <h2 class="cv-section-heading">Software</h2>
+          <ul class="cv-sidebar-list"><li>Autodesk Construction Cloud</li><li>Autodesk Revit</li><li>Autodesk Civil 3D</li><li>Autodesk Navisworks Manage</li><li>Autodesk InfraWorks</li></ul>
+        </section>
+        <section class="cv-sidebar-section">
+          <h2 class="cv-section-heading">Automation</h2>
+          <ul class="cv-sidebar-list"><li>Dynamo &amp; Python</li><li>C# - Revit/Civil 3D API</li><li>.NET &amp; WPF</li><li>Git/GitHub</li></ul>
+        </section>
+      <section class="cv-sidebar-section">
+        <h2 class="cv-section-heading">Language</h2>
+        <ul class="cv-sidebar-list cv-sidebar-list--compact"><li>Vietnamese</li><li>English</li></ul>
+      </section>
+      <section class="cv-sidebar-section cv-sidebar-section--employment">
+        <h2 class="cv-section-heading">Experience</h2>
+        <ul class="cv-employment-list">
+          <li class="cv-employment"><strong>ONECAD Vietnam CO., LTD</strong><span>02/2026 - Present</span></li>
+          <li class="cv-employment"><strong>HOANG LONG CO., LTD</strong><span>09/2025 - 02/2026</span></li>
+          <li class="cv-employment"><strong>HUNG NGHIEP CO., LTD</strong><span>03/2022 - 09/2025</span></li>
+          <li class="cv-employment"><strong>THANH TIN CO., LTD</strong><span>08/2021 - 03/2022</span></li></ul>
+      </section>
+    </aside>
+          <main class="cv-page-one-main">
+            <header class="cv-identity"><p class="cv-identity__name">HUYNH DUC LUONG</p><h1>BIM Coordinator - Infrastructure</h1><nav class="document-web-links" aria-label="Web links"><a href="https://huynhducluong.github.io/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 1.7 2.75 3.9 2.75 6.25S10 12.55 8 14.25C6 12.55 5.25 10.35 5.25 8S6 3.45 8 1.75Z"/></svg><span>huynhducluong.github.io</span></a><span aria-hidden="true">·</span><a href="https://huynhducluong.github.io/portfolio/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.75 3.5h4.5l1.5 1.75h6.5v8h-12.5z"/></svg><span>Portfolio</span></a></nav></header>
+            <section class="cv-main-section cv-summary"><h2 class="cv-section-heading">Professional Summary</h2><p>BIM professional with more than 5 years of experience, including 3 years in BIM coordination and multidisciplinary model coordination. Experienced in infrastructure, bridge, structural, and architectural BIM, with strong capabilities in model quality control, clash detection, and BIM automation. Proficient in Revit, Civil 3D, Navisworks, Dynamo, Python, and C# development for BIM workflows.</p></section>
+            <section class="cv-main-section cv-professional-experience"><h2 class="cv-section-heading">Professional Experience</h2><div class="cv-experience-list">
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="02/2026 - Present">
+      <time class="cv-experience-item__date-start" datetime="2026-02">02/2026</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <span class="cv-experience-item__date-end">Present</span>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Duong giao thong ra dao Hon Khoai, Ca Mau</p>
+      <p class="cv-experience-item__summary">The project includes Viet Nam&#39;s longest sea-crossing bridge, extending over 18 km and representing an investment of more than VND 25.7 trillion. It connects the Dat Mui area to the Hon Khoai dual-use port in Ca Mau Province.</p>
+      <ul class="cv-bullet-list"><li>Led the BIM modeling team and coordinated multidisciplinary models.</li><li>Reviewed model quality and resolved coordination and clash issues.</li><li>Managed BIM models and deliverables through Autodesk Construction Cloud.</li><li>Developed Revit and Civil 3D tools using C#, WPF, Dynamo, and Python to improve modeling efficiency.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="02/2026 - Present">
+      <time class="cv-experience-item__date-start" datetime="2026-02">02/2026</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <span class="cv-experience-item__date-end">Present</span>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Cao toc Ca Mau - Cai Nuoc, Ca Mau</p>
+      <p class="cv-experience-item__summary">The 42-km Ca Mau-Cai Nuoc Expressway project includes 37 bridges and forms a key section of the expressway extending toward Dat Mui, improving regional connectivity and supporting economic development in the Mekong Delta.</p>
+      <ul class="cv-bullet-list"><li>Led the BIM modeling team and coordinated multidisciplinary models.</li><li>Reviewed model quality and resolved coordination and clash issues.</li><li>Developed Revit and Civil 3D tools using C#, WPF, Dynamo, and Python to improve modeling efficiency.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="01/2025 - 05/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-01">01/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-05">05/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Modeling Team Leader &amp; BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Cao toc La Son - Hoa Lien, Quang Tri, Thua Thien Hue</p>
+      <p class="cv-experience-item__summary">The project aims to improve the capacity of the La Son - Hoa Lien route and other regional expressways, enhancing the overall efficiency of the North-South Expressway. The route is 65 km long and includes 50 bridges.</p>
+      <ul class="cv-bullet-list"><li>Led the BIM modeling team and coordinated multidisciplinary models.</li><li>Reviewed model quality and resolved coordination and clash issues.</li><li>Developed Dynamo and Python tools for Revit and Civil 3D to improve modeling efficiency.</li></ul>
+    </div>
+  </article></div></section>
+          </main>
+          <span class="cv-page-accent cv-page-accent--top" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--middle" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--bottom" aria-hidden="true"></span>
+        </section>
+        <section class="cv-page cv-page--two" aria-label="CV page 2 of 2" data-cv-page>
+          <header class="cv-page-two-header">
+            <div class="cv-page-two-header__identity"><p>HUYNH DUC LUONG</p><span>BIM Coordinator - Infrastructure</span></div>
+            <div class="cv-page-two-header__title"><span>Experience · Projects · Automation</span><strong>Selected professional record</strong></div>
+          </header>
+          <main class="cv-page-two-main">
+            <section class="cv-main-section cv-professional-experience"><h2 class="cv-section-heading">Professional Experience</h2><div class="cv-experience-list cv-experience-list--page-two">
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="01/2025 - 05/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-01">01/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-05">05/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Modeling Team Leader &amp; BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Cao toc Cam Lo - La Son, Quang Tri, Thua Thien Hue</p>
+      <p class="cv-experience-item__summary">The project expands the Cam Lo - La Son Expressway from two to four lanes, following the Government-approved plan. The route is 98.35 km long and includes 35 bridges.</p>
+      <ul class="cv-bullet-list"><li>Led the BIM modeling team and coordinated multidisciplinary models.</li><li>Reviewed model quality and resolved coordination and clash issues.</li><li>Managed BIM models and deliverables through Autodesk Construction Cloud.</li><li>Developed Dynamo and Python tools for Revit and Civil 3D to improve modeling efficiency.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="07/2022 - 03/2025">
+      <time class="cv-experience-item__date-start" datetime="2022-07">07/2022</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-03">03/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Modeling Team Leader &amp; BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Kenh Tham Luong - Ben Cat - Rach Nuoc Len, Ho Chi Minh City</p>
+      <p class="cv-experience-item__summary">The project is a 31.464 km urban infrastructure project in Ho Chi Minh City, enhancing regional connectivity and improving environmental conditions along the canal corridor.</p>
+      <ul class="cv-bullet-list"><li>Led the BIM modeling team and coordinated multidisciplinary models.</li><li>Reviewed model quality and resolved coordination and clash issues.</li><li>Managed BIM models and deliverables through Autodesk Construction Cloud.</li><li>Developed Dynamo and Python tools for Revit and Civil 3D to improve modeling efficiency.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="08/2024 - 11/2024">
+      <time class="cv-experience-item__date-start" datetime="2024-08">08/2024</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2024-11">11/2024</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Modeling Team Leader &amp; BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Cao toc Cao Lanh - An Huu (Phase 1), Dong Thap</p>
+      <p class="cv-experience-item__summary">The project is a key east-west route in the Mekong Delta. It serves transport demand along the northern bank of the Tien River and helps reduce traffic on National Highway 30.</p>
+      <ul class="cv-bullet-list"><li>Led BIM modelers to produce models for various project components.</li><li>Used Revit Families and Civil 3D for project modeling.</li><li>Set up, managed, and coordinated models in a Common Data Environment.</li><li>Published BIM reports using Autodesk Construction Cloud.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="02/2025 - 04/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-02">02/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-04">04/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>BIM Modeling Team Leader &amp; BIM Coordinator</h3>
+      <p class="cv-experience-item__project">Duong Dong Phu Binh Duong, Binh Phuoc</p>
+      <p class="cv-experience-item__summary">The project supports the national and Southeast region&#39;s transport development strategy. The route is 41.5 km long and includes 9 bridges.</p>
+      <ul class="cv-bullet-list"><li>Led BIM modelers to produce models for various project components.</li><li>Used Revit Families and Civil 3D for project modeling.</li><li>Set up, managed, and coordinated models in a Common Data Environment.</li><li>Published BIM reports using Autodesk Construction Cloud.</li></ul>
+    </div>
+  </article></div></section>
+            <div class="cv-page-two-bottom">
+              <section class="cv-main-section cv-selected-projects"><h2 class="cv-section-heading">Selected Projects</h2><ul><li><span>Cao toc Cai Nuoc - Dat Mui</span><small>2026 · Ca Mau</small></li><li><span>Duong Vanh Dai 4</span><small>2025 · Ho Chi Minh City</small></li><li><span>Cao toc Ho Chi Minh - Thu Dau Mot - Chon Thanh</span><small>2025</small></li><li><span>Duong Nguyen Huu Tho</span><small>2025 · Phu Yen</small></li><li><span>Duong ven bien vao Trung tam thanh pho Ha Tien</span><small>2025 · Kien Giang</small></li><li><span>Duong ven bien Phu Yen</span><small>2024 · Phu Yen</small></li><li><span>Long Thanh International Airport (Phase 1)</span><small>2024 · Dong Nai</small></li><li><span>Duong Vanh Dai 3</span><small>2022 · Ho Chi Minh City, Binh Duong, Long An</small></li></ul></section>
+              <section class="cv-main-section cv-selected-tools"><h2 class="cv-section-heading">Selected BIM Automation Tools</h2>
+    <article class="cv-tool">
+      <h3>Bridge Deck Generator</h3>
+      <p>A Civil 3D and Revit workflow that generates bridge deck geometry from alignment, profile, width, and superelevation data.</p>
+      <ul class="cv-tool__technologies"><li>C#</li><li>Revit API</li><li>Civil 3D API</li><li>WPF</li></ul>
+    </article></section>
+            </div>
+          </main>
+          <span class="cv-page-accent cv-page-accent--top" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--middle" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--bottom" aria-hidden="true"></span>
+        </section>
+      </div>
+    </div>"
+`;
+
+exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the output for ordinary data unchanged > vi 1`] = `
+"
+    <a class="cv-skip-link" href="#cv-document">Skip to CV</a>
+    <header class="cv-toolbar" aria-label="CV actions">
+      <div class="cv-toolbar__inner">
+        <a class="cv-toolbar__back" href="/">Back to portfolio</a>
+        <div class="cv-toolbar__title"><strong>English CV</strong><span>2-page A4 preview · 2026-09</span></div>
+        <details class="cv-theme-panel" data-theme-controls>
+          <summary>Customize theme</summary>
+          <div class="cv-theme-panel__body">
+            <div class="cv-theme-panel__heading"><strong>Document colors</strong><span>Applies to CV and PDF only</span></div>
+            <label class="cv-theme-field"><span>Preset</span><select data-theme-preset><option value="personal-blue" selected>Personal Blue</option><option value="professional-navy">Professional Navy</option><option value="engineering-green">Engineering Green</option><option value="architectural-burgundy">Architectural Burgundy</option><option value="neutral-graphite">Neutral Graphite</option><option value="custom">Custom colors</option></select></label>
+            <div class="cv-theme-color-grid">
+              <label class="cv-theme-field"><span>Primary</span><input type="color" value="#087fb6" aria-label="Primary document color" data-theme-primary></label>
+              <label class="cv-theme-field"><span>Accent</span><input type="color" value="#14a8d6" aria-label="Accent document color" data-theme-accent></label>
+            </div>
+            <p class="cv-theme-panel__feedback" data-theme-feedback aria-live="polite"></p>
+            <button class="cv-theme-reset" type="button" data-theme-reset>Reset to default</button>
+          </div>
+        </details>
+        <p class="cv-toolbar__status" data-cv-status aria-live="polite"></p>
+        <button class="cv-print-button" type="button" data-print-cv>Print / Save PDF</button>
+      </div>
+    </header>
+    <div class="cv-preview-shell">
+      <div id="cv-document" class="cv-preview">
+        <section class="cv-page cv-page--one" aria-label="CV trang 1 / 2" data-cv-page>
+          
+    <aside class="cv-sidebar">
+      <div class="cv-photo">
+        <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
+        <img class="cv-photo__image" src="/assets/profile/profile.jpg" alt="Ảnh chân dung HUỲNH ĐỨC LƯƠNG" data-profile-photo>
+      </div>
+      <section class="cv-sidebar-section">
+        <h2 class="cv-section-heading">Liên hệ</h2>
+        <address class="cv-contact">
+          <div><strong>Điện thoại</strong><a href="tel:0348299911">0348299911</a></div>
+          <div><strong>Email</strong><a href="mailto:huynhluong321998@gmail.com">huynhluong321998@gmail.com</a></div>
+          <div><strong>Địa chỉ</strong><span>Thành phố Thủ Đức, Thành phố Hồ Chí Minh, Việt Nam</span></div>
+        </address>
+      </section>
+      <section class="cv-sidebar-section cv-sidebar-section--education">
+        <h2 class="cv-section-heading">Học vấn</h2>
+        <article class="cv-sidebar-entry">
+            <h3>Kỹ thuật giao thông</h3>
+            <p>Trường Đại học Xây dựng Miền Trung</p>
+            <p class="cv-sidebar-entry__meta">Xếp loại tốt nghiệp: Xuất sắc</p>
+            <p class="cv-sidebar-entry__meta">2016 - 2021</p>
+          </article>
+      </section>
+      
+      
+        <section class="cv-sidebar-section">
+          <h2 class="cv-section-heading">Phần mềm</h2>
+          <ul class="cv-sidebar-list"><li>Autodesk Construction Cloud</li><li>Autodesk Revit</li><li>Autodesk Civil 3D</li><li>Autodesk Navisworks Manage</li><li>Autodesk InfraWorks</li></ul>
+        </section>
+        <section class="cv-sidebar-section">
+          <h2 class="cv-section-heading">Tự động hóa</h2>
+          <ul class="cv-sidebar-list"><li>Dynamo &amp; Python</li><li>C# - Revit/Civil 3D API</li><li>.NET &amp; WPF</li><li>Git/GitHub</li></ul>
+        </section>
+      <section class="cv-sidebar-section">
+        <h2 class="cv-section-heading">Ngôn ngữ</h2>
+        <ul class="cv-sidebar-list cv-sidebar-list--compact"><li>Tiếng Việt</li><li>Tiếng Anh</li></ul>
+      </section>
+      <section class="cv-sidebar-section cv-sidebar-section--employment">
+        <h2 class="cv-section-heading">Kinh nghiệm</h2>
+        <ul class="cv-employment-list">
+          <li class="cv-employment"><strong>ONECAD Vietnam CO., LTD</strong><span>02/2026 - Hiện tại</span></li>
+          <li class="cv-employment"><strong>HOANG LONG CO., LTD</strong><span>09/2025 - 02/2026</span></li>
+          <li class="cv-employment"><strong>HUNG NGHIEP CO., LTD</strong><span>03/2022 - 09/2025</span></li>
+          <li class="cv-employment"><strong>THANH TIN CO., LTD</strong><span>08/2021 - 03/2022</span></li></ul>
+      </section>
+    </aside>
+          <main class="cv-page-one-main">
+            <header class="cv-identity"><p class="cv-identity__name">HUỲNH ĐỨC LƯƠNG</p><h1>Điều phối viên BIM - Hạ tầng</h1><nav class="document-web-links" aria-label="Liên kết web"><a href="https://huynhducluong.github.io/?lang=vi"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c2 1.7 2.75 3.9 2.75 6.25S10 12.55 8 14.25C6 12.55 5.25 10.35 5.25 8S6 3.45 8 1.75Z"/></svg><span>huynhducluong.github.io</span></a><span aria-hidden="true">·</span><a href="https://huynhducluong.github.io/portfolio/?lang=vi"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.75 3.5h4.5l1.5 1.75h6.5v8h-12.5z"/></svg><span>Portfolio</span></a></nav></header>
+            <section class="cv-main-section cv-summary"><h2 class="cv-section-heading">Tóm tắt chuyên môn</h2><p>Chuyên gia BIM với hơn 5 năm kinh nghiệm, trong đó có 3 năm điều phối BIM và phối hợp mô hình đa bộ môn. Có kinh nghiệm về BIM hạ tầng, cầu, kết cấu và kiến trúc; nổi bật ở kiểm soát chất lượng mô hình, phát hiện xung đột và tự động hóa BIM. Thành thạo Revit, Civil 3D, Navisworks, Dynamo, Python và phát triển C# cho quy trình BIM.</p></section>
+            <section class="cv-main-section cv-professional-experience"><h2 class="cv-section-heading">Kinh nghiệm chuyên môn</h2><div class="cv-experience-list">
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="02/2026 - Hiện tại">
+      <time class="cv-experience-item__date-start" datetime="2026-02">02/2026</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <span class="cv-experience-item__date-end">Hiện tại</span>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Đường giao thông ra đảo Hòn Khoai, Cà Mau</p>
+      <p class="cv-experience-item__summary">Dự án gồm cây cầu vượt biển dài nhất Việt Nam, dài hơn 18 km với tổng mức đầu tư hơn 25,7 nghìn tỷ đồng, kết nối khu vực Đất Mũi với cảng lưỡng dụng Hòn Khoai tại Cà Mau.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt đội ngũ mô hình BIM và phối hợp mô hình đa bộ môn.</li><li>Kiểm tra chất lượng mô hình và xử lý các vấn đề phối hợp, xung đột.</li><li>Quản lý mô hình BIM và hồ sơ bàn giao qua Autodesk Construction Cloud.</li><li>Phát triển công cụ Revit và Civil 3D bằng C#, WPF, Dynamo và Python để nâng cao hiệu quả dựng mô hình.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="02/2026 - Hiện tại">
+      <time class="cv-experience-item__date-start" datetime="2026-02">02/2026</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <span class="cv-experience-item__date-end">Hiện tại</span>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Cao tốc Cà Mau - Cái Nước, Cà Mau</p>
+      <p class="cv-experience-item__summary">Dự án cao tốc Cà Mau - Cái Nước dài 42 km, gồm 37 cây cầu và là đoạn quan trọng của tuyến cao tốc hướng về Đất Mũi, tăng cường kết nối và hỗ trợ phát triển kinh tế Đồng bằng sông Cửu Long.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt đội ngũ mô hình BIM và phối hợp mô hình đa bộ môn.</li><li>Kiểm tra chất lượng mô hình và xử lý các vấn đề phối hợp, xung đột.</li><li>Phát triển công cụ Revit và Civil 3D bằng C#, WPF, Dynamo và Python để nâng cao hiệu quả dựng mô hình.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item">
+    
+    <p class="cv-experience-item__date" aria-label="01/2025 - 05/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-01">01/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-05">05/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Trưởng nhóm mô hình BIM &amp; Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Cao tốc La Sơn - Hòa Liên, Quảng Trị, Thừa Thiên Huế</p>
+      <p class="cv-experience-item__summary">Dự án nâng cao năng lực tuyến La Sơn - Hòa Liên và các tuyến cao tốc trong khu vực, góp phần tăng hiệu quả toàn tuyến cao tốc Bắc - Nam. Tuyến dài 65 km và gồm 50 cây cầu.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt đội ngũ mô hình BIM và phối hợp mô hình đa bộ môn.</li><li>Kiểm tra chất lượng mô hình và xử lý các vấn đề phối hợp, xung đột.</li><li>Phát triển công cụ Dynamo và Python cho Revit và Civil 3D để nâng cao hiệu quả dựng mô hình.</li></ul>
+    </div>
+  </article></div></section>
+          </main>
+          <span class="cv-page-accent cv-page-accent--top" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--middle" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--bottom" aria-hidden="true"></span>
+        </section>
+        <section class="cv-page cv-page--two" aria-label="CV trang 2 / 2" data-cv-page>
+          <header class="cv-page-two-header">
+            <div class="cv-page-two-header__identity"><p>HUỲNH ĐỨC LƯƠNG</p><span>Điều phối viên BIM - Hạ tầng</span></div>
+            <div class="cv-page-two-header__title"><span>Kinh nghiệm · Dự án · Tự động hóa</span><strong>Hồ sơ chuyên môn tiêu biểu</strong></div>
+          </header>
+          <main class="cv-page-two-main">
+            <section class="cv-main-section cv-professional-experience"><h2 class="cv-section-heading">Kinh nghiệm chuyên môn</h2><div class="cv-experience-list cv-experience-list--page-two">
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="01/2025 - 05/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-01">01/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-05">05/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Trưởng nhóm mô hình BIM &amp; Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Cao tốc Cam Lộ - La Sơn, Quảng Trị, Thừa Thiên Huế</p>
+      <p class="cv-experience-item__summary">Dự án mở rộng cao tốc Cam Lộ - La Sơn từ hai lên bốn làn xe theo phương án được Chính phủ phê duyệt. Tuyến dài 98,35 km và gồm 35 cây cầu.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt đội ngũ mô hình BIM và phối hợp mô hình đa bộ môn.</li><li>Kiểm tra chất lượng mô hình và xử lý các vấn đề phối hợp, xung đột.</li><li>Quản lý mô hình BIM và hồ sơ bàn giao qua Autodesk Construction Cloud.</li><li>Phát triển công cụ Dynamo và Python cho Revit và Civil 3D để nâng cao hiệu quả dựng mô hình.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="07/2022 - 03/2025">
+      <time class="cv-experience-item__date-start" datetime="2022-07">07/2022</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-03">03/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Trưởng nhóm mô hình BIM &amp; Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Kênh Tham Lương - Bến Cát - Rạch Nước Lên, Thành phố Hồ Chí Minh</p>
+      <p class="cv-experience-item__summary">Dự án hạ tầng đô thị dài 31,464 km tại Thành phố Hồ Chí Minh, tăng cường kết nối khu vực và cải thiện điều kiện môi trường dọc hành lang kênh.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt đội ngũ mô hình BIM và phối hợp mô hình đa bộ môn.</li><li>Kiểm tra chất lượng mô hình và xử lý các vấn đề phối hợp, xung đột.</li><li>Quản lý mô hình BIM và hồ sơ bàn giao qua Autodesk Construction Cloud.</li><li>Phát triển công cụ Dynamo và Python cho Revit và Civil 3D để nâng cao hiệu quả dựng mô hình.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="08/2024 - 11/2024">
+      <time class="cv-experience-item__date-start" datetime="2024-08">08/2024</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2024-11">11/2024</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Trưởng nhóm mô hình BIM &amp; Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Cao tốc Cao Lãnh - An Hữu (Giai đoạn 1), Đồng Tháp</p>
+      <p class="cv-experience-item__summary">Dự án là tuyến đông - tây quan trọng tại Đồng bằng sông Cửu Long, phục vụ nhu cầu vận tải dọc bờ bắc sông Tiền và giảm tải cho Quốc lộ 30.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt nhóm BIM triển khai mô hình cho nhiều hạng mục dự án.</li><li>Sử dụng Revit Families và Civil 3D để triển khai mô hình dự án.</li><li>Thiết lập, quản lý và phối hợp mô hình trên môi trường dữ liệu chung.</li><li>Phát hành báo cáo BIM bằng Autodesk Construction Cloud.</li></ul>
+    </div>
+  </article>
+  <article class="cv-experience-item cv-experience-item--compact">
+    
+    <p class="cv-experience-item__date" aria-label="02/2025 - 04/2025">
+      <time class="cv-experience-item__date-start" datetime="2025-02">02/2025</time>
+      <span class="cv-experience-item__date-separator" aria-hidden="true">-</span>
+      <time class="cv-experience-item__date-end" datetime="2025-04">04/2025</time>
+    </p>
+  
+    <div class="cv-experience-item__content">
+      <h3>Trưởng nhóm mô hình BIM &amp; Điều phối viên BIM</h3>
+      <p class="cv-experience-item__project">Đường Đồng Phú - Bình Dương, Bình Phước</p>
+      <p class="cv-experience-item__summary">Dự án hỗ trợ chiến lược phát triển giao thông quốc gia và vùng Đông Nam Bộ. Tuyến dài 41,5 km và gồm 9 cây cầu.</p>
+      <ul class="cv-bullet-list"><li>Dẫn dắt nhóm BIM triển khai mô hình cho nhiều hạng mục dự án.</li><li>Sử dụng Revit Families và Civil 3D để triển khai mô hình dự án.</li><li>Thiết lập, quản lý và phối hợp mô hình trên môi trường dữ liệu chung.</li><li>Phát hành báo cáo BIM bằng Autodesk Construction Cloud.</li></ul>
+    </div>
+  </article></div></section>
+            <div class="cv-page-two-bottom">
+              <section class="cv-main-section cv-selected-projects"><h2 class="cv-section-heading">Dự án tiêu biểu</h2><ul><li><span>Cao tốc Cái Nước - Đất Mũi</span><small>2026 · Cà Mau</small></li><li><span>Đường Vành đai 4</span><small>2025 · Thành phố Hồ Chí Minh</small></li><li><span>Cao tốc Thành phố Hồ Chí Minh - Thủ Dầu Một - Chơn Thành</span><small>2025</small></li><li><span>Đường Nguyễn Hữu Thọ</span><small>2025 · Phú Yên</small></li><li><span>Đường ven biển vào Trung tâm thành phố Hà Tiên</span><small>2025 · Kiên Giang</small></li><li><span>Đường ven biển Phú Yên</span><small>2024 · Phú Yên</small></li><li><span>Cảng hàng không quốc tế Long Thành (Giai đoạn 1)</span><small>2024 · Đồng Nai</small></li><li><span>Đường Vành đai 3</span><small>2022 · Thành phố Hồ Chí Minh, Bình Dương, Long An</small></li></ul></section>
+              <section class="cv-main-section cv-selected-tools"><h2 class="cv-section-heading">Công cụ tự động hóa BIM tiêu biểu</h2>
+    <article class="cv-tool">
+      <h3>Bridge Deck Generator</h3>
+      <p>Quy trình Civil 3D và Revit tạo hình học bản mặt cầu từ tim tuyến, trắc dọc, bề rộng và siêu cao.</p>
+      <ul class="cv-tool__technologies"><li>C#</li><li>Revit API</li><li>Civil 3D API</li><li>WPF</li></ul>
+    </article></section>
+            </div>
+          </main>
+          <span class="cv-page-accent cv-page-accent--top" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--middle" aria-hidden="true"></span><span class="cv-page-accent cv-page-accent--bottom" aria-hidden="true"></span>
+        </section>
+      </div>
+    </div>"
+`;
