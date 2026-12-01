@@ -98,6 +98,23 @@ describe("Admin stylesheet contract", () => {
     expect(narrow).toMatch(/small > span \+ span::before \{\s*content: none/);
   });
 
+  it("gives phones one page scroll with a usable editor and preview (W-74)", () => {
+    const adminUi = Object.values(import.meta.glob<string>("../styles/admin-ui.css", { query: "?raw", import: "default", eager: true }))[0];
+    const start = adminUi.indexOf(" * Phones (W-74)");
+    expect(start).toBeGreaterThan(adminUi.indexOf("@media (max-width: 1180px)"));
+    const phone = adminUi.slice(start, adminUi.indexOf("Shell frame (§11)"));
+    expect(phone).toContain("@media (max-width: 720px)");
+    // The frame around a workspace scrolls; the layout and the editor take their natural height.
+    expect(phone).toMatch(/\.admin-document-library__workspace,\s*\.admin-cl-shell > \.admin-cl-workspace \{\s*overflow-x: hidden;\s*overflow-y: auto;/);
+    expect(phone).toMatch(/\.admin-profile-layout \{\s*height: auto;\s*min-height: 0;\s*overflow: visible;/);
+    expect(phone).toMatch(/grid-template-columns: minmax\(0, 1fr\);\s*grid-template-rows: auto;/);
+    expect(phone).toMatch(/\.admin-document-editor \{\s*overflow: visible;/);
+    expect(phone).toMatch(/\.admin-site-preview \{\s*height: 75svh;\s*min-height: 24rem;/);
+    // No fixed share of the screen that could starve the editor again.
+    expect(adminUi).not.toContain("grid-template-rows: minmax(0, 1fr) minmax(24rem, 50rem)");
+    expect(phone).not.toContain("!important");
+  });
+
   it("clips the Portfolio row meta with an ellipsis at every row width (UI-18)", () => {
     const documents = Object.values(import.meta.glob<string>("../styles/admin-documents.css", { query: "?raw", import: "default", eager: true }))[0];
     // Outside any container query: the shared span rule clips, and nothing undoes it for the Portfolio state.
