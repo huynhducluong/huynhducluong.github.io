@@ -36,15 +36,43 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc FAIL trước → sau):
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 2 / 2 (1: công cụ đo và mốc; 2: sửa, test).
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không đọc được số token từ trong phiên, người vận hành điền.
+- Nhánh, commit cuối: `gd3/40-link-web-trong-cover-letter` · `wip(GD3-40 bước 2)`, sau đó là commit báo cáo này. Chưa gộp, chưa push.
+- File đã đổi:
+  - **Dùng chung:** `src/shared/documentWebLinks.ts` (host `cover-letter`: trang chủ, CV, Portfolio), `src/styles/document-typography.css` (kiểu dòng link dời từ `cv-screen.css` sang đây; mọi trang tài liệu và Admin đều nạp), `src/styles/cv-screen.css`, `src/shared/previewLinks.ts` + test (dời từ `src/portfolio/`), `src/portfolio/main.ts` (đổi đường nhập).
+  - **Cover Letter:** `src/cover-letter/renderCoverLetter.ts`, `src/cover-letter/defaults.ts`, `src/admin/coverLetterWorkspace.ts`, `src/styles/cover-letter-screen.css`, `src/cover-letter/renderCoverLetter.test.ts` (mới, 5 test).
+  - `tools/document-web-links-check.mjs` (phần thư).
+- Cách làm: `coverLetterSenderDefaults.portfolioUrl` = địa chỉ Portfolio (từ `documentWebUrl`); `updateCoverLetterSharedProfile` dùng lại giá trị đó, nên Finalize chụp đúng vào `sender_snapshot` (RPC `finalize_cover_letter_draft` chuyển thẳng `p_sender`; không migration). Có URL thì in dòng link cuối trang, bỏ link ở đầu thư. Dòng link đặt tuyệt đối `bottom: 7mm`, lề 19 mm.
+- `verify:admin`: đạt từ `D:\…` (58 file, 460 test; Admin JS 92,9 / 115 kB; **Admin CSS 27,1 → 27,3** / 28,0 kB vì kiểu dòng link nay nằm trong file Admin nạp).
+- Công cụ đo (mốc → sau):
+  - Phần thư: mốc **7 FAIL → 0**. Cả công cụ 287 PASS, 1 FAIL (`cv vi dài fits`, ca đã chấp nhận ở GD3-27).
+  - Thư Draft thật: dòng link ở 286,8 – 290 mm, lề 19 / 19 mm, nội dung tới 266,9 mm; tương phản 6,84 : 1; PDF 1 trang, 3 / 3 `/URI`.
+  - Thư dài sát ngưỡng (thêm 323 từ): vẫn vừa, nội dung tới 276,6 mm. Thêm một từ: báo tràn, nội dung tới 281,7 mm, **vẫn trên dòng link** (286,8 mm).
+  - Thư Final thật và người gửi cũ (`portfolioUrl: null`): không có dòng link.
+  - Preview Admin: bấm link mở tab mới, Admin giữ nguyên; `mailto:` không bị chặn.
+  - `document-images-check`, `public-document-language-check`, `portfolio-video-link-check`, `preview-language-check`: All PASS.
+  - Chỉ đọc: không lưu, không Final thư nào.
+- **Checklist giao diện từng mục** (`ui-guidelines` §9):
+  1. `verify:admin`: đạt.
+  2. Website: không áp dụng.
+  3. Website: không áp dụng.
+  4. Không tràn, đúng số trang: đạt (1 trang), kể cả thư sát ngưỡng.
+  5. Hai theme: dòng link dùng màu muted cố định, không theo màu công ty (6,84 : 1 trên trắng); không đo riêng preset thứ hai.
+  6. Preview nhúng Admin: đạt; ảnh ở chế độ Fit; chưa thử mức zoom khác.
+  7. – 9. Portfolio: không đổi bố cục (chỉ đường nhập của bộ bắt link).
+  10. Chữ chỉ dùng token (`--document-type-xs`, semibold); thư một trang, CV hai trang, Portfolio không lỗi layout.
+- Checklist `docs/92` §2:
+  1. Đã chạy §9 ở trên.
+  2. UI-xx: UI-19 (mở xem ảnh), UI-02 (một hàng), UI-01 (thư thật, thư dài, trang xem và preview Admin).
+  3. Container thật: trang `/cover-letter/` và preview trong Admin.
+  4. Dữ liệu dài: thư sát ngưỡng một trang.
+  5. Số đo: ở trên.
+  6. File dùng chung: đã liệt kê.
+  7. Lỗi mới thấy khi xem ảnh: link ở thư bị gạch chân (khác CV / Portfolio) — đã sửa trong quy tắc chung (`text-decoration: none; color: inherit`).
+  - Ảnh đã mở xem: thư Draft thật (trước và sau khi bỏ gạch chân), thư dài sát ngưỡng, Admin preview (trước khi bỏ gạch chân).
+- Chỗ làm khác đề bài và lý do: không. Ghi chú: `docs/cover-letter.md` đã mô tả sẵn hành vi đích, không sửa.
+- Câu hỏi: không có.
 
 ## 6. Review của Claude
 
