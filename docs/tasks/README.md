@@ -142,7 +142,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-20](GD3-20-trang-chu-menu-mot-hang-phang.md) | Trang chủ: menu ≤ 900 px một hàng phẳng không lướt ngang, vừa EN và VI ở 320 – 430 px (N18: W-32, ADR-039) | `ĐẠT` (gộp 2026-11-24) |
 | [GD3-21](GD3-21-admin-checkbox-16px-chung.md) | Admin: mọi checkbox 16 px bằng một quy tắc chung (gồm checkbox trách nhiệm 13 px), CSS không tăng (N19: W-31, UI-17) | `ĐẠT` (gộp 2026-11-24, tự gộp theo ADR-018) |
 | [GD3-22](GD3-22-trang-chu-header-dinh-sheet.md) | Trang chủ: header dính ≤ 900 px, bỏ đường kẻ, ô SHEET cả VI (N21 + N22: W-34, W-35, ADR-040) | `ĐẠT` (gộp 2026-11-24) |
-| [GD3-24](GD3-24-admin-meta-hang-cat-gon.md) | Admin Portfolio: dòng meta của hàng cắt "…" có tooltip ở mọi độ rộng (stress UI-14; N23: UI-18) | `GIAO CODE` (Nhỏ; tự gộp được nếu review sạch) |
+| [GD3-24](GD3-24-admin-meta-hang-cat-gon.md) | Admin Portfolio: dòng meta của hàng cắt "…" có tooltip ở mọi độ rộng (stress UI-14; N23: UI-18) | `ĐẠT` (gộp 2026-12-01, tự gộp theo ADR-018) |
 | [GD3-26](GD3-26-portfolio-index-phan-trang.md) | Portfolio: Project index tự thêm trang khi nhiều dự án (N26: W-39, ADR-043) | `ĐẠT` (gộp 2026-11-28) |
 | [GD3-25](GD3-25-trang-chu-sheet-hien-tren-dien-thoai.md) | Trang chủ: ô SHEET luôn hiện trên điện thoại + header kiểu kính mờ (N24, N25: W-36, W-38) | `ĐẠT` (gộp 2026-11-28) |
 | [GD3-28](GD3-28-trang-chu-man-ngang-thap.md) | Trang chủ: khung ảnh hero không sụp ở màn ngang rất thấp (N29: W-43) | `ĐẠT` (gộp 2026-11-28) |

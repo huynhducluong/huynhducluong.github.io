@@ -102,6 +102,7 @@
 | W-71 | 2026-11-29 | Trang `cv/` / `portfolio/` khi lỗi tải (tìm khi code GD3-39) | Trang báo "CV is not available" chưa có thanh công cụ, không có đường quay lại | Cải thiện | Đề bài GD3-39 không nêu; việc nhỏ riêng | `GHI NHẬN` |
 | W-72 | 2026-12-01 | Cover Letter (Sổ #63) | Có nên thêm link trang chủ, CV, Portfolio (đồng bộ kiểu thiết kế) vào Cover Letter? Ảnh khoanh khoảng trống cuối trang | Cải thiện | Thư chỉ tiếng Anh; `renderCoverLetter.ts` đã có chỗ in `portfolioUrl` ở đầu trang nhưng giá trị luôn `null`. Khuyến nghị: một dòng link cuối trang cùng kiểu CV (ADR-045), chỉ thư mới / Draft, thư Final cũ không đổi | `GIAO CODE` ([ADR-057](../decisions/ADR-REGISTER.md), GD3-40) |
 | W-73 | 2026-12-01 | `cv/` và `portfolio/` công khai: nút Download PDF (Sổ #64) | Có nên cho người xem tải không, có vấn đề bảo mật không? | Cải thiện | Bỏ nút không chặn được việc lưu (in từ trình duyệt, chụp màn hình); rủi ro nằm ở **nội dung công khai** (CV in số điện thoại, email, địa chỉ, ảnh). Khuyến nghị giữ nút và tự rà nội dung | `GIỮ` (ADR-058: giữ nút tải; người vận hành tự rà nội dung) |
+| W-74 | 2026-12-01 | Admin › CV và Portfolio trên điện thoại (tìm khi review GD3-24) | Ở 360 – 430 px khung soạn thảo cao 1 px: chỉ thấy tiêu đề và preview, không vào được tab Content / Projects | Lỗi | Đo: `.admin-document-editor` cao 1 px ở 360×800, 390×844, 430×932; từ 768 px bình thường; Homepage không bị. Điện thoại không phải màn hình mục tiêu (admin-ui §11) nhưng vẫn là cỡ được hỗ trợ | `GHI NHẬN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 

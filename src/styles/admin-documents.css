@@ -910,14 +910,13 @@
   padding: 0 .35rem;
 }
 
-/* UI-15: the state text is fixed copy, never clipped; only the location (user data, has a tooltip) shrinks. */
+/* UI-15: the CV state text is fixed copy, never clipped; only the location (user data, has a tooltip) shrinks. */
 .admin-cv-project__identity small {
   display: flex;
   align-items: baseline;
 }
 
-.admin-cv-project__identity small > [data-cv-project-state],
-.admin-cv-project__identity small > [data-portfolio-project-state] {
+.admin-cv-project__identity small > [data-cv-project-state] {
   flex: none;
   overflow: visible;
   text-overflow: clip;
@@ -972,6 +971,16 @@
 
 .admin-portfolio-project .admin-cv-project__identity small {
   grid-area: meta;
+}
+
+/* UI-18: both meta values clip with "…" at every row width (the shared span rule); the location gives way first. */
+.admin-portfolio-project .admin-cv-project__identity small > span:first-child:not(:last-child) {
+  flex-shrink: 999;
+}
+
+/* A very long state still leaves room for the location, so the line never starts with "·". */
+.admin-portfolio-project .admin-cv-project__identity small > span:first-child + span {
+  max-width: calc(100% - 4rem);
 }
 
 .admin-portfolio-project__include {
@@ -1045,10 +1054,8 @@
     content: none;
   }
 
-  .admin-portfolio-project .admin-cv-project__identity small > [data-portfolio-project-state] {
-    flex: 0 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .admin-portfolio-project .admin-cv-project__identity small > span:first-child + span {
+    max-width: none;
   }
 }
 

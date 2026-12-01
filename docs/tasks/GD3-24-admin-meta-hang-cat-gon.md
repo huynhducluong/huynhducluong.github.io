@@ -1,6 +1,6 @@
 # GD3-24 — Admin › Portfolio › Projects & tools: dòng meta cắt gọn có tooltip ở mọi độ rộng (nhóm N23)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-23, một thư mục làm việc) · **Nhánh:** `gd3/24-admin-meta-hang-cat-gon` từ `main` · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (review 1 sạch, tự gộp 2026-12-01 theo ADR-018) · **Nhánh:** `gd3/24-admin-meta-hang-cat-gon` từ `main` · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -41,16 +41,48 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin` (CSS gzip trước / sau):
+- Đã xong bước: 3 / 3.
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không đọc được số token từ trong phiên, người vận hành điền.
+- Nhánh, commit cuối: `gd3/24-admin-meta-hang-cat-gon` · `wip(GD3-24 bước 3)`, sau đó là commit báo cáo này. Chưa gộp, chưa push.
+- File đã đổi: `src/styles/admin-documents.css` (**dùng chung** với hàng CV và thư viện tài liệu), `src/admin/adminStyles.test.ts`, `tools/portfolio-selection-check.mjs`.
+- Cách sửa: bỏ `[data-portfolio-project-state]` khỏi khối UI-15 (khối đó ghi đè quy tắc cắt chung), nên dòng trạng thái Portfolio nhận lại `overflow: hidden` + "…" ở mọi độ rộng; địa điểm co trước (`flex-shrink: 999`); bỏ ba dòng cắt lặp trong `@container pf-row`. Hàng CV không đổi.
+- `verify:admin` (CSS gzip trước / sau): đạt từ `D:\…` (56 file, 450 test; Admin CSS **27,1 → 27,1** / 28,0 kB; JS 92,8 / 115 kB).
 - Công cụ đo (mốc FAIL trước → sau):
+  - `portfolio-selection-check`, phép `meta-clip` mới: mốc **3 FAIL** (1920 tràn 235 px, 1440 tràn 442 px; 2560 chưa tràn nhưng không có "…") → 0. Cả công cụ **30 PASS / 0 FAIL**.
+  - Số đo sau (rộng hàng / cao): 2560 919 / 67 · 1920 637 / 67 · 1440 431 / 67 · 1180 338 / 64 · 768 241 / 64 · 390 270 / 64 px; tràn quá mép hàng 0 px ở cả sáu.
+  - `admin-checkbox-size-check --all-widths`: 28 PASS / 0 FAIL.
+  - Long-text stress mọi view, ba màn hình mục tiêu: **không còn *overflows its container*, không *NO TOOLTIP***; chỉ còn dòng *truncated with tooltip*. Chạy bằng **bản sao** phần dò của `scripts/admin-screenshots.mjs` (để ngoài repo) trên dev server đang chạy, không phải `npm run shots` (xem "Chỗ làm khác").
+  - Dữ liệu thật: ≥ 1180 px không dòng nào bị cắt; địa điểm hẹp nhất 41 px (không bị chèn thêm khoảng); 768 / 390 có 4 dòng trạng thái cắt "…" như trước.
 - **Checklist giao diện từng mục (§14 × 16, docs/92 §2):**
+  1. `verify:admin`: đạt.
+  2. Giống nhau giữa các màn: hàng Portfolio nay cắt được dòng trạng thái, hàng CV giữ nguyên (UI-15) — khác có chủ ý theo UI-18.
+  3. Mật độ header comfortable / compact: không áp dụng (không đụng header); không đo riêng.
+  4. Desktop, ~1180, dưới 900: đạt (6 độ rộng trên).
+  5. Điều khiển mới: không có.
+  6. Dropdown mới: không có.
+  7. Dialog: không đổi.
+  8. Preview file: không đổi.
+  9. Dữ liệu dài: đạt (stress, `meta-clip`); mọi giá trị cắt còn `title`.
+  10. Trường / card mới: không có.
+  11. Nhảy vị trí: không đổi.
+  12. Hàng form: không đổi; stress không báo *uneven field row*.
+  13. Danh sách upload: không đổi.
+  14. Số đếm lựa chọn: không đổi ("19 of 19 selected").
+  15. Segmented / disclosure: không đổi.
+  16. Disclosure group: không đổi.
+  - Kiểm kê UI-17: không thêm hay đổi loại điều khiển; checkbox 16 × 16, chevron vuông.
+  - `docs/92` §2: (1) §14 ở trên; (2) UI-14, UI-15, UI-16 (meta không mở đầu bằng "·"), UI-18, UI-19 (mở xem ảnh 1440 dữ liệu thật và dữ liệu ép dài); (3) trong Admin thật, hàng thu gọn; (4) dữ liệu dài: có; (5) số đo ở trên; (6) file dùng chung: `admin-documents.css`; (7) lỗi mới tìm thấy trong lúc làm: địa điểm bị ép về 0, dòng meta mở đầu bằng "·" — đã sửa trong đề bài này, Claude cân nhắc ghi vào UI-18.
 - Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - Thêm giới hạn `max-width: calc(100% - 4rem)` cho trạng thái (bỏ giới hạn ở hàng hẹp, nơi địa điểm vốn ẩn). Chỉ làm đúng đề bài thì khi trạng thái dài hơn hàng, địa điểm co mất hẳn và dòng mở đầu bằng "·" (thấy trong ảnh ép dài, phép đo ban đầu không bắt).
+  - Phép `meta-clip` đo thêm "cắt bằng …", "còn tooltip" và "địa điểm không bị ép dưới 32 px", nên mốc là 3 FAIL thay vì 2.
+  - **Không chạy được `npm run shots -- --stress` nguyên bản:** dev server của lượt này còn sót trên cổng 5199 sau khi dừng tác vụ (PID 2800, bật 14:50 ngày 2026-12-01), và lệnh tắt tiến trình bị chặn quyền. Đã chạy cùng phép dò trên server đó. Người vận hành tắt tiến trình rồi chạy `npm run shots -- --stress` nếu muốn kiểm đúng lệnh.
+- Câu hỏi: không có.
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-01, `f589154`.
+- **Token:** dự báo ~3 % (2 – 5 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; admin-ui §14, docs/92 §2):** `verify:admin` 450 test, Admin CSS 27,1 / 28,0 kB; `portfolio-selection-check` All PASS (gồm `meta-clip` 6 độ rộng); `admin-checkbox-size-check --all-widths` All PASS. **Stress:** chạy bản sao của `admin-screenshots.mjs` (chỉ bỏ phần tự bật server, cổng 5199 đang bận) cho mọi tab CV và Portfolio ở ba màn hình mục tiêu: chỉ còn "truncated with tooltip", không tràn, không "NO TOOLTIP". **Ảnh đã mở:** hàng ở 1440 (dữ liệu thật và ép dài) và 1180 ép dài: không hàng nào mở đầu bằng "·"; hàng CV giữ nguyên.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không.
+- **Ghi nhận:** (1) giới hạn `max-width` thêm ngoài đề bài: chấp nhận, đã ghi vào UI-18. (2) Lỗi **có sẵn, ngoài đề bài** (W-74): ở 360 – 430 px khung soạn CV / Portfolio cao 1 px nên không sửa được trên điện thoại; phép `meta-clip` ở 390 đo phần tử đang bị che, nên kết quả 390 chỉ nói về bề ngang.
+- Kết luận: **ĐẠT**.
