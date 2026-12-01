@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.70.0 · **Cập nhật:** 2026-12-01 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.71.0 · **Cập nhật:** 2026-12-01 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -77,6 +77,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.71.0 | 2026-12-01 | GD3-40 ĐẠT, người vận hành duyệt, **gộp** và push: dòng link web và đường kẻ chân thư theo Appearance trong Cover Letter (ADR-057, Sổ #63); tiếp theo GD3-41, rồi review CV theo docs/97 |
 | 1.70.0 | 2026-12-01 | GD3-37 ĐẠT, **tự gộp** và push (ADR-018): CV lọc mọi nội dung đúng một lần (W-66); ghi W-75 (mã CV cũ không dùng); tiếp theo GD3-40, GD3-41, rồi review CV theo docs/97 |
 | 1.69.0 | 2026-12-01 | W-74 người vận hành chọn A: giao [GD3-41](docs/tasks/GD3-41-admin-dien-thoai-sua-duoc-cv-portfolio.md) sau GD3-40; thứ tự: GD3-37, GD3-40, GD3-41, rồi review CV theo docs/97 |
 | 1.68.0 | 2026-12-01 | GD3-24 ĐẠT, **tự gộp** và push (ADR-018): dòng meta hàng Portfolio cắt gọn ở mọi độ rộng (UI-18); tìm thấy W-74 (Admin CV / Portfolio không sửa được trên điện thoại); tiếp theo GD3-37, GD3-40, rồi review CV theo docs/97 |

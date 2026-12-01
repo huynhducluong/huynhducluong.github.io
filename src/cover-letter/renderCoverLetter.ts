@@ -1,3 +1,4 @@
+import { renderDocumentWebLinks } from "../shared/documentWebLinks";
 import { escapeHtml } from "../shared/format";
 import type { CoverLetterInput, CoverLetterSenderSnapshot } from "../types/coverLetter";
 
@@ -21,9 +22,8 @@ const formatApplicationDate = (value: string): string => {
 export const renderCoverLetterMarkup = (letter: CoverLetterInput, sender: CoverLetterSenderSnapshot): string => {
   const recipient = [letter.recipientName, letter.recipientTitle, letter.companyName, letter.companyAddress]
     .filter((item) => item.trim()).map((item) => lines(item)).join("<br>");
-  const portfolio = sender.portfolioUrl
-    ? '<a href="' + escapeHtml(sender.portfolioUrl) + '">' + escapeHtml(sender.portfolioUrl.replace(/^https?:\/\//, "")) + "</a>"
-    : "";
+  // A Final letter keeps its sender snapshot: without a portfolio URL there (older letters) no line is printed.
+  const webLinks = sender.portfolioUrl ? renderDocumentWebLinks("cover-letter", "en") : "";
 
   return [
     '<article class="cover-letter-page" data-cover-letter-page>',
@@ -32,7 +32,7 @@ export const renderCoverLetterMarkup = (letter: CoverLetterInput, sender: CoverL
     '<address class="cover-letter-page__contact">',
     '<a href="mailto:' + escapeHtml(sender.email) + '">' + escapeHtml(sender.email) + "</a>",
     "<span>" + escapeHtml(formatPhone(sender.phone)) + "</span>",
-    "<span>" + escapeHtml(sender.location) + "</span>", portfolio, "</address></header>",
+    "<span>" + escapeHtml(sender.location) + "</span></address></header>",
     '<div class="cover-letter-page__rule"></div>',
     '<div class="cover-letter-page__date">' + formatApplicationDate(letter.applicationDate) + "</div>",
     '<address class="cover-letter-page__recipient">' + recipient + "</address>",
@@ -43,6 +43,7 @@ export const renderCoverLetterMarkup = (letter: CoverLetterInput, sender: CoverL
     "<p>" + escapeHtml(letter.companyParagraph) + "</p>",
     "<p>" + escapeHtml(letter.closingParagraph) + "</p></main>",
     '<footer class="cover-letter-page__signoff"><p>' + escapeHtml(letter.signOff) + "</p><strong>" + escapeHtml(sender.name) + "</strong></footer>",
+    webLinks,
     "</article>",
   ].join("");
 };

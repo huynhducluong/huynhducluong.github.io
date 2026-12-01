@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import portfolioMain from "./main.ts?raw";
+import coverLetterWorkspace from "../admin/coverLetterWorkspace.ts?raw";
+import portfolioMain from "../portfolio/main.ts?raw";
 import { openPreviewLinksInNewTab } from "./previewLinks";
 
 /** A click on `href` (or outside any link) inside a root that has the handler. */
@@ -13,7 +14,7 @@ const click = (href: string | null) => {
   return preventDefault;
 };
 
-describe("links in the Admin's embedded Portfolio preview", () => {
+describe("links in the Admin previews", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("opens a web link in a new tab and keeps the preview where it is", () => {
@@ -30,7 +31,12 @@ describe("links in the Admin's embedded Portfolio preview", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("is bound once, in the embedded preview only", () => {
+  it("is bound once to the Cover Letter preview, which is part of the Admin page", () => {
+    expect(coverLetterWorkspace.split("openPreviewLinksInNewTab(")).toHaveLength(2);
+    expect(coverLetterWorkspace).toMatch(/const clPreview = root\.querySelector<HTMLElement>\("\[data-cl-preview\]"\);\s*if \(clPreview\) openPreviewLinksInNewTab\(clPreview\);/);
+  });
+
+  it("is bound once in the Portfolio, in the embedded preview only", () => {
     expect(portfolioMain.split("openPreviewLinksInNewTab(app)")).toHaveLength(2);
     const embedded = portfolioMain.search(/if \(embeddedPreview\) \{\s*openPreviewLinksInNewTab\(app\);/);
     const bound = portfolioMain.indexOf("openPreviewLinksInNewTab(app)");

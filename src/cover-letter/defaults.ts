@@ -1,4 +1,5 @@
 import { profile } from "../data/profile";
+import { documentWebUrl } from "../shared/documentWebLinks";
 import { documentThemes } from "../themes/documentThemes";
 import type { CoverLetterInput, CoverLetterSenderSnapshot } from "../types/coverLetter";
 import { profileName } from "../shared/format";
@@ -9,7 +10,8 @@ export const coverLetterSenderDefaults: CoverLetterSenderSnapshot = {
   email: profile.email,
   phone: profile.phone,
   location: "Ho Chi Minh City, Viet Nam",
-  portfolioUrl: null,
+  // Turns on the web link line at the foot of the letter (ADR-057).
+  portfolioUrl: documentWebUrl("portfolio", "en"),
 };
 
 const isoToday = (): string => {

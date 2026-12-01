@@ -28,7 +28,7 @@ import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
 import { findPortfolioLayoutIssues } from "./safeArea";
-import { openPreviewLinksInNewTab } from "./previewLinks";
+import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
 import type { PortfolioEditModeMessage } from "./editMarkers";
 

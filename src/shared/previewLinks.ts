@@ -1,6 +1,7 @@
 /**
- * Admin's embedded Portfolio preview: following a web link there would replace the draft with the live website, so
- * the link opens in a new tab instead. `mailto:` and `tel:` links, the public page and the PDF are left alone.
+ * Admin previews (the embedded Portfolio, the Cover Letter drawn into the Admin page): following a web link there
+ * would leave what is being previewed, so the link opens in a new tab instead. `mailto:` and `tel:` links, the
+ * public pages and the PDF are left alone.
  */
 export const openPreviewLinksInNewTab = (root: HTMLElement): void => {
   root.addEventListener("click", (event) => {
