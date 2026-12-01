@@ -1,6 +1,6 @@
 # GD3-40 — Cover Letter: dòng link web ở cuối trang (nhóm N42)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/40-link-web-trong-cover-letter` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** PHẢI SỬA (bổ sung đường kẻ chân thư) · **Nhánh:** `gd3/40-link-web-trong-cover-letter` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF Cover Letter → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -83,3 +83,8 @@
 - **Ghi nhận:** (1) CSS Admin +0,2 kB, còn trong ngân sách. (2) Chưa in ra giấy thật.
 - **Cần người vận hành chốt:** duyệt gộp (đổi PDF Cover Letter).
 - Kết luận: **ĐẠT, CHỜ DUYỆT**.
+
+### Bổ sung theo người vận hành (2026-12-01, "đường kẻ A1")
+
+- **Nên sửa:** (1) thêm **đường kẻ mảnh** phía trên dòng link của Cover Letter: `border-top: .25mm solid var(--document-border)`, `padding-top: 3mm`, rộng bằng cột chữ (lề 19 mm); chỉ thư (CV, Portfolio không đổi). Thư không có dòng link (Final cũ) thì không có đường. Đường và dòng link vẫn nằm trọn trong lề dưới 18 mm; thư dài vẫn bị báo tràn **trước** khi chữ chạm đường.
+- Công cụ đo: phép `placed` của thư tính cả đường (mép trên của khối), thêm kiểm màu đường bằng `--document-border` và đổi theo khi đổi cặp màu (trong bộ nhớ); ghi mốc FAIL trước khi sửa. Ảnh cuối thư (mở xem).
