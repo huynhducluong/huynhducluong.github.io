@@ -54,11 +54,12 @@ const renderThemeOptions = (themeId: string): string => documentThemes.map((them
   `<option value="${escapeHtml(theme.id)}"${theme.id === themeId ? " selected" : ""}>${escapeHtml(theme.name)}</option>`,
 ).join("");
 
+/** Takes plain text and escapes it here: never pass the result of `localized`. */
 const heading = (title: string): string => `<h2 class="cv-section-heading">${escapeHtml(title)}</h2>`;
 
 const formatRange = (startDate: string | undefined, endDate: string | null | undefined, language: Language): string => {
   if (!startDate) return "";
-  return `${formatNumericDate(startDate)} - ${endDate === null ? copy[language].present : endDate ? formatNumericDate(endDate) : ""}`;
+  return escapeHtml(`${formatNumericDate(startDate)} - ${endDate === null ? copy[language].present : endDate ? formatNumericDate(endDate) : ""}`);
 };
 
 const selectedResponsibilities = (project: CvRuntimeProject): ContentPoint[] => {
@@ -123,7 +124,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
       </section>` : ""}
       ${background.skillGroups.map((group) => `
         <section class="cv-sidebar-section">
-          ${heading(localized(group.title, language))}
+          ${heading(group.title[language] || group.title.en)}
           <ul class="cv-sidebar-list">${group.items.map((item) => `<li>${localized(item.label, language)}</li>`).join("")}</ul>
         </section>`).join("")}
       ${background.languages.length ? `<section class="cv-sidebar-section">
@@ -139,7 +140,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
 
   const selectedProjects = data.compactProjects.map((project) => {
     const location = localized(project.location, language);
-    const meta = [project.year ? String(project.year) : "", project.location.en !== "Viet Nam" ? location : ""].filter(Boolean).join(" · ");
+    const meta = [project.year ? escapeHtml(String(project.year)) : "", project.location.en !== "Viet Nam" ? location : ""].filter(Boolean).join(" · ");
     return `<li><span>${localized(project.name, language)}</span>${meta ? `<small>${meta}</small>` : ""}</li>`;
   }).join("");
 
