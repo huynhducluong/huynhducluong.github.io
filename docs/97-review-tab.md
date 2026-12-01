@@ -40,4 +40,4 @@ Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của ta
 
 | Ngày | Tab | Commit | Nhóm không đạt | Kết luận |
 |---|---|---|---|---|
-| | CV | | | chưa review |
+| 2026-12-01 | CV | `e2a362d` | 7, 8 (nhóm 6 chờ người vận hành) | CHƯA ĐẠT — [báo cáo và bài test](reviews/2026-12-01-cv.md) |
