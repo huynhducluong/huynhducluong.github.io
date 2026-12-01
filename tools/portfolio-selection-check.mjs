@@ -13,6 +13,8 @@
 //   checkbox-size hộp chọn của hàng Portfolio bằng cỡ checkbox của hàng CV ± 1 px (UI-17)
 //   state-style  mọi hàng .is-unavailable (Draft / archived) viền nét đứt như hàng CV (UI-16)
 //   icon-square  nút chevron vuông: rộng = cao ± 1 px (UI-16)
+//   meta-clip    2560, 1920, 1440, 1180, 768, 390: dòng meta dài ~130 ký tự (chỉ thay trong DOM) không tràn quá mép hàng,
+//                mọi small > span cắt bằng "…" và còn tooltip (UI-18, GD3-24)
 // Thoát mã 1 nếu có FAIL.
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -87,6 +89,26 @@ for (const [width, height] of [[1024, 768], [768, 1024], [390, 844]]) {
     return { minHit, n: rows.length, minName: Math.min(...names), maxH: Math.max(...heights), dot, rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0) };
   });
   report(r.n > 0 && r.minName >= 128 && r.maxH <= 72 && r.dot === 0 && r.minHit >= 24, `${tag}  name-width`, `(vùng bấm nhỏ nhất ${r.minHit} px, phải ≥ 24; hàng rộng ${r.rowWidth} px; tên hẹp nhất ${r.minName} px, phải ≥ 128; hàng cao nhất ${r.maxH} px; ${r.dot} meta bắt đầu bằng "·")`);
+  await context.close();
+}
+for (const [width, height] of [[2560, 1300], [1920, 940], [1440, 731], [1180, 800], [768, 1024], [390, 844]]) {
+  const context = await browser.newContext({ viewport: { width, height }, storageState: authFile, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(`${origin}/admin/?view=portfolio`, { waitUntil: "networkidle", timeout: 120_000 });
+  await page.waitForSelector('[data-document-tab="selection"]', { timeout: 30_000 });
+  await page.$eval('[data-document-tab="selection"]', (tab) => tab.click());
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => {
+    const long = "Consulting Engineering and Construction Supervision Joint Stock Company of Southern Transport Infrastructure Number Five Vietnam";
+    const rows = [...document.querySelectorAll(".admin-portfolio-project")].filter((row) => row.getBoundingClientRect().height > 0).slice(0, 3);
+    const spans = rows.flatMap((row) => [...row.querySelectorAll("small > span")].map((span) => { span.textContent = long; span.title = long; return { row, span }; }));
+    const shown = spans.filter(({ span }) => getComputedStyle(span).display !== "none");
+    const past = shown.map(({ row, span }) => Math.round(span.getBoundingClientRect().right - row.getBoundingClientRect().right));
+    const noEllipsis = shown.filter(({ span }) => { const style = getComputedStyle(span); return style.textOverflow !== "ellipsis" || style.overflowX !== "hidden"; }).length;
+    const noTitle = shown.filter(({ span }) => !span.title).length;
+    return { rows: rows.length, spans: shown.length, worst: Math.max(0, ...past), noEllipsis, noTitle, height: Math.max(...rows.map((row) => Math.round(row.getBoundingClientRect().height))), rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0) };
+  });
+  report(r.rows === 3 && r.worst === 0 && r.noEllipsis === 0 && r.noTitle === 0 && r.height <= 72, `${width}×${height}  meta-clip`, `(hàng rộng ${r.rowWidth} px, cao ≤ ${r.height}; ${r.spans} span thấy được: tràn quá mép hàng ${r.worst} px, ${r.noEllipsis} không cắt "…", ${r.noTitle} thiếu tooltip)`);
   await context.close();
 }
 await browser.close();
