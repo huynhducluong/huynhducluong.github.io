@@ -25,13 +25,24 @@ W-66: trình dựng CV chèn nhiều giá trị vào template mà không lọc (
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 2 / 2 (1: test và snapshot mốc; 2: sửa).
+- Người code · đã dùng trước / sau: Claude — cửa sổ code (Sonnet 5.5) · không đọc được số token từ trong phiên, người vận hành điền.
+- Nhánh, commit cuối: `gd3/37-cv-escape-noi-dung` · `wip(GD3-37 bước 2)`, sau đó là commit báo cáo này. Chưa gộp, chưa push.
+- File đã đổi: `src/cv/renderDynamicCv.ts`, `src/cv/renderDynamicCv.test.ts` (mới, 4 test), `src/cv/__snapshots__/renderDynamicCv.test.ts.snap` (mới).
+- Ba chỗ đã sửa:
+  1. Tiêu đề nhóm kỹ năng bị **thoát hai lần** (`localized` rồi `heading` lại `escapeHtml`): tiêu đề có `&` sẽ in ra "&amp;". Nay truyền chữ thô cho `heading`.
+  2. Ngày ở cột "Experience" (`formatRange`) **không thoát**.
+  3. Năm của dự án ở "Selected Projects" **không thoát**.
+- Các giá trị còn lại đã đi qua `escapeHtml` / `localize` đúng một lần (tên, chức danh, tóm tắt, liên hệ và `tel:` / `mailto:`, `alt`, `src`, học vấn, chứng chỉ, kỹ năng, ngôn ngữ, dự án, công cụ, phiên bản, ngày của `renderExperienceDate`). `dynamicMain.ts` không cần đổi: thanh công cụ tự thoát, thông báo lỗi dùng `textContent`.
+- `renderCv.ts` không đổi: chỉ `cv/main.ts` nhập nó và không trang nào nạp `cv/main.ts` (`cv/index.html` chạy `dynamicMain.ts`). Đây là mã chết; nên cân nhắc xóa ở một việc riêng.
+- Đầu ra với dữ liệu bình thường: **không đổi**.
+  - Snapshot EN / VI của dữ liệu mẫu viết **trước khi sửa**, sau sửa đạt mà không cập nhật.
+  - Dữ liệu thật: dựng bản nháp và bản đã publish, EN / VI, trước và sau: **4 / 4 giống hệt từng ký tự** (script tạm ngoài repo, chỉ đọc).
+- Test ký tự đặc biệt: chuỗi có `<script>`, `&`, `"`, `'` ở mọi nhóm trường in ra; kiểm không còn thẻ thô, không thoát hai lần, thuộc tính `href` / `src` đúng. Mốc 2 test trượt → đạt.
+- `verify:admin`: đạt từ `D:\…` (57 file, 454 test; Admin JS 92,8 / 115 kB, CSS 27,1 / 28 kB).
+- Checklist giao diện: không áp dụng (không đổi giao diện, đầu ra giống hệt).
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không có. Theo dòng "Gộp" của đề bài (đầu ra không đổi, giao diện không đổi), Claude tự gộp được nếu review sạch.
 
 ## 6. Review của Claude
 
