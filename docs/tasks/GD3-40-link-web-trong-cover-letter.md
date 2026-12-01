@@ -1,6 +1,6 @@
 # GD3-40 — Cover Letter: dòng link web ở cuối trang (nhóm N42)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-37, một thư mục làm việc) · **Nhánh:** `gd3/40-link-web-trong-cover-letter` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/40-link-web-trong-cover-letter` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Nhỏ (~6 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi đầu ra PDF Cover Letter → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -76,4 +76,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-01, `b9df720`.
+- **Token:** dự báo ~6 % (4 – 9 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` 460 test, Admin CSS 27,3 / 28,0 kB; `document-web-links-check` 287 PASS, 1 FAIL (ca CV đã chấp nhận ở GD3-27), phần thư đều PASS (một trang, 3 / 3 `/URI`, thư Final cũ không có dòng link); `document-images-check`, `public-document-fit-check`, `public-document-language-check`, `preview-language-check`, `portfolio-video-link-check` All PASS. **Đo thêm:** sau nhiều lần dựng lại màn Cover Letter, một lần bấm mở đúng **một** tab. **Ảnh đã mở:** thư Draft, thư dài sát ngưỡng, preview Admin 1440 × 900, đầu CV và trang kết Portfolio (CSS dời chỗ không đổi giao diện hai tài liệu).
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) CSS Admin +0,2 kB, còn trong ngân sách. (2) Chưa in ra giấy thật.
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF Cover Letter).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
