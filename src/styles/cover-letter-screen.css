@@ -15,7 +15,7 @@
 .cover-letter-page__signoff { margin-top: 9mm; }
 .cover-letter-page__signoff p { margin: 0 0 11mm; }
 .cover-letter-page__signoff strong { color: var(--document-primary-strong, #055276); letter-spacing: var(--document-tracking-wide); }
-/* Web links (ADR-057) sit inside the 18 mm bottom margin: they take no room from the letter, and content that would
+/* Web links (ADR-057), under a hairline in the letter's border color, sit inside the 18 mm bottom margin: they take no room from the letter, and content that would
    reach them is already past the page's overflow limit. */
-.cover-letter-page > .document-web-links { position: absolute; right: 19mm; bottom: 7mm; left: 19mm; margin: 0; color: var(--document-text-muted, #4c5d67); }
+.cover-letter-page > .document-web-links { position: absolute; right: 19mm; bottom: 7mm; left: 19mm; margin: 0; padding-top: 3mm; border-top: .25mm solid var(--document-border, #b0d2e2); color: var(--document-text-muted, #4c5d67); }
 [data-preview] { width: 210mm; }

@@ -40,6 +40,13 @@ describe("Cover Letter web links (ADR-057)", () => {
     expect(workspaceSource).toContain("finalizeCoverLetter(saved.id, letter, sharedSender)");
   });
 
+  it("draws a hairline above the line, in the letter's border color, for the letter only", () => {
+    expect(letterCss).toMatch(/\.cover-letter-page > \.document-web-links \{[^}]*padding-top: 3mm; border-top: \.25mm solid var\(--document-border/);
+    // The shared line has no rule of its own, so the CV and the Portfolio are unchanged; no line, no rule.
+    expect(typographyCss.slice(typographyCss.indexOf(".document-web-links {"))).not.toContain("border");
+    expect(cvCss).not.toMatch(/document-web-links[^}]*border/);
+  });
+
   it("sits in the bottom margin, with the line's look kept in one shared place", () => {
     expect(letterCss).toMatch(/\.cover-letter-page \{ position: relative;[^}]*padding: 20mm 19mm 18mm;/);
     expect(letterCss).toMatch(/\.cover-letter-page > \.document-web-links \{ position: absolute; right: 19mm; bottom: 7mm; left: 19mm;[^}]*color: var\(--document-text-muted/);
