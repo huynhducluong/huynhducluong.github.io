@@ -1,6 +1,6 @@
 # GD3-24 — Admin › Portfolio › Projects & tools: dòng meta cắt gọn có tooltip ở mọi độ rộng (nhóm N23)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-23, một thư mục làm việc) · **Nhánh:** `gd3/24-admin-meta-hang-cat-gon` từ `main` · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT (review 1 sạch, tự gộp 2026-12-01 theo ADR-018) · **Nhánh:** `gd3/24-admin-meta-hang-cat-gon` từ `main` · **Ngày giao:** 2026-11-24 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -80,4 +80,9 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-01, `f589154`.
+- **Token:** dự báo ~3 % (2 – 5 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; admin-ui §14, docs/92 §2):** `verify:admin` 450 test, Admin CSS 27,1 / 28,0 kB; `portfolio-selection-check` All PASS (gồm `meta-clip` 6 độ rộng); `admin-checkbox-size-check --all-widths` All PASS. **Stress:** chạy bản sao của `admin-screenshots.mjs` (chỉ bỏ phần tự bật server, cổng 5199 đang bận) cho mọi tab CV và Portfolio ở ba màn hình mục tiêu: chỉ còn "truncated with tooltip", không tràn, không "NO TOOLTIP". **Ảnh đã mở:** hàng ở 1440 (dữ liệu thật và ép dài) và 1180 ép dài: không hàng nào mở đầu bằng "·"; hàng CV giữ nguyên.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không.
+- **Ghi nhận:** (1) giới hạn `max-width` thêm ngoài đề bài: chấp nhận, đã ghi vào UI-18. (2) Lỗi **có sẵn, ngoài đề bài** (W-74): ở 360 – 430 px khung soạn CV / Portfolio cao 1 px nên không sửa được trên điện thoại; phép `meta-clip` ở 390 đo phần tử đang bị che, nên kết quả 390 chỉ nói về bề ngang.
+- Kết luận: **ĐẠT**.
