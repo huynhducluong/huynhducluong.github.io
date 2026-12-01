@@ -90,6 +90,7 @@ Dùng lại các mẫu này trước khi viết markup mới:
 Website: `900px`, `760px`, `700px`, `650px`. Màn hình tài liệu: `760px`, và `720px` cho toolbar in. Dùng lại một trong các giá trị này trước khi thêm giá trị mới.
 
 - **Link web trong CV và Portfolio (ADR-045).** Một dòng link chữ kèm icon SVG nhỏ (`aria-hidden`): CV dưới tên / vai trò (trang chủ, Portfolio); Portfolio ở bìa và trang kết (CV, trang chủ). Địa chỉ hiện thành chữ, bấm được trong PDF, giữ `?lang=vi`; màu và cỡ chữ theo token tài liệu, không dùng accent làm màu chữ.
+- **Link web trong Cover Letter (ADR-057).** Cùng dòng link đó (trang chủ, CV, Portfolio) ở cuối trang, **nằm trong lề dưới** nên không lấy chỗ của nội dung; chỉ tiếng Anh; chỉ thư mới / Draft (thư Final giữ bản chụp). Trong preview Admin, bấm link mở tab mới.
 
 ## 6. Hợp đồng trang tài liệu
 

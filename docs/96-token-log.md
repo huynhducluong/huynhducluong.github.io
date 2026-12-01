@@ -19,6 +19,7 @@
 | GD3-38 preview cao đúng + nút hero | Nhỏ | **~4 % (2 – 6 %)** | +1 % | hai sửa nhỏ + một công cụ đo preview |
 | GD3-36 CV / Portfolio vừa điện thoại | Nhỏ | **~5 % (3 – 8 %)** | +2 % | co trang trên màn hình, công cụ đo có sẵn |
 | GD3-37 CV escapeHtml | Nhỏ | **~3 % (2 – 5 %)** | +1 % | sửa và test ký tự đặc biệt |
+| GD3-40 link web trong Cover Letter | Nhỏ | **~6 % (4 – 9 %)** | +2 % | dùng lại hàm link; chuyển CSS chung, preview Admin, mở rộng công cụ đo |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |

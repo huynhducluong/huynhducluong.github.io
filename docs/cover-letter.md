@@ -39,9 +39,9 @@ Mặc định người gửi nằm trong `src/cover-letter/defaults.ts` và hi�
 - Sign-off: `Sincerely,`
 - Tên đánh máy; không có ảnh chữ ký
 - Không có dòng `Subject / Re:`
-- URL Portfolio: chưa đặt (`null`)
+- URL Portfolio: `portfolioUrl` quyết định có in dòng link cuối trang (ADR-057, GD3-40); trước GD3-40 là `null`
 
-Khi có URL Portfolio, cập nhật `portfolioUrl` trong file đó. Preview mới và chưa Final sẽ dùng URL này; thư đã Final giữ snapshot người gửi ban đầu.
+Khi `portfolioUrl` có giá trị, trang in **một dòng link ở cuối trang** (trang chủ, CV, Portfolio), không in ở đầu thư. Preview mới và chưa Final dùng giá trị hiện tại; thư đã Final giữ snapshot người gửi ban đầu nên thư cũ không đổi.
 
 ## Hợp đồng in
 
