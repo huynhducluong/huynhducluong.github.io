@@ -16,6 +16,7 @@
 //   bar print  bản in không có thanh
 // Thoát mã 1 nếu có FAIL.
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const sizes = [[320, 568], [360, 800], [390, 844], [430, 932], [844, 390], [932, 430]];
@@ -23,7 +24,7 @@ const documents = [["cv", ".cv-page", 210, 297], ["portfolio", ".portfolio-page"
 let failures = 0;
 const report = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`); };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 for (const [name, selector, widthMm, heightMm] of documents) {
   for (const [width, height] of sizes) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });

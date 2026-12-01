@@ -15,6 +15,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
@@ -23,7 +24,7 @@ if (!existsSync(authFile)) throw new Error("Missing .auth/admin.json — run `np
 let failures = 0;
 const report = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`); };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 for (const [width, height] of [[1024, 768], [1440, 731], [1920, 1080]]) {
   const tag = `${width}×${height}`;
   const context = await browser.newContext({ viewport: { width, height }, storageState: authFile, reducedMotion: "reduce" });

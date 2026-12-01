@@ -10,6 +10,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
@@ -29,7 +30,7 @@ const screens = [
   { name: "Cover letters › Evidence", view: "cover-letters", tab: "Evidence" },
 ];
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 for (const [width, height] of widths) {
   const context = await browser.newContext({ viewport: { width, height }, storageState: authFile, reducedMotion: "reduce" });
   const page = await context.newPage();

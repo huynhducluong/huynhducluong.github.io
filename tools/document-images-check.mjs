@@ -18,6 +18,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -27,7 +28,7 @@ if (!existsSync(authFile)) throw new Error("Missing .auth/admin.json — run `np
 
 let failures = 0;
 const report = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`); };
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 const open = () => browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: authFile, reducedMotion: "reduce" });
 const SLOW_MS = 6000;
 

@@ -23,6 +23,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -40,7 +41,7 @@ const expected = (kind, language) => {
   return kind === "cv" ? [home, { href: `${site}/portfolio/${q}`, text: "Portfolio" }] : [{ href: `${site}/cv/${q}`, text: "CV" }, home];
 };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 
 /** Renders the draft with the real renderer into the public page, then measures the web link lines. */
 const render = (page, options) => page.evaluate(async ({ kind, language, long, layouts }) => {

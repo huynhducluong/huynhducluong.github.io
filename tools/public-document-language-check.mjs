@@ -13,6 +13,7 @@
 // Thoát mã 1 nếu có FAIL.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -26,7 +27,7 @@ const englishChrome = {
   portfolio: ["Professional profile", "Selected work", "Project index", "Selected projects", "Selected automation", "Selected BIM automation", "Education & credentials", "My contribution", "Selected contribution", "Contribution", "Capabilities", "Email", "Phone", "Location", "Year", "Tools"],
 };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 const openPage = async (path, viewport = { width: 1440, height: 900 }) => {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
   const page = await context.newPage();

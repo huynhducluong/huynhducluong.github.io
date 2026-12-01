@@ -16,6 +16,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
@@ -35,7 +36,7 @@ const screens = [
   { name: "Cover Letter", url: `${origin}/admin/?view=cover-letters`, tab: "Appearance" },
 ];
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: authFile, reducedMotion: "reduce" });
 for (const screen of screens) {
   const page = await context.newPage();

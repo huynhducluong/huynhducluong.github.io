@@ -39,6 +39,7 @@
 //   images       không ảnh hỏng
 // Thoát mã 1 nếu có FAIL.
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const section = (process.argv.find((arg) => arg.startsWith("--section=")) ?? "--section=all").split("=")[1];
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
@@ -54,7 +55,7 @@ const wanted = section === "all" ? Object.keys(sets) : [section];
 let failures = 0;
 const report = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`); };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 for (const kind of wanted) {
   for (const [width, height] of sets[kind]) {
     const tag = `${kind} ${width}×${height}`;
@@ -226,7 +227,7 @@ if (wanted.includes("phone")) {
 }
 // W-48: 320 px with a space-taking scrollbar (desktop emulation) must not scroll sideways
 if (section === "all" || section === "phone") {
-  const classic = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  const classic = cacheStorage(await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] }));
   const page = await (await classic.newContext({ viewport: { width: 320, height: 568 }, reducedMotion: "reduce" })).newPage();
   await page.goto(origin + "/", { waitUntil: "networkidle" });
   const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));

@@ -12,6 +12,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
@@ -28,7 +29,7 @@ const readOnly = [
   ["Security (password)", "overview", "[data-password-open]"],
 ];
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 let failures = 0;
 const report = (ok, label, detail = "") => { if (!ok) failures += 1; console.log(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`); };
 const session = async (view) => {

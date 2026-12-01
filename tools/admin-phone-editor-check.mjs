@@ -17,6 +17,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const out = process.argv[2];
 if (out) mkdirSync(out, { recursive: true });
@@ -69,7 +70,7 @@ const helpers = () => {
   };
 };
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 for (const [width, height] of sizes) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 768, storageState: authFile, reducedMotion: "reduce" });
   await context.addInitScript(helpers);

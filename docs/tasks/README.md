@@ -159,5 +159,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-37](GD3-37-cv-escape-noi-dung.md) | CV: mọi nội dung chèn vào trang đi qua `escapeHtml` (N39: W-66) | `ĐẠT` (gộp 2026-12-01, tự gộp theo ADR-018) |
 | [GD3-40](GD3-40-link-web-trong-cover-letter.md) | Cover Letter: dòng link web cuối trang (N42: W-72, ADR-057) | `ĐẠT` (gộp 2026-12-01) |
 | [GD3-41](GD3-41-admin-dien-thoai-sua-duoc-cv-portfolio.md) | Admin trên điện thoại: sửa được CV và Portfolio (N43: W-74) | `ĐẠT` (gộp 2026-12-01, tự gộp theo ADR-018) |
+| [GD3-42](GD3-42-anh-nhe-hon.md) | Ảnh nhẹ hơn: nén khi tải lên, nhớ lâu, nén lại ảnh cũ (N44: W-78, ADR-059) | `GIAO CODE` (Vừa; hạn 2026-12-30; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

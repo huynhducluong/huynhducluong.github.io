@@ -19,6 +19,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cacheStorage } from "./lib/storage-cache.mjs";
 
 const probe = process.argv.includes("--probe");
 const out = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
@@ -27,7 +28,7 @@ const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
 const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
 if (!existsSync(authFile)) throw new Error("Missing .auth/admin.json — run `npm run shots:login` once.");
 
-const browser = await chromium.launch();
+const browser = cacheStorage(await chromium.launch());
 const context = await browser.newContext({ viewport: { width: 1500, height: 1100 }, storageState: authFile, reducedMotion: "reduce" });
 const page = await context.newPage();
 await page.goto(`${origin}/portfolio/?preview=1`, { waitUntil: "load", timeout: 90_000 });
