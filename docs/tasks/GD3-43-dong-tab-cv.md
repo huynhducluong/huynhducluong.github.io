@@ -1,6 +1,6 @@
 # GD3-43 — Đóng tab CV: năm dự án đồng nhất, báo đúng khi không tải được, PDF cho máy đọc (nhóm N45)
 
-> **Trạng thái:** GIAO CODE (làm **trước** GD3-42) · **Nhánh:** `gd3/43-dong-tab-cv` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/43-dong-tab-cv` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi PDF CV / Portfolio và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -72,4 +72,9 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-02, `561891a` (dev server cổng 5199, nhánh `gd3/43-dong-tab-cv`).
+- **Token:** dự báo ~10 % (7 – 15 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; ui-guidelines §9, docs/92 §2):** `verify:admin` 482 test, Admin JS 93,0 / 115 kB, CSS 27,4 / 28,0 kB; `cv-close-check` **49 PASS, 0 FAIL**; `public-document-fit-check`, `public-document-language-check`, `home-viewport-check --section=phone` All PASS. Công cụ đã dùng ảnh lưu sẵn (0 MB qua mạng). **Đo thêm:** năm trên CV EN và VI đúng ("2026", "2025", "2022 – 2025", "2024"), một dòng; tên file in `Huynh-Duc-Luong-BIM-Coordinator-Infrastructure-CV-VI` và tên tab được trả lại; chặn mạng rồi bật lại, bấm Thử lại thì Portfolio tải đủ 26 trang. **Ảnh đã mở:** trạng thái lỗi của CV ở 390 px, mục Dự án tiêu biểu bản VI. **Diff:** đọc `loadState`, `projectYears`, `documentFileName` và ba kho dữ liệu; lỗi của truy vấn đầu không còn bị nuốt thành "chưa publish".
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF CV và trang công khai).
+- **Ghi nhận:** (1) chưa đo preview nhúng trong Admin vì phiên đăng nhập hết hạn; preview dùng cùng `renderDynamicCv`, nên khác biệt do snapshot đã kiểm. (2) Chữ "HDL" còn trong PDF Portfolio (ô ảnh hồ sơ giữ chỗ): việc nhỏ riêng. (3) Ô Year của Portfolio nay hiện cả ở dự án chưa có key facts (đúng ý ADR-060). (4) Bốn trang con của website dùng chung trạng thái lỗi, chưa có phép đo riêng. (5) Chưa thử hộp thoại in thật và điện thoại thật.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
