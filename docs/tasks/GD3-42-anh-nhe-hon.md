@@ -1,6 +1,6 @@
 # GD3-42 — Ảnh nhẹ hơn: nén khi tải lên, nhớ lâu, nén lại ảnh cũ (nhóm N44)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-43) · **Nhánh:** `gd3/42-anh-nhe-hon` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/42-anh-nhe-hon` từ `main` · **Ngày giao:** 2026-12-01 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Claude — cửa sổ code (hoặc Codex)
 > **Gộp (ADR-018):** đổi chất lượng ảnh trên web và PDF → **cần người vận hành duyệt**. Dự kiến **không có migration**; nếu cần thì **dừng, báo**.
 > **Hạn:** nên xong trước **2026-12-27** (kỳ tính mới). Biểu đồ Usage cho thấy nguồn tốn chính là công cụ đo (đã sửa), nên không gấp; mục tiêu chính còn lại là người xem không phải tải 25 MB.
 
@@ -81,4 +81,11 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-03, `d89ddde` (thư mục review riêng, dev server cổng 5198, đăng nhập Admin thật).
+- **Token:** dự báo ~10 % (7 – 15 %); người vận hành chưa ghi.
+- **Checklist (UI-16, UI-19; admin-ui §14, docs/92 §2):** `verify:admin` 506 test, Admin JS 93,9 / 115 kB, CSS 27,4 / 28,0 kB; `image-weight-check` All PASS (dự báo `/portfolio/` 7,12 MB, trang chủ 1,21 MB; PDF JPEG 18,97 MB so với 23,46 MB gốc, WebP 49 MB nên chọn JPEG đúng); `portfolio-selection-check`, `dialog-backdrop-check`, `preview-language-check`, `admin-checkbox-size-check` All PASS. **Thẻ Images trên Admin thật** (chỉ bấm "Check images", chỉ đọc, **không** bấm Optimize): 1440, 1180, 390 px đều không tràn, không lỗi console, báo "20 heavy images, about 25.8 MB"; ảnh đã mở ở 1440 và 390.
+- **Đã kiểm điểm rủi ro riêng:** (1) vùng crop đã lưu có bị lệch khi ảnh gốc thu nhỏ không? **Không**: `crop_x / crop_width` trong ba bảng crop là **tỉ lệ 0 – 1** (đọc từ dữ liệu thật), nên không phụ thuộc kích thước ảnh. (2) 13 ảnh đang rộng 2560 px sẽ thu còn 2400 px; 20 ảnh nặng (16 ảnh dự án + 4 ảnh công cụ). (3) Bộ dọn không xóa file cũ mà bản publish còn dùng (có test).
+- **Phải sửa:** không. **Nên sửa:** không.
+- **Ghi nhận:** (1) chưa bấm Optimize trên dữ liệu thật (đúng đề bài): lần chạy đầu của người vận hành là phép thử đường cập nhật dòng; nếu mọi ảnh báo lỗi quyền thì dừng và báo. (2) Đề xuất ngoài phạm vi của người code: xuất bản crop dạng JPEG để PDF nhẹ hơn nữa; ghi lại để xét sau.
+- **Cần người vận hành chốt:** duyệt gộp (đổi chất lượng ảnh và PDF); sau đó làm "Bước cho người vận hành" ở mục 5.
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
