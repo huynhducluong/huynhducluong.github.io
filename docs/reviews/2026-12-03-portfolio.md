@@ -1,6 +1,6 @@
 # Review tab Portfolio (docs/97, ADR-046) — 2026-12-03
 
-Commit đã review: `6ff8c89` (bản đã publish, đọc qua trình dựng thật; dữ liệu giống web công khai). **Phần Admin chưa đo** vì phiên đăng nhập Admin hết hạn (xem §5).
+Commit đã review: `6ff8c89` (bản đã publish, đọc qua trình dựng thật; dữ liệu giống web công khai). Phần Admin đo sau khi người vận hành đăng nhập lại (xem §1 dòng 1, 4 và §5).
 
 **Kết luận tạm: CHƯA ĐẠT.** In ra đúng khổ, không tràn trang, ảnh đủ, link sống; nhưng nhiều đoạn chữ bị cắt giữa câu, vài chỉ số tràn khỏi khung, và trang công cụ còn chữ giữ chỗ.
 
@@ -13,7 +13,8 @@ Commit đã review: `6ff8c89` (bản đã publish, đọc qua trình dựng th�
 | 5. EN và VI | **Chưa đạt** | VI không còn từ tiếng Anh thường, nhưng nhãn **"Step 1 / 2 / 3"** của công cụ vẫn tiếng Anh trong bản VI |
 | 7. Máy đọc (ATS) | **Chưa đạt nhẹ** | `pdftotext`: EN 2.744 từ, VI 3.713 từ, đọc được; còn chữ giữ chỗ "HDL" (W-85); PDF **23,5 MB**, sát giới hạn 25 MB của email |
 | 8. Riêng tư và ổn định | **Đạt phần đo được** | Không lộ dữ liệu Admin, không lỗi console; mất kết nối đã báo đúng từ GD3-43. Bản publish hiện chưa có trang Credentials nên không có giấy tờ cá nhân trong PDF |
-| 1, 4. Admin khớp đầu ra, UI Admin | **Chưa đo** | Cần đăng nhập Admin (§5) |
+| 1. Admin khớp đầu ra | **Đạt phần đo được** | Admin chọn 19 dự án = 19 trang dự án trong preview; 2 công cụ = 2 trang; index 2 trang; tổng 26 trang như bản đã publish; layout đang chọn: bìa ngang, hồ sơ chân dung, index lưới ảnh, dự án "evidence" (Technical), kết cổ điển. Chưa đo Save draft → tải lại (cần ghi dữ liệu: bạn test, P4) |
+| 4. UI trong Admin | **Đạt phần đo được** | `portfolio-edit-markers-check`, `portfolio-detail-check`, `portfolio-credentials-check`, `portfolio-video-link-check`, `portfolio-selection-check`, `dialog-backdrop-check`, `preview-language-check` đều All PASS; chữ dài ở ba màn hình mục tiêu và 1180 chỉ "cắt có tooltip" (nhãn "In Portfolio" ẩn có chủ ý ở hàng hẹp); không lỗi console. Chưa chạy lại đủ 16 mục §14. **Lưu ý:** `portfolio-detail-check` đạt dù chỉ số tràn khung xanh, vì nó không đo chữ ra ngoài khung (xem §2.2) |
 
 ## 2. Lỗi tìm được
 
@@ -50,6 +51,7 @@ Commit đã review: `6ff8c89` (bản đã publish, đọc qua trình dựng th�
 
 **Tab Portfolio ĐẠT** khi lỗi §2 (1 – 3) đã sửa, P1 – P8 đạt, bạn đã xác nhận §3 và chấp nhận hoặc sửa W-89, W-90.
 
-## 5. Còn thiếu và cách làm tiếp
+## 5. Quyết định và bước tiếp
 
-Cần phiên đăng nhập Admin để đo nhóm 1 và 4 (Admin khớp đầu ra, bút chì, bố cục từng layout, `shots --stress`). Người vận hành đăng nhập một lần, Claude đo xong sẽ bổ sung vào file này.
+- **W-86 chữ bị cắt: người vận hành chọn A** (2026-12-03): nới số dòng theo chỗ còn trống, cắt ở cuối câu khi vẫn dài, Admin hiện bộ đếm và cảnh báo.
+- Tiếp theo: một đề bài sửa Portfolio gồm W-86, W-87, W-88, W-85 (và W-89 nếu bạn chốt cách ghi số); bạn chạy P1 – P11 và quyết §3 trong lúc đó.
