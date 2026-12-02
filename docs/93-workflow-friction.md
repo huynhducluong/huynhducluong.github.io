@@ -112,6 +112,7 @@
 | W-81 | 2026-12-01 | PDF CV với máy đọc ATS (review CV) | Chữ giữ chỗ "HDL" trong PDF; thứ tự chữ theo luồng vẽ bị lệch; tiêu đề giãn chữ bị tách; tên file khó đọc | Cải thiện | Đo bằng `pdftotext`; chi tiết ở báo cáo review §3 | `GIAO CODE` (ADR-060; GD3-43) |
 | W-82 | 2026-12-01 | Đọc CV trên điện thoại (review CV) | Trang A4 thu 47 %, chữ nội dung 5,3 px | Cải thiện | Đề xuất bản đọc riêng cho điện thoại, làm demo trước | `GHI NHẬN` |
 | W-83 | 2026-12-01 | CV › Selected Projects (Sổ #67) | Chỉ hai dự án có "2025 ·" trước địa điểm, các dự án khác không; muốn đồng nhất, năm đứng trước | Lỗi | Không phải lỗi in: chỉ 3 / 14 dự án có ô Year nhập tay (2 gọn, 1 chi tiết), trong khi **cả 14 đều có ngày bắt đầu / kết thúc**. Portfolio (chỉ số Year ở trang dự án) cùng nguồn nên cũng lệch. Khuyến nghị: năm suy từ ngày, ô Year chỉ dùng khi không có ngày | `GIAO CODE` (ADR-060; GD3-43) |
+| W-84 | 2026-12-02 | Supabase rút ngắn ân hạn (Sổ #68) | Email "Urgent Action Required": cached egress 29,43 GB / 5,5 GB, ân hạn rút còn **đến 2026-12-04**; sau đó dịch vụ trả **402** cho tới khi nâng gói | Lỗi | **Khẩn.** Mức dùng của kỳ này (27/11 – 27/12) không thể giảm, nên giảm công cụ đo không kịp tránh hạn chế; web công khai và Admin đều đọc Supabase. Phương án: nâng Pro / xin hỗ trợ gia hạn / chờ (xem tin nhắn 2026-12-02). Đính chính: nhận định 2026-12-01 "ân hạn đến 30/12" đã lỗi thời | `ĐANG BÀN` |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
