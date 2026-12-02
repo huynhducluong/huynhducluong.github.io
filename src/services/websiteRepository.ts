@@ -6,6 +6,7 @@ import { supabase } from "./supabaseClient";
 import { withoutTrashed } from "./activeContent";
 import { normalizeProfile } from "../shared/format";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
+import { NoPublishedReleaseError } from "../shared/noPublishedRelease";
 import { MemoryRequestCache } from "./memoryRequestCache";
 import {
   projectFromRow,
@@ -230,7 +231,7 @@ export const loadPublishedWebsiteRelease = async (): Promise<WebsiteRuntimeData>
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  if (!data?.payload) throw new Error("No published Website release is available.");
+  if (!data?.payload) throw new NoPublishedReleaseError("Website");
   const payload = data.payload as WebsiteRuntimeData;
   return {
     ...payload,

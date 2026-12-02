@@ -1,0 +1,90 @@
+/* Public pages while their data loads, when it cannot load, and when nothing is published (ADR-060, loadState.ts). */
+.load-state {
+  display: grid;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3, 0.75rem);
+  padding: var(--space-8, 2rem) var(--space-4, 1rem);
+  background: var(--color-background, #f4f8fa);
+  color: var(--color-text, #111820);
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+.load-state h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.load-state p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--color-text-muted, #4c5d67);
+  line-height: 1.5;
+}
+
+.load-state__mark {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--color-border, #b0d2e2);
+  border-top-color: var(--color-primary, #0772a4);
+  border-radius: 50%;
+  animation: load-state-spin 900ms linear infinite;
+}
+
+.load-state[data-load-state="failed"] .load-state__mark,
+.load-state[data-load-state="none"] .load-state__mark {
+  animation: none;
+  border-color: var(--color-border, #b0d2e2);
+}
+
+.load-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3, 0.75rem);
+  margin-top: var(--space-2, 0.5rem);
+}
+
+.load-state__button,
+.load-state__link {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--color-primary, #0772a4);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.load-state__button {
+  background: var(--color-primary, #0772a4);
+  color: var(--color-on-primary, #fff);
+  cursor: pointer;
+}
+
+.load-state__link {
+  background: transparent;
+  color: var(--color-primary-dark, #055276);
+}
+
+.load-state__button:focus-visible,
+.load-state__link:focus-visible {
+  outline: 3px solid #f6b73c;
+  outline-offset: 3px;
+}
+
+@keyframes load-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-state__mark { animation: none; }
+}

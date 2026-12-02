@@ -16,6 +16,8 @@ const build = (layout: Layout, keyFacts = true): PortfolioRuntimeData => {
       ...structuredClone(portfolioProjectSeed[0]),
       includeInPortfolio: true,
       year: keyFacts ? 2025 : undefined,
+      // No dates either: the Year fact is read from them (ADR-060).
+      ...(keyFacts ? {} : { startDate: undefined, endDate: undefined, isCurrent: false }),
       technologies: keyFacts ? ["Revit"] : [],
       keyFacts: keyFacts ? [{ id: "lanes", value: { en: "4 lanes", vi: "4 làn" }, label: { en: "Traffic lanes", vi: "Số làn" } }] : [],
     }],

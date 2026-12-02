@@ -23,6 +23,7 @@ import { loadActiveProfileDocumentRelease } from "./profileDocumentRepository";
 import { withoutTrashed } from "./activeContent";
 import { normalizeProfile } from "../shared/format";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
+import { NoPublishedReleaseError } from "../shared/noPublishedRelease";
 import { legacyPortfolioLayouts, normalizePortfolioLayouts } from "../portfolio/layouts";
 
 interface PortfolioContentRow {
@@ -165,11 +166,13 @@ export const loadPortfolioDraftData = async (): Promise<PortfolioRuntimeData> =>
   };
 };
 export const loadPublishedPortfolioRelease = async (): Promise<PortfolioRuntimeData> => {
+  let activeError: unknown;
   try {
     const activeRelease = await loadActiveProfileDocumentRelease<PortfolioRuntimeData>("portfolio");
     if (activeRelease) return normalizePortfolioRuntimeData(activeRelease);
-  } catch {
+  } catch (error) {
     // Fall through to the legacy release table until the library migration is applied.
+    activeError = error;
   }
   const { data, error } = await supabase
     .from("portfolio_releases")
@@ -178,6 +181,10 @@ export const loadPublishedPortfolioRelease = async (): Promise<PortfolioRuntimeD
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  if (!data?.payload) throw new Error("No published Portfolio release is available.");
+  if (!data?.payload) {
+    // If the first query failed, an empty answer from the second proves nothing: it is a failure to load.
+    if (activeError) throw activeError;
+    throw new NoPublishedReleaseError("Portfolio");
+  }
   return normalizePortfolioRuntimeData(data.payload as PortfolioRuntimeData);
 };

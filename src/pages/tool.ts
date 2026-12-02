@@ -7,6 +7,7 @@ import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/w
 import { renderMedia, renderMediaFigure, renderTags } from "../site/renderers";
 import { applyWebsiteTheme, readSlug, readWebsiteLanguage, siteFooter, siteHeader } from "../site/shell";
 import { escapeHtml, localize, profileName, type Language } from "../shared/format";
+import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
 import type { WebsiteRuntimeData } from "../types/website";
 
@@ -48,12 +49,15 @@ const initialize = async (): Promise<void> => {
     previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));
     return;
   }
-  const data = adminPreview ? await loadWebsiteDraftData() : await loadPublishedWebsiteRelease();
+  const data = await loadPublicData(app, "website", readWebsiteLanguage(), () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease());
+  if (!data) return;
   render(data, readWebsiteLanguage());
   if (adminPreview) previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));
   else previewReceiver?.disconnect();
 };
 
-void initialize().catch(() => {
-  app.innerHTML = '<main class="website-load-state"><h1>Tool unavailable</h1><p>Please try again later.</p></main>';
+void initialize().catch((error: unknown) => {
+  console.warn("The page could not be drawn.", error);
+  renderLoadState(app, "website", readWebsiteLanguage(), "failed");
+  app.querySelector("[data-load-retry]")?.addEventListener("click", () => window.location.reload());
 });

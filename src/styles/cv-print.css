@@ -53,4 +53,9 @@
   .cv-page--overflow {
     outline: none;
   }
+
+  /* The placeholder's letters sit behind the photo; left in the PDF they are the first words a reader or parser meets. */
+  .cv-photo__initials {
+    display: none;
+  }
 }

@@ -17,6 +17,7 @@ import { pickCredentialPreview } from "../shared/credentialPreviews";
 import { PORTFOLIO_CREDENTIALS_PER_PAGE, credentialsLayoutDocumentProfile, PORTFOLIO_PROFILE_CARD_ITEMS, portfolioCapabilityGroups, portfolioIndexPages, portfolioContributionLimit, portfolioCredentialPages, portfolioProjectResponsibilities, type PortfolioCredentialPage, portfolioPageCount, resolveAutomationLayout, resolveProjectLayout } from "./layouts";
 import { resolvePortfolioMedia } from "./mediaSlots";
 import { renderDocumentWebLinks } from "../shared/documentWebLinks";
+import { projectYears } from "../shared/projectYears";
 import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
 
@@ -29,7 +30,7 @@ const copy = {
     problem: "The challenge", solution: "The approach", outcome: "Outcome", contribution: "Selected contribution", myContribution: "My contribution",
     credentials: "Education & credentials", credentialsSubtitle: "Selected supporting documents", documentPlaceholder: "Document preview placeholder",
     contentPending: "Content to be supplied", connect: "Let’s connect", email: "Email", phone: "Phone", location: "Location",
-    year: "Year", tools: "Tools", selectedProjects: "Selected projects", capabilities: "Capabilities", automationTools: "Automation tools", credentialCount: "Credentials",
+    year: "Year", present: "Present", tools: "Tools", selectedProjects: "Selected projects", capabilities: "Capabilities", automationTools: "Automation tools", credentialCount: "Credentials",
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
     captionToolOutput: "Tool workflow or output", captionToolInput: "Tool input or interface", captionToolGenerated: "Generated geometry or output",
     captionClosing: "Selected infrastructure BIM model",
@@ -46,7 +47,7 @@ const copy = {
     problem: "Thách thức", solution: "Giải pháp", outcome: "Kết quả", contribution: "Đóng góp tiêu biểu", myContribution: "Đóng góp của tôi",
     credentials: "Học vấn & chứng chỉ", credentialsSubtitle: "Tài liệu minh chứng đã chọn", documentPlaceholder: "Vị trí tài liệu minh chứng",
     contentPending: "Nội dung sẽ được bổ sung", connect: "Kết nối", email: "Email", phone: "Điện thoại", location: "Địa điểm",
-    year: "Năm", tools: "Công cụ", selectedProjects: "Dự án đã chọn", capabilities: "Năng lực", automationTools: "Công cụ tự động hóa", credentialCount: "Chứng chỉ",
+    year: "Năm", present: "Hiện tại", tools: "Công cụ", selectedProjects: "Dự án đã chọn", capabilities: "Năng lực", automationTools: "Công cụ tự động hóa", credentialCount: "Chứng chỉ",
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
     captionToolOutput: "Quy trình hoặc kết quả của công cụ", captionToolInput: "Dữ liệu đầu vào hoặc giao diện công cụ", captionToolGenerated: "Hình học hoặc kết quả được tạo",
     captionClosing: "Mô hình BIM hạ tầng tiêu biểu",
@@ -263,10 +264,12 @@ const renderProject = (data: PortfolioRuntimeData, project: PortfolioProject, la
   const media = resolvePortfolioMedia(project.images, data.content.mediaAssignments.projects[project.id]);
   // Unknown facts are omitted rather than printed as a dash.
   const keyFacts = (project.keyFacts ?? []).filter((fact) => fact.value.en && fact.label.en);
+  // Read from the project's dates, like the CV (ADR-060); the typed Year only stands in when there are none.
+  const years = projectYears(project, text.present);
   const factItems = keyFacts.length
     ? keyFacts.map((fact) => keyFactMarkup(localized(fact.value, language), localized(fact.label, language))).join("")
     : [
-      project.year ? `<div><strong>${escapeHtml(String(project.year))}</strong><span>${text.year}</span></div>` : "",
+      years ? `<div${years.includes("–") ? ' class="is-wide"' : ""}><strong>${escapeHtml(years)}</strong><span>${text.year}</span></div>` : "",
       project.technologies.length ? `<div><strong>${project.technologies.length}</strong><span>${text.tools}</span></div>` : "",
     ].filter(Boolean).join("");
   const facts = (withSummary: boolean): string => factItems || (withSummary && summary) ? `<div class="portfolio-project-facts">${factItems}${withSummary ? summaryBlock() : ""}</div>` : "";

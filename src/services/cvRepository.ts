@@ -13,6 +13,7 @@ import { loadActiveProfileDocumentRelease } from "./profileDocumentRepository";
 import { withoutTrashed } from "./activeContent";
 import { normalizeProfile } from "../shared/format";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
+import { NoPublishedReleaseError } from "../shared/noPublishedRelease";
 
 interface CvContentRow {
   version: string;
@@ -171,6 +172,7 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
 
   try {
     if (preferRelease) {
+      let activeError: unknown;
       try {
         const activeRelease = await loadActiveProfileDocumentRelease<CvRuntimeData>("cv");
         if (activeRelease) {
@@ -178,8 +180,9 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
           activeRelease.content.profile = normalizeProfile(activeRelease.content.profile);
           return activeRelease;
         }
-      } catch {
+      } catch (error) {
         // Fall through to the legacy release table until the library migration is applied.
+        activeError = error;
       }
       const { data, error } = await supabase
         .from("cv_releases")
@@ -194,7 +197,9 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
         runtime.content.profile = normalizeProfile(runtime.content.profile);
         return runtime;
       }
-      throw new Error("No published CV release is available.");
+      // If the first query failed, an empty answer from the second proves nothing: it is a failure to load.
+      if (activeError) throw activeError;
+      throw new NoPublishedReleaseError("CV");
     }
     return await loadLiveCvData(adminPreview);
   } catch (error) {

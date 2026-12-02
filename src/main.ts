@@ -8,6 +8,7 @@ import { websiteNavigationItems } from "./data/websiteNavigation";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "./services/websiteRepository";
 import type { WebsiteRuntimeData } from "./types/website";
 import { createPreviewReceiver } from "./shared/previewProtocol";
+import { loadPublicData, renderLoadState } from "./shared/loadState";
 import {
   escapeHtml,
   formatDate,
@@ -361,7 +362,8 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  websiteData = adminPreview ? await loadWebsiteDraftData() : await loadPublishedWebsiteRelease();
+  websiteData = await loadPublicData(app, "website", currentLanguage, () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), { homeLink: false });
+  if (!websiteData) return;
   renderPage(currentLanguage);
   if (adminPreview) {
     previewReceiver?.activate((previewData) => {
@@ -375,9 +377,7 @@ const initialize = async (): Promise<void> => {
 };
 
 void initialize().catch((error: unknown) => {
-  app.innerHTML = '<main class="website-load-state"><h1>Website is not available</h1><p>The owner has not published a website release yet.</p></main>';
-  if (error instanceof Error && !error.message.includes("No published")) {
-    const paragraph = app.querySelector("p");
-    if (paragraph) paragraph.textContent = "The published website could not be loaded. Please try again later.";
-  }
+  console.warn("The website could not be drawn.", error);
+  renderLoadState(app, "website", readWebsiteLanguage(), "failed", false);
+  app.querySelector("[data-load-retry]")?.addEventListener("click", () => window.location.reload());
 });

@@ -40,4 +40,4 @@ Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của ta
 
 | Ngày | Tab | Commit | Nhóm không đạt | Kết luận |
 |---|---|---|---|---|
-| 2026-12-01 | CV | `e2a362d` | 7, 8 (nhóm 6 và bài test T1 – T10: người vận hành đánh giá **đạt**) | CHƯA ĐÓNG: còn W-80 (nhóm 8), W-81 (nhóm 7), W-83 — [báo cáo và bài test](reviews/2026-12-01-cv.md) |
+| 2026-12-02 | CV | `GD3-43` gộp | không (nhóm 6 và bài test T1 – T10: người vận hành xác nhận **đạt**; W-80, W-81, W-83 đã sửa) | **ĐẠT** — [báo cáo và bài test](reviews/2026-12-01-cv.md); mở lại chỉ nhóm bị chạm. Còn ghi nhận: W-82 (đọc trên điện thoại), thứ tự chữ trong PDF cho máy đọc |
