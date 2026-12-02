@@ -32,7 +32,16 @@
 - Trang công khai `/cv/` khớp bản đã publish, EN và `?lang=vi`.
 - Link điện thoại, email và link web (ADR-045) bấm được trong PDF.
 
-### 3.2 Portfolio, 3.3 Cover Letter, 3.4 Homepage / Website
+### 3.2 Portfolio
+
+- Đúng **A4 ngang 297 × 210**, số trang = bìa + hồ sơ + index + mỗi dự án chọn + công cụ chọn + (credentials) + trang kết; không trang tràn; `findPortfolioLayoutIssues` rỗng.
+- **Không chữ nào bị cắt giữa câu** (`-webkit-line-clamp`), không chữ nào nhô khỏi khung, không chữ giữ chỗ in ra ("Step n", "None", "coming soon", tên công cụ thử): `node tools/portfolio-text-fit-check.mjs`.
+- Tab **Content, Projects & tools, Layouts, Appearance** (và Edit markers): bật / tắt và thứ tự khớp bản in; chọn layout đổi đúng trang; theme và overlay ảnh đạt tương phản.
+- Link video và link web bấm được trong PDF; EN và `?lang=vi` (không tiếng Anh trong bản VI).
+- PDF **không nặng hơn 10 MB** sau GD3-42 (gửi được qua email); ảnh vẫn đủ nét.
+- Có trang Credentials: không lộ số định danh, ngày sinh (E-008).
+
+### 3.3 Cover Letter, 3.4 Homepage / Website
 
 Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của tab).
 
@@ -40,4 +49,5 @@ Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của ta
 
 | Ngày | Tab | Commit | Nhóm không đạt | Kết luận |
 |---|---|---|---|---|
+| 2026-12-03 | Portfolio | `6ff8c89` | 2, 5, 7 (nhóm 1, 4 chưa đo: cần đăng nhập Admin) | CHƯA ĐẠT — [báo cáo và bài test](reviews/2026-12-03-portfolio.md) |
 | 2026-12-02 | CV | `GD3-43` gộp | không (nhóm 6 và bài test T1 – T10: người vận hành xác nhận **đạt**; W-80, W-81, W-83 đã sửa) | **ĐẠT** — [báo cáo và bài test](reviews/2026-12-01-cv.md); mở lại chỉ nhóm bị chạm. Còn ghi nhận: W-82 (đọc trên điện thoại), thứ tự chữ trong PDF cho máy đọc |
