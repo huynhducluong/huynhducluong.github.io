@@ -142,7 +142,13 @@ if (wants("formats") || wants("pdf")) {
       variants[format] = await pdfSize();
       console.log(`INFO  PDF Portfolio: ${format === "image/jpeg" ? "JPEG" : "WebP"} ${mb(variants[format])} MB`);
     }
-    for (const [format, size] of Object.entries(variants)) report(size <= original * 1.02, `PDF ${format === "image/jpeg" ? "JPEG" : "WebP"}  không nặng hơn gốc`, `(${mb(size)} MB so với ${mb(original)} MB gốc)`);
+    // Only the format the Admin uses must not make the PDF heavier; the other is shown for comparison.
+    const chosen = await page.evaluate(async () => (await import("/src/shared/imageOptimize.ts")).OUTPUT_MIME);
+    for (const [format, size] of Object.entries(variants)) {
+      const name = format === "image/jpeg" ? "JPEG" : "WebP";
+      if (format === chosen) report(size <= original * 1.02, `PDF ${name} (định dạng đang dùng)  không nặng hơn gốc`, `(${mb(size)} MB so với ${mb(original)} MB gốc)`);
+      else console.log(`INFO  PDF ${name} (chỉ so sánh, không dùng): ${mb(size)} MB, ${size > original ? "nặng hơn" : "nhẹ hơn"} gốc ${mb(original)} MB`);
+    }
   }
   await context.close();
 }
