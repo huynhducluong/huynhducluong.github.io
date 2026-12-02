@@ -979,6 +979,11 @@ const overviewView = (): string => {
           <li class="${adminSchemaHealth.trashPurge.lastRunAt ? (lastPurgeRunSucceeded ? "is-healthy" : "has-warning") : "is-pending"}"><span aria-hidden="true"></span><div><strong>Latest scheduled run</strong><small title="${escapeHtml(lastPurgeRunStatus)}">${escapeHtml(lastPurgeRunLabel)}</small></div><b>${adminSchemaHealth.trashPurge.lastRunAt ? (lastPurgeRunSucceeded ? "Passed" : "Review") : "Pending"}</b></li>
         </ul>
       </section>
+      <section class="admin-overview-card" data-image-optimization aria-labelledby="admin-images-title">
+        <div class="admin-card-heading"><div><h2 id="admin-images-title">Images</h2><p>Large images slow the website and use Supabase bandwidth.</p></div></div>
+        <p class="admin-field-hint" data-images-status role="status" aria-live="polite">Check how many stored images are heavy.</p>
+        <div class="admin-actions" data-images-actions><button class="button button--secondary" type="button" data-images-check>Check images</button></div>
+      </section>
       <div class="admin-overview-grid">
         <section class="admin-overview-card admin-overview-card--attention${needsAttention.length ? "" : " is-empty"}"><div class="admin-card-heading"><div><h2>Needs attention</h2><p>Draft and archived content that is not public.</p></div><span>${needsAttention.length}</span></div>
           <div class="admin-attention-list">${needsAttention.length ? needsAttention.map((item) => { const isTool = typeof item.name === "string"; const itemName = isTool ? String(item.name) : (item.name as { en: string }).en; return `<button type="button" data-select-item="${escapeHtml(item.id)}" data-item-type="${isTool ? "tool" : "project"}"><span><strong title="${escapeHtml(itemName)}">${escapeHtml(itemName)}</strong><small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small></span><span class="status status--${item.status}">${contentStatusLabel(item.status)}</span></button>`; }).join("") : '<div class="admin-empty-state"><span aria-hidden="true">&#10003;</span><div><strong>Everything is ready</strong><small>No draft or archived content needs attention.</small></div></div>'}</div>
@@ -1879,6 +1884,10 @@ const bindDashboard = (): void => {
       if (target.ownerType !== "credential") await refreshSelectedMediaOwner(target.ownerType, target.ownerId);
     },
   });
+  // Loaded with the Dashboard only (ADR-059): counts the heavy stored images and optimizes them on request.
+  if (app.querySelector("[data-image-optimization]")) {
+    void import("./imageOptimization").then((module) => module.bindImageOptimization(app, { notify: message, onDone: loadProjects }));
+  }
   app.querySelectorAll<HTMLButtonElement>("[data-admin-view]").forEach((button) => button.addEventListener("click", async () => {
     if (activeWorkspaceDirty() && !(await confirmAdmin({ eyebrow: "Unsaved changes", title: "Leave this editor?", message: "Your unsaved changes will be discarded if you leave this workspace.", confirmLabel: "Discard changes", cancelLabel: "Keep editing", tone: "danger" }))) return;
     const previousScope = dirtyScopeForView(activeView);

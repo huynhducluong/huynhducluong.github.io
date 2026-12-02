@@ -2,9 +2,9 @@
 
 const sources = import.meta.glob<string>(["../**/*.ts", "!../**/*.test.ts"], { query: "?raw", import: "default", eager: true });
 
-/** Every `.upload(` call in the app, with the text of its argument list. */
+/** Every upload to a storage bucket in the app (`.from(bucket).upload(` or `bucket().upload(`), with its arguments. */
 const uploads = Object.entries(sources).flatMap(([path, source]) =>
-  [...source.matchAll(/\.upload\(([^;]*?)\);/g)].map((match) => ({ path, call: match[1] })),
+  [...source.matchAll(/(?:\.from\([^)]*\)|bucket\(\))\s*\.upload\(([^;]*?)\);/g)].map((match) => ({ path, call: match[1] })),
 );
 
 describe("browser cache for stored images (ADR-059)", () => {
