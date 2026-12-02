@@ -27,6 +27,7 @@ import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { bindPrintFileName, documentFileName } from "../shared/documentFileName";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { findPortfolioLayoutIssues } from "./safeArea";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
@@ -58,9 +59,14 @@ const applyPortfolioAppearance = (
 };
 
 // Edit markers: only the Admin's embedded preview passes `editMarkers`; the public page and ?mode=print never do.
+// The file name a visitor is offered when saving as PDF follows what is on screen (set in render).
+let printFileName = "";
+bindPrintFileName(() => printFileName);
+
 const render = (data: PortfolioRuntimeData, language: Language = "en", editMarkers = false, editScale = 1): void => {
   data = normalizePortfolioRuntimeData(data);
   document.documentElement.lang = language;
+  printFileName = documentFileName(data.content.profile.name, data.content.profile.professionalTitle, "portfolio", language);
   document.title = `${profileName(data.content.profile.name, language)} | Portfolio`;
   app.innerHTML = `<main class="portfolio-preview-shell portfolio-preview-shell--public"><div class="portfolio-document" id="portfolio-document">${renderPortfolio(data, language, { editMarkers })}</div></main>`;
   const documentRoot = app.querySelector<HTMLElement>("#portfolio-document");

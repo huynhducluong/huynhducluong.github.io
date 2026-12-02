@@ -30,7 +30,7 @@ exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the out
           
     <aside class="cv-sidebar">
       <div class="cv-photo">
-        <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
+        <div class="cv-photo__placeholder" aria-hidden="true"><span class="cv-photo__initials">HDL</span></div>
         <img class="cv-photo__image" src="/assets/profile/profile.jpg" alt="Portrait of HUYNH DUC LUONG" data-profile-photo>
       </div>
       <section class="cv-sidebar-section">
@@ -238,7 +238,7 @@ exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the out
           
     <aside class="cv-sidebar">
       <div class="cv-photo">
-        <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
+        <div class="cv-photo__placeholder" aria-hidden="true"><span class="cv-photo__initials">HDL</span></div>
         <img class="cv-photo__image" src="/assets/profile/profile.jpg" alt="Ảnh chân dung HUỲNH ĐỨC LƯƠNG" data-profile-photo>
       </div>
       <section class="cv-sidebar-section">

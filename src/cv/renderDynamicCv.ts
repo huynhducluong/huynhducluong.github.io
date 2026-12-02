@@ -96,7 +96,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
   const sidebar = `
     <aside class="cv-sidebar">
       <div class="cv-photo">
-        <div class="cv-photo__placeholder" aria-hidden="true">HDL</div>
+        <div class="cv-photo__placeholder" aria-hidden="true"><span class="cv-photo__initials">HDL</span></div>
         <img class="cv-photo__image" src="${escapeHtml(assetUrl(profile.photoPath))}" alt="${text.portraitOf} ${escapeHtml(displayName)}" data-profile-photo>
       </div>
       <section class="cv-sidebar-section">

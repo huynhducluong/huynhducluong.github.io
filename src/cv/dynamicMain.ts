@@ -22,6 +22,7 @@ import {
 } from "../shared/documentPrintPreview";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { bindPrintFileName, documentFileName } from "../shared/documentFileName";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { renderDynamicCv } from "./renderDynamicCv";
 
@@ -30,8 +31,13 @@ if (!app) throw new Error("CV app container was not found.");
 
 type CvPreviewData = CvRuntimeData & { previewLanguage?: Language };
 
+// The file name a visitor is offered when saving as PDF follows what is on screen (set in render).
+let printFileName = "";
+bindPrintFileName(() => printFileName);
+
 const render = (data: CvRuntimeData, language: Language = "en"): void => {
   document.documentElement.lang = language;
+  printFileName = documentFileName(data.content.profile.name, data.content.profile.professionalTitle, "cv", language);
   document.title = `${profileName(data.content.profile.name, language)} | ${language === "vi" ? "CV tiếng Việt" : "English CV"}`;
   app.innerHTML = renderDynamicCv(data, false, language);
   app.querySelector(".cv-toolbar")?.remove();
