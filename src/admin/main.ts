@@ -61,6 +61,7 @@ import type { Profile } from "../types/career";
 import { validateProjectReadiness, validateToolReadiness, type ContentValidationResult } from "./contentValidation";
 import type { ProfileDocumentKind } from "./profileDocumentWorkspace";
 import type { SiteWorkspaceKind } from "./siteWorkspace";
+import { extensionForMime, optimizedStoragePath, optimizeImage, PUBLIC_CACHE_CONTROL } from "../shared/imageOptimize";
 import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
@@ -1584,13 +1585,18 @@ const uploadImages = async (formElement: HTMLFormElement): Promise<void> => {
       if (submitButton) submitButton.textContent = "Uploading…";
         message(`Uploading image ${index + 1} of ${pendingMedia.length}...`);
       try {
-        const extension = item.file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${owner.storageFolder}/${owner.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from(supabaseConfig.storageBucket).upload(path, item.file, { contentType: item.file.type, upsert: false });
+        // ADR-059: one smaller file is stored; a small, light image is stored as it is.
+        const optimized = await optimizeImage(item.file);
+        const folder = `${owner.storageFolder}/${owner.id}`;
+        const id = crypto.randomUUID();
+        const path = optimized.kept
+          ? `${folder}/${id}.${item.file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || extensionForMime(optimized.mime)}`
+          : optimizedStoragePath(folder, id, extensionForMime(optimized.mime));
+        const { error: uploadError } = await supabase.storage.from(supabaseConfig.storageBucket).upload(path, optimized.blob, { contentType: optimized.mime, cacheControl: PUBLIC_CACHE_CONTROL, upsert: false });
         if (uploadError) throw uploadError;
         const currentMaxOrder = Math.max(0, ...owner.media.map((media) => media.display_order));
         const caption = item.captionEn.trim() || item.captionVi.trim() ? { en: item.captionEn.trim(), vi: item.captionVi.trim() } : null;
-        const { data, error: metadataError } = await supabase.from(owner.table).insert({ [owner.foreignKey]: owner.id, storage_path: path, alt: { en: item.altEn.trim(), vi: item.altVi.trim() }, caption, kind: "gallery", display_order: currentMaxOrder + index + 1, mime_type: item.file.type, file_size: item.file.size }).select("id").single();
+        const { data, error: metadataError } = await supabase.from(owner.table).insert({ [owner.foreignKey]: owner.id, storage_path: path, alt: { en: item.altEn.trim(), vi: item.altVi.trim() }, caption, kind: "gallery", display_order: currentMaxOrder + index + 1, mime_type: optimized.mime, file_size: optimized.blob.size }).select("id").single();
         if (metadataError) { await supabase.storage.from(supabaseConfig.storageBucket).remove([path]); throw metadataError; }
         const uploadedId = String(data.id);
         uploadedMediaIds.push(uploadedId);

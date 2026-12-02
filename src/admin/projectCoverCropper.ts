@@ -14,6 +14,7 @@ import type { MediaCropProfile } from "../types/portfolio";
 import { confirmAdmin } from "./confirmDialog";
 import { automaticCrop, clampCrop, cropPreviewStyle, cropSourceRect, type CropState } from "./cropGeometry";
 import { bindCropStage, waitForCropImage, type CropStage } from "./cropStage";
+import { optimizeImage } from "../shared/imageOptimize";
 import { canvasToBlob, drawRotated, normalizeTurns, rotatedOriginalType, rotationLabel, type QuarterTurns } from "./imageRotation";
 import { bindAdminDialogBackdropClose, renderAdminCropZoomControls, renderAdminDialogHeader, setAdminCropZoomValue, setButtonBusy } from "./ui";
 
@@ -459,8 +460,10 @@ export const bindPortfolioMediaCropper = (
     void (async () => {
       const source = sourceImage as HTMLImageElement;
       const drawable: CanvasImageSource = rotatedCanvas ?? source;
-      const rotatedBlob = rewriteOriginal && rotatedCanvas ? await canvasToBlob(rotatedCanvas, rotatedOriginalType(originalType), 0.92) : undefined;
-      if (rotatedBlob && target) rotatedPath = await uploadRotatedOriginal(target.storagePath, rotatedBlob);
+      // The rewritten original is shrunk like any new upload (ADR-059).
+      const rotated = rewriteOriginal && rotatedCanvas ? await optimizeImage(await canvasToBlob(rotatedCanvas, rotatedOriginalType(originalType), 0.92)) : undefined;
+      const rotatedBlob = rotated?.blob;
+      if (rotatedBlob && target) rotatedPath = await uploadRotatedOriginal(target.storagePath, rotatedBlob, { optimized: !rotated?.kept });
       const outputs = await Promise.all(changedProfiles.map(async (layout) => {
         const state = states.get(layout.id) ?? automaticCrop(source.naturalWidth, source.naturalHeight, ratio(layout));
         const canvas = document.createElement("canvas");
