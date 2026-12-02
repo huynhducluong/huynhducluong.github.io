@@ -97,3 +97,15 @@ Dùng `npm run test:watch` khi phát triển hành vi Admin. Dùng `npm run test
 - `Latest scheduled run: Review`: kiểm tra log Edge Function `purge-admin-trash` và mục `cron.job_run_details` mới nhất. Một lần POST thủ công thành công không thay thế việc kiểm tra request theo lịch đang thất bại.
 
 Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị Vault vào code frontend, test, log, ảnh chụp hoặc Git.
+
+## Chi phí và băng thông Supabase (ADR-061)
+
+**Cơ chế** (tài liệu Supabase, 2026-12): hạn mức tính theo **tổ chức**, mỗi kỳ tính (27 → 27 hằng tháng). Gói Free cho 5 GB egress và 5 GB cached egress (ảnh công khai thuộc loại sau); vượt thì email → ân hạn → mọi yêu cầu tới dự án trả **402** (web công khai và Admin đều ngừng, dữ liệu không mất). Free không bao giờ bị tính tiền thêm. Hạn chế gỡ khi sang kỳ mới hoặc nâng Pro; ân hạn không tự làm mới nếu chưa dưới hạn mức nhiều kỳ.
+
+**Xem chi phí thật** (tên mục có thể khác chút): supabase.com → chọn Organization → **Billing**: gói hiện tại, **Spend cap / Cost control**, **Upcoming invoice** (từng dòng, ước tính cả kỳ), lịch sử hóa đơn. **Usage**: từng chỉ số so với hạn mức, chọn kỳ hiện tại, lọc theo project; biểu đồ **Cached Egress per day**. Trước khi nâng: đọc giá trong hộp thoại Upgrade (Pro ≈ 25 USD/tháng, kèm 10 USD credit tính toán cho **tổ chức**, mỗi project thêm tốn thêm phí tính toán) và **đếm số project** trong tổ chức.
+
+**Hằng tuần (1 phút):** Usage → cached egress của kỳ hiện tại và cột từng ngày. Ngày không ai làm việc phải ≈ 0.
+
+**Điều kiện hạ về Free** (hạ có hiệu lực ngay, phần chưa dùng được hoàn dưới dạng credit; phần vượt được tính khi đổi gói): (1) ảnh đã nén và Publish lại (GD3-42), `/portfolio/` ≤ 8 MB, trang chủ ≤ 2,5 MB; (2) hai tuần liền cached egress ≤ 1 GB; (3) **đã có sao lưu**: Free không có sao lưu tự động, xuất bằng Supabase CLI (`db dump`) và tải bucket ảnh, cất ngoài Git; (4) số project ≤ 2; (5) có cách giữ dự án không bị tạm dừng sau 1 tuần không hoạt động (người xem hoặc tác vụ tự động gọi dữ liệu vài ngày một lần); (6) nhớ: vượt lại sau khi hạ thì bị chặn ngay, không có ân hạn mới.
+
+**Giải pháp lâu dài** (MASTER_PLAN #16 và #17): dựng **bản tĩnh lúc deploy** (nội dung đã publish và ảnh đã duyệt nằm trong bản deploy GitHub Pages; vừa làm SEO và thẻ chia sẻ, vừa khiến người xem không còn chạm Supabase), cùng xuất sao lưu. Khi xong, Supabase chỉ phục vụ Admin và gói Free đủ lâu dài.
