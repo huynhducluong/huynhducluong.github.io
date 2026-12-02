@@ -8,6 +8,8 @@
 //            `optimizeImage` (cạnh dài ≤ 2400 px). Đích: /portfolio/ ≤ 8 MB, trang chủ ≤ 2,5 MB.
 //   formats  ≥ 3 ảnh thật (lớn nhất, có chữ nhỏ, nhẹ nhất): dung lượng gốc, JPEG, WebP (chất lượng 0,85)
 //   pdf      PDF Portfolio: ảnh gốc, ảnh nén JPEG, ảnh nén WebP. Không được nặng hơn bản gốc.
+//   quality  ảnh PNG trong suốt 3600×2400 qua `optimizeImage` (như khi tải lên): cạnh dài đúng 2400 px, JPEG, góc ảnh
+//            trong suốt thành màu trắng (không đen), ảnh nhỏ nhẹ giữ nguyên byte
 // Thoát mã 1 nếu một đích không đạt (chỉ phần dự báo của `pages` và `pdf`).
 import { chromium } from "playwright";
 import { cacheStorage } from "./lib/storage-cache.mjs";
@@ -64,6 +66,40 @@ if (wants("pages")) {
     report(predicted / 1_048_576 <= limit, `${path}  dự báo sau khi nén`, `(${mb(predicted)} MB; đích ≤ ${limit} MB; hiện ${mb(total)} MB)`);
     await context.close();
   }
+}
+
+if (wants("quality")) {
+  const context = await browser.newContext({ viewport: { width: 800, height: 600 } });
+  const page = await context.newPage();
+  await page.goto(`${origin}/portfolio/`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  const r = await page.evaluate(async () => {
+    const { optimizeImage, OUTPUT_MIME } = await import("/src/shared/imageOptimize.ts");
+    const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    // A transparent PNG with a blue block in the middle.
+    const big = document.createElement("canvas");
+    big.width = 3600; big.height = 2400;
+    const context = big.getContext("2d");
+    context.fillStyle = "#0a64a0"; context.fillRect(1200, 800, 1200, 800);
+    const result = await optimizeImage(await toBlob(big));
+    const bitmap = await createImageBitmap(result.blob);
+    const probe = document.createElement("canvas");
+    probe.width = bitmap.width; probe.height = bitmap.height;
+    const probeContext = probe.getContext("2d");
+    probeContext.drawImage(bitmap, 0, 0);
+    const corner = [...probeContext.getImageData(2, 2, 1, 1).data].slice(0, 3);
+    const middle = [...probeContext.getImageData(Math.floor(bitmap.width / 2), Math.floor(bitmap.height / 2), 1, 1).data].slice(0, 3);
+    // A small, light image is stored exactly as it came.
+    const small = document.createElement("canvas");
+    small.width = 600; small.height = 400;
+    const smallBlob = await toBlob(small);
+    const smallResult = await optimizeImage(smallBlob);
+    return { output: OUTPUT_MIME, type: result.blob.type, width: bitmap.width, height: bitmap.height, kept: result.kept, corner, middle, smallKept: smallResult.kept && smallResult.blob === smallBlob };
+  });
+  report(r.type === "image/jpeg" && Math.max(r.width, r.height) === 2400 && !r.kept, "quality  cạnh dài và định dạng", `(${r.type}, ${r.width}×${r.height})`);
+  report(r.corner.every((value) => value >= 250), "quality  ảnh trong suốt thành nền trắng", `(góc ảnh rgb(${r.corner.join(", ")}))`);
+  report(r.middle[2] > r.middle[0] + 60, "quality  nội dung ảnh còn nguyên", `(giữa ảnh rgb(${r.middle.join(", ")}))`);
+  report(r.smallKept, "quality  ảnh nhỏ nhẹ giữ nguyên byte");
+  await context.close();
 }
 
 let sample = [];

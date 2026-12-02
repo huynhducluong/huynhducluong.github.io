@@ -13,6 +13,7 @@ import { mkdirSync, existsSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createLogger, createServer } from "vite";
 import { chromium } from "playwright";
+import { cacheStorage } from "../tools/lib/storage-cache.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const authFile = `${root}.auth/admin.json`;
@@ -224,7 +225,8 @@ const inspect = async (page, label) => {
 };
 
 rmSync(outDir, { recursive: true, force: true });
-const browser = await chromium.launch();
+// Public images are downloaded once and reused from disk (W-78: Supabase bandwidth, ADR-059).
+const browser = cacheStorage(await chromium.launch());
 const issues = new Map();
 
 for (const screenName of screenNames) {
