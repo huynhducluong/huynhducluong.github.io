@@ -22,6 +22,7 @@ import {
 } from "../shared/documentPrintPreview";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { renderDynamicCv } from "./renderDynamicCv";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -108,7 +109,8 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  const data = await loadCvData({ adminPreview, preferRelease: !adminPreview });
+  const data = await loadPublicData(app, "cv", readDocumentLanguage(), () => loadCvData({ adminPreview, preferRelease: !adminPreview }));
+  if (!data) return;
   const fit = createDocumentFit(app, ".cv-preview");
   const show = (next: CvRuntimeData, language: Language): void => {
     render(next, language);
@@ -132,10 +134,13 @@ const initialize = async (): Promise<void> => {
 
 void initialize().catch((error: unknown) => {
   const printMode = new URLSearchParams(window.location.search).get("mode") === "print";
-  const text = documentLoadErrors[printMode ? "en" : readDocumentLanguage()];
-  app.innerHTML = `<main class="cv-load-error"><h1>${text.cvTitle}</h1><p data-cv-load-error></p></main>`;
+  if (!printMode) {
+    // Whatever else went wrong while drawing the page: say so, and a retry reloads it.
+    renderLoadState(app, "cv", readDocumentLanguage(), "failed");
+    app.querySelector("[data-load-retry]")?.addEventListener("click", () => window.location.reload());
+    return;
+  }
+  app.innerHTML = `<main class="cv-load-error"><h1>${documentLoadErrors.en.cvTitle}</h1><p data-cv-load-error></p></main>`;
   const target = app.querySelector<HTMLElement>("[data-cv-load-error]");
-  if (target) target.textContent = printMode
-    ? error instanceof Error ? error.message : "The CV print preview could not be loaded."
-    : error instanceof Error && !error.message.includes("No published") ? text.cvFailed : text.cvNone;
+  if (target) target.textContent = error instanceof Error ? error.message : "The CV print preview could not be loaded.";
 });

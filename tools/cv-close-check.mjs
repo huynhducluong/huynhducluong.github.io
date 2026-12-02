@@ -134,6 +134,11 @@ if (wants("load")) {
         if (language === "vi" && mode !== "network") continue;
         const tag = `${name} ${mode}${language === "vi" ? " vi" : ""}`;
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+        // Every load state that appears, in order (a quick failure can replace the loading state within a blink).
+        await context.addInitScript(() => {
+          window.__loadStates = [];
+          new MutationObserver(() => { const state = document.querySelector("[data-load-state]")?.getAttribute("data-load-state"); if (state && window.__loadStates.at(-1) !== state) window.__loadStates.push(state); }).observe(document, { childList: true, subtree: true, attributes: true });
+        });
         await context.route(supabase, handler);
         const page = await context.newPage();
         const start = Date.now();
@@ -146,6 +151,7 @@ if (wants("load")) {
           return state && state !== "loading" ? state : (document.querySelector("#app h1, #app main p") && !document.querySelector("[data-load-state]") ? "legacy" : false);
         }, undefined, { timeout: 12_000 }).then((handle) => handle.jsonValue(), () => "timeout");
         const seconds = (Date.now() - start) / 1000;
+        const seen = await page.evaluate(() => window.__loadStates ?? []);
         const state = await page.evaluate(() => {
           const host = document.querySelector("[data-load-state]") ?? document.querySelector("#app");
           const home = [...host.querySelectorAll("a")].find((a) => /^\/(\?lang=vi)?$/.test(a.getAttribute("href") ?? ""));
@@ -153,13 +159,15 @@ if (wants("load")) {
           return { text: host.innerText.replace(/\s+/g, " ").trim().slice(0, 160), retry: Boolean(retry), home: Boolean(home), aria: host.getAttribute("role") ?? host.querySelector("[role]")?.getAttribute("role") ?? "", lang: document.documentElement.lang };
         });
         if (mode === "empty") {
-          report(settled === "none" && !state.retry === false || settled === "none", `${tag}  none`, `(${settled}, ${seconds.toFixed(1)} s, "${state.text}")`);
+          report(settled === "none" && !state.retry && /(publish)/i.test(state.text), `${tag}  none`, `(${settled}, ${seconds.toFixed(1)} s, "${state.text}")`);
         } else {
-          report(early.busy && early.text !== "", `${tag}  loading`, `(sau 0,6 s: ${early.busy ? "thấy đang tải" : early.text ? "có chữ nhưng không phải đang tải" : "trắng"})`);
+          // Never blank: the loading state appears first, and stays while the answer is awaited.
+          report(seen[0] === "loading" && early.text !== "", `${tag}  loading`, `(các trạng thái đã hiện: ${seen.join(" → ") || "không có"}; sau 0,6 s ${early.text ? "có chữ" : "trắng"})`);
           const vi = language === "vi";
           const words = vi ? /không tải được/i : /could(n't| not) be loaded|couldn't load|not load/i;
           report(settled === "failed" && seconds <= 10.5 && words.test(state.text) && !/(chưa publish|not published)/i.test(state.text), `${tag}  failed`, `(${settled}, ${seconds.toFixed(1)} s, "${state.text}")`);
-          report(state.retry && state.home && ["status", "alert"].includes(state.aria), `${tag}  actions`, `(thử lại ${state.retry ? "có" : "không"}, về trang chủ ${state.home ? "có" : "không"}, role "${state.aria || "-"}")`);
+          // The home page has nowhere else to go home to.
+          report(state.retry && (name === "website" || state.home) && ["status", "alert"].includes(state.aria), `${tag}  actions`, `(thử lại ${state.retry ? "có" : "không"}, về trang chủ ${state.home ? "có" : "không"}, role "${state.aria || "-"}")`);
         }
         if (mode === "network" && language === "en" && out) await page.screenshot({ path: `${out}/load-${name}-network.png` });
         if (mode === "network" && language === "en") {

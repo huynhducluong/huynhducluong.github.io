@@ -4,6 +4,7 @@ import "../styles/global.css";
 import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
+import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
 import { localize, profileName, type Language } from "../shared/format";
 import { renderToolCard } from "../site/renderers";
@@ -49,7 +50,8 @@ const initialize = async (): Promise<void> => {
     previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));
     return;
   }
-  const data = adminPreview ? await loadWebsiteDraftData() : await loadPublishedWebsiteRelease();
+  const data = await loadPublicData(app, "website", readWebsiteLanguage(), () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease());
+  if (!data) return;
   render(data, readWebsiteLanguage());
   if (adminPreview) {
     previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));
@@ -58,6 +60,8 @@ const initialize = async (): Promise<void> => {
   }
 };
 
-void initialize().catch(() => {
-  app.innerHTML = '<main class="website-load-state"><h1>Automation unavailable</h1><p>Please try again later.</p></main>';
+void initialize().catch((error: unknown) => {
+  console.warn("The page could not be drawn.", error);
+  renderLoadState(app, "website", readWebsiteLanguage(), "failed");
+  app.querySelector("[data-load-retry]")?.addEventListener("click", () => window.location.reload());
 });

@@ -37,21 +37,8 @@ export const mountPublicDocumentToolbar = (container: HTMLElement, kind: PublicD
   bindDocumentPrintButton(container);
 };
 
-export const documentLoadErrors: Record<Language, { cvTitle: string; portfolioTitle: string; cvNone: string; portfolioNone: string; cvFailed: string; portfolioFailed: string }> = {
-  en: {
-    cvTitle: "CV is not available",
-    portfolioTitle: "Portfolio is not available",
-    cvNone: "The owner has not published a CV release yet.",
-    portfolioNone: "The owner has not published a Portfolio release yet.",
-    cvFailed: "The published CV could not be loaded. Please try again later.",
-    portfolioFailed: "The published Portfolio could not be loaded. Please try again later.",
-  },
-  vi: {
-    cvTitle: "Chưa xem được CV",
-    portfolioTitle: "Chưa xem được Portfolio",
-    cvNone: "Chủ trang chưa publish bản CV nào.",
-    portfolioNone: "Chủ trang chưa publish bản Portfolio nào.",
-    cvFailed: "Không tải được CV. Vui lòng thử lại sau.",
-    portfolioFailed: "Không tải được Portfolio. Vui lòng thử lại sau.",
-  },
+/** Titles of the Admin's print-preview error page only; the public pages use loadState.ts. */
+export const documentLoadErrors: Record<Language, { cvTitle: string; portfolioTitle: string }> = {
+  en: { cvTitle: "CV is not available", portfolioTitle: "Portfolio is not available" },
+  vi: { cvTitle: "Chưa xem được CV", portfolioTitle: "Chưa xem được Portfolio" },
 };

@@ -27,6 +27,7 @@ import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { findPortfolioLayoutIssues } from "./safeArea";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
@@ -165,7 +166,8 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  const data = adminPreview ? await loadPortfolioDraftData() : await loadPublishedPortfolioRelease();
+  const data = await loadPublicData(app, "portfolio", readDocumentLanguage(), () => adminPreview ? loadPortfolioDraftData() : loadPublishedPortfolioRelease());
+  if (!data) return;
   const fit = createDocumentFit(app, ".portfolio-document");
   const show = (next: PortfolioRuntimeData, language: Language): void => {
     render(next, language);
@@ -183,12 +185,13 @@ const initialize = async (): Promise<void> => {
 
 void initialize().catch((error: unknown) => {
   const printMode = new URLSearchParams(window.location.search).get("mode") === "print";
-  const text = documentLoadErrors[printMode ? "en" : readDocumentLanguage()];
-  app.innerHTML = `<main class="cv-load-error"><h1>${text.portfolioTitle}</h1><p data-portfolio-load-error>${text.portfolioNone}</p></main>`;
-  const target = app.querySelector<HTMLElement>("[data-portfolio-load-error]");
-  if (target && printMode) {
-    target.textContent = error instanceof Error ? error.message : "The Portfolio print preview could not be loaded.";
-  } else if (target && error instanceof Error && !error.message.includes("No published")) {
-    target.textContent = text.portfolioFailed;
+  if (!printMode) {
+    // Whatever else went wrong while drawing the page: say so, and a retry reloads it.
+    renderLoadState(app, "portfolio", readDocumentLanguage(), "failed");
+    app.querySelector("[data-load-retry]")?.addEventListener("click", () => window.location.reload());
+    return;
   }
+  app.innerHTML = `<main class="cv-load-error"><h1>${documentLoadErrors.en.portfolioTitle}</h1><p data-portfolio-load-error></p></main>`;
+  const target = app.querySelector<HTMLElement>("[data-portfolio-load-error]");
+  if (target) target.textContent = error instanceof Error ? error.message : "The Portfolio print preview could not be loaded.";
 });
