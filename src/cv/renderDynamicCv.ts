@@ -1,5 +1,6 @@
 import { documentThemes } from "../themes/documentThemes";
 import { renderDocumentWebLinks } from "../shared/documentWebLinks";
+import { projectYears } from "../shared/projectYears";
 import { assetUrl, escapeHtml, formatDegreeClassification, formatNumericDate, localize, profileName, type Language } from "../shared/format";
 import type { ContentPoint } from "../types/career";
 import type { CvRuntimeData, CvRuntimeProject } from "../types/cvContent";
@@ -140,7 +141,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
 
   const selectedProjects = data.compactProjects.map((project) => {
     const location = localized(project.location, language);
-    const meta = [project.year ? escapeHtml(String(project.year)) : "", project.location.en !== "Viet Nam" ? location : ""].filter(Boolean).join(" · ");
+    const meta = [escapeHtml(projectYears(project, text.present)), project.location.en !== "Viet Nam" ? location : ""].filter(Boolean).join(" · ");
     return `<li><span>${localized(project.name, language)}</span>${meta ? `<small>${meta}</small>` : ""}</li>`;
   }).join("");
 

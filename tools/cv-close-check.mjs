@@ -3,8 +3,7 @@
 //   1) npm run dev -- --port 5199 --strictPort        (một cửa sổ riêng)
 //   2) node tools/cv-close-check.mjs [--section=years|load|pdf|all] [thư-mục-ảnh-ngoài-repo]
 //
-// Cần phiên đăng nhập `.auth/admin.json` (npm run shots:login) cho `years` (bản nháp thật); `load` và `pdf` chạy bản
-// công khai. `pdf` cần `pdftotext` (poppler). Ảnh chụp có thể chứa dữ liệu riêng: lưu ngoài repo.
+// Không cần đăng nhập: đo bản **đã publish** (công khai). `pdf` cần `pdftotext` (poppler). Ảnh chụp ra thư mục ngoài repo.
 //   years    CV: mọi dự án trong Selected Projects bắt đầu bằng năm suy từ ngày ("2025", "2022 – 2025", "2026 – Present");
 //            CV vẫn 2 trang. Portfolio: chỉ số Year của mọi dự án (không có key facts) đúng chuỗi, một dòng, không tràn
 //   load     cv/, portfolio/, trang chủ khi (a) chặn mạng tới Supabase, (b) Supabase trả HTTP 402, (c) truy vấn thành công
@@ -13,10 +12,9 @@
 //   pdf      PDF CV: không có chữ "HDL"; tên file khi in đúng mẫu và tên tab không đổi sau khi in
 // Thoát mã 1 nếu có FAIL.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { cacheStorage } from "./lib/storage-cache.mjs";
 
@@ -26,7 +24,6 @@ const out = args.find((arg) => !arg.startsWith("--"));
 if (out) mkdirSync(out, { recursive: true });
 const wants = (name) => section === "all" || section === name;
 const origin = process.env.PF_ORIGIN ?? "http://localhost:5199";
-const authFile = fileURLToPath(new URL("../.auth/admin.json", import.meta.url));
 
 const pdftotext = [process.env.PDFTOTEXT, "pdftotext", "C:/Program Files/Git/mingw64/bin/pdftotext.exe"].filter(Boolean).find((candidate) => { try { execFileSync(candidate, ["-v"], { stdio: "ignore" }); return true; } catch (error) { return typeof error.status === "number"; } }) ?? "pdftotext";
 let failures = 0;
@@ -35,18 +32,16 @@ const browser = cacheStorage(await chromium.launch());
 
 // ---- years -----------------------------------------------------------------------------------------------------
 if (wants("years")) {
-  if (!existsSync(authFile)) throw new Error("Missing .auth/admin.json — run `npm run shots:login` once.");
-  const context = await browser.newContext({ viewport: { width: 1500, height: 1100 }, storageState: authFile, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width: 1500, height: 1100 }, reducedMotion: "reduce" });
   const page = await context.newPage();
 
-  await page.goto(`${origin}/cv/?preview=1`, { waitUntil: "networkidle", timeout: 120_000 });
+  await page.goto(`${origin}/cv/`, { waitUntil: "networkidle", timeout: 120_000 });
   await page.waitForSelector(".cv-page", { timeout: 60_000 });
   for (const language of ["en", "vi"]) {
     const r = await page.evaluate(async (language) => {
-      const repo = await import("/src/services/profileDocumentRepository.ts");
+      const { loadCvData } = await import("/src/services/cvRepository.ts");
       const { renderDynamicCv } = await import("/src/cv/renderDynamicCv.ts");
-      const list = await repo.listProfileDocuments("cv");
-      const data = structuredClone((list.find((item) => item.isActive) ?? list.find((item) => item.draftPayload)).draftPayload);
+      const data = structuredClone(await loadCvData({ adminPreview: false, preferRelease: true }));
       const app = document.querySelector("#app");
       app.innerHTML = renderDynamicCv(data, false, language);
       app.querySelector(".cv-toolbar")?.remove();
@@ -61,19 +56,17 @@ if (wants("years")) {
     report(r.pages === 2 && r.overflow === 0, `cv ${language}  fits`, `(${r.pages} trang, ${r.overflow} trang tràn)`);
   }
 
-  await page.goto(`${origin}/portfolio/?preview=1`, { waitUntil: "networkidle", timeout: 120_000 });
+  await page.goto(`${origin}/portfolio/`, { waitUntil: "networkidle", timeout: 120_000 });
   await page.waitForSelector(".portfolio-page", { timeout: 60_000 });
   for (const language of ["en", "vi"]) {
     // Only these layouts print the Year / Tools facts.
     for (const layout of ["project.technical", "project.balanced", "project.editorial"]) {
       const r = await page.evaluate(async ({ language, layout }) => {
-        const repo = await import("/src/services/profileDocumentRepository.ts");
+        const { loadPublishedPortfolioRelease } = await import("/src/services/documentRepository.ts");
         const { renderPortfolio } = await import("/src/portfolio/renderPortfolioV2.ts");
         const { findPortfolioLayoutIssues } = await import("/src/portfolio/safeArea.ts");
-        const { normalizePortfolioRuntimeData } = await import("/src/services/documentRepository.ts");
         const { applyDocumentTheme, resolveDocumentTheme } = await import("/src/themes/documentThemes.ts");
-        const list = await repo.listProfileDocuments("portfolio");
-        const data = normalizePortfolioRuntimeData(structuredClone((list.find((item) => item.isActive) ?? list.find((item) => item.draftPayload)).draftPayload));
+        const data = structuredClone(await loadPublishedPortfolioRelease());
         data.content.layouts.projectDefault = layout;
         data.content.layouts.projectOverrides = {};
         data.content.layouts.includeCredentials = false;
@@ -97,6 +90,7 @@ if (wants("years")) {
         const pages = [...root.querySelectorAll(".portfolio-page--project")];
         const yearLabel = language === "vi" ? "Năm" : "Year";
         let wanted = 0;
+        let ranged = 0;
         let found = 0;
         let wrapped = 0;
         let spilled = 0;
@@ -106,6 +100,7 @@ if (wants("years")) {
           const text = expected(project);
           if (!text) return;
           wanted += 1;
+          if (text.includes("–")) ranged += 1;
           const fact = [...page.querySelectorAll(".portfolio-project-facts > div")].find((div) => div.querySelector("span")?.textContent.trim() === yearLabel);
           if (!fact || fact.querySelector("strong")?.textContent.trim() !== text) return;
           found += 1;
@@ -116,9 +111,9 @@ if (wants("years")) {
           const parent = fact.closest(".portfolio-project-facts").getBoundingClientRect();
           if (strong.scrollWidth > fact.clientWidth + 1 || box.right > parent.right + 1) spilled += 1;
         });
-        return { wanted, found, wrapped, spilled, issues: findPortfolioLayoutIssues(root).length };
+        return { wanted, ranged, found, wrapped, spilled, issues: findPortfolioLayoutIssues(root).length };
       }, { language, layout });
-      report(r.wanted > 0 && r.found === r.wanted && r.wrapped === 0 && r.spilled === 0 && r.issues === 0, `portfolio ${language} ${layout.slice(8)}  year`, `(${r.found} / ${r.wanted} chỉ số Year đúng chuỗi; ${r.wrapped} xuống dòng, ${r.spilled} tràn; ${r.issues} lỗi layout)`);
+      report(r.wanted > 0 && r.found === r.wanted && r.wrapped === 0 && r.spilled === 0 && r.issues === 0, `portfolio ${language} ${layout.slice(8)}  year`, `(${r.found} / ${r.wanted} chỉ số Year đúng chuỗi, ${r.ranged} dạng khoảng; ${r.wrapped} xuống dòng, ${r.spilled} tràn; ${r.issues} lỗi layout)`);
     }
   }
   await context.close();

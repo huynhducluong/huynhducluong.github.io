@@ -14,7 +14,8 @@ const build = (layout: string, keyFacts?: Fact[]): PortfolioRuntimeData => {
   Object.assign(content.layouts as unknown as Record<string, string>, { projectDefault: layout, index: "index.classic" });
   return {
     content,
-    projects: structuredClone(portfolioProjectSeed.slice(0, 1)).map((project) => ({ ...project, includeInPortfolio: true, keyFacts })),
+    // No dates: the Year fact is read from them (ADR-060), and these tests are about the key facts alone.
+    projects: structuredClone(portfolioProjectSeed.slice(0, 1)).map((project) => ({ ...project, includeInPortfolio: true, keyFacts, startDate: undefined, endDate: undefined, isCurrent: false })),
     tools: structuredClone(portfolioToolSeed.slice(0, 1)).map((tool) => ({ ...tool, includeInPortfolio: true })),
     credentials: [],
   };
