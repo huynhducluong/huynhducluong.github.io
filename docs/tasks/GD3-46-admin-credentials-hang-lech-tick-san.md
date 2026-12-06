@@ -1,6 +1,6 @@
 # GD3-46 — Admin Credentials: hàng upload hết lệch, ô "Show in Portfolio" đúng chỗ và tick sẵn lần đầu (nhóm N48)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-45) · **Nhánh:** `gd3/46-admin-credentials-hang-lech` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-06, review 1 sạch) · **Nhánh:** `gd3/46-admin-credentials-hang-lech` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai; **nhưng đổi mặc định công khai của ảnh minh chứng (ADR-064)** → Claude gộp được nếu review sạch, và báo người vận hành biết.
 
 ## 1. Mục tiêu
@@ -56,4 +56,17 @@ Sổ #69 và #70 (W-95, W-96; [ADR-064](../../decisions/ADR-REGISTER.md)):
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-06, `ae9644d`)
+
+- **Token:** Codex không ghi số trước / sau (người vận hành chưa báo); dự báo 10 %.
+- **`verify:admin` đạt:** 69 file / 555 test, JS 93,8 / 115,0 kB, CSS 27,5 / 28,0 kB (trần đề bài 27,6).
+- **Đo trên Admin thật (chỉ đọc; mọi lượt ghi bị chặn, không bấm Upload / Save; ảnh chụp và phiên đã xóa):**
+  - **W-95 hàng upload** ở 1440 / 1180 / 768 / 390 px: ô chọn Type, Upload, Cancel đều cao 40 px; ở 1440 và 1180 một hàng, lệch tâm dọc 0 px; ở 768 và 390 ô chọn xuống dưới tên file, hai nút cùng hàng lệch 0 px; tên file dài một dòng, cắt có `title`; không tràn ngang.
+  - **W-96 hộp Adjust crops:** ô "Show in Portfolio" cùng hàng với chữ, ô tick 16 × 16, nhãn cao 32 px, chữ nằm trong panel, hai dòng nhắc đều thấy, ở cả bốn cỡ (ảnh 390 px đã mở xem).
+  - **W-101 hộp Edit credential:** khoảng cách từ ô ngày tới dòng ngày đã định dạng **0 px** ở Issue date và Expiry date (1440 và 390 px); ô cao 43,5 px đều nhau; không tràn.
+  - **W-97 Download:** mục `data-credential-asset-download` có ở cả 3 file minh chứng (tải bằng link ký 300 giây, giữ tên gốc; test cho lỗi ký).
+  - Không lỗi console.
+- **Chưa đo được:** lần đầu lưu crop với file chưa có crop (dữ liệu thật đều đã có crop; có test thuần `initialCredentialCropVisibility`), và bấm Download thật (không tải file riêng tư trong lúc review).
+- **Checklist UI-16 / UI-17 / UI-18 / UI-19 (từng mục):** hàng đều nhau và cùng chiều cao điều khiển (40 px) ✔; không chữ nhô khỏi khung ✔; hàng xuống dòng gọn ở hẹp ✔; ô tick thấy đủ trong hộp ✔; ảnh đã mở xem ✔.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không (đổi mặc định công khai của ảnh minh chứng đã chốt ở ADR-064; E-008 vẫn [GIỮ]: người vận hành tự kiểm crop trước khi tick).
+- Kết luận: **ĐẠT**, đủ điều kiện ADR-018 (chỉ Admin, không migration) nên gộp.
