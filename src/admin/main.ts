@@ -66,6 +66,7 @@ import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
+import { contentStatusLabel, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
 
 interface AdminMediaRow {
   id: string;
@@ -758,9 +759,6 @@ const structuredSlots = <T extends object>(prefix: string, legend: string, max: 
 const readStructuredSlots = (form: FormData, prefix: string, max: number, keys: string[]): LocalizedSlot[] =>
   Array.from({ length: max }, (_, index) => Object.fromEntries(keys.map((key) => [key, { en: formText(form, `${prefix}_${index}_${key}_en`), vi: formText(form, `${prefix}_${index}_${key}_vi`) }])));
 
-const contentStatusLabel = (status: PublicationStatus): string =>
-  status === "published" ? "Ready" : status.charAt(0).toUpperCase() + status.slice(1);
-
 const publicMediaUrl = (path: string): string => supabase.storage.from(supabaseConfig.storageBucket).getPublicUrl(path).data.publicUrl;
 
 const formatMediaSize = (bytes: number | null): string => bytes === null ? "Size unavailable" : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
@@ -948,6 +946,17 @@ const overviewView = (): string => {
   const trash = [...projects, ...tools].filter((item) => item.deleted_at).length;
   const letters = coverLetterWorkspaceModule?.coverLetterSummary() ?? { loaded: false, total: 0, drafts: 0, final: 0 };
   const needsAttention = activeItems.filter((item) => item.status !== "published").slice(0, 6);
+  const attentionItems: OverviewAttentionItem[] = needsAttention.map((item) => {
+    const isTool = typeof item.name === "string";
+    return {
+      id: item.id,
+      type: isTool ? "tool" : "project",
+      name: isTool ? String(item.name) : (item.name as { en: string }).en,
+      slug: item.slug,
+      status: item.status,
+    };
+  });
+  const attention = renderOverviewAttention(attentionItems, { kind: "unchecked" });
   const coreSchemaHealthy = adminSchemaHealth.checks.transactionalPublishing
     && adminSchemaHealth.checks.releaseAwareMedia
     && adminSchemaHealth.checks.contentReadiness;
@@ -979,14 +988,9 @@ const overviewView = (): string => {
           <li class="${adminSchemaHealth.trashPurge.lastRunAt ? (lastPurgeRunSucceeded ? "is-healthy" : "has-warning") : "is-pending"}"><span aria-hidden="true"></span><div><strong>Latest scheduled run</strong><small title="${escapeHtml(lastPurgeRunStatus)}">${escapeHtml(lastPurgeRunLabel)}</small></div><b>${adminSchemaHealth.trashPurge.lastRunAt ? (lastPurgeRunSucceeded ? "Passed" : "Review") : "Pending"}</b></li>
         </ul>
       </section>
-      <section class="admin-overview-card" data-image-optimization aria-labelledby="admin-images-title">
-        <div class="admin-card-heading"><div><h2 id="admin-images-title">Images</h2><p>Large images slow the website and use Supabase bandwidth.</p></div></div>
-        <p class="admin-field-hint" data-images-status role="status" aria-live="polite">Check how many stored images are heavy.</p>
-        <div class="admin-actions" data-images-actions><button class="button button--secondary" type="button" data-images-check>Check images</button></div>
-      </section>
       <div class="admin-overview-grid">
-        <section class="admin-overview-card admin-overview-card--attention${needsAttention.length ? "" : " is-empty"}"><div class="admin-card-heading"><div><h2>Needs attention</h2><p>Draft and archived content that is not public.</p></div><span>${needsAttention.length}</span></div>
-          <div class="admin-attention-list">${needsAttention.length ? needsAttention.map((item) => { const isTool = typeof item.name === "string"; const itemName = isTool ? String(item.name) : (item.name as { en: string }).en; return `<button type="button" data-select-item="${escapeHtml(item.id)}" data-item-type="${isTool ? "tool" : "project"}"><span><strong title="${escapeHtml(itemName)}">${escapeHtml(itemName)}</strong><small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small></span><span class="status status--${item.status}">${contentStatusLabel(item.status)}</span></button>`; }).join("") : '<div class="admin-empty-state"><span aria-hidden="true">&#10003;</span><div><strong>Everything is ready</strong><small>No draft or archived content needs attention.</small></div></div>'}</div>
+        <section class="admin-overview-card admin-overview-card--attention${attention.empty ? " is-empty" : ""}"><div class="admin-card-heading"><div><h2>Needs attention</h2><p>Draft content and images that need action.</p></div><span data-attention-count>${attention.count}</span></div>
+          <div class="admin-attention-list">${attention.listMarkup}</div>${attention.footerMarkup}
         </section>
         <section class="admin-overview-card"><div class="admin-card-heading"><div><h2>Publishing workflow</h2><p>A shared path for Website, CV and Portfolio.</p></div></div><ol class="admin-workflow"><li><span>1</span><div><strong>Edit shared content</strong><small>Update Professional Profile, projects and tools once.</small></div></li><li><span>2</span><div><strong>Review channel preview</strong><small>Check Website or document output inside Admin.</small></div></li><li><span>3</span><div><strong>Publish release</strong><small>Freeze a new read-only public snapshot.</small></div></li></ol></section>
       </div>

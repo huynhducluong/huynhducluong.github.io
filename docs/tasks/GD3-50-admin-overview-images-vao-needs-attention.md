@@ -30,14 +30,28 @@ Sổ #76 (W-102), [ADR-067](../../decisions/ADR-REGISTER.md) phương án A. Th�
 ## 5. Báo cáo của người code
 
 - Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
+  1. Renderer thuần + test + bỏ thẻ Images riêng, gộp hàng ảnh vào Needs attention — `5d7073f`.
+  2. Nối lại nguyên luồng Check / Optimize; cập nhật hàng, số đếm và trạng thái ảnh ổn — `5dcdf6d`.
+  3. Sửa responsive ở breakpoint Admin 900 px, đo/chụp 4 độ rộng, chạy cổng nghiệm thu — `93f9712`.
+- Người code · đã dùng trước / sau: Codex · phiên không cung cấp số token trước/sau.
+- Nhánh, commit cuối: `gd3/50-overview-images` · code cuối `93f9712`; báo cáo ở commit chứa cập nhật mục 5 này.
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  - `src/admin/main.ts`: dùng renderer mới trong Overview; bỏ thẻ Images riêng; sửa subtitle và số đếm.
+  - `src/admin/overviewAttention.ts` (mới): renderer thuần cho hàng nội dung/ảnh, empty state và copy tooltip.
+  - `src/admin/imageOptimization.ts`: giữ repository + dialog Optimize, đổi binding sang hàng trong Needs attention và cập nhật trạng thái động.
+  - `src/admin/overviewAttention.test.ts` (mới), `src/admin/adminStyles.test.ts`: test có/không ảnh cần xử lý và hợp đồng không còn thẻ riêng/responsive.
+  - **Dùng chung:** `src/styles/admin-ui.css` — thêm đúng một quy tắc trong breakpoint 900 px có sẵn để `.admin-overview-grid` về một cột; không tạo breakpoint/token mới.
+- `verify:admin`: đạt — TypeScript đạt; 72 file test / 585 test đạt; build đạt; Admin initial JS **94,3 / 115,0 kB gzip**, CSS **27,8 / 28,0 kB gzip**; không migration.
 - Công cụ đo (mốc → sau):
+  - Playwright thật + phiên `.auth/`, bọc `cacheStorage`; Overview tại 1440×731, 1180×800, 768×1024, 390×844; đã mở xem ảnh thẻ trước/sau, ảnh chỉ ở `tmp/` và đã xóa sau kiểm.
+  - Mốc phát hiện trong lúc làm: dòng phụ tràn 8 px (1180) / 213 px (768); ở 390 thẻ anh em chặn click do lưới hai cột. Sau sửa: cả 4 cỡ `rowOverflow = titleOverflow = descriptionOverflow = 0`; nút nằm trong hàng và hàng nằm trong card.
+  - Hàng chưa kiểm cao **66,92 px** ở cả 4 cỡ; số đếm **1 → 0** sau Check. Dữ liệu production không có ảnh nặng nên trạng thái thật sau Check là bỏ hàng + dòng chân thẻ “Images are optimized.”; không bấm Optimize.
+  - Test thuần kiểm trạng thái chưa kiểm, 3 ảnh nặng (vẫn tính một mục) và ảnh ổn không có hàng; 44 test liên quan đạt trước cổng cuối.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - **Admin §14:** (1) đạt `verify:admin`; (2) thay đổi chỉ ở Overview, các workspace khác không đổi; hàng nội dung/ảnh dùng cùng button trực tiếp trong `.admin-attention-list`; (3) N/A — toggle density bị ẩn trên Overview theo giao diện hiện có; (4) đạt ở 1440/1180/768/390; (5) hàng là `<button type="button">`, có `aria-label`, thao tác Check thật đạt; (6) N/A không dropdown; (7) không đổi dialog, giữ `confirmAdmin` của Optimize; (8) N/A không preview; (9) copy mới là copy cố định, không dữ liệu người dùng, 0 px tràn/cắt và câu đầy đủ có tooltip; (10) N/A không trường/card mục mới; (11) N/A không nhảy/focus sang entry; (12) N/A không form row/toggle; (13) N/A không upload; (14) N/A không selection list; (15) N/A không lựa chọn option; (16) đạt — hàng nằm trực tiếp dưới divider, không box lồng.
+  - **docs/92 §2:** (1) đã chạy đủ §14 ở trên; (2) UI-08 N/A, UI-16 dùng nguyên mẫu hàng/nút hiện có, UI-17 không thêm loại điều khiển, UI-19 đo phần thấy/bấm được thật ở 4 cỡ; (3) kiểm thật trạng thái chưa kiểm + ảnh ổn, trạng thái ảnh nặng bằng test thuần; (4) N/A — hàng mới không có dữ liệu người dùng; (5) có số đo 66,92 px và overflow 0 ở trên; (6) file dùng chung duy nhất là `admin-ui.css`; (7) lỗi chồng card 390 do người code tìm thấy đã sửa bằng breakpoint có sẵn, không phát sinh quy tắc UI mới cần ghi docs.
+- Chỗ làm khác đề bài và lý do: khi có ảnh nặng, phần nhìn thấy dùng “N heavy image(s)” cạnh nút “Optimize images”; câu đầy đủ “N heavy images need optimizing” nằm trong tooltip. Cách này giữ đủ nghĩa nhưng không cắt chữ ở 390 px. Không đổi luồng Optimize.
+- Câu hỏi: Không.
 
 ## 6. Review của Claude
 
