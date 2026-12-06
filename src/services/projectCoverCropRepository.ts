@@ -1,4 +1,5 @@
 import { supabaseConfig } from "../config/supabase";
+import { PUBLIC_CACHE_CONTROL } from "../shared/imageOptimize";
 import type { PortfolioLayout } from "../types/portfolio";
 import { supabase } from "./supabaseClient";
 import { removeUnreferencedStoragePaths } from "./adminSystemRepository";
@@ -54,7 +55,7 @@ export const saveProjectCoverCrops = async (
       const storagePath = `project-cover-crops/${projectId}/${imageId}/${output.layout}/${crypto.randomUUID()}.webp`;
       const { error } = await supabase.storage
         .from(supabaseConfig.storageBucket)
-        .upload(storagePath, output.blob, { contentType: "image/webp", upsert: false });
+        .upload(storagePath, output.blob, { contentType: "image/webp", cacheControl: PUBLIC_CACHE_CONTROL, upsert: false });
       if (error) throw error;
       uploadedPaths.push(storagePath);
       rows.push({

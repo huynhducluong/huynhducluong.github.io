@@ -109,3 +109,10 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 **Điều kiện hạ về Free** (hạ có hiệu lực ngay, phần chưa dùng được hoàn dưới dạng credit; phần vượt được tính khi đổi gói): (1) ảnh đã nén và Publish lại (GD3-42), `/portfolio/` ≤ 8 MB, trang chủ ≤ 2,5 MB; (2) hai tuần liền cached egress ≤ 1 GB; (3) **đã có sao lưu**: Free không có sao lưu tự động, xuất bằng Supabase CLI (`db dump`) và tải bucket ảnh, cất ngoài Git; (4) số project ≤ 2; (5) có cách giữ dự án không bị tạm dừng sau 1 tuần không hoạt động (người xem hoặc tác vụ tự động gọi dữ liệu vài ngày một lần); (6) nhớ: vượt lại sau khi hạ thì bị chặn ngay, không có ân hạn mới.
 
 **Giải pháp lâu dài** (MASTER_PLAN #16 và #17): dựng **bản tĩnh lúc deploy** (nội dung đã publish và ảnh đã duyệt nằm trong bản deploy GitHub Pages; vừa làm SEO và thẻ chia sẻ, vừa khiến người xem không còn chạm Supabase), cùng xuất sao lưu. Khi xong, Supabase chỉ phục vụ Admin và gói Free đủ lâu dài.
+
+## Nén ảnh (ADR-059, GD3-42)
+
+- **Ảnh mới** tải lên (dự án, công cụ, ảnh hồ sơ, ảnh xoay) tự nén: cạnh dài ≤ 2400 px, JPEG chất lượng 0,85 (WebP làm PDF Portfolio phình, xem `src/shared/imageOptimize.ts`); ảnh đã nhẹ giữ nguyên; mọi file công khai đặt `cache-control` 1 năm.
+- **Ảnh cũ**: Admin › Dashboard › thẻ **Images** › "Check images" (chỉ đọc: số ảnh nặng và tổng MB) › "Optimize images" (có xác nhận). Mỗi ảnh nặng được tải về một lần, tạo bản nhẹ (tên có `-opt`), dòng trỏ sang bản mới. **Không xóa file cũ** vì bản đã publish còn dùng đường dẫn cũ; chạy lại bỏ qua ảnh đã xong; một ảnh lỗi không dừng cả lượt.
+- **Sau khi chạy: Publish lại Website, CV, Portfolio**, nếu không người xem vẫn tải ảnh cũ. Kiểm: `node tools/image-weight-check.mjs --section=pages` (đích `/portfolio/` ≤ 8 MB, trang chủ ≤ 2,5 MB) và biểu đồ Cached Egress.
+- Vùng crop lưu theo tỉ lệ 0 – 1 nên không lệch khi ảnh thu nhỏ. File cũ chỉ bị bộ dọn xóa khi không còn release nào dùng (`release_references_storage_path`).

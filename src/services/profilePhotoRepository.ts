@@ -1,4 +1,5 @@
 import { supabaseConfig } from "../config/supabase";
+import { PUBLIC_CACHE_CONTROL } from "../shared/imageOptimize";
 import type { ProfilePhotoAsset } from "../types/profilePhoto";
 import { supabase } from "./supabaseClient";
 import { MemoryRequestCache } from "./memoryRequestCache";
@@ -47,7 +48,7 @@ export const createProfilePhoto = async (name: string, file: Blob): Promise<Prof
   const mimeType = file.type || "image/webp";
   const { error: uploadError } = await supabase.storage
     .from(supabaseConfig.storageBucket)
-    .upload(storagePath, file, { contentType: mimeType, upsert: false });
+    .upload(storagePath, file, { contentType: mimeType, cacheControl: PUBLIC_CACHE_CONTROL, upsert: false });
   if (uploadError) throw uploadError;
 
   const row = {

@@ -1,5 +1,32 @@
-import { describe, expect, it } from "vitest";
-import { parseAdminSchemaHealth } from "./adminSystemRepository";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// A published release still lists the old file of an optimized image (ADR-059); the stand-in RPC knows which.
+const state = vi.hoisted(() => ({ referenced: new Set<string>(), removed: [] as string[][] }));
+vi.mock("./supabaseClient", () => ({
+  supabase: {
+    rpc: async (_name: string, args: { target_path: string }) => ({ data: state.referenced.has(args.target_path), error: null }),
+    storage: { from: () => ({ remove: async (paths: string[]) => { state.removed.push(paths); return { error: null }; } }) },
+  },
+}));
+
+import { parseAdminSchemaHealth, removeUnreferencedStoragePaths } from "./adminSystemRepository";
+
+describe("cleanup of stored files after optimizing images (ADR-059)", () => {
+  beforeEach(() => { state.referenced = new Set(); state.removed = []; });
+
+  it("keeps an old file that a published release still lists, and removes only what nothing uses", async () => {
+    state.referenced = new Set(["projects/p1/old.png"]);
+    const result = await removeUnreferencedStoragePaths(["projects/p1/old.png", "projects/p1/orphan.png", "projects/p1/old.png"]);
+    expect(result).toEqual({ removed: ["projects/p1/orphan.png"], retained: ["projects/p1/old.png"] });
+    expect(state.removed).toEqual([["projects/p1/orphan.png"]]);
+  });
+
+  it("removes nothing at all when every file is still in a release", async () => {
+    state.referenced = new Set(["a.png", "b.png"]);
+    expect(await removeUnreferencedStoragePaths(["a.png", "b.png"])).toEqual({ removed: [], retained: ["a.png", "b.png"] });
+    expect(state.removed).toEqual([]);
+  });
+});
 
 describe("Admin operational health", () => {
   it("accepts the current schema only when every required check passes", () => {

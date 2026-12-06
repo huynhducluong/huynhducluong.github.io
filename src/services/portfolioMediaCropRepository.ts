@@ -1,4 +1,5 @@
 import { supabaseConfig } from "../config/supabase";
+import { optimizedStoragePath, PUBLIC_CACHE_CONTROL } from "../shared/imageOptimize";
 import type { MediaCropProfile } from "../types/portfolio";
 import { removeUnreferencedStoragePaths } from "./adminSystemRepository";
 import { downloadStoredMedia } from "./projectCoverCropRepository";
@@ -65,7 +66,7 @@ export const savePortfolioMediaCrops = async (
       const storagePath = `portfolio-media-crops/${config.folder}/${ownerId}/${imageId}/${output.profile}/${crypto.randomUUID()}.webp`;
       const { error } = await supabase.storage
         .from(supabaseConfig.storageBucket)
-        .upload(storagePath, output.blob, { contentType: "image/webp", upsert: false });
+        .upload(storagePath, output.blob, { contentType: "image/webp", cacheControl: PUBLIC_CACHE_CONTROL, upsert: false });
       if (error) throw error;
       uploadedPaths.push(storagePath);
       rows.push({
@@ -125,10 +126,12 @@ const extensionFor = (mimeType: string): string => mimeType === "image/png" ? "p
  * Step 1 of a rotation: uploads the rotated original beside the current one. Nothing references it yet, so a failure
  * later in the save leaves the image exactly as it was (call discardRotatedOriginal).
  */
-export const uploadRotatedOriginal = async (currentPath: string, blob: Blob): Promise<string> => {
+export const uploadRotatedOriginal = async (currentPath: string, blob: Blob, options: { optimized?: boolean } = {}): Promise<string> => {
   const folder = currentPath.includes("/") ? currentPath.slice(0, currentPath.lastIndexOf("/")) : "media";
-  const storagePath = `${folder}/${crypto.randomUUID()}.${extensionFor(blob.type)}`;
-  const { error } = await supabase.storage.from(supabaseConfig.storageBucket).upload(storagePath, blob, { contentType: blob.type, upsert: false });
+  const id = crypto.randomUUID();
+  // A file that went through optimizeImage carries "-opt" so the pass over old images leaves it alone.
+  const storagePath = options.optimized ? optimizedStoragePath(folder, id, extensionFor(blob.type)) : `${folder}/${id}.${extensionFor(blob.type)}`;
+  const { error } = await supabase.storage.from(supabaseConfig.storageBucket).upload(storagePath, blob, { contentType: blob.type, cacheControl: PUBLIC_CACHE_CONTROL, upsert: false });
   if (error) throw error;
   return storagePath;
 };

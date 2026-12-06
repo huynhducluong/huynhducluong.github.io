@@ -23,6 +23,7 @@
 | GD3-41 Admin điện thoại sửa được | Nhỏ | **~5 % (3 – 9 %)** | +2 % | sửa CSS một khối, công cụ đo mới ở nhiều màn |
 | GD3-42 ảnh nhẹ hơn | Vừa | **~10 % (7 – 15 %)** | +3 % | hàm nén + ba đường tải lên + hành động Optimize + test + đo dung lượng PDF |
 | GD3-43 đóng tab CV | Vừa | **~10 % (7 – 15 %)** | +3 % | ba việc độc lập, ba trang công khai, công cụ đo trạng thái lỗi |
+| GD3-44 sửa Portfolio chữ và khung | Lớn | **~15 % (10 – 22 %)** | +5 % | năm việc, nhiều layout, đo-rồi-nới + bộ đếm Admin, snapshot; người code mới (Codex) nên ước nới |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
