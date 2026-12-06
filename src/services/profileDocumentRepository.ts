@@ -9,6 +9,7 @@ import type {
 } from "../types/profileDocument";
 import { supabase } from "./supabaseClient";
 import { normalizeProfile } from "../shared/format";
+import { limitReleaseHistory, RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "./releaseHistory";
 
 interface ProfileDocumentRow {
   id: string;
@@ -161,21 +162,42 @@ export const publishProfileDocument = async <TPayload extends ProfileDocumentPay
   if (error) throw error;
 };
 
-export const listProfileDocumentReleases = async (documentId: string): Promise<ProfileDocumentReleaseSummary[]> => {
-  const { data, error } = await supabase
+const profileDocumentReleaseFromRow = (row: {
+  id: unknown;
+  document_id: unknown;
+  version: unknown;
+  published_at: unknown;
+  is_active: unknown;
+}): ProfileDocumentReleaseSummary => ({
+  id: String(row.id),
+  documentId: String(row.document_id),
+  version: String(row.version),
+  publishedAt: String(row.published_at),
+  isActive: Boolean(row.is_active),
+});
+
+export const listProfileDocumentReleases = async (documentId: string): Promise<ReleaseHistory<ProfileDocumentReleaseSummary>> => {
+  const { data, error, count } = await supabase
     .from("profile_document_releases")
-    .select("id,document_id,version,published_at,is_active")
+    .select("id,document_id,version,published_at,is_active", { count: "exact" })
     .eq("document_id", documentId)
     .order("published_at", { ascending: false })
-    .limit(12);
+    .limit(RELEASE_HISTORY_LIMIT);
   if (error) throw error;
-  return (data ?? []).map((row) => ({
-    id: String(row.id),
-    documentId: String(row.document_id),
-    version: String(row.version),
-    publishedAt: String(row.published_at),
-    isActive: Boolean(row.is_active),
-  }));
+  const latest = (data ?? []).map(profileDocumentReleaseFromRow);
+  let activeRelease = latest.find((release) => release.isActive) ?? null;
+  if (!activeRelease && (count ?? latest.length) > latest.length) {
+    const { data: activeData, error: activeError } = await supabase
+      .from("profile_document_releases")
+      .select("id,document_id,version,published_at,is_active")
+      .eq("document_id", documentId)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    if (activeError) throw activeError;
+    activeRelease = activeData ? profileDocumentReleaseFromRow(activeData) : null;
+  }
+  return limitReleaseHistory(latest, count ?? latest.length, activeRelease);
 };
 
 export const loadActiveProfileDocumentRelease = async <TPayload extends ProfileDocumentPayload>(

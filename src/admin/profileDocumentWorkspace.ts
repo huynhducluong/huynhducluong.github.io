@@ -39,6 +39,7 @@ import type {
   ProfileDocumentReleaseSummary,
   ProfileDocumentStatus,
 } from "../types/profileDocument";
+import type { ReleaseHistory } from "../services/releaseHistory";
 import type { StoredDocumentTheme } from "../types/theme";
 import type { ProfessionalProfileContent } from "../types/website";
 import {
@@ -116,7 +117,7 @@ const state: {
   portfolio: PortfolioRuntimeData | null;
   documents: Record<ProfileDocumentKind, ProfileDocumentRecord[]>;
   selectedId: Record<ProfileDocumentKind, string | null>;
-  releases: Record<ProfileDocumentKind, ProfileDocumentReleaseSummary[]>;
+  releases: Record<ProfileDocumentKind, ReleaseHistory<ProfileDocumentReleaseSummary>>;
   loading: Partial<Record<ProfileDocumentKind, Promise<void>>>;
   phase: Record<ProfileDocumentKind, WorkspaceLoadPhase>;
   errors: Partial<Record<ProfileDocumentKind, string>>;
@@ -135,7 +136,10 @@ const state: {
   portfolio: null,
   documents: { cv: [], portfolio: [] },
   selectedId: { cv: null, portfolio: null },
-  releases: { cv: [], portfolio: [] },
+  releases: {
+    cv: { releases: [], totalCount: 0, limited: false },
+    portfolio: { releases: [], totalCount: 0, limited: false },
+  },
   loading: {},
   phase: { cv: "idle", portfolio: "idle" },
   errors: {},
@@ -382,7 +386,9 @@ const selectDocument = async (kind: ProfileDocumentKind, document: ProfileDocume
   state.zoom[kind] = createPreviewZoomState();
   if (kind === "cv") state.cv = document?.draftPayload ? structuredClone(document.draftPayload as CvRuntimeData) : null;
   else state.portfolio = document?.draftPayload ? structuredClone(document.draftPayload as PortfolioRuntimeData) : null;
-  state.releases[kind] = document ? await listProfileDocumentReleases(document.id) : [];
+  state.releases[kind] = document
+    ? await listProfileDocumentReleases(document.id)
+    : { releases: [], totalCount: 0, limited: false };
   setDocumentUrl(kind, document?.id ?? null);
 };
 
@@ -619,7 +625,7 @@ export const ensureProfileDocumentWorkspace = (kind: ProfileDocumentKind): Promi
 };
 
 const latestReleaseMeta = (kind: ProfileDocumentKind): string => {
-  const release = state.releases[kind][0];
+  const release = state.releases[kind].releases[0];
   return release
     ? `<span class="admin-document-meta__detail">v${escapeHtml(release.version)}</span><span class="admin-document-meta__detail">Published ${formatAdminDate(release.publishedAt)}</span>`
     : '<span class="admin-document-meta__detail">Not published yet</span>';
@@ -1195,8 +1201,8 @@ export const profileDocumentWorkspaceView = (kind: ProfileDocumentKind): string 
   const issues = validateProfileDocument(kind, runtime);
   const notes = profileDocumentRecommendations(kind, runtime);
   const validationContent = documentCheckContent(issues, notes);
-  const releaseHistory = state.releases[kind].length
-    ? `<ol class="admin-release-history__list">${state.releases[kind].map((item) => `<li><div><strong>${item.isActive ? "Active release" : "Published release"}</strong><span>${formatAdminDateTime(item.publishedAt)}</span></div><code>${escapeHtml(item.version)}</code></li>`).join("")}</ol>`
+  const releaseHistory = state.releases[kind].releases.length
+    ? `<ol class="admin-release-history__list">${state.releases[kind].releases.map((item) => `<li><div><strong>${item.isActive ? "Active release" : "Published release"}</strong><span>${formatAdminDateTime(item.publishedAt)}</span></div><code>${escapeHtml(item.version)}</code></li>`).join("")}</ol>`
     : `<p class="admin-empty">No ${documentLabel(kind)} release has been published yet.</p>`;
   const publicPath = kind === "cv" ? "cv/" : "portfolio/";
   const previewPath = `${publicPath}?preview=1&embedded=1${kind === "portfolio" ? "&scroll=internal" : ""}`;
@@ -1228,7 +1234,7 @@ export const profileDocumentWorkspaceView = (kind: ProfileDocumentKind): string 
         titleContent: `<button class="admin-document-title-switcher" type="button" data-profile-document-library-open aria-haspopup="dialog" aria-controls="${kind}-document-library" aria-expanded="false" aria-label="Switch ${documentLabel(kind)}. Current document: ${escapeHtml(selected.internalTitle)}"><span class="admin-document-title-switcher__label">${escapeHtml(selected.internalTitle)}</span><span class="admin-document-title-switcher__icon" aria-hidden="true">${adminChevronIcon}</span></button>`,
         meta: `<span class="status status--${selected.status}">${selected.status}</span>${selected.isActive ? '<span class="admin-document-meta__active">Live</span>' : ""}${latestReleaseMeta(kind)}`,
         saveState: '<span data-document-save-state data-dirty="false" aria-live="polite">Saved</span>',
-        utilityActions: `<button class="button button--secondary admin-action-utility" type="button" data-document-history-open aria-haspopup="dialog" aria-controls="${kind}-release-history-dialog">History (${state.releases[kind].length})</button>`,
+        utilityActions: `<button class="button button--secondary admin-action-utility" type="button" data-document-history-open aria-haspopup="dialog" aria-controls="${kind}-release-history-dialog">History (${state.releases[kind].releases.length})</button>`,
         moreActions: `<details class="admin-document-more"><summary>More</summary><div><button type="button" data-document-print>Print / PDF</button><button type="button" data-profile-document-rename>Rename</button><button type="button" data-profile-document-duplicate>Duplicate</button>${!archived && !selected.isActive ? '<button type="button" data-profile-document-archive>Archive</button>' : ""}</div></details>`,
         saveActions: archived ? "" : `<button class="button button--secondary admin-action-save" type="submit" form="${kind}-document-form">Save draft</button>`,
         primaryActions: archived ? "" : '<button class="button admin-action-publish" type="button" data-document-publish>Publish</button>',
@@ -1306,7 +1312,10 @@ export const invalidateProfileDocumentWorkspace = (): void => {
   state.portfolio = null;
   state.documents = { cv: [], portfolio: [] };
   state.selectedId = { cv: null, portfolio: null };
-  state.releases = { cv: [], portfolio: [] };
+  state.releases = {
+    cv: { releases: [], totalCount: 0, limited: false },
+    portfolio: { releases: [], totalCount: 0, limited: false },
+  };
   state.loading = {};
   state.phase = { cv: "idle", portfolio: "idle" };
   state.errors = {};

@@ -14,6 +14,7 @@ import {
   type ProjectRow,
   type ToolRow,
 } from "./supabasePortfolioRepository";
+import { limitReleaseHistory, RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "./releaseHistory";
 
 interface WebsiteContentRow {
   version: string;
@@ -243,16 +244,17 @@ export const loadPublishedWebsiteRelease = async (): Promise<WebsiteRuntimeData>
   };
 };
 
-export const listWebsiteReleases = async (): Promise<DocumentReleaseSummary[]> => {
-  const { data, error } = await supabase
+export const listWebsiteReleases = async (): Promise<ReleaseHistory<DocumentReleaseSummary>> => {
+  const { data, error, count } = await supabase
     .from("website_releases")
-    .select("id,version,published_at")
+    .select("id,version,published_at", { count: "exact" })
     .order("published_at", { ascending: false })
-    .limit(12);
+    .limit(RELEASE_HISTORY_LIMIT);
   if (error) throw error;
-  return (data ?? []).map((row) => ({
+  const latest = (data ?? []).map((row) => ({
     id: String(row.id),
     version: String(row.version),
     publishedAt: String(row.published_at),
   }));
+  return limitReleaseHistory(latest, count ?? latest.length, latest[0]);
 };
