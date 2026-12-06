@@ -21,7 +21,7 @@ export interface OverviewAttentionMarkup {
   listMarkup: string;
 }
 
-const contentStatusLabel = (status: PublicationStatus): string =>
+export const contentStatusLabel = (status: PublicationStatus): string =>
   status === "published" ? "Ready" : status.charAt(0).toUpperCase() + status.slice(1);
 
 export const overviewAttentionEmptyStateMarkup =

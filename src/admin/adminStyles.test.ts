@@ -44,6 +44,13 @@ describe("Admin stylesheet contract", () => {
     expect(adminSiteSource).not.toContain("contain-intrinsic-size");
   });
 
+  it("keeps image maintenance inside the Needs attention list (GD3-50)", () => {
+    expect(mainSource).toContain("renderOverviewAttention(attentionItems, { kind: \"unchecked\" })");
+    expect(mainSource).toContain("Draft content and images that need action.");
+    expect(mainSource).toContain("data-attention-count");
+    expect(mainSource).not.toContain('id="admin-images-title"');
+  });
+
   it("gives the shell one top-bar height and a height-independent rail footer (§11)", () => {
     const styles = import.meta.glob<string>(["../styles/admin.css", "../styles/admin-ui.css"], { query: "?raw", import: "default", eager: true });
     const admin = styles["../styles/admin.css"];

@@ -66,7 +66,7 @@ import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
-import { renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
+import { contentStatusLabel, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
 
 interface AdminMediaRow {
   id: string;
