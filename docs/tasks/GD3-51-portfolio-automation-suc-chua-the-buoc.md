@@ -36,11 +36,27 @@ Sổ #77, #78 (W-103, W-104), [ADR-068](../../decisions/ADR-REGISTER.md):
 ## 5. Báo cáo của người code
 
 - Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
+  1. Sức chứa dùng chung và test chia trang: `b178bc2`.
+  2. Render Classic, số trang, override từng công cụ và thumbnail Admin: `da25774`.
+  3. Workflow ba dòng và fit theo câu: `9ceed68`.
+  4. Đo ca đầy EN/VI trên bản sao bản nháp Admin trong bộ nhớ.
+- Người code · đã dùng trước / sau: Codex · phiên không cung cấp số token trước/sau.
+- Nhánh, commit cuối: `gd3/51-automation-suc-chua` · code cuối `9ceed68`.
+- File đã đổi (ghi rõ file dùng chung): `src/portfolio/{layouts,renderPortfolioV2,textFit}.ts` dùng chung cho public, PDF và preview nhúng. `src/styles/portfolio-screen.css` dùng chung cho màn hình và bản in. `src/styles/admin-documents.css` thêm thumbnail Classic. Test trong `src/portfolio/{layouts,textFit}.test.ts`.
 - `verify:admin`:
-- Công cụ đo (mốc → sau):
+- Công cụ đo (mốc → sau): Chromium + `cacheStorage`, `findPortfolioLayoutIssues`, bản sao bản nháp Admin. Mỗi ca dưới đây chạy EN và VI. Cột kết quả chỉ đếm lỗi trên family đang đo.
+
+  | Ca | Mốc | Sau |
+  |---|---|---|
+  | Classic 4/5 công cụ, tên dài và link Video | 1 trang chứa 4/5 mục, 1 lỗi mỗi ca | 2 trang (3+1 / 3+2), 0 lỗi. Đáy thẻ cách footer tối thiểu 9,9 px EN và 40,8 px VI |
+  | Workflow 4/5 công cụ, mỗi công cụ 3 bước + Outcome, ~500–600 ký tự mỗi thẻ | 4/5 trang lỗi, 16/20 thẻ bị clamp mỗi ca | 0 lỗi, 0 clamp, 16/20 thẻ rút ở cuối câu và không thẻ nào mất toàn bộ chữ. Khoảng cách footer tối thiểu 21,6 px |
+  | Workflow bản nháp, trang 24–26 | 3 lỗi mỗi ngôn ngữ, clamp 9 EN / 6 VI | 0 lỗi, 0 clamp, tối đa 3 dòng, giữ nguyên toàn bộ nội dung bước gốc ở cả hai ngôn ngữ |
+  | Input to Geometry 4/5 công cụ, tên và link gốc | Chưa đo riêng biến thể này tại mốc | 0 lỗi, khoảng cách footer tối thiểu 20,8 px EN / 33,2 px VI |
+  | Input to Geometry 4/5 công cụ, ép tên dài và thêm Video | 1 lỗi EN mỗi ca, 0 VI | Vẫn 1 lỗi EN mỗi ca, đáy nội dung lấn footer 9,5 px. Đây là layout GD3-49; đề bài này chỉ đo |
+  | Index Classic / Visual / Editorial (16 / 12 / 10 mục ngắn và ca tên trên 100 ký tự có Video) | 0 lỗi Index | 0 lỗi Index. Mép gần nhất là Visual tên dài, cách footer 7,8 px. Ca tên Project giả lập cũng sinh lỗi ở các trang chi tiết Project, ngoài phạm vi kiểm Index |
+  | Credentials Dual / Bands (2 mục, tiêu đề dài) | 0 lỗi | 0 lỗi, khoảng cách footer tối thiểu 15,1 / 24,9 px |
+
+  Chrome in đúng 6 trang cho fixture Classic 5 công cụ và 9 trang cho Workflow 5 công cụ, khớp DOM ở EN/VI. Preview Admin đổi Classic, VI và Zoom Fit thành công, 25 trang khớp số đếm, 0 lỗi layout. Thumbnail rộng 88 px, ba cột đều 23,34 px. Workflow giữ crop Wide 2,333; bật/tắt overlay cho cùng hình học, lớp màu hiện/mất đúng trạng thái.
 - **Checklist giao diện từng mục:**
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
