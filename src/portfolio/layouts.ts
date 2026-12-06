@@ -83,7 +83,7 @@ export const projectLayoutOptions: readonly PortfolioLayoutOption<Exclude<Projec
 export const automationLayoutOptions: readonly PortfolioLayoutOption<AutomationLayout>[] = [
   { id: "automation.classic", label: "Classic Overview", description: "Multiple selected tools summarized on one page.", preview: "classic" },
   { id: "automation.workflow", label: "Workflow", description: "A step-by-step case study page for each tool.", preview: "workflow" },
-  { id: "automation.input-geometry", label: "Input to Geometry", description: "Input-led technical explanation with a concept diagram.", preview: "geometry" },
+  { id: "automation.input-geometry", label: "Input to Geometry", description: "Two Landscape visuals linked as a Flow, with a concise brief below.", preview: "geometry" },
 ];
 
 export const credentialsLayoutOptions: readonly PortfolioLayoutOption<CredentialsLayout>[] = [

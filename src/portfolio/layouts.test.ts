@@ -90,6 +90,12 @@ describe("Portfolio layout system", () => {
       expect(renderPortfolio(data)).toContain(`data-portfolio-layout="${option.id}"`);
     });
   });
+
+  it("describes the Input to Geometry Admin option as the approved Flow", () => {
+    const option = automationLayoutOptions.find((item) => item.id === "automation.input-geometry");
+    expect(option).toMatchObject({ preview: "geometry" });
+    expect(option?.description).toContain("Two Landscape visuals linked as a Flow");
+  });
 });
 
 describe("Portfolio image overlay (docs/ui-guidelines.md §8.4)", () => {
