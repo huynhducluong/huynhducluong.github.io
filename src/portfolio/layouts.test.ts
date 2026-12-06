@@ -68,6 +68,30 @@ describe("Portfolio layout system", () => {
     expect(portfolioPageCount(data)).toBe(7);
   });
 
+  it.each([4, 5])("renders %i Classic tools across two pages and keeps the per-tool override", (count) => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.classic";
+    const tool = data.tools[0];
+    data.tools = Array.from({ length: count + 1 }, (_, index) => ({
+      ...tool, id: `tool-${index}`, portfolioOrder: index, name: `Tool number ${index + 1}`,
+    })).reverse();
+    data.content.layouts.automationOverrides["tool-1"] = "automation.workflow";
+    for (const language of ["en", "vi"] as const) {
+      const pages = renderPortfolio(data, language).split('<section class="portfolio-page ').slice(1);
+      const classicPages = pages.filter((page) => page.includes('data-portfolio-layout="automation.classic"'));
+      expect(classicPages.map((page) => page.match(/<article>/g)?.length)).toEqual([3, count - 3]);
+      expect(classicPages[0]).toContain("Tool number 1");
+      expect(classicPages[1]).toContain("Tool number 5");
+      expect(classicPages[1]).toContain(language === "en" ? " · continued" : " · tiếp");
+      expect(classicPages[1]).toContain("04</span>");
+      expect(pages.find((page) => page.includes('data-portfolio-layout="automation.workflow"'))).toContain("Tool number 2");
+      expect(pages).toHaveLength(portfolioPageCount(data, language));
+      pages.forEach((page, index) => {
+        expect(page).toContain(`${String(index + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")}`);
+      });
+    }
+  });
+
   it("renders every new project preset through the shared A4 renderer", () => {
     const data = runtime();
     const project = data.projects[0];
