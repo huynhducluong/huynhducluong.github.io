@@ -125,7 +125,7 @@ Mỗi đề xuất phải nêu: tác động tới Website / CV / Portfolio / Co
 
 - Đổi quyết định `[CHỐT]` khi chưa có xác nhận; xóa lịch sử quyết định.
 - Đánh dấu một bước là xong khi chưa có tiêu chí nghiệm thu; ghi "đã kiểm" khi mới chỉ đọc code.
-- Đưa vào Git: secret, service-role key, `.auth/`, ảnh chụp có dữ liệu riêng tư (`tmp/`), tài liệu gốc riêng tư (bằng cấp, chứng chỉ).
+- Đưa vào Git: secret, service-role key, `.auth/`, ảnh chụp có dữ liệu riêng tư (`tmp/`), tài liệu gốc riêng tư (bằng cấp, chứng chỉ), **tên công ty ứng tuyển, người nhận hay nội dung thư** (repo công khai; test dùng tên giả như "Example Company").
 - Lặp một nội dung ở nhiều nơi. Mỗi thông tin chỉ có một chỗ chính (mục 9), chỗ khác trỏ link.
 - Code ngoài đề bài `GIAO CODE`; gộp hoặc push `main` khi chưa đủ điều kiện mục 1.1.
 - Gộp đề bài có migration khi migration chưa chạy trên production.

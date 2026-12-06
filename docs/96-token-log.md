@@ -24,6 +24,8 @@
 | GD3-42 ảnh nhẹ hơn | Vừa | **~10 % (7 – 15 %)** | +3 % | hàm nén + ba đường tải lên + hành động Optimize + test + đo dung lượng PDF |
 | GD3-43 đóng tab CV | Vừa | **~10 % (7 – 15 %)** | +3 % | ba việc độc lập, ba trang công khai, công cụ đo trạng thái lỗi |
 | GD3-44 sửa Portfolio chữ và khung | Lớn | **~15 % (10 – 22 %)** | +5 % | năm việc, nhiều layout, đo-rồi-nới + bộ đếm Admin, snapshot; người code mới (Codex) nên ước nới |
+| GD3-45 Cover Letter bản in, số từ, tên lạc, tên file | Vừa | **~15 % (10 – 25 %)** | +5 % | Codex: GD3-44 dự báo 15 % nhưng dùng 42 % (gấp 2,8), nên ước nới; bốn việc nhỏ, một đo Admin |
+| GD3-46 Admin Credentials hàng lệch, tick sẵn | Nhỏ | **~8 % (5 – 15 %)** | +3 % | hai chỗ CSS, một mặc định, quét chỗ tương tự |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
@@ -86,3 +88,4 @@
 | 2026-11-29 | GD3-31 | Nhỏ | 40 % | 43 % | **~3 %** (dự báo 4 %) |
 | 2026-11-28 | GD3-27 | Vừa | | | |
 | 2026-11-17 | GD3-14 | Vừa | | | | N12: ô Hero tagline Admin + migration |
+| 2026-12-06 | GD3-44 (Codex) | Lớn | 100 % còn | 58 % còn | **~42 %** (dự báo 15 %; Codex dùng gấp ~2,8 lần ước tính) |

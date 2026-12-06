@@ -46,3 +46,11 @@ Khi `portfolioUrl` có giá trị, trang in **một dòng link ở cuối trang*
 ## Hợp đồng in
 
 Stylesheet in đặt A4 dọc với margin layout trình duyệt bằng 0, bỏ toolbar và shadow màn hình, giữ màu và render một trang HTML. Export dùng engine in của trình duyệt thay vì ảnh chụp hoặc canvas, nên text PDF vẫn có thể tìm kiếm và chọn.
+
+## Bản in, kiểm tra và tên file (ADR-063)
+
+- **Bản in của Draft giống preview Admin:** cả hai lấy người gửi từ hồ sơ hiện tại; thư **Final** giữ bản chụp người gửi lúc Finalize.
+- **Sức chứa:** trang A4 chứa khoảng **280 từ** nội dung chính (bốn đoạn thân thư) với khối địa chỉ thường gặp; Admin hiện "còn khoảng n từ". Tràn trang vẫn chặn Finalize.
+- **Cảnh báo (không chặn)**: thư chứa tên có "Ltd / Co. / JSC / Inc …" khác ô Company (thường là sót từ thư mẫu), hoặc tên Company không xuất hiện trong thư.
+- **Tên file PDF** khi lưu: `Huynh-Duc-Luong-Cover-Letter-<Công-ty>`; tên tab trả lại sau khi in.
+- **Riêng tư:** không ghi tên công ty, người nhận hay nội dung thư vào repo (công khai), kể cả docs, test, ảnh chụp.
