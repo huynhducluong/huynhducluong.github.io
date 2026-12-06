@@ -11,7 +11,8 @@ Sổ #69 và #70 (W-95, W-96; [ADR-064](../../decisions/ADR-REGISTER.md)):
 2. **#70** hộp "Adjust evidence crops" (`projectCoverCropper.ts`, khối `data-project-cover-crop-evidence`): ô "Show in Portfolio" bị **xếp dọc và chữ bị cắt ra ngoài khung** ("Sho…" nằm ngoài panel, ô tick nằm trên chữ). Phải một dòng: ô tick + chữ, chữ đọc đủ trong panel.
 3. **#70 (hành vi):** lần đầu lưu crop của một minh chứng, ô "Show in Portfolio" **tick sẵn**; lần sau theo giá trị đã lưu. Lời nhắc ID / ngày sinh vẫn hiện; hộp xác nhận hiện tại khi bật: không hiện cho lần tick sẵn, vẫn hiện khi người dùng tắt rồi bật lại.
 4. **Download file minh chứng (W-97, Sổ #71):** thêm "Download" vào menu "…" của file minh chứng, cạnh "Hide from Portfolio" và "Delete file" (mẫu: "Download original" ở `src/admin/mediaRows.ts`). File là **riêng tư**: tải bằng link ký tạm (`createSignedUrl`, có sẵn trong `credentialRepository.ts` cho nút Open) với tên file gốc; không đưa file vào bộ nhớ công khai; lỗi hiện toast, có test.
-5. **Tìm và sửa chỗ tương tự:** mọi nơi dùng `.admin-inline-check` hoặc checkbox + nhãn trong panel / hộp thoại hẹp, và mọi hàng "file + ô chọn + nút" khác của Admin, có cùng kiểu lệch hoặc chữ nhô khỏi khung.
+5. **W-101 (Sổ #75):** hộp Edit credential: dòng ngày đã định dạng ("14 Sept 2021") dưới ô Issue date để khoảng trống thừa; kéo sát ô, bỏ khoảng dư, kiểm cả Expiry date; không đổi chiều cao các ô khác.
+6. **Tìm và sửa chỗ tương tự:** mọi nơi dùng `.admin-inline-check` hoặc checkbox + nhãn trong panel / hộp thoại hẹp, và mọi hàng "file + ô chọn + nút" khác của Admin, có cùng kiểu lệch hoặc chữ nhô khỏi khung.
 
 ## 2. Căn cứ
 
