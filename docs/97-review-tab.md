@@ -41,7 +41,16 @@
 - PDF **không nặng hơn 10 MB** sau GD3-42 (gửi được qua email); ảnh vẫn đủ nét.
 - Có trang Credentials: không lộ số định danh, ngày sinh (E-008).
 
-### 3.3 Cover Letter, 3.4 Homepage / Website
+### 3.3 Cover Letter
+
+- **Đúng 1 trang A4** (210 × 297), không tràn; **bản in của Draft giống preview trong Admin** (khối người gửi, ngày, mọi đoạn); thư Final giữ bản chụp người gửi cũ.
+- Tab **Content, Evidence, Appearance, Notes**: mọi trường khớp preview; dự án / công cụ tham chiếu và ghi chú riêng **không in**; cặp màu công ty luôn đọc được (≥ 4,5 : 1).
+- Kiểm tra trước Finalize: bắt chữ giữ chỗ, trường bắt buộc, tràn trang; lời khuyên số từ đúng sức chứa trang; cảnh báo khi còn tên công ty khác với công ty nhận.
+- Vòng đời: Draft → Final khóa không sửa được → nhân bản thành Draft; Draft chưa từng Final xóa được; Final chỉ lưu trữ.
+- **Riêng tư:** người chưa đăng nhập không đọc được thư (cơ sở dữ liệu từ chối, trang in chuyển sang đăng nhập); báo cáo review không ghi tên công ty, người nhận hay nội dung thư.
+- PDF: một trang, chữ chọn được, link email và link web bấm được, tên file gợi ý rõ ràng.
+
+### 3.4 Homepage / Website
 
 Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của tab).
 
@@ -49,5 +58,6 @@ Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của ta
 
 | Ngày | Tab | Commit | Nhóm không đạt | Kết luận |
 |---|---|---|---|---|
+| 2026-12-06 | Cover Letter | `f435b73` | 1 (W-91), 2 nhẹ (W-92, W-93, W-94) | CHƯA ĐẠT — [báo cáo và bài test](reviews/2026-12-06-cover-letter.md) |
 | 2026-12-03 | Portfolio | `6ff8c89` | 2, 5, 7 (nhóm 1, 4 chưa đo: cần đăng nhập Admin) | CHƯA ĐẠT — [báo cáo và bài test](reviews/2026-12-03-portfolio.md) |
 | 2026-12-02 | CV | `GD3-43` gộp | không (nhóm 6 và bài test T1 – T10: người vận hành xác nhận **đạt**; W-80, W-81, W-83 đã sửa) | **ĐẠT** — [báo cáo và bài test](reviews/2026-12-01-cv.md); mở lại chỉ nhóm bị chạm. Còn ghi nhận: W-82 (đọc trên điện thoại), thứ tự chữ trong PDF cho máy đọc |
