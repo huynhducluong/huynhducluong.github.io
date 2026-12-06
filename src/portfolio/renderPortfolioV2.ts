@@ -310,11 +310,24 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
   const statement = escapeHtml(localized(data.content.automationStatement, language));
   const heading = (): string => `<p class="portfolio-kicker">${text.selectedAutomation} / ${twoDigits(index + 1)}</p><h2>${escapeHtml(tool.name)}</h2>${statement ? `<p class="portfolio-automation__subtitle"${mark("automation_statement", true)}>${statement}</p>` : ""}${videoLink(tool.youtubeUrl, tool.name, language)}`;
   if (layout === "automation.input-geometry") {
-    const input = `<figure>${imageMarkup(media.primary, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, numberedCaption(1, text.captionToolInput))}</figcaption></figure>`;
-    const geometry = `<figure>${imageMarkup(media.supporting, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.supporting, language, numberedCaption(2, text.captionToolGenerated))}</figcaption></figure>`;
+    const mediaItems = [
+      { media: media.primary, position: 1, caption: text.captionToolInput },
+      { media: media.supporting, position: 2, caption: text.captionToolGenerated },
+    ].filter((item) => showPlaceholders || Boolean(mediaSource(item.media, "landscape")));
+    const figures = mediaItems.map((item) => `<figure>${imageMarkup(item.media, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(item.media, language, numberedCaption(item.position, item.caption))}</figcaption></figure>`);
     const flow = `<div class="portfolio-automation__flow"><span aria-hidden="true">→</span><strong>${text.inputToGeometry}</strong></div>`;
-    const details = `<div class="portfolio-automation__flow-details" style="--pf-columns: 3"><section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section><section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section><section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section></div>`;
-    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}<div class="portfolio-automation__media-flow">${input}${flow}${geometry}</div>${details}</div>`;
+    const mediaFlow = figures.length
+      ? `<div class="portfolio-automation__media-flow${figures.length === 1 ? " is-single" : ""}">${figures.length === 2 ? `${figures[0]}${flow}${figures[1]}` : figures[0]}</div>`
+      : "";
+    const detailSections = [
+      localized(tool.problem, language) ? `<section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section>` : "",
+      localized(tool.solution, language) ? `<section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section>` : "",
+      tool.technologies.length ? `<section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section>` : "",
+    ].filter(Boolean);
+    const details = detailSections.length
+      ? `<div class="portfolio-automation__flow-details" ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
+      : "";
+    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}${mediaFlow}${details}</div>`;
   }
   // Only real content: the tool's Workflow steps, then its benefit as the Outcome. Nothing is invented.
   const storedSteps = (tool.workflowSteps ?? []).map((step, stepIndex) => {

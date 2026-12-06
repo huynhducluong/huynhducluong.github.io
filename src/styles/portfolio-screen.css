@@ -247,7 +247,6 @@ body:not(.document-embedded) .portfolio-automation__media-pair:not(:has(.portfol
 body:not(.document-embedded) .portfolio-cover__horizontal-media:empty { display: none; }
 body:not(.document-embedded) .portfolio-cover__horizontal-media:not(:has(.portfolio-media)),
 body:not(.document-embedded) .portfolio-project__technical-detail:not(:has(.portfolio-media)),
-body:not(.document-embedded) .portfolio-automation__geometry-grid:not(:has(.portfolio-media)),
 body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main .portfolio-media)):not(:has(.portfolio-workflow-steps)) { grid-template-columns: 1fr; }
 body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main .portfolio-media)):not(:has(.portfolio-workflow-steps)) > main { display: none; }
 .portfolio-project__visual { position: relative; min-height: 0; overflow: hidden; background: var(--document-primary-strong); }
@@ -339,6 +338,7 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 /* Input → Geometry Flow: 120 + 35 + 120 mm fills the 275 mm page body. Both visuals keep the shared
    Automation frame and the exact Landscape crop; the centre column carries the relationship, not content. */
 .portfolio-automation__media-flow { display: grid; grid-template-columns: minmax(0, 120mm) 35mm minmax(0, 120mm); align-items: center; margin-top: 6mm; }
+.portfolio-automation__media-flow.is-single { grid-template-columns: minmax(0, 120mm); justify-content: center; }
 .portfolio-automation__media-flow figure { min-width: 0; }
 .portfolio-automation__flow { display: grid; place-items: center; gap: 3mm; color: var(--document-primary); text-align: center; }
 .portfolio-automation__flow > span { display: grid; width: 14mm; height: 14mm; place-items: center; border-radius: 50%; background: var(--document-primary); color: var(--document-on-primary); font-size: var(--document-type-2xl); font-weight: var(--document-weight-bold); }
@@ -347,6 +347,7 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 .portfolio-automation__flow-details > section { min-width: 0; }
 .portfolio-automation__flow-details > section > p:last-child { margin-top: 2mm !important; color: var(--document-text-muted); font-size: var(--document-type-sm); }
 .portfolio-automation__flow-details .portfolio-tags { margin-top: 0 !important; padding-top: 2mm !important; }
+.portfolio-automation--geometry:not(:has(.portfolio-automation__media-flow)) .portfolio-automation__flow-details { flex: 1; align-content: center; margin-top: 8mm; }
 
 
 /* Credentials ------------------------------------------------------------------------ */

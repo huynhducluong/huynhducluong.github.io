@@ -643,6 +643,38 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(vietnamese).not.toMatch(/The challenge|The approach|Built with|Input → Geometry/);
   });
 
+  it("balances Input to Geometry when images or brief columns are missing", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    data.tools[0].images = [
+      { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "" } },
+    ];
+    data.tools[0].problem = { en: "Challenge text.", vi: "" };
+    data.tools[0].solution = { en: "", vi: "" };
+    data.tools[0].technologies = ["C#"];
+
+    let page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).toContain('class="portfolio-automation__media-flow is-single"');
+    expect(page.match(/<figure>/g)).toHaveLength(1);
+    expect(page).not.toContain('class="portfolio-automation__flow"');
+    expect(page).not.toContain("Project image placeholder");
+    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 2"');
+    expect(page).not.toContain("The approach");
+
+    const adminPage = pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), "automation.input-geometry");
+    expect(adminPage.match(/<figure>/g)).toHaveLength(2);
+    expect(adminPage).toContain('class="portfolio-automation__flow"');
+    expect(adminPage).toContain("Project image placeholder");
+
+    data.tools[0].images = [];
+    data.tools[0].technologies = [];
+    page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).not.toContain("portfolio-automation__media-flow");
+    expect(page).not.toContain("portfolio-image-placeholder");
+    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 1"');
+    expect(page.match(/portfolio-automation__flow-details[^]*?<section>/g)).toHaveLength(1);
+  });
+
   it("hides default or incomplete workflow rows publicly and localizes their Admin reminders", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.workflow";
