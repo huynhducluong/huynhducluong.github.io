@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.93.0 · **Cập nhật:** 2026-12-06 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.94.0 · **Cập nhật:** 2026-12-06 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -51,6 +51,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 | 23 | Công cụ đo bằng trình duyệt (`tools/*.mjs`, `npm run shots`) chạy tay, không nằm trong CI | `[MỞ]` — ưu tiên thấp | Cần phiên đăng nhập nên CI không chạy được; xét chạy với dữ liệu giả hoặc tài khoản kiểm thử. Kèm việc nhỏ của Claude: thêm phép đo khoảng cách "băng chỉ số → footer" vào `tools/portfolio-detail-check.mjs` (`findPortfolioLayoutIssues` chỉ đo chữ, không đo nền băng; nêu ở review GD3-11) |
 | 24 | Dọn dẹp nhỏ | `[MỞ]` — làm khi tiện | Cập nhật `vite` 8.3.1 → 8.3.8, `vitest` 5.0.3 → 5.1.0, `@supabase/supabase-js` 2.117.2 → 2.119.0, `cropperjs` 2.2.0 → 2.3.1, `playwright` 1.64.1 → 1.65.1 (`npm audit`: 0 lỗ hổng, không gấp); `tools/ui-feedback-seen.txt` và snapshot test dễ bị đổi kiểu xuống dòng (LF / CRLF) sau khi chạy test: cân nhắc `.gitattributes` |
 | 25 | **Việc chưa kiểm được** trong rà soát toàn dự án 2026-11-15 | `[MỞ]` — ghi để lần sau kiểm | Cấu hình thật trên dashboard Supabase (gói, đăng ký, MFA, RLS đang chạy; Admin Overview là nguồn health); gửi email qua SMTP; in PDF trên máy in và trình duyệt khác; điện thoại thật; tốc độ tải (Lighthouse; đo thô 2 – 3 giây trên mạng của Claude); tài liệu `archived` trong preview bút chì (GD3-09) |
+| 26 | **Homepage trải nghiệm động ("Digital Professional Experience")** (Sổ #80, W-106) | `[MỞ]` — **bàn sau review Homepage**, khi gần xong code | Người vận hành: hướng ROI cao; CV / Portfolio / Cover Letter / Admin đã đủ dùng thì **đóng băng**, không update thêm. Tham khảo: GSAP, Lenis, Motion, three.js, react-three-fiber, View Transitions. Cần ADR về: ngưỡng chuyển động (hiện ≤ 180 ms, AGENTS §5.6), không framework, ngân sách trang và băng thông, `prefers-reduced-motion`, điện thoại / máy yếu |
 | 4 | Danh sách việc của GĐ 4 | `[MỞ]` | Chốt cuối GĐ 3 |
 | 5 | ~~Sổ lỗi UI/UX dùng chung~~ | Xong | ADR-023 |
 | 6 | Ảnh minh chứng có số định danh, ngày sinh | `[GIỮ]` | [E-008](docs/91-error-bank.md#e-008): người vận hành tự quản việc công khai (2026-11-15, không cắt lại); lời nhắc trong hộp crop làm ở GD3-03; công cụ che vùng (redact) chỉ xét nếu người vận hành muốn |
@@ -77,6 +78,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.94.0 | 2026-12-06 | Đọc sổ #80 → W-106 (Homepage trải nghiệm động, ghi nhận, bàn sau review Homepage; MASTER_PLAN #26) |
 | 1.93.0 | 2026-12-06 | GD3-45 ĐẠT, người vận hành duyệt, **gộp** và push: Cover Letter bản in khớp preview (người gửi dùng chung), Admin hiện "còn khoảng n từ" đo thật, hai cảnh báo tên công ty, tên file PDF `Huynh-Duc-Luong-Cover-Letter-<công-ty>` (ADR-063; W-91 – W-94); còn hai mục Nên sửa (ngưỡng "gần đầy", cảnh báo tên công ty); tiếp theo GD3-46 |
 | 1.92.0 | 2026-12-06 | Review GD3-45 (Cover Letter): ĐẠT, không Phải sửa, hai Nên sửa (ngưỡng "gần đầy" theo số đo thật; cảnh báo tên công ty chỉ khi không từ đặc trưng nào xuất hiện); chờ người vận hành duyệt gộp; Codex còn 43 % |
 | 1.91.0 | 2026-12-06 | Chốt [ADR-070](decisions/ADR-REGISTER.md): review mỗi tab thêm "ma trận trường" (thiếu / dư giữa Admin và đầu ra) trong [docs/97 §2.1](docs/97-review-tab.md) |
