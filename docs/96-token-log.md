@@ -28,6 +28,7 @@
 | GD3-46 Admin Credentials hàng lệch, tick sẵn, Download | Nhỏ | **~10 % (6 – 18 %)** | +3 % | hai chỗ CSS, một mặc định, một mục menu, quét chỗ tương tự |
 | GD3-47 Portfolio Credentials dòng nhãn / giá trị | Nhỏ | **~12 % (8 – 20 %)** | +4 % | hàm cắt câu có test, trình dựng và CSS cho mọi layout Credentials EN / VI |
 | GD3-48 History hiện 20 bản | Nhỏ | **~7 % (4 – 12 %)** | +3 % | truy vấn giới hạn + ba chỗ nút / hộp thoại + test |
+| GD3-49 Portfolio trang công cụ kiểu Flow | Vừa | **~20 % (12 – 30 %)** | +6 % | một layout, ba trường hợp thiếu dữ liệu, chữ rút gọn; Codex thường dùng 2,5 – 3 lần ước tính |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
@@ -91,3 +92,4 @@
 | 2026-11-28 | GD3-27 | Vừa | | | |
 | 2026-11-17 | GD3-14 | Vừa | | | | N12: ô Hero tagline Admin + migration |
 | 2026-12-06 | GD3-44 (Codex) | Lớn | 100 % còn | 58 % còn | **~42 %** (dự báo 15 %; Codex dùng gấp ~2,8 lần ước tính) |
+| 2026-12-06 | GD3-44 sửa lần 1 – 2 (Codex) | Nhỏ | 58 % còn | 54 % còn, rồi 50 % còn | **~8 %** (hai lượt sửa); tổng GD3-44 **~50 %** |
