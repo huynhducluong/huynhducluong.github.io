@@ -1,6 +1,10 @@
-import type { CredentialPreview, CredentialPreviewProfile, CredentialSnapshot } from "../types/credential";
+import type { CredentialAsset, CredentialPreview, CredentialPreviewProfile, CredentialSnapshot } from "../types/credential";
 
 type PreviewSource = Pick<CredentialSnapshot, "previews" | "preview">;
+
+/** A saved crop or rotation records prior editing, so keep the stored visibility even when it is false. */
+export const initialCredentialCropVisibility = (asset: Pick<CredentialAsset, "crops" | "previewRotation" | "showInPortfolio">): boolean =>
+  asset.showInPortfolio || (asset.crops.length === 0 && asset.previewRotation === 0);
 
 /** Every public crop of a credential's shown evidence; older releases carry only the single `preview` they printed. */
 export const credentialPreviews = (snapshot: PreviewSource | undefined): Partial<Record<CredentialPreviewProfile, CredentialPreview>> => {
