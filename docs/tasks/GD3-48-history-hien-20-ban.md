@@ -1,6 +1,6 @@
 # GD3-48 — History publish chỉ hiện 20 bản gần nhất (nhóm N50)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-47) · **Nhánh:** `gd3/48-history-hien-20-ban` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-06, review 1 sạch) · **Nhánh:** `gd3/48-history-hien-20-ban` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -43,4 +43,11 @@ Sổ #72 (W-98), [ADR-065](../../decisions/ADR-REGISTER.md) phương án B: hộ
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-06, `2ebc0a8`)
+
+- **Token:** Codex không ghi số trước / sau; dự báo 4 – 12 %.
+- **`verify:admin` đạt:** 71 file / 575 test, JS 94,0 / 115,0 kB, CSS 27,5 / 28,0 kB. Diff không có thao tác xóa, không migration.
+- **Đo trên Admin thật (chỉ đọc, mọi lượt ghi bị chặn; phiên và ảnh đã xóa):** dữ liệu thật Homepage "History (11)" 11 hàng, CV "History (16)" 16 hàng, Portfolio "History (14)" 14 hàng (trước đây dừng ở 12), không ghi chú vì chưa quá 20. **Mô phỏng 37 bản** (chặn phản hồi truy vấn, đúng mã dựng): cả ba màn hiện "History (20+)", đúng 20 hàng, ghi chú "Showing the latest 20 of 37 versions."; hộp 608 × 701 px (1440, 820) và 356 × 722 px (390), nằm trọn viewport, không cuộn ngang, ghi chú không bị cắt; danh sách cuộn trong hộp; ảnh Portfolio 1440 đã mở xem.
+- **Checklist UI-16 / UI-19:** hộp thoại dùng chung một renderer cho ba màn; hàng đều nhau; nút nằm trọn viewport; không chữ bị cắt ở 1440, 820, 390.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không.
+- Kết luận: **ĐẠT**, đủ điều kiện ADR-018 (chỉ Admin, không migration, không đổi giao diện công khai) nên gộp.
