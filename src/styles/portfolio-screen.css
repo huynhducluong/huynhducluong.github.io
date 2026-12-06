@@ -278,21 +278,20 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 .portfolio-project--technical > aside .portfolio-project-heading h2 { font-size: var(--pf-title-rail-size); }
 .portfolio-project--editorial > section figure { margin-top: 12mm; }
 .portfolio-project--editorial > aside { display: flex; flex-direction: column; }
-.portfolio-project--editorial > aside > .portfolio-project__summary { display: -webkit-box; max-width: 125mm; margin-top: 0 !important; overflow: hidden; font-size: var(--document-type-xl); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.portfolio-project--editorial > aside > .portfolio-project__summary { max-width: 125mm; margin-top: 0 !important; font-size: var(--document-type-xl); }
 .portfolio-project--technical > aside .portfolio-project-facts { padding: 0; background: transparent; }
-/* Challenge → Approach → Outcome (Technical, Editorial). Clamped, so a long story never pushes the page past its frame. */
+/* Challenge → Approach → Outcome (Technical, Editorial). JS fits complete sentences to the measured final box. */
 .portfolio-project-story { display: grid; gap: 3.5mm; margin: 7mm 0 0; }
 .portfolio-project--editorial > aside > .portfolio-project-story { margin: 0 0 6mm; }
 .portfolio-project-story > div { display: grid; gap: 1mm; }
 .portfolio-project-story dt { color: var(--document-primary); font-size: var(--document-type-2xs); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
-.portfolio-project-story dd { display: -webkit-box; margin: 0; overflow: hidden; color: var(--document-text-muted); font-size: var(--document-type-xs); line-height: var(--document-leading-body); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.portfolio-project--editorial .portfolio-project-story dd { -webkit-line-clamp: 2; }
+.portfolio-project-story dd { margin: 0; color: var(--document-text-muted); font-size: var(--document-type-xs); line-height: var(--document-leading-body); }
 .portfolio-project__editorial-note { margin: 6mm 0; }
 .portfolio-project__editorial-note > p:last-child { margin-top: 2mm !important; }
 .portfolio-project--technical { grid-template-columns: var(--pf-rail-left) 1fr; }
 .portfolio-project--technical > aside .portfolio-project-facts { margin-top: 8mm; }
 .portfolio-project--technical > aside .portfolio-project-facts :is(strong, span) { color: inherit; }
-.portfolio-project--technical > aside > p { display: -webkit-box; margin-top: 12mm !important; overflow: hidden; font-size: var(--document-type-md); -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
+.portfolio-project--technical > aside > p { margin-top: 12mm !important; font-size: var(--document-type-md); }
 .portfolio-project--technical > main { display: flex; flex-direction: column; }
 .portfolio-project__technical-detail { display: grid; grid-template-columns: 95mm 1fr; gap: 10mm; margin-top: 8mm; }
 .portfolio-project--portrait { display: grid; grid-template-columns: calc(151mm * 3 / 4 + 8.5mm) 1fr; gap: 12mm; padding-top: var(--pf-content-top); }

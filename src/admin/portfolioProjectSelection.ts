@@ -1,6 +1,7 @@
 import { escapeHtml } from "../shared/format";
-import type { PortfolioProject } from "../types/portfolio";
-import { adminChevronIcon, renderAdminFieldLabel } from "./ui";
+import { portfolioTextCapacity } from "../portfolio/textFit";
+import type { PortfolioProject, ProjectLayout } from "../types/portfolio";
+import { adminChevronIcon, renderAdminFieldLabel, renderAdminTextCapacity } from "./ui";
 
 /**
  * Muted state line of a Portfolio project row (§6.7): layout, then how many chosen responsibilities it prints.
@@ -25,10 +26,12 @@ export const portfolioProjectStateText = (
  * the responsibilities to print disclosed below. Responsibilities belong to the project (Projects owns the text and
  * order); the Portfolio only selects them.
  */
-export const renderPortfolioProjectRow = ({ project, ready, layoutLabel, limit, chosenIds }: {
+export const renderPortfolioProjectRow = ({ project, ready, layout, layoutLabel, projectText, limit, chosenIds }: {
   project: PortfolioProject;
   ready: boolean;
+  layout: ProjectLayout;
   layoutLabel: string;
+  projectText: "summary" | "story";
   limit: number;
   chosenIds: string[] | undefined;
 }): string => {
@@ -41,6 +44,20 @@ export const renderPortfolioProjectRow = ({ project, ready, layoutLabel, limit, 
   const state = ready ? portfolioProjectStateText(included, layoutLabel, selected, available.length, limit) : { text: "Available once the project is Ready", warning: false };
   const optionsId = `portfolio-project-options-${id}`;
   const disabled = ready ? "" : " disabled";
+  const textCapacity = portfolioTextCapacity(layout, projectText);
+  const textCounts = textCapacity === null ? "" : projectText === "summary"
+    ? [
+      renderAdminTextCapacity({ label: "Summary EN", value: project.summary?.en ?? "", capacity: textCapacity, layoutLabel }),
+      renderAdminTextCapacity({ label: "Summary VI", value: project.summary?.vi ?? project.summary?.en ?? "", capacity: textCapacity, layoutLabel }),
+    ].join("")
+    : ([
+      ["Challenge", project.challenge],
+      ["Approach", project.approach],
+      ["Outcome", project.outcome],
+    ] as const).flatMap(([label, value]) => [
+      renderAdminTextCapacity({ label: `${label} EN`, value: value?.en ?? "", capacity: textCapacity, layoutLabel }),
+      renderAdminTextCapacity({ label: `${label} VI`, value: value?.vi ?? value?.en ?? "", capacity: textCapacity, layoutLabel }),
+    ]).join("");
   return `<article class="admin-cv-project admin-portfolio-project${ready ? "" : " is-unavailable"}" data-portfolio-project-card data-display="${included ? "included" : "excluded"}" data-layout-label="${escapeHtml(layoutLabel)}" data-limit="${limit}">
     <div class="admin-cv-project__row">
       <div class="admin-cv-project__identity">
@@ -52,6 +69,7 @@ export const renderPortfolioProjectRow = ({ project, ready, layoutLabel, limit, 
     </div>
     <div class="admin-cv-project__options" id="${optionsId}" data-portfolio-project-options hidden>
       <input type="hidden" name="portfolio_responsibilities_${id}" value="1">
+      ${textCounts ? `<div class="admin-form-grid" data-portfolio-text-counts>${textCounts}</div>` : ""}
       <fieldset class="admin-cv-project__responsibilities">
         <legend>${renderAdminFieldLabel("Responsibilities")}<span class="admin-cv-project__count" data-portfolio-responsibility-count aria-live="polite">${available.length ? `${selected} of ${available.length}` : "None saved"}</span></legend>
         ${available.length

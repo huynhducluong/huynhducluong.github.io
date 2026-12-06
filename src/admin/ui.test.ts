@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldCloseDialogOnBackdrop, adminDocumentMetaText, adminSelectionCountText, bindAdminDisclosureReveal, renderAdminDocumentHeader, renderAdminFieldLabel, renderAdminPreviewOptions, renderAdminSelectionHeading } from "./ui";
+import { shouldCloseDialogOnBackdrop, adminDocumentMetaText, adminSelectionCountText, bindAdminDisclosureReveal, renderAdminDocumentHeader, renderAdminFieldLabel, renderAdminPreviewOptions, renderAdminSelectionHeading, renderAdminTextCapacity } from "./ui";
 
 describe("Admin disclosure reveal", () => {
   it("exports the shared disclosure binding", () => {
@@ -19,6 +19,15 @@ describe("Admin field labels", () => {
 
   it("keeps optional labels visually clean", () => {
     expect(renderAdminFieldLabel("Institution (VI)")).toBe('<span class="admin-field-label">Institution (VI)</span>');
+  });
+});
+
+describe("Admin text capacity", () => {
+  it("shows used/capacity and warns without blocking when the selected layout will shorten text", () => {
+    const warning = renderAdminTextCapacity({ label: "Summary EN", value: "12345", capacity: 4, layoutLabel: "Technical" });
+    expect(warning).toContain('class="admin-field-hint is-warning"');
+    expect(warning).toContain("Summary EN: 5 / 4 · Will be shortened in layout Technical");
+    expect(renderAdminTextCapacity({ label: "Summary EN", value: "123", capacity: 4, layoutLabel: "Technical" })).not.toContain("is-warning");
   });
 });
 

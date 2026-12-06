@@ -334,6 +334,18 @@ export const setAdminCropZoomValue = (input: HTMLInputElement, output: HTMLOutpu
 export const renderAdminFieldLabel = (label: string, required = false): string =>
   `<span class="admin-field-label">${escapeHtml(label)}${required ? '<span class="admin-required-mark" aria-hidden="true">*</span><span class="sr-only"> (required)</span>' : ""}</span>`;
 
+export const renderAdminTextCapacity = ({ label, value, capacity, layoutLabel }: {
+  label: string;
+  value: string;
+  capacity: number;
+  layoutLabel: string;
+}): string => {
+  const used = value.trim().length;
+  const warning = used > capacity;
+  const note = `${label}: ${used} / ${capacity}${warning ? ` · Will be shortened in layout ${layoutLabel}` : ""}`;
+  return `<small class="admin-field-hint${warning ? " is-warning" : ""}" data-text-capacity="${capacity}" data-text-used="${used}">${escapeHtml(note)}</small>`;
+};
+
 interface AdminSectionCardOptions {
   title: string;
   note?: string;

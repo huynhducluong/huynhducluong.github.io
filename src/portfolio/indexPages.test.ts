@@ -28,7 +28,7 @@ const build = (layout: ProjectIndexLayout, count: number): PortfolioRuntimeData 
 const allPages = (html: string): string[] => html.split('<section class="portfolio-page ').slice(1);
 const indexPages = (html: string): string[] => allPages(html).filter((page) => page.includes('data-portfolio-layout="index.'));
 const names = (page: string): number[] => [...page.matchAll(/<(?:strong|h3)>(?:Project|Dự án) #(\d+)#<\/(?:strong|h3)>/g)].map((match) => Number(match[1]));
-const numbers = (page: string): string[] => [...page.matchAll(/(?:<li(?: class="has-video")?><span>|<\/span><\/span><span>|<\/figure><span>|portfolio-index__image[\s\S]*?<span>)(\d{2})<\/span>/g)].map((match) => match[1]);
+const numbers = (page: string): string[] => [...page.matchAll(/(?:<li(?: class="has-video")?><span>|<\/span><\/span><span>|<\/figure><span>|portfolio-index__image[\s\S]*?<span>|<article><div><span>)(\d{2})<\/span>/g)].map((match) => match[1]);
 const range = (count: number): number[] => Array.from({ length: count }, (_, index) => index + 1);
 
 const listLayouts: FittedIndexLayout[] = ["index.classic", "index.editorial"];

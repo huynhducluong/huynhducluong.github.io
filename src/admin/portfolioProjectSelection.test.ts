@@ -13,7 +13,7 @@ describe("Portfolio project rows (§6.7)", () => {
   });
 
   it("keeps the include switch, discloses the responsibilities and marks the group as rendered", () => {
-    const html = renderPortfolioProjectRow({ project: project(), ready: true, layoutLabel: "Balanced", limit: 3, chosenIds: ["b", "d"] });
+    const html = renderPortfolioProjectRow({ project: project(), ready: true, layout: "project.balanced", layoutLabel: "Balanced", projectText: "summary", limit: 3, chosenIds: ["b", "d"] });
     expect(html).toMatch(/<input type="checkbox" role="switch" name="portfolio_project" value="[^"]+" aria-label="In Portfolio: [^"]+" data-selection-primary data-portfolio-project-include checked data-selection-count-item>/);
     expect(html).toContain(`<input type="hidden" name="portfolio_responsibilities_${portfolioProjectSeed[0].id}" value="1">`);
     expect(html.match(/data-portfolio-project-responsibility checked/g)).toHaveLength(2);
@@ -22,17 +22,26 @@ describe("Portfolio project rows (§6.7)", () => {
   });
 
   it("offers every responsibility until the editor chooses, and hides the disclosure while the project is out", () => {
-    const html = renderPortfolioProjectRow({ project: { ...project(), includeInPortfolio: false }, ready: true, layoutLabel: "Balanced", limit: 3, chosenIds: undefined });
+    const html = renderPortfolioProjectRow({ project: { ...project(), includeInPortfolio: false }, ready: true, layout: "project.balanced", layoutLabel: "Balanced", projectText: "summary", limit: 3, chosenIds: undefined });
     expect(html.match(/data-portfolio-project-responsibility checked/g)).toHaveLength(4);
     expect(html).toMatch(/data-portfolio-project-toggle hidden>/);
     expect(html).toContain("Not in this Portfolio");
   });
   it("puts the switch in the title line, named after the project, and escapes the name once", () => {
-    const html = renderPortfolioProjectRow({ project: { ...project(), name: { en: "A & <B>", vi: "" } }, ready: true, layoutLabel: "Balanced", limit: 3, chosenIds: undefined });
+    const html = renderPortfolioProjectRow({ project: { ...project(), name: { en: "A & <B>", vi: "" } }, ready: true, layout: "project.balanced", layoutLabel: "Balanced", projectText: "summary", limit: 3, chosenIds: undefined });
     const row = html.slice(html.indexOf("admin-cv-project__row"), html.indexOf("admin-cv-project__options"));
     expect(row.indexOf("<strong")).toBeLessThan(row.indexOf("admin-portfolio-project__include"));
     expect(row).toContain("aria-label=\"In Portfolio: A &amp; &lt;B&gt;\"");
     expect(row).toContain("title=\"A &amp; &lt;B&gt;\"");
+  });
+
+  it("shows bilingual used/capacity guidance for the selected fitted layout", () => {
+    const item = project();
+    item.summary = { en: "x".repeat(521), vi: "Ngắn" };
+    const html = renderPortfolioProjectRow({ project: item, ready: true, layout: "project.technical", layoutLabel: "Technical", projectText: "summary", limit: 3, chosenIds: undefined });
+    expect(html).toContain("Summary EN: 521 / 520 · Will be shortened in layout Technical");
+    expect(html).toContain("Summary VI: 4 / 520");
+    expect(html).toContain('class="admin-field-hint is-warning"');
   });
 
   it("renders a tool row with the same switch, disabled and uncounted when not Ready", () => {

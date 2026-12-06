@@ -538,7 +538,7 @@ describe("Portfolio structured content (phase 3)", () => {
     (["project.technical", "project.editorial"] as const).forEach((id) => {
       data.content.layouts.projectDefault = id;
       const page = pageOf(renderPortfolio(data), id);
-      expect(page, id).toContain('<dl class="portfolio-project-story"><div><dt>The challenge</dt><dd>Challenge text</dd></div><div><dt>Outcome</dt><dd>Outcome text</dd></div></dl>');
+      expect(page, id).toContain('<dl class="portfolio-project-story"><div><dt>The challenge</dt><dd data-portfolio-fit-text>Challenge text</dd></div><div><dt>Outcome</dt><dd data-portfolio-fit-text>Outcome text</dd></div></dl>');
       expect(page, id).not.toContain("Summary text");
     });
     project.challenge = undefined;

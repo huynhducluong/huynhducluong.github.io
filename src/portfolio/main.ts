@@ -33,6 +33,8 @@ import { findPortfolioLayoutIssues } from "./safeArea";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { clampEditScale, clearEditMarkerLayer, editTargetMessage, mountEditMarkerLayer, setEditMarkerScale } from "./editMarkerLayer";
 import type { PortfolioEditModeMessage } from "./editMarkers";
+import { waitForDocumentImages } from "../shared/documentImages";
+import { fitPortfolioText } from "./textFit";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App container was not found.");
@@ -86,6 +88,7 @@ const render = (data: PortfolioRuntimeData, language: Language = "en", editMarke
   photo?.addEventListener("load", updatePhoto);
   photo?.addEventListener("error", updatePhoto);
   updatePhoto();
+  void Promise.all([document.fonts.ready, waitForDocumentImages(app)]).then(() => fitPortfolioText(app));
 };
 
 
@@ -110,7 +113,10 @@ const renderPrintPreviewChrome = (documentId: string, internalTitle: string, sta
   bindDocumentPrintButton(app, readiness.update);
   requestAnimationFrame(readiness.refresh);
   document.fonts.ready.then(readiness.update).catch(readiness.update);
-  window.addEventListener("beforeprint", readiness.update);
+  window.addEventListener("beforeprint", () => {
+    fitPortfolioText(app);
+    readiness.update();
+  });
 };
 
 const initialize = async (): Promise<void> => {

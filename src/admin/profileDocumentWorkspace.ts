@@ -904,7 +904,7 @@ const portfolioSelectionPanel = (runtime: PortfolioRuntimeData): string => rende
     <section data-selection-group data-selection-mode="selected">${renderAdminSelectionHeading({ title: "Projects", required: true, mode: "selected", selected: runtime.projects.filter((item) => item.status === "published" && item.includeInPortfolio).length, total: runtime.projects.filter((item) => item.status === "published").length })}
     <div class="admin-cv-selection__list">${runtime.projects.map((item) => {
       const layout = resolveProjectLayout(runtime, item.id, item.portfolioLayout);
-      return renderPortfolioProjectRow({ project: item, ready: item.status === "published", layoutLabel: portfolioLayoutLabel("project", layout), limit: portfolioContributionLimit(layout), chosenIds: runtime.content.projectResponsibilities[item.id] });
+      return renderPortfolioProjectRow({ project: item, ready: item.status === "published", layout, layoutLabel: portfolioLayoutLabel("project", layout), projectText: runtime.content.projectText, limit: portfolioContributionLimit(layout), chosenIds: runtime.content.projectResponsibilities[item.id] });
     }).join("")}</div>
     </section>
     <section data-selection-group data-selection-mode="selected">${renderAdminSelectionHeading({ title: "Automation tools", mode: "selected", selected: runtime.tools.filter((item) => item.status === "published" && item.includeInPortfolio).length, total: runtime.tools.filter((item) => item.status === "published").length })}
