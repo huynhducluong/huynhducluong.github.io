@@ -63,12 +63,12 @@ const applyPortfolioAppearance = (
 let printFileName = "";
 bindPrintFileName(() => printFileName);
 
-const render = (data: PortfolioRuntimeData, language: Language = "en", editMarkers = false, editScale = 1): void => {
+const render = (data: PortfolioRuntimeData, language: Language = "en", editMarkers = false, editScale = 1, showPlaceholders = false): void => {
   data = normalizePortfolioRuntimeData(data);
   document.documentElement.lang = language;
   printFileName = documentFileName(data.content.profile.name, data.content.profile.professionalTitle, "portfolio", language);
   document.title = `${profileName(data.content.profile.name, language)} | Portfolio`;
-  app.innerHTML = `<main class="portfolio-preview-shell portfolio-preview-shell--public"><div class="portfolio-document" id="portfolio-document">${renderPortfolio(data, language, { editMarkers })}</div></main>`;
+  app.innerHTML = `<main class="portfolio-preview-shell portfolio-preview-shell--public"><div class="portfolio-document" id="portfolio-document">${renderPortfolio(data, language, { editMarkers, showPlaceholders })}</div></main>`;
   const documentRoot = app.querySelector<HTMLElement>("#portfolio-document");
   if (!documentRoot) throw new Error("Portfolio document was not found.");
   applyPortfolioAppearance(documentRoot, data.content.theme, data.content.imageOverlay);
@@ -141,7 +141,7 @@ const initialize = async (): Promise<void> => {
     let editMode = { enabled: false, scale: 1 };
     let lastPreview: PortfolioPreviewData | undefined;
     const renderEmbedded = (): void => {
-      if (lastPreview) render(lastPreview, lastPreview.previewLanguage ?? "en", editMode.enabled, editMode.scale);
+      if (lastPreview) render(lastPreview, lastPreview.previewLanguage ?? "en", editMode.enabled, editMode.scale, true);
     };
     window.addEventListener("message", (event: MessageEvent<PortfolioEditModeMessage>) => {
       if (

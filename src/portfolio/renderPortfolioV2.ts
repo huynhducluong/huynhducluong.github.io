@@ -20,6 +20,7 @@ import { renderDocumentWebLinks } from "../shared/documentWebLinks";
 import { projectYears } from "../shared/projectYears";
 import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
+import { isPortfolioPlaceholderText, isPublishableWorkflowStep } from "./textContent";
 
 // Every visible string lives here so the Vietnamese PDF never falls back to English chrome.
 const copy = {
@@ -34,7 +35,7 @@ const copy = {
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
     captionToolOutput: "Tool workflow or output", captionToolInput: "Tool input or interface", captionToolGenerated: "Generated geometry or output",
     captionClosing: "Selected infrastructure BIM model",
-    builtWith: "Built with", workflow: "Workflow", video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
+    builtWith: "Built with", workflow: "Workflow", step: (index: number) => `Step ${index}`, video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
     credentialKinds: {
       professional_certification: "Professional certification", academic_degree: "Academic degree", language_exam: "Language exam",
       license: "License", course: "Course", award: "Award", membership: "Membership", other: "Credential",
@@ -51,7 +52,7 @@ const copy = {
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
     captionToolOutput: "Quy trình hoặc kết quả của công cụ", captionToolInput: "Dữ liệu đầu vào hoặc giao diện công cụ", captionToolGenerated: "Hình học hoặc kết quả được tạo",
     captionClosing: "Mô hình BIM hạ tầng tiêu biểu",
-    builtWith: "Công nghệ sử dụng", workflow: "Quy trình", video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
+    builtWith: "Công nghệ sử dụng", workflow: "Quy trình", step: (index: number) => `Bước ${index}`, video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
     credentialKinds: {
       professional_certification: "Chứng chỉ chuyên môn", academic_degree: "Bằng cấp", language_exam: "Chứng chỉ ngoại ngữ",
       license: "Giấy phép", course: "Khóa học", award: "Giải thưởng", membership: "Hội viên", other: "Chứng chỉ",
@@ -72,6 +73,7 @@ const videoLink = (url: string | undefined, name: string, language: Language): s
 // synchronous; renderPortfolio sets it and always resets it. With markers off, `mark` returns "" so markup is unchanged.
 let editMarkers = false;
 let markedOnce = new Set<PortfolioEditField>();
+let showPlaceholders = false;
 const mark = (field: PortfolioEditField, firstOnly = false): string => {
   if (!editMarkers) return "";
   if (firstOnly) {
@@ -101,7 +103,7 @@ const imageMarkup = (
 ): string => {
   const source = mediaSource(media, profile);
   const crop = profile ? ` data-crop-profile="${profile}"` : "";
-  if (!source) return `<div class="portfolio-image-placeholder ${className}"${crop}><span>${copy[language].imagePlaceholder}</span></div>`;
+  if (!source) return showPlaceholders ? `<div class="portfolio-image-placeholder ${className}"${crop}><span>${copy[language].imagePlaceholder}</span></div>` : "";
   // The frame carries the layout's sizing class and the Primary overlay (::after), so every layout is tinted alike.
   return `<span class="portfolio-media ${className}"${crop}><img src="${escapeHtml(source)}" alt="${escapeHtml(localized(media?.alt ?? fallbackAlt, language))}"></span>`;
 };
@@ -183,12 +185,17 @@ const renderCover = (data: PortfolioRuntimeData, language: Language, selectedPro
   const identity = `<div class="portfolio-cover__identity"><strong>${escapeHtml(displayName)}</strong><span${mark("portfolio_profile_title")}>${escapeHtml(localized(content.profile.professionalTitle, language))}</span></div>`;
   const kicker = `<p class="portfolio-kicker"${mark("portfolio_kicker")}>${escapeHtml(localized(content.kicker, language))}</p>`;
   const webLinks = renderDocumentWebLinks("portfolio", language);
-  if (content.layouts.cover === "cover.split-image") return `<div class="portfolio-cover portfolio-cover--split"><div class="portfolio-cover__copy">${kicker}<h1${mark("portfolio_title")}>${escapeHtml(content.title)}</h1>${identity}${statement ? `<p class="portfolio-cover__statement"${mark("portfolio_cover_statement")}>${statement}</p>` : ""}${webLinks}<p class="portfolio-cover__year">${escapeHtml(content.year)}</p></div><figure>${imageMarkup(heroMedia, hero?.name, language, "portrait", "portfolio-cover__image")}<figcaption>${hero ? escapeHtml(localized(hero.name, language)) : copy[language].imagePlaceholder}</figcaption></figure></div>`;
+  if (content.layouts.cover === "cover.split-image") return `<div class="portfolio-cover portfolio-cover--split"><div class="portfolio-cover__copy">${kicker}<h1${mark("portfolio_title")}>${escapeHtml(content.title)}</h1>${identity}${statement ? `<p class="portfolio-cover__statement"${mark("portfolio_cover_statement")}>${statement}</p>` : ""}${webLinks}<p class="portfolio-cover__year">${escapeHtml(content.year)}</p></div><figure>${imageMarkup(heroMedia, hero?.name, language, "portrait", "portfolio-cover__image")}<figcaption>${hero ? escapeHtml(localized(hero.name, language)) : showPlaceholders ? copy[language].imagePlaceholder : ""}</figcaption></figure></div>`;
   if (content.layouts.cover === "cover.horizontal") return `<div class="portfolio-cover portfolio-cover--horizontal"><div class="portfolio-cover__copy">${kicker}<h1${mark("portfolio_title")}>${escapeHtml(content.title)}</h1>${identity}${statement ? `<p class="portfolio-cover__statement"${mark("portfolio_cover_statement")}>${statement}</p>` : ""}${webLinks}</div><div class="portfolio-cover__horizontal-media">${imageMarkup(heroMedia, hero?.name, language, "wide", "portfolio-cover__image")}${highlight}</div></div>`;
   return `<div class="portfolio-cover portfolio-cover--classic"><div class="portfolio-cover__rail"></div><div class="portfolio-cover__copy">${kicker}<h1${mark("portfolio_title")}>${escapeHtml(content.title)}</h1>${identity}${webLinks}</div><p class="portfolio-cover__year">${escapeHtml(content.year)}</p></div>`;
 };
 
-const profilePhoto = (data: PortfolioRuntimeData, displayName: string): string => `<div class="portfolio-about__photo" data-portfolio-profile-photo-frame><span aria-hidden="true">${escapeHtml(displayName.trim().split(/\s+/).slice(0, 3).map((part) => part[0] ?? "").join("").toUpperCase() || "HDL")}</span><img src="${escapeHtml(assetUrl(data.content.profile.photoPath))}" alt="${escapeHtml(displayName)}" data-portfolio-profile-photo></div>`;
+const profilePhoto = (data: PortfolioRuntimeData, displayName: string): string => {
+  const source = assetUrl(data.content.profile.photoPath);
+  const reminder = showPlaceholders ? `<span aria-hidden="true">${escapeHtml(displayName.trim().split(/\s+/).slice(0, 3).map((part) => part[0] ?? "").join("").toUpperCase() || "HDL")}</span>` : "";
+  const image = source ? `<img src="${escapeHtml(source)}" alt="${escapeHtml(displayName)}" data-portfolio-profile-photo>` : "";
+  return `<div class="portfolio-about__photo" data-portfolio-profile-photo-frame>${reminder}${image}</div>`;
+};
 
 const profileFigures = (data: PortfolioRuntimeData, language: Language, selectedProjects: PortfolioProject[]): string => {
   const text = copy[language];
@@ -301,12 +308,16 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
     return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}<div class="portfolio-automation__geometry-grid"><section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}<div class="portfolio-automation__brief"><p><strong>${text.problem}</strong>${escapeHtml(localized(tool.problem, language))}</p><p><strong>${text.solution}</strong>${escapeHtml(localized(tool.solution, language))}</p></div></section><div class="portfolio-automation__media-pair"><figure>${imageMarkup(media.primary, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, numberedCaption(1, text.captionToolInput))}</figcaption></figure><figure>${imageMarkup(media.supporting, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.supporting, language, numberedCaption(2, text.captionToolGenerated))}</figcaption></figure></div></div></div>`;
   }
   // Only real content: the tool's Workflow steps, then its benefit as the Outcome. Nothing is invented.
-  const steps = [
-    ...(tool.workflowSteps ?? []).filter((step) => step.label.en && step.text.en).map((step) => [localized(step.label, language), localized(step.text, language)]),
-    [text.outcome, benefit],
-  ].filter(([, value]) => value);
+  const storedSteps = (tool.workflowSteps ?? []).map((step, stepIndex) => {
+    const label = localized(step.label, language);
+    const value = localized(step.text, language);
+    if (!showPlaceholders) return isPublishableWorkflowStep(label, value) ? [label, value] : null;
+    return [isPortfolioPlaceholderText(label) ? text.step(stepIndex + 1) : label, value || text.contentPending];
+  }).filter((step): step is string[] => Boolean(step));
+  const outcome = showPlaceholders || !isPortfolioPlaceholderText(benefit) ? [text.outcome, benefit || text.contentPending] : null;
+  const steps = [...storedSteps, ...(outcome ? [outcome] : [])];
   const numbered = steps.length > 1;
-  const workflow = steps.length ? `${numbered ? `<p class="portfolio-kicker">${text.workflow}</p>` : ""}<ol class="portfolio-workflow-steps">${steps.map(([label, value], stepIndex) => `<li${label === text.outcome && stepIndex === steps.length - 1 && benefit ? ' class="is-outcome"' : ""}><span>${numbered ? `${twoDigits(stepIndex + 1)} / ` : ""}${label}</span><strong>${escapeHtml(value)}</strong></li>`).join("")}</ol>` : "";
+  const workflow = steps.length ? `${numbered ? `<p class="portfolio-kicker">${text.workflow}</p>` : ""}<ol class="portfolio-workflow-steps">${steps.map(([label, value], stepIndex) => `<li${label === text.outcome && stepIndex === steps.length - 1 && benefit ? ' class="is-outcome"' : ""}><span>${numbered ? `${twoDigits(stepIndex + 1)} / ` : ""}${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></li>`).join("")}</ol>` : "";
   return `<div class="portfolio-automation portfolio-automation--workflow">${heading()}<div class="portfolio-automation__workflow-grid"><aside><section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section><section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section>${tagList(tool.technologies)}</aside><main><figure class="portfolio-automation__visual">${imageMarkup(media.primary, toolName, language, "wide", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, text.captionToolOutput)}</figcaption></figure>${workflow}</main></div></div>`;
 };
 
@@ -315,7 +326,9 @@ const credentialMeta = (credential: PortfolioCredential | undefined, language: L
 const credentialKind = (kind: CredentialKind, language: Language): string => copy[language].credentialKinds[kind] ?? copy[language].credentialKinds.other;
 const renderCredentials = (language: Language, credentialPage: PortfolioCredentialPage, pageIndex: number, pageTotal: number): string => {
   // Placeholders only stand in for an empty selection; a short page keeps its real items.
-  const credentials: Array<PortfolioCredential | undefined> = credentialPage.credentials.length ? credentialPage.credentials : Array<undefined>(PORTFOLIO_CREDENTIALS_PER_PAGE).fill(undefined);
+  const credentials: Array<PortfolioCredential | undefined> = credentialPage.credentials.length
+    ? credentialPage.credentials
+    : showPlaceholders ? Array<undefined>(PORTFOLIO_CREDENTIALS_PER_PAGE).fill(undefined) : [];
   const firstNumber = credentialPage.firstIndex + 1;
   const kicker = `${copy[language].credentialsSubtitle}${pageTotal > 1 ? ` · ${pageIndex + 1} / ${pageTotal}` : ""}`;
   const title = (credential: PortfolioCredential | undefined): string => `<h3 class="portfolio-credential__title">${escapeHtml(credentialTitle(credential, language))}</h3>`;
@@ -323,7 +336,7 @@ const renderCredentials = (language: Language, credentialPage: PortfolioCredenti
   const frameProfile = credentialsLayoutDocumentProfile[credentialPage.layout];
   const documentFrame = (credential: PortfolioCredential | undefined): string => {
     const preview = pickCredentialPreview(credential, frameProfile)?.preview;
-    if (!preview) return `<div class="portfolio-document-frame portfolio-document-placeholder"><span>${copy[language].documentPlaceholder}</span></div>`;
+    if (!preview) return showPlaceholders ? `<div class="portfolio-document-frame portfolio-document-placeholder"><span>${copy[language].documentPlaceholder}</span></div>` : "";
     const source = preview.publicUrl || (/^https?:\/\//i.test(preview.storagePath) ? preview.storagePath : assetUrl(preview.storagePath));
     // The slot keeps the layout's document area; the page inside takes the crop's own ratio (never re-cropped).
     return `<div class="portfolio-document-frame portfolio-document-slot"><span class="portfolio-document-preview" data-crop-profile="${preview.profile}" data-portfolio-credential-preview><img src="${escapeHtml(source)}" alt="${escapeHtml(credentialTitle(credential, language))}"></span></div>`;
@@ -351,15 +364,19 @@ const renderClosing = (data: PortfolioRuntimeData, language: Language, projects:
 export interface RenderPortfolioOptions {
   /** Admin embedded preview only: tag blocks that come from the Portfolio form with `data-edit-field`. */
   editMarkers?: boolean;
+  /** Admin embedded preview only: keep reminders for missing images, workflow text and credentials. */
+  showPlaceholders?: boolean;
 }
 
 export const renderPortfolio = (data: PortfolioRuntimeData, language: Language = "en", options: RenderPortfolioOptions = {}): string => {
   editMarkers = options.editMarkers === true;
+  showPlaceholders = options.showPlaceholders === true;
   markedOnce = new Set();
   try {
     return renderPortfolioPages(data, language);
   } finally {
     editMarkers = false;
+    showPlaceholders = false;
     markedOnce = new Set();
   }
 };

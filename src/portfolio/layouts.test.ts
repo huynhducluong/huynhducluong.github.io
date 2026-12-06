@@ -158,11 +158,22 @@ describe("Portfolio crop ratio contract (docs/ui-guidelines.md §8.4)", () => {
     });
   });
 
-  it("gives placeholders the same profile, so an empty slot has the printed shape", () => {
+  it("omits missing image reminders from public output and keeps their crop profile in Admin preview", () => {
     const data = runtime();
     data.projects[0].images = [];
     data.content.layouts.projectOverrides[data.projects[0].id] = "project.evidence";
-    expect(pageOf(renderPortfolio(data), "project.evidence")).toMatch(/<div class="portfolio-image-placeholder [^"]*" data-crop-profile="wide">/);
+    expect(pageOf(renderPortfolio(data), "project.evidence")).not.toContain("portfolio-image-placeholder");
+    expect(pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), "project.evidence")).toMatch(/<div class="portfolio-image-placeholder [^"]*" data-crop-profile="wide">/);
+  });
+
+  it("omits profile initials publicly but keeps them as an Admin reminder when the photo is missing", () => {
+    const data = runtime();
+    data.content.profile.photoPath = "";
+    const publicPage = pageOf(renderPortfolio(data), data.content.layouts.profile);
+    const adminPage = pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), data.content.layouts.profile);
+    expect(publicPage).toContain('class="portfolio-about__photo" data-portfolio-profile-photo-frame></div>');
+    expect(publicPage).not.toContain('aria-hidden="true">HDL');
+    expect(adminPage).toContain('aria-hidden="true">HDL');
   });
 
   it("sizes frames by ratio only: one rule per profile, and no layout fixes a frame height", () => {
@@ -249,7 +260,7 @@ describe("Portfolio credential pages", () => {
     });
   });
 
-  it("prints a shown evidence crop at its own ratio inside the document slot, untinted, and keeps the placeholder otherwise", () => {
+  it("prints a shown evidence crop untinted, hiding a missing crop publicly but reminding in Admin", () => {
     const data = runtime();
     data.content.layouts.includeCredentials = true;
     data.credentials = [
@@ -259,8 +270,10 @@ describe("Portfolio credential pages", () => {
     credentialsLayoutOptions.forEach((option) => {
       data.content.layouts.credentials = option.id;
       const markup = renderPortfolio(data);
+      const adminMarkup = renderPortfolio(data, "en", { showPlaceholders: true });
       expect(markup, option.id).toContain('<div class="portfolio-document-frame portfolio-document-slot"><span class="portfolio-document-preview" data-crop-profile="portrait" data-portfolio-credential-preview><img src="https://example.com/c1.webp" alt="Credential 1"></span></div>');
-      expect(markup.match(/portfolio-document-placeholder/g), option.id).toHaveLength(1);
+      expect(markup, option.id).not.toContain("portfolio-document-placeholder");
+      expect(adminMarkup.match(/portfolio-document-placeholder/g), option.id).toHaveLength(1);
       expect(markup, option.id).not.toMatch(/portfolio-media[^"]*"[^>]*><img src="https:\/\/example\.com\/c1/);
     });
   });
@@ -294,12 +307,15 @@ describe("Portfolio credential pages", () => {
     expect(normalizePortfolioLayouts({}).credentialOverrides).toEqual({});
   });
 
-  it("keeps a single placeholder page when nothing is selected", () => {
+  it("keeps the Credentials page but prints reminders only in Admin when nothing is selected", () => {
     const data = runtime();
     data.content.layouts.includeCredentials = true;
     const markup = renderPortfolio(data);
+    const adminMarkup = renderPortfolio(data, "en", { showPlaceholders: true });
+    const adminCredentialPage = adminMarkup.split('<section class="portfolio-page ').find((part) => part.includes(`data-portfolio-layout="${data.content.layouts.credentials}"`)) ?? "";
     expect(credentialPageCount(markup)).toBe(1);
-    expect(markup.split("Content to be supplied").length - 1).toBe(2);
+    expect(markup).not.toContain("Content to be supplied");
+    expect(adminCredentialPage.split("Content to be supplied").length - 1).toBe(2);
     expect(markup).not.toContain(" · 1 / 1");
   });
 
@@ -557,5 +573,21 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).toContain('<p class="portfolio-kicker">Workflow</p>');
     expect(page).toContain("<li><span>01 / Input</span><strong>Alignment from Civil 3D</strong></li>");
     expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong>Hours saved per deck</strong></li>');
+  });
+
+  it("hides default or incomplete workflow rows publicly and localizes their Admin reminders", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.workflow";
+    data.tools[0].workflowSteps = [
+      { id: "s1", label: { en: "Step 1", vi: "" }, text: { en: "", vi: "" } },
+      { id: "s2", label: { en: "Input", vi: "Đầu vào" }, text: { en: "Real content", vi: "Nội dung thật" } },
+    ];
+    data.tools[0].benefit = { en: "None", vi: "None" };
+    const publicPage = pageOf(renderPortfolio(data, "en"), "automation.workflow");
+    expect(publicPage).not.toMatch(/Step 1|None|Content to be supplied/);
+    expect(publicPage).toContain("Real content");
+    const adminPage = pageOf(renderPortfolio(data, "vi", { showPlaceholders: true }), "automation.workflow");
+    expect(adminPage).toContain("Bước 1");
+    expect(adminPage).toContain("Nội dung sẽ được bổ sung");
   });
 });
