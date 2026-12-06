@@ -633,13 +633,13 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(english).toContain('class="portfolio-automation__flow"');
     expect(english).toContain("Input → Geometry");
     expect(english.match(/data-crop-profile="landscape"/g)).toHaveLength(2);
-    expect(english).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 3"');
-    expect(english).toContain("<p class=\"portfolio-kicker\">The challenge</p><p>Manual input is slow.</p>");
+    expect(english).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 3"');
+    expect(english).toContain("<p class=\"portfolio-kicker\">The challenge</p><p data-portfolio-fit-text>Manual input is slow.</p>");
     expect(english).toContain("<p class=\"portfolio-kicker\">Built with</p><ul class=\"portfolio-tags\"><li>C#</li><li>Revit API</li></ul>");
 
     const vietnamese = pageOf(renderPortfolio(data, "vi"), "automation.input-geometry");
     expect(vietnamese).toContain("Đầu vào → Hình học");
-    expect(vietnamese).toContain("<p class=\"portfolio-kicker\">Thách thức</p><p>Nhập thủ công mất thời gian.</p>");
+    expect(vietnamese).toContain("<p class=\"portfolio-kicker\">Thách thức</p><p data-portfolio-fit-text>Nhập thủ công mất thời gian.</p>");
     expect(vietnamese).not.toMatch(/The challenge|The approach|Built with|Input → Geometry/);
   });
 
@@ -658,7 +658,7 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page.match(/<figure>/g)).toHaveLength(1);
     expect(page).not.toContain('class="portfolio-automation__flow"');
     expect(page).not.toContain("Project image placeholder");
-    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 2"');
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 2"');
     expect(page).not.toContain("The approach");
 
     const adminPage = pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), "automation.input-geometry");
@@ -671,8 +671,23 @@ describe("Portfolio structured content (phase 3)", () => {
     page = pageOf(renderPortfolio(data), "automation.input-geometry");
     expect(page).not.toContain("portfolio-automation__media-flow");
     expect(page).not.toContain("portfolio-image-placeholder");
-    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 1"');
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 1"');
     expect(page.match(/portfolio-automation__flow-details[^]*?<section>/g)).toHaveLength(1);
+  });
+
+  it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    const sentence = "A complete sentence explains the automation flow without ending in the middle.";
+    data.tools[0].problem = { en: `${sentence} ${sentence} ${sentence} ${sentence}`, vi: "" };
+    data.tools[0].solution = { en: `${sentence} ${sentence} ${sentence} ${sentence}`, vi: "" };
+
+    const page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container');
+    const fitted = [...page.matchAll(/<p data-portfolio-fit-text>([^<]+)<\/p>/g)].map((match) => match[1]);
+    expect(fitted).toHaveLength(2);
+    expect(fitted.every((text) => text.endsWith(".") && !text.includes("…"))).toBe(true);
+    expect(fitted.every((text) => text.length <= 240)).toBe(true);
   });
 
   it("hides default or incomplete workflow rows publicly and localizes their Admin reminders", () => {

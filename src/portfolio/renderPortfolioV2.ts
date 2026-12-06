@@ -22,6 +22,7 @@ import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
 import { isPortfolioPlaceholderText, isPublishableWorkflowStep } from "./textContent";
 import { parseCredentialDescription } from "./credentialDescription";
+import { truncatePortfolioAutomationFlowText } from "./textFit";
 
 // Every visible string lives here so the Vietnamese PDF never falls back to English chrome.
 const copy = {
@@ -319,13 +320,15 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
     const mediaFlow = figures.length
       ? `<div class="portfolio-automation__media-flow${figures.length === 1 ? " is-single" : ""}">${figures.length === 2 ? `${figures[0]}${flow}${figures[1]}` : figures[0]}</div>`
       : "";
+    const problem = truncatePortfolioAutomationFlowText(localized(tool.problem, language));
+    const solution = truncatePortfolioAutomationFlowText(localized(tool.solution, language));
     const detailSections = [
-      localized(tool.problem, language) ? `<section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section>` : "",
-      localized(tool.solution, language) ? `<section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section>` : "",
+      problem ? `<section><p class="portfolio-kicker">${text.problem}</p><p data-portfolio-fit-text>${escapeHtml(problem)}</p></section>` : "",
+      solution ? `<section><p class="portfolio-kicker">${text.solution}</p><p data-portfolio-fit-text>${escapeHtml(solution)}</p></section>` : "",
       tool.technologies.length ? `<section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section>` : "",
     ].filter(Boolean);
     const details = detailSections.length
-      ? `<div class="portfolio-automation__flow-details" ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
+      ? `<div class="portfolio-automation__flow-details" data-portfolio-fit-container ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
       : "";
     return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}${mediaFlow}${details}</div>`;
   }
