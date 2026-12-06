@@ -305,6 +305,20 @@ describe("Admin stylesheet contract", () => {
     expect(adminUiSource).toContain("html.admin-app [hidden] { display: none !important; }");
   });
 
+  it("keeps Credential evidence controls aligned and outside the crop canvas on narrow panels", () => {
+    expect(adminSiteSource).toMatch(/\.admin-credential-pending__controls \{[^}]*display: flex;[^}]*min-width: 0;[^}]*flex-wrap: wrap;[^}]*align-items: center;/);
+    expect(adminSiteSource).toMatch(/\.admin-credential-pending__controls :is\(select, \.button\) \{ min-height: var\(--admin-control-height\);/);
+    expect(adminSiteSource).toMatch(/html\.admin-app \.admin-credential-pending__kind \{[^}]*display: flex;[^}]*min-width: 0;/);
+    expect(adminSiteSource).toMatch(/\.admin-photo-crop-preview input:where\(:not\(\[type="checkbox"\], \[type="radio"\]\)\) \{\s*width: 100%;/);
+    expect(adminSiteSource).toMatch(/\.admin-crop-evidence-settings \{[^}]*min-width: 0;/);
+    expect(adminSiteSource).toMatch(/\.admin-project-cover-crop-preview:has\(\.admin-crop-evidence-settings:not\(\[hidden\]\)\) \{\s*display: grid;/);
+    expect(adminSiteSource).toMatch(/\.admin-credential-date-grid \[data-credential-date-hint\] \{ margin-block-start: calc\(-1 \* var\(--admin-credential-date-gap\)\);/);
+    const checkbox = Object.values(import.meta.glob<string>("../styles/admin-ui.css", { query: "?raw", import: "default", eager: true }))[0]
+      .match(/html\.admin-app \.admin-inline-check \{([^}]+)\}/)?.[1];
+    expect(checkbox).toContain("white-space: nowrap;");
+    expect(checkbox).not.toMatch(/overflow\s*:\s*hidden/);
+  });
+
   it("uses semantic SVG icons instead of numeric navigation markers", () => {
     expect(mainSource).toContain("renderAdminNavIcon(view)");
     expect(mainSource).toContain('class="admin-nav__icon-shell"');
