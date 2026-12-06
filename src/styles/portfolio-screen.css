@@ -487,11 +487,11 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 
 /* Key facts (ADR-031, GD3-11; docs/ui-guidelines.md §8.4): a big number with a small unit on one baseline. Colours inherit
    from the plain fact value, so the blue Technical / Editorial column keeps its own colour (no opacity). ---------- */
-.portfolio-page .portfolio-project-facts .portfolio-fact__value { display: flex; min-width: 0; flex-wrap: nowrap; align-items: baseline; gap: 1.2mm; white-space: nowrap; }
+.portfolio-page .portfolio-project-facts .portfolio-fact__value { display: flex; align-items: baseline; gap: 1.2mm; white-space: nowrap; }
 .portfolio-page .portfolio-project-facts .portfolio-fact__num { color: inherit; font-size: inherit; font-weight: inherit; }
 .portfolio-page .portfolio-project-facts .portfolio-fact__unit { color: inherit; font-size: var(--document-type-xl); font-weight: var(--document-weight-bold); }
 .portfolio-page .portfolio-project-facts > div.is-wide { grid-column: 1 / -1; }
-.portfolio-page .portfolio-project-facts > div.is-wide .portfolio-fact__value { flex-wrap: wrap; white-space: normal; overflow-wrap: anywhere; }
+.portfolio-page .portfolio-project-facts > div.is-wide .portfolio-fact__value { min-width: 0; flex-wrap: wrap; white-space: normal; overflow-wrap: anywhere; }
 /* Balanced band is wide: facts flow in rows by their own width, so a long value shares a row with the short ones
    instead of forcing a second row that would push the summary into the footer. */
 .portfolio-page .portfolio-project--balanced .portfolio-project-facts { display: flex; flex-wrap: wrap; }

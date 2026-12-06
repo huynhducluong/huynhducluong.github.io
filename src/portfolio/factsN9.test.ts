@@ -109,8 +109,13 @@ describe("GD3-11: fact CSS", () => {
     for (const rule of rules) for (const selector of rule.selector.split(",")) expect(selector.trim(), selector).toMatch(/^\.portfolio-page(\s|$)/);
   });
   it("keeps short facts on one line and lets wide facts wrap on the baseline", () => {
-    expect(code).toMatch(/\.portfolio-fact__value\s*\{[^}]*display: flex[^}]*flex-wrap: nowrap[^}]*align-items: baseline[^}]*white-space: nowrap/);
-    expect(code).toMatch(/> div\.is-wide \.portfolio-fact__value\s*\{[^}]*flex-wrap: wrap[^}]*white-space: normal[^}]*overflow-wrap: anywhere/);
+    const valueRules = rules.filter(({ selector }) => selector.endsWith(" .portfolio-fact__value"))
+      .map(({ selector, body }) => ({ selector, declarations: body.split(";").map((part) => part.trim()).filter(Boolean).sort() }));
+    const value = ".portfolio-page .portfolio-project-facts";
+    expect(valueRules).toEqual([
+      { selector: `${value} .portfolio-fact__value`, declarations: ["align-items: baseline", "display: flex", "gap: 1.2mm", "white-space: nowrap"] },
+      { selector: `${value} > div.is-wide .portfolio-fact__value`, declarations: ["flex-wrap: wrap", "min-width: 0", "overflow-wrap: anywhere", "white-space: normal"] },
+    ]);
   });
   it("prints the unit small and bold, the number at the fact's own size", () => {
     expect(code).toMatch(/\.portfolio-fact__unit\s*\{[^}]*font-size: var\(--document-type-xl\)[^}]*font-weight: var\(--document-weight-bold\)/);

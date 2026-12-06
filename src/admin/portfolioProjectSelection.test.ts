@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { portfolioProjectSeed } from "../data/portfolioSeed";
-import { portfolioProjectStateText, renderPortfolioProjectRow, renderPortfolioToolRow } from "./portfolioProjectSelection";
+import { portfolioProjectStateText, renderPortfolioProjectRow, renderPortfolioToolRow, syncPortfolioProjectTextCounts } from "./portfolioProjectSelection";
 
 const project = () => ({ ...structuredClone(portfolioProjectSeed[0]), status: "published" as const, includeInPortfolio: true, responsibilities: ["a", "b", "c", "d"].map((id) => ({ id, text: { en: `R ${id}`, vi: "" } })) });
 
@@ -19,6 +19,7 @@ describe("Portfolio project rows (§6.7)", () => {
     expect(html.match(/data-portfolio-project-responsibility checked/g)).toHaveLength(2);
     expect(html).toMatch(/aria-expanded="false" aria-controls="portfolio-project-options-[^"]+"/);
     expect(html).toContain("Balanced · 2 of 4 responsibilities");
+    expect(html).toContain('<div class="admin-form-grid" data-portfolio-text-counts hidden></div>');
   });
 
   it("offers every responsibility until the editor chooses, and hides the disclosure while the project is out", () => {
@@ -45,6 +46,30 @@ describe("Portfolio project rows (§6.7)", () => {
     const editorial = renderPortfolioProjectRow({ project: item, ready: true, layout: "project.editorial", layoutLabel: "Editorial", projectText: "summary", limit: 3, chosenIds: undefined });
     expect(editorial).toContain("Summary EN: 351 / 600");
     expect(editorial).not.toContain("Will be shortened in layout Editorial");
+  });
+
+  it("updates the existing counter slot as unsaved layout and text options change", () => {
+    const item = project();
+    item.summary = { en: "x".repeat(351), vi: "Ngắn" };
+    item.challenge = { en: "x".repeat(151), vi: "Bài toán" };
+    const slot = { innerHTML: "", hidden: true };
+    const querySelector = vi.fn((selector: string) => selector === "[data-portfolio-text-counts]" ? slot : null);
+    const card = { querySelector } as unknown as HTMLElement;
+
+    syncPortfolioProjectTextCounts(card, { project: item, layout: "project.technical", layoutLabel: "Technical", projectText: "summary" });
+    expect(slot.hidden).toBe(false);
+    expect(slot.innerHTML).toContain("Summary EN: 351 / 350 · Will be shortened in layout Technical");
+
+    syncPortfolioProjectTextCounts(card, { project: item, layout: "project.technical", layoutLabel: "Technical", projectText: "story" });
+    expect(slot.innerHTML).toContain("Challenge EN: 151 / 150 · Will be shortened in layout Technical");
+    expect(slot.innerHTML).not.toContain("Summary EN");
+
+    syncPortfolioProjectTextCounts(card, { project: item, layout: "project.editorial", layoutLabel: "Editorial", projectText: "story" });
+    expect(slot.innerHTML).toContain("Challenge VI: 8 / 600");
+    expect(slot.innerHTML).not.toContain("is-warning");
+
+    syncPortfolioProjectTextCounts(card, { project: item, layout: "project.evidence", layoutLabel: "Evidence", projectText: "story" });
+    expect(slot).toEqual({ innerHTML: "", hidden: true });
   });
 
   it("renders a tool row with the same switch, disabled and uncounted when not Ready", () => {

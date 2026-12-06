@@ -64,7 +64,7 @@ import { portfolioEditFieldName, type PortfolioEditModeMessage, type PortfolioEd
 import { focusPortfolioEditControl, readEditMarkersPreference, renderEditMarkersToggle, syncEditMarkersToggle, writeEditMarkersPreference } from "./portfolioEditTarget";
 import { bindCvProjectRows, renderCvProjectRow } from "./cvProjectSelection";
 import { portfolioLayoutLabel, renderPortfolioFeatureRow, renderPortfolioMediaRow, syncPortfolioFeatureRow, syncPortfolioMediaPreview, syncPortfolioMediaRow } from "./portfolioMediaSelection";
-import { bindPortfolioProjectRows, renderPortfolioProjectRow, renderPortfolioToolRow, syncPortfolioProjectRow } from "./portfolioProjectSelection";
+import { bindPortfolioProjectRows, renderPortfolioProjectRow, renderPortfolioToolRow, syncPortfolioProjectRow, syncPortfolioProjectTextCounts } from "./portfolioProjectSelection";
 import { renderDocumentThemeFields } from "./documentThemeFields";
 import { bindEmbeddedPreview, type EmbeddedPreviewController } from "./embeddedPreview";
 import { confirmAdmin } from "./confirmDialog";
@@ -1758,18 +1758,25 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       if (layout) syncPortfolioMediaRow(item, layout);
     });
   };
-  /** Project rows name their current layout and its print limit, so the state line follows Appearance changes. */
+  /** Project rows follow the effective layout and text option in the unsaved Appearance form. */
   const syncPortfolioProjectLayouts = (): void => {
+    if (!state.portfolio) return;
+    const defaultLayout = (form.elements.namedItem("layout_project_default") as HTMLSelectElement | null)?.value;
+    if (!defaultLayout) return;
+    const textOption = form.querySelector<HTMLInputElement>('input[name="portfolio_project_text"]:checked');
+    const projectText = textOption ? (textOption.value === "story" ? "story" : "summary") : state.portfolio.content.projectText;
+    const projects = new Map(state.portfolio.projects.map((project) => [project.id, project]));
     form.querySelectorAll<HTMLElement>("[data-portfolio-project-card]").forEach((card) => {
       const id = card.querySelector<HTMLInputElement>("[data-portfolio-project-include]")?.value;
       if (!id) return;
-      const defaultLayout = (form.elements.namedItem("layout_project_default") as HTMLSelectElement | null)?.value;
       const overrideLayout = (form.elements.namedItem(`project_layout_${id}`) as HTMLSelectElement | null)?.value;
-      const layout = (overrideLayout && overrideLayout !== "default" ? overrideLayout : defaultLayout) as ProjectLayout | undefined;
-      if (!layout) return;
-      card.dataset.layoutLabel = portfolioLayoutLabel("project", layout);
+      const layout = (overrideLayout && overrideLayout !== "default" ? overrideLayout : defaultLayout) as ProjectLayout;
+      const layoutLabel = portfolioLayoutLabel("project", layout);
+      card.dataset.layoutLabel = layoutLabel;
       card.dataset.limit = String(portfolioContributionLimit(layout));
       syncPortfolioProjectRow(card);
+      const project = projects.get(id);
+      if (project) syncPortfolioProjectTextCounts(card, { project, layout, layoutLabel, projectText });
     });
   };
   const keepMediaAssignmentsDistinct = (item: HTMLElement): void => {
@@ -1795,7 +1802,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       || target.name.startsWith("tool_layout_")) {
       syncPortfolioMediaRequirements();
       syncPortfolioProjectLayouts();
-    }
+    } else if (target.name === "portfolio_project_text") syncPortfolioProjectLayouts();
   });
   form.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
