@@ -617,6 +617,32 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong>Hours saved per deck</strong></li>');
   });
 
+  it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    data.tools[0].images = [
+      { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "Đầu vào" } },
+      { id: "geometry", kind: "gallery", displayOrder: 2, storagePath: "https://example.com/geometry.jpg", alt: { en: "Geometry", vi: "Hình học" } },
+    ];
+    data.tools[0].problem = { en: "Manual input is slow.", vi: "Nhập thủ công mất thời gian." };
+    data.tools[0].solution = { en: "The tool generates geometry.", vi: "Công cụ tạo hình học." };
+    data.tools[0].technologies = ["C#", "Revit API"];
+
+    const english = pageOf(renderPortfolio(data, "en"), "automation.input-geometry");
+    expect(english).toContain('class="portfolio-automation__media-flow"');
+    expect(english).toContain('class="portfolio-automation__flow"');
+    expect(english).toContain("Input → Geometry");
+    expect(english.match(/data-crop-profile="landscape"/g)).toHaveLength(2);
+    expect(english).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 3"');
+    expect(english).toContain("<p class=\"portfolio-kicker\">The challenge</p><p>Manual input is slow.</p>");
+    expect(english).toContain("<p class=\"portfolio-kicker\">Built with</p><ul class=\"portfolio-tags\"><li>C#</li><li>Revit API</li></ul>");
+
+    const vietnamese = pageOf(renderPortfolio(data, "vi"), "automation.input-geometry");
+    expect(vietnamese).toContain("Đầu vào → Hình học");
+    expect(vietnamese).toContain("<p class=\"portfolio-kicker\">Thách thức</p><p>Nhập thủ công mất thời gian.</p>");
+    expect(vietnamese).not.toMatch(/The challenge|The approach|Built with|Input → Geometry/);
+  });
+
   it("hides default or incomplete workflow rows publicly and localizes their Admin reminders", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.workflow";

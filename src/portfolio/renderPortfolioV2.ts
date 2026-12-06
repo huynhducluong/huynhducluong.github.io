@@ -37,7 +37,7 @@ const copy = {
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
     captionToolOutput: "Tool workflow or output", captionToolInput: "Tool input or interface", captionToolGenerated: "Generated geometry or output",
     captionClosing: "Selected infrastructure BIM model",
-    builtWith: "Built with", workflow: "Workflow", step: (index: number) => `Step ${index}`, video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
+    builtWith: "Built with", inputToGeometry: "Input → Geometry", workflow: "Workflow", step: (index: number) => `Step ${index}`, video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
     credentialKinds: {
       professional_certification: "Professional certification", academic_degree: "Academic degree", language_exam: "Language exam",
       license: "License", course: "Course", award: "Award", membership: "Membership", other: "Credential",
@@ -55,7 +55,7 @@ const copy = {
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
     captionToolOutput: "Quy trình hoặc kết quả của công cụ", captionToolInput: "Dữ liệu đầu vào hoặc giao diện công cụ", captionToolGenerated: "Hình học hoặc kết quả được tạo",
     captionClosing: "Mô hình BIM hạ tầng tiêu biểu",
-    builtWith: "Công nghệ sử dụng", workflow: "Quy trình", step: (index: number) => `Bước ${index}`, video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
+    builtWith: "Công nghệ sử dụng", inputToGeometry: "Đầu vào → Hình học", workflow: "Quy trình", step: (index: number) => `Bước ${index}`, video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
     credentialKinds: {
       professional_certification: "Chứng chỉ chuyên môn", academic_degree: "Bằng cấp", language_exam: "Chứng chỉ ngoại ngữ",
       license: "Giấy phép", course: "Khóa học", award: "Giải thưởng", membership: "Hội viên", other: "Chứng chỉ",
@@ -310,7 +310,11 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
   const statement = escapeHtml(localized(data.content.automationStatement, language));
   const heading = (): string => `<p class="portfolio-kicker">${text.selectedAutomation} / ${twoDigits(index + 1)}</p><h2>${escapeHtml(tool.name)}</h2>${statement ? `<p class="portfolio-automation__subtitle"${mark("automation_statement", true)}>${statement}</p>` : ""}${videoLink(tool.youtubeUrl, tool.name, language)}`;
   if (layout === "automation.input-geometry") {
-    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}<div class="portfolio-automation__geometry-grid"><section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}<div class="portfolio-automation__brief"><p><strong>${text.problem}</strong>${escapeHtml(localized(tool.problem, language))}</p><p><strong>${text.solution}</strong>${escapeHtml(localized(tool.solution, language))}</p></div></section><div class="portfolio-automation__media-pair"><figure>${imageMarkup(media.primary, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, numberedCaption(1, text.captionToolInput))}</figcaption></figure><figure>${imageMarkup(media.supporting, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.supporting, language, numberedCaption(2, text.captionToolGenerated))}</figcaption></figure></div></div></div>`;
+    const input = `<figure>${imageMarkup(media.primary, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, numberedCaption(1, text.captionToolInput))}</figcaption></figure>`;
+    const geometry = `<figure>${imageMarkup(media.supporting, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.supporting, language, numberedCaption(2, text.captionToolGenerated))}</figcaption></figure>`;
+    const flow = `<div class="portfolio-automation__flow"><span aria-hidden="true">→</span><strong>${text.inputToGeometry}</strong></div>`;
+    const details = `<div class="portfolio-automation__flow-details" style="--pf-columns: 3"><section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section><section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section><section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section></div>`;
+    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}<div class="portfolio-automation__media-flow">${input}${flow}${geometry}</div>${details}</div>`;
   }
   // Only real content: the tool's Workflow steps, then its benefit as the Outcome. Nothing is invented.
   const storedSteps = (tool.workflowSteps ?? []).map((step, stepIndex) => {
