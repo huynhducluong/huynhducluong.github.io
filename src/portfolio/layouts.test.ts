@@ -328,6 +328,48 @@ describe("Portfolio credential pages", () => {
     expect(renderPortfolio(data)).not.toContain("language_exam");
   });
 
+  it.each(credentialsLayoutOptions)("formats degree details and preserves compact cards in $id", (layout) => {
+    const data = runtime();
+    data.content.layouts.includeCredentials = true;
+    data.content.layouts.credentials = layout.id;
+    const title = { en: "Example degree", vi: "Bằng cấp mẫu" };
+    data.credentials = [{
+      ...credential(1), kind: "academic_degree", title, issuer: { en: "Example University", vi: "Đại học Mẫu" },
+      description: {
+        en: `${title.en}. Degree classification: Excellent. Mode of study: Full-time. Year of graduation: 2021. Result & scope: R&D <Practice>.`,
+        vi: `${title.vi}. Xếp loại tốt nghiệp: Giỏi. Hình thức đào tạo: Chính quy. Năm tốt nghiệp: 2021.`,
+      },
+    }, {
+      ...credential(2), title: { en: "TOEIC", vi: "TOEIC" },
+      description: { en: "TOEIC Listening & Reading score: 570/990.", vi: "Điểm TOEIC Nghe & Đọc: 570/990." },
+    }];
+    const en = renderPortfolio(data);
+    const vi = renderPortfolio(data, "vi");
+    for (const output of [en, vi]) {
+      expect(credentialPageCount(output)).toBe(1);
+      expect(output.match(/<dl class="portfolio-credential__facts">/g)).toHaveLength(1);
+    }
+    expect(en).toContain("<dt>Classification</dt><dd>Excellent</dd><dt>Mode of study</dt><dd>Full-time</dd><dt>Graduated</dt><dd>2021</dd>");
+    expect(en).toContain("<dt>Result &amp; scope</dt><dd>R&amp;D &lt;Practice&gt;</dd>");
+    expect(en).not.toContain(`${title.en}.`);
+    expect(vi).toContain("<dt>Xếp loại</dt><dd>Giỏi</dd><dt>Hình thức đào tạo</dt><dd>Chính quy</dd><dt>Tốt nghiệp</dt><dd>2021</dd>");
+    expect(vi).not.toContain(`${title.vi}.`);
+    expect(vi).not.toContain("<dt>Classification</dt>");
+    const score = "TOEIC Listening &amp; Reading score: 570/990.";
+    if (layout.id === "credentials.bands") expect(en).toContain(`<small class="portfolio-credential__description">${score}</small>`);
+    else expect(en).not.toContain(score);
+  });
+
+  it.each(credentialsLayoutOptions)("keeps free-form descriptions together in $id", (layout) => {
+    const data = runtime();
+    data.content.layouts.includeCredentials = true;
+    data.content.layouts.credentials = layout.id;
+    data.credentials = [{ ...credential(1), description: { en: "Issued by Example University. The course included practical work.", vi: "" } }];
+    const en = renderPortfolio(data);
+    expect(en).toContain('<small class="portfolio-credential__description">Issued by Example University. The course included practical work.</small>');
+    expect(en).not.toContain("portfolio-credential__facts");
+  });
+
   it("escapes localized text exactly once", () => {
     const data = runtime();
     data.content.layouts.includeCredentials = true;

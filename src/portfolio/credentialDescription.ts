@@ -1,6 +1,7 @@
 interface CredentialDescription {
   facts: Array<{ label: string; value: string }>;
   paragraph: string;
+  singleLine: boolean;
 }
 
 const comparable = (text: string): string => text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
@@ -13,7 +14,7 @@ export const parseCredentialDescription = (description: string, title: string): 
       const key = comparable(sentence);
       return key && key !== titleKey;
     });
-  if (sentences.length <= 1) return { facts: [], paragraph: sentences[0] ?? "" };
+  if (sentences.length <= 1) return { facts: [], paragraph: sentences[0] ?? "", singleLine: sentences.length === 1 };
 
   const facts: CredentialDescription["facts"] = [];
   const prose: string[] = [];
@@ -26,5 +27,5 @@ export const parseCredentialDescription = (description: string, title: string): 
     else prose.push(sentence);
   }
 
-  return { facts, paragraph: prose.join(" ") };
+  return { facts, paragraph: prose.join(" "), singleLine: false };
 };

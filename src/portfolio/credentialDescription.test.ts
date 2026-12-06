@@ -11,6 +11,7 @@ describe("Portfolio credential descriptions (ADR-065)", () => {
         { label: "Year of graduation", value: "2021" },
       ],
       paragraph: "",
+      singleLine: false,
     });
   });
 
@@ -25,26 +26,27 @@ describe("Portfolio credential descriptions (ADR-065)", () => {
         { label: "Giờ", value: "10:30" },
       ],
       paragraph: "",
+      singleLine: false,
     });
   });
 
   it("keeps an isolated TOEIC score as one line, including after removing a repeated heading", () => {
     const title = "TOEIC Listening & Reading";
     const paragraph = "TOEIC Listening & Reading score: 570/990.";
-    expect(parseCredentialDescription(paragraph, title)).toEqual({ facts: [], paragraph });
-    expect(parseCredentialDescription(`${title}. ${paragraph}`, title)).toEqual({ facts: [], paragraph });
+    expect(parseCredentialDescription(paragraph, title)).toEqual({ facts: [], paragraph, singleLine: true });
+    expect(parseCredentialDescription(`${title}. ${paragraph}`, title)).toEqual({ facts: [], paragraph, singleLine: true });
   });
 
   it("keeps free-form sentences in one paragraph, including prose alongside a fact", () => {
     const title = "Example certificate";
     const prose = "Issued by Example University. The course began at 10:30. Work was assessed independently.";
-    expect(parseCredentialDescription(prose, title)).toEqual({ facts: [], paragraph: prose });
-    expect(parseCredentialDescription(`Format: Full-time? ${prose}`, title)).toEqual({ facts: [{ label: "Format", value: "Full-time" }], paragraph: prose });
+    expect(parseCredentialDescription(prose, title)).toEqual({ facts: [], paragraph: prose, singleLine: false });
+    expect(parseCredentialDescription(`Format: Full-time? ${prose}`, title)).toEqual({ facts: [{ label: "Format", value: "Full-time" }], paragraph: prose, singleLine: false });
   });
 
   it("omits empty, punctuation-only and title-only descriptions", () => {
     for (const description of [" \n ", "...", "Example certificate."]) {
-      expect(parseCredentialDescription(description, "Example certificate")).toEqual({ facts: [], paragraph: "" });
+      expect(parseCredentialDescription(description, "Example certificate")).toEqual({ facts: [], paragraph: "", singleLine: false });
     }
   });
 });
