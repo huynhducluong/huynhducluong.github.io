@@ -1,6 +1,6 @@
 # GD3-47 — Portfolio: thẻ Credential in thông tin thành dòng "nhãn: giá trị" (nhóm N49)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-46) · **Nhánh:** `gd3/47-portfolio-credentials-dong` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-06, người vận hành duyệt; một mục Nên sửa chuyển sang GD3-53) · **Nhánh:** `gd3/47-portfolio-credentials-dong` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai của Portfolio → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
