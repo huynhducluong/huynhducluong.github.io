@@ -1,11 +1,11 @@
-# GD3-53 — Dọn năm mục Nên sửa: cảnh báo Cover Letter, câu gần trùng tiêu đề ở Credentials, trang Flow không ảnh, nhớ kết quả Check ảnh
+# GD3-53 — Dọn sáu mục Nên sửa: cảnh báo Cover Letter, câu gần trùng tiêu đề ở Credentials, trang Flow không ảnh, nhớ kết quả Check ảnh, Flow tên dài kèm Video
 
 > **Trạng thái:** GIAO CODE (làm **sau** GD3-52) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi chữ in của PDF Portfolio (bỏ một câu trùng) → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
 
-Năm mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-ten-cong-ty.md) mục 6, [GD3-47](GD3-47-portfolio-credentials-dong-nhan-gia-tri.md) mục 6):
+Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-ten-cong-ty.md) mục 6, [GD3-47](GD3-47-portfolio-credentials-dong-nhan-gia-tri.md) mục 6):
 
 1. **Cover Letter, cảnh báo "close to the page limit"** (`src/cover-letter/validation.ts`, ngưỡng cố định 252 từ = 90 % của `COVER_LETTER_BODY_CAPACITY` 280) không khớp sức chứa thật (phụ thuộc số đoạn, khối địa chỉ): có thư đầy trang ở 242 từ, có thư còn ~25 từ ở 238 từ. Chuyển sang **số đo thật**: báo khi số từ còn lại (`measureCoverLetterWordsLeft`, `src/admin/coverLetterWorkspace.ts`) ≤ ~10 % sức chứa (≈ 28 từ) hoặc "Page is full"; bỏ ngưỡng từ cố định trong `validateCoverLetter` (cảnh báo được thêm ở nơi có số đo: Admin). Giữ cảnh báo "concise" (< 200 từ).
 2. **Cover Letter, cảnh báo "The company name is not mentioned in the letter."**: hiện báo khi thiếu **bất kỳ** từ đặc trưng (≥ 4 ký tự) của tên công ty (`some`), nên gọi tắt "Example" cho "Example Infrastructure Ltd." vẫn bị báo. Đổi thành báo khi **không có từ đặc trưng nào** xuất hiện (`every` thiếu).
@@ -14,6 +14,8 @@ Năm mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 4. **Portfolio Automation "Input to Geometry", trang không có ảnh** ([GD3-49](GD3-49-portfolio-automation-flow.md) mục 6): dải ba cột cỡ chữ nhỏ nằm giữa trang, trống ~60 mm trên và dưới. Với ca **không ảnh**: tăng một bậc cỡ chữ ba cột (token `--document-type-*`) và dồn lên sát tiêu đề (hoặc xếp lại thành khối lớn hơn), để trang không còn thừa trắng; ca đủ ảnh và một ảnh giữ nguyên. `findPortfolioLayoutIssues` rỗng, EN và VI, có test.
 
 5. **Admin Overview, nhớ kết quả Check ảnh** ([GD3-50](GD3-50-admin-overview-images-vao-needs-attention.md) mục 6): sang Projects rồi quay lại Overview thì hàng "Images not checked" hiện lại, nên Needs attention không bao giờ báo "Everything is ready". Nhớ kết quả trong phiên (`sessionStorage` kèm giờ, hết hạn ~30 phút): đã Check ổn thì không hiện lại hàng (giữ dòng "Images are optimized."); còn ảnh nặng thì giữ hàng "N heavy images" + nút Optimize; hết hạn thì về "chưa kiểm". Có test thuần (ổn, còn nặng, hết hạn). **CSS Admin còn ~0,2 kB: không thêm CSS.**
+
+6. **Portfolio Input to Geometry, tên công cụ dài kèm Video** ([GD3-51](GD3-51-portfolio-automation-suc-chua-the-buoc.md) mục 6): tên ~75 ký tự xuống hai dòng và link Video đẩy dải ba cột lấn footer ~9,5 px (1 vấn đề `findPortfolioLayoutIssues`, EN và VI). Cho dải ba cột `.portfolio-automation__flow-details` co theo chiều cao còn lại (hoặc giảm khoảng cách / khung ảnh khi tiêu đề xuống dòng); 0 vấn đề ở ca tên dài + Video; có test.
 
 ## 2. Căn cứ
 

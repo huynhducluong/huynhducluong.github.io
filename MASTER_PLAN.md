@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.102.0 · **Cập nhật:** 2026-12-06 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.103.0 · **Cập nhật:** 2026-12-06 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -78,6 +78,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.103.0 | 2026-12-07 | Review GD3-51 (Automation sức chứa, thẻ bước): ĐẠT, không Phải sửa, một Nên sửa (Flow tên dài + Video, chuyển GD3-53), chờ người vận hành duyệt gộp |
 | 1.102.0 | 2026-12-07 | GD3-50 ĐẠT, người vận hành duyệt, **gộp** và push: thẻ Images riêng bỏ, ảnh cần xử lý là một hàng trong Needs attention (W-102, ADR-067); mục Nên sửa (nhớ kết quả Check) chuyển sang GD3-53 (năm mục); tiếp theo GD3-51 |
 | 1.101.0 | 2026-12-07 | Review GD3-50 (Overview: Images vào Needs attention): ĐẠT, không Phải sửa, một Nên sửa (kết quả Check không được nhớ trong phiên), chờ người vận hành |
 | 1.100.0 | 2026-12-06 | GD3-49 ĐẠT, người vận hành duyệt, **gộp** và push: trang công cụ "Input to Geometry" kiểu Flow (hai khung 4 : 3 + mũi tên + dải ba cột, EN và VI; W-100, ADR-066); mục Nên sửa (ca không ảnh) chuyển sang GD3-53; tiếp theo GD3-50 |

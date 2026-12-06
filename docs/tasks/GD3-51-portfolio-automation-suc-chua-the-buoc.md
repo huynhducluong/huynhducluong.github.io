@@ -47,4 +47,16 @@ Sổ #77, #78 (W-103, W-104), [ADR-068](../../decisions/ADR-REGISTER.md):
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-07, `56ac6f2`)
+
+- **Token:** Codex không ghi số trước / sau; dự báo 10 – 30 %.
+- **`verify:admin` đạt:** 72 file / 594 test, JS 94,3 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đã đo (dữ liệu publish thật, ép layout và thêm công cụ trong bộ nhớ, không đăng nhập, không ghi gì), EN và VI:**
+  - **Classic:** 5 công cụ (4 được chọn) → **2 trang Automation** (3 + 1), tổng 26 trang, 0 vấn đề; kicker trang tiếp hiện "continued" / "tiếp"; ảnh trang Classic đã mở xem: ba thẻ đều nhau, thẻ công nghệ ghim đáy, không lấn footer.
+  - **Workflow** 4 công cụ: 3 trang, 0 vấn đề; ba trang Workflow 24 – 26 từng báo tràn nay **hết lỗi**.
+  - **Input to Geometry** 4 công cụ: 0 vấn đề.
+- **Phải sửa:** không.
+- **Nên sửa (1, thuộc GD3-49):** Input to Geometry với **tên công cụ rất dài (~75 ký tự) kèm link Video**: còn **1 vấn đề bố cục** (đáy nội dung lấn footer ~9,5 px), cả EN và VI (Codex chỉ thấy EN), dữ liệu thật tên ngắn không bị. Tiêu đề hai dòng + link Video đẩy dải ba cột xuống. Gợi ý: cho dải ba cột (`.portfolio-automation__flow-details`) co theo chiều cao còn lại hoặc giảm khoảng cách trên khi tiêu đề xuống dòng; có test với tên giả dài. Chuyển sang GD3-53.
+- **Ghi nhận:** không có bộ đếm "số dòng" cho thẻ bước Workflow ở Admin (chỉ đếm số bước); chấp nhận theo đề bài. Câu đơn quá dài để vừa ba dòng bị bỏ cả câu (không in nửa câu), đúng ADR-062.
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, một mục Nên sửa (thuộc GD3-49), chờ duyệt.**
