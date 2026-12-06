@@ -60,4 +60,13 @@ Sổ #74 (W-100), [ADR-066](../../decisions/ADR-REGISTER.md) phương án A. Lay
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-06, `ca5b1e8`)
+
+- **Token:** Codex không ghi số trước / sau; dự báo 12 – 30 %.
+- **`verify:admin` đạt:** 71 file / 581 test, JS 94,0 / 115,0 kB, **CSS 27,8 / 28,0 kB** (chỉ còn 0,2 kB; xem "Ghi nhận").
+- **Đã đo (dữ liệu publish thật, ép layout `automation.input-geometry` trong bộ nhớ, không đăng nhập, không ghi gì):** EN và VI, ba công cụ: hai khung ảnh rộng **120 mm** cạnh nhau, chip mũi tên "Input → Geometry" / "Đầu vào → Hình học" ở giữa, dải ba cột (Challenge · Approach · Built with) bên dưới; chữ trong dải **không bị rút gọn** (dưới 240 ký tự) và đều kết thúc ở cuối câu; **`findPortfolioLayoutIssues` rỗng** (ba trang Workflow 24 – 26 báo lỗi trước đây **biến mất** vì layout đổi); không chữ giữ chỗ. Ảnh trang đủ ảnh (EN) và không ảnh (VI) đã mở xem: trang đủ ảnh lấp đầy, hết khoảng trắng lớn của W-100.
+- **Phải sửa:** không.
+- **Nên sửa (1):** trang **không có ảnh** (ca VI, công cụ "BIM Classification Engine"): dải ba cột cỡ chữ nhỏ nằm giữa trang, **trên và dưới đều trống khoảng 60 mm**: vẫn thừa trắng, đúng thứ W-100 phàn nàn. Gợi ý: với ca không ảnh tăng cỡ chữ ba cột (một bậc `--document-type-*`) và dồn lên sát tiêu đề, hoặc xếp ba cột thành hàng lớn hơn; không đổi ca đủ ảnh.
+- **Ghi nhận:** (1) khung ảnh thứ hai trong ca đủ ảnh là ảnh thử "coming soon" của người vận hành (chủ ý, không phải lỗi). (2) **Ngân sách CSS Admin chỉ còn 0,2 kB** (27,8 / 28,0): GD3-50 (Overview) và các đề bài Admin sau không được thêm CSS đáng kể; nếu cần, nén CSS cũ hoặc tăng trần có ADR. (3) Dải ba cột cố định trần 240 ký tự mỗi cột (UI-22 đã khai báo một chỗ).
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, một mục Nên sửa, chờ duyệt.**

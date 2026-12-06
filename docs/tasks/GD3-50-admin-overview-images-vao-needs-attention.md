@@ -9,7 +9,7 @@ Sổ #76 (W-102), [ADR-067](../../decisions/ADR-REGISTER.md) phương án A. Th�
 
 ## 2. Căn cứ
 
-`docs/admin-ui-guidelines.md` §6, §14, `docs/92-ui-rules.md` UI-08, UI-16, UI-17, UI-19; [AGENTS §5](../../AGENTS.md) mục 2, 3, 5, 6; ADR-059 (luồng Check / Optimize giữ nguyên). Ngân sách bundle Admin: ghi lại mức tăng.
+`docs/admin-ui-guidelines.md` §6, §14, `docs/92-ui-rules.md` UI-08, UI-16, UI-17, UI-19; [AGENTS §5](../../AGENTS.md) mục 2, 3, 5, 6; ADR-059 (luồng Check / Optimize giữ nguyên). Ngân sách bundle Admin: ghi lại mức tăng. **CSS Admin chỉ còn 0,2 kB** (27,8 / 28,0 sau GD3-49): tái dùng kiểu hàng `.admin-attention-list` có sẵn, thêm không quá ~0,1 kB CSS.
 
 ## 3. Phạm vi
 
