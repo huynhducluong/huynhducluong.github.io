@@ -676,7 +676,7 @@ button.admin-profile-photo-control {
   text-align: center;
 }
 
-.admin-photo-crop-preview label {
+.admin-photo-crop-preview label:where(:not(.admin-inline-check)) {
   display: grid;
   gap: .35rem;
   margin-top: .25rem;
@@ -685,7 +685,7 @@ button.admin-profile-photo-control {
   font-weight: var(--admin-weight-bold);
 }
 
-.admin-photo-crop-preview input {
+.admin-photo-crop-preview input:where(:not([type="checkbox"], [type="radio"])) {
   width: 100%;
 }
 
@@ -869,6 +869,7 @@ button.admin-profile-photo-control {
 /* Credential evidence only: printed orientation and the explicit Portfolio opt-in, under the format preview. */
 .admin-crop-evidence-settings {
   display: grid;
+  min-width: 0;
   gap: .5rem;
   padding-top: .6rem;
   border-top: 1px solid var(--admin-color-border);
@@ -876,6 +877,7 @@ button.admin-profile-photo-control {
 
 .admin-crop-evidence-settings[hidden] { display: none; }
 
+.admin-crop-evidence-settings .admin-inline-check { min-height: var(--admin-control-height-sm); }
 .admin-crop-evidence-settings .admin-field-hint { margin: -.25rem 0 0; }
 
 .admin-project-cover-crop-footer {
@@ -960,6 +962,17 @@ button.admin-profile-photo-control {
   .admin-project-cover-crop-preview {
     display: none;
   }
+
+  .admin-project-cover-crop-preview:has(.admin-crop-evidence-settings:not([hidden])) {
+    display: grid;
+    grid-template-rows: auto;
+  }
+
+  .admin-project-cover-crop-dialog .admin-photo-crop-dialog__layout:has(.admin-crop-evidence-settings:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .admin-project-cover-crop-preview > :not(.admin-crop-evidence-settings) { display: none; }
 
   .admin-project-cover-crop-footer {
     gap: .6rem;
@@ -1420,10 +1433,13 @@ button.admin-profile-photo-control {
 .admin-credential-files ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .admin-credential-files li,
 .admin-credential-pending { display: grid; min-width: 0; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem .6rem; border: 1px solid var(--admin-color-border); border-radius: var(--admin-control-radius); background: var(--admin-color-surface); }
-.admin-credential-pending { grid-template-columns: 2.4rem minmax(0, 1fr) minmax(9rem, 12rem) auto auto; border-style: dashed; background: var(--admin-color-selected); }
+.admin-credential-pending { border-style: dashed; background: var(--admin-color-selected); }
 .admin-credential-pending[hidden] { display: none; }
-.admin-credential-pending__kind { display: flex; min-width: 0; align-items: center; gap: .45rem; font-size: var(--admin-text-xs); }
+.admin-credential-pending__controls { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; }
+.admin-credential-pending__actions { flex: none; gap: .6rem; }
+html.admin-app .admin-credential-pending__kind { display: flex; min-width: 0; flex: 1 1 7rem; align-items: center; gap: .45rem; font-size: var(--admin-text-xs); }
 .admin-credential-pending__kind .admin-select-control { flex: 1; }
+.admin-credential-pending__kind select { height: var(--admin-control-height); }
 .admin-credential-file__identity { display: grid; min-width: 0; gap: .1rem; }
 .admin-credential-file__name { color: var(--admin-color-text); font-size: var(--admin-text-xs); font-weight: var(--admin-weight-bold); }
 .admin-credential-file__identity small { color: var(--admin-color-text-muted); font-size: var(--admin-text-2xs); }
@@ -1436,8 +1452,7 @@ button.admin-profile-photo-control {
   .admin-credential-pending { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .admin-credential-files li { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .admin-credential-file__actions { grid-column: 1 / -1; justify-content: flex-end; }
-  .admin-credential-pending__kind { grid-column: 1 / -1; }
-  .admin-credential-pending .button { grid-column: span 1; }
+  .admin-credential-pending__controls { grid-column: 1 / -1; }
 }
 
 /* Linked credentials: a fixed header row, then one full-width row per credential (§6.2). */
@@ -1516,15 +1531,18 @@ button.admin-profile-photo-control {
 
 .admin-credential-dialog__body::-webkit-scrollbar { display: none; }
 .admin-credential-dialog__body :is(.admin-form-grid, .admin-site-bilingual) { gap: .65rem .8rem; }
-.admin-credential-dialog__body label,
+.admin-credential-dialog__body label:where(:not(.admin-inline-check)),
 .admin-credential-dialog__footer label { gap: .28rem; }
-.admin-credential-dialog__body :is(input, select, textarea),
+.admin-credential-dialog__body :is(input, select, textarea):where(:not([type="checkbox"], [type="radio"])),
 .admin-credential-dialog__footer select { padding: .5rem .65rem; }
 .admin-credential-dialog__body textarea { min-height: 3.7rem; max-height: 7rem; }
 
 /* Issue and expiry dates follow the form's two-column grid; "Does not expire" sits in the expiry label row (§6.3). */
-.admin-credential-date-grid { align-items: start; }
-.admin-credential-expiry { display: grid; min-width: 0; align-content: start; gap: .28rem; }
+.admin-credential-date-grid { --admin-credential-date-gap: .28rem; align-items: start; }
+.admin-credential-dialog__body .admin-credential-date-grid > label,
+.admin-credential-expiry { gap: var(--admin-credential-date-gap); }
+.admin-credential-expiry { display: grid; min-width: 0; align-content: start; }
+.admin-credential-date-grid [data-credential-date-hint] { margin-block-start: calc(-1 * var(--admin-credential-date-gap)); }
 
 .admin-credential-dialog__footer {
   display: grid;

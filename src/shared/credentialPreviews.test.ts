@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { credentialPreviews, pickCredentialPreview } from "./credentialPreviews";
+import { credentialPreviews, initialCredentialCropVisibility, pickCredentialPreview } from "./credentialPreviews";
 import type { CredentialPreview } from "../types/credential";
 
 const crop = (profile: "landscape" | "portrait"): CredentialPreview => ({ profile, storagePath: `${profile}.webp`, publicUrl: `https://example.com/${profile}.webp`, width: 100, height: 100 });
 
 describe("credential previews", () => {
+  it("checks Show in Portfolio on the first crop and honours saved visibility thereafter", () => {
+    const first = { crops: [], previewRotation: 0, showInPortfolio: false } as const;
+    const saved = { ...crop("landscape"), id: "saved-crop", cropX: 0, cropY: 0, cropWidth: 1, cropHeight: 1 };
+    const asset = { ...first, crops: [saved] };
+    expect(initialCredentialCropVisibility({ ...first, crops: [] })).toBe(true);
+    expect(initialCredentialCropVisibility(asset)).toBe(false);
+    expect(initialCredentialCropVisibility({ ...asset, showInPortfolio: true })).toBe(true);
+    expect(initialCredentialCropVisibility({ ...first, crops: [], previewRotation: 1 })).toBe(false);
+  });
+
   it("reads previews, or the single preview of an older release", () => {
     expect(credentialPreviews(undefined)).toEqual({});
     expect(credentialPreviews({})).toEqual({});

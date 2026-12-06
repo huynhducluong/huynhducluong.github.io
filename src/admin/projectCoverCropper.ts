@@ -15,6 +15,7 @@ import { confirmAdmin } from "./confirmDialog";
 import { automaticCrop, clampCrop, cropPreviewStyle, cropSourceRect, type CropState } from "./cropGeometry";
 import { bindCropStage, waitForCropImage, type CropStage } from "./cropStage";
 import { optimizeImage } from "../shared/imageOptimize";
+import { initialCredentialCropVisibility } from "../shared/credentialPreviews";
 import { canvasToBlob, drawRotated, normalizeTurns, rotatedOriginalType, rotationLabel, type QuarterTurns } from "./imageRotation";
 import { bindAdminDialogBackdropClose, renderAdminCropZoomControls, renderAdminDialogHeader, setAdminCropZoomValue, setButtonBusy } from "./ui";
 
@@ -197,7 +198,9 @@ export const bindPortfolioMediaCropper = (
     turns !== target.evidence.previewRotation
     || showInPortfolio !== target.evidence.showInPortfolio
   ));
-  const isDirty = (): boolean => turns !== baselineTurns || settingsChanged() || profiles.some((layout) => isEdited(layout.id));
+  const isDirty = (): boolean => turns !== baselineTurns
+    || Boolean(target?.evidence && showInPortfolio !== initialCredentialCropVisibility(target.evidence))
+    || profiles.some((layout) => isEdited(layout.id));
 
   const refreshStatus = (): void => {
     profiles.forEach((layout) => {
@@ -417,7 +420,7 @@ export const bindPortfolioMediaCropper = (
   dialog.querySelector<HTMLButtonElement>("[data-project-cover-rotate-right]")?.addEventListener("click", () => void rotate(1).catch((error: Error) => callbacks.notify(error.message, "error")));
   showInput?.addEventListener("change", () => {
     void (async () => {
-      if (showInput.checked && !target?.evidence?.showInPortfolio && !(await confirmAdmin({
+      if (showInput.checked && !(await confirmAdmin({
         eyebrow: dialogCopy.evidence.eyebrow,
         title: "Show this evidence in the Portfolio?",
         message: "The saved crop becomes visible to anyone with the Portfolio link. The original file stays private. Any other file of this credential is hidden from the Portfolio.",
@@ -519,7 +522,7 @@ export const bindPortfolioMediaCropper = (
         const evidence = nextTarget.evidence;
         profiles = evidence ? layouts.filter((layout) => (evidenceProfiles as MediaCropProfile[]).includes(layout.id)) : layouts;
         baselineTurns = evidence ? evidence.previewRotation : 0;
-        showInPortfolio = evidence?.showInPortfolio ?? false;
+        showInPortfolio = evidence ? initialCredentialCropVisibility(evidence) : false;
         activeLayout = evidence ? "landscape" : nextTarget.preferredProfile;
         const copy = evidence ? dialogCopy.evidence : dialogCopy.media;
         const header = dialog.querySelector(".admin-dialog__header");

@@ -260,10 +260,10 @@ export const uploadCredentialAsset = async (
   return assetFromRow(data as CredentialAssetRow);
 };
 
-export const openCredentialAsset = async (asset: CredentialAsset): Promise<string> => {
+export const openCredentialAsset = async (asset: Pick<CredentialAsset, "storagePath" | "originalFilename">, mode: "open" | "download" = "open"): Promise<string> => {
   const { data, error } = await supabase.storage
     .from(supabaseConfig.privateDocumentBucket)
-    .createSignedUrl(asset.storagePath, 300);
+    .createSignedUrl(asset.storagePath, 300, mode === "download" ? { download: asset.originalFilename } : undefined);
   if (error) throw error;
   return data.signedUrl;
 };

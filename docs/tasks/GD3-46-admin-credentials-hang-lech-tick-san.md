@@ -38,15 +38,21 @@ Sổ #69 và #70 (W-95, W-96; [ADR-064](../../decisions/ADR-REGISTER.md)):
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin` (CSS gzip trước / sau):
-- Các chỗ tương tự đã quét:
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bốn bước, mỗi bước có commit `wip`: (1) hàng upload, checkbox crop và hint ngày, (2) mặc định tick lần đầu và xác nhận khi bật bằng tay, (3) Download file gốc bằng link ký, (4) hoàn thiện hàng hẹp, quét chỗ tương tự và kiểm cuối.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đo token trước/sau.
+- Nhánh và commit cuối trước báo cáo: `gd3/46-admin-credentials-hang-lech` · `3356b4e`.
+- File đổi: `src/admin/{credentialWorkspace,credentialWorkspace.test,projectCoverCropper,adminStyles.test}.ts`, `src/services/{credentialRepository,credentialRepository.test}.ts`. File dùng chung: `src/styles/admin-site.css`, `src/shared/credentialPreviews.ts` và test. Không đổi token, theme hay Vite.
+- `verify:admin` PASS một lần từ `D:\…`, 69 file / 555 test, typecheck và build đạt. Admin CSS gzip **27,4 → 27,5 kB**, dưới trần 27,6. JS initial 93,8 / 115,0 kB gzip. Không có migration hay dependency mới.
+- **Số đo Chromium với fixture:** 1.440 / 1.180 / 768 / 390 px. Hàng upload rộng 939 / 679 / 271 / 256 px. Ô chọn và hai nút đều cao 40 px, tại 1.440 và 1.180 lệch tâm dọc 0 px. Ở panel 271 và 256 px, ô chọn xuống dưới tên file, cặp nút xuống cùng một hàng kế tiếp và lệch tâm 0 px. Tên file dài giữ một dòng, cắt có `title`, không tràn ngang. Issue/Expiry date cao 43,48 px trong cả hai trạng thái, cùng y khi xếp hai cột, khoảng cách từ input tới hint 0 px.
+- **Crop và Download:** checkbox cạnh nhãn ở cả bốn cỡ. Hộp tick 16 × 16 px, nhãn cao 32 px, hai lời nhắc đều thấy và đo điểm bấm thật đạt. Mở lần đầu tick sẵn và không hỏi, mở lại minh chứng có crop đã lưu và đã tắt giữ trạng thái tắt. Tắt rồi bật bằng Space mở xác nhận, hủy giữ tắt. Download qua signer giả lập 300 giây và Chromium nhận đúng tên gốc. Giả lập lỗi signer hiện thông báo lỗi. Không gửi lượt ghi lên Supabase.
+- **Các chỗ tương tự đã quét:**
+  - `.admin-inline-check`: Crop **Show in Portfolio** và Edit credential **Does not expire** đã sửa các selector container áp nhầm và kiểm hai trạng thái. Dialog crop Media Project/Tool và Profile Photo dùng cùng lớp preview, các trường ảnh hiện có vẫn theo selector dành cho trường thường.
+  - `.admin-switch`: CV Projects **Show summary**, CV selected tools, CV Background, Portfolio Projects và Portfolio Tools đã so cấu trúc, dùng flex hoặc grid chung với cột chữ co được. Checkbox CV so cạnh bằng Chromium 16 × 16 px ở cả bốn cỡ. Các nhóm checkbox sát cạnh gồm CV/Portfolio responsibilities, Portfolio Appearance (overlay, trang tùy chọn), Website sections và Content selection, Cover Letter Evidence đều có hàng/label riêng, không có quy tắc crop hay field-date ghi đè. Giữ nguyên các chỗ này.
+  - Hàng file + lựa chọn + nút: Credentials đã sửa. Media Project/Tool dùng chung `renderPendingMediaRow` với Cover/Gallery segmented, nút di chuyển và More, hàng bọc sẵn ở cỡ hẹp. Đo tên dài có `title`, 0 tràn ngang và nút 40 × 40 ở bốn cỡ. Profile Photos và logo theme chọn file mà không có hàng pending kèm select. Giữ nguyên.
+- **Checklist `admin-ui-guidelines` §14:** (1) PASS. (2) đã so nút Media và checkbox CV, thay đổi theo ngữ cảnh Credentials. (3) chưa đo mật độ header với phiên Admin. (4) đo đủ 1.440 / 1.180 / 768 / 390 px. (5) checkbox bấm Space, select/nút có tên, Download ở More. (6) Type dùng `renderAdminSelectControl` và chevron chung. (7) giữ thứ tự và nút đóng của dialog hiện có, đã mở Edit và Adjust crops. (8) giữ cùng nguồn hình học crop, đã dựng preview fixture, chưa chạy lượt lưu thật. (9) đã ép tên file dài và kiểm `title`, chưa chạy `shots --stress`. (10) giữ form grid và trạng thái No expiry, Download cạnh hành động hiện có trong More. (11) giữ focus khi Cancel upload và khi bật lại Expiry date. (12) đã kiểm hàng ngày trong hai trạng thái và checkbox crop trong panel thật với fixture. (13) file input vẫn ẩn, tên và nút theo hàng pending, Cancel ẩn lại hàng. (14) không đổi selection heading. (15) không thêm lựa chọn lặp. (16) không thêm box/disclosure hay đổi nhãn bắt buộc.
+- **Checklist `docs/92` §2:** (1) checklist Admin ở trên. (2) đối chiếu UI-14/16/17/18/19. (3) đo trong markup Credentials và cropper thật với fixture. (4) thử tên file dài và các trạng thái ngày/crop. (5) số đo tâm dọc, kích thước, tràn và ảnh đã mở tại 1.440 / 390 px. (6) liệt kê file dùng chung ở trên. (7) không phát hiện lỗi UI mới ngoài phạm vi.
+- Chỗ làm khác đề bài và lý do: không đổi thiết kế. Phiên kiểm Chromium dùng fixture chặn mạng ghi, chưa chạy Admin có đăng nhập hoặc lưu crop thật. Lần đầu được nhận diện bằng việc chưa có crop hoặc hướng xoay đã lưu; ảnh đã có crop đọc lại cờ đã lưu.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
