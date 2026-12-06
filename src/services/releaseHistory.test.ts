@@ -29,14 +29,14 @@ describe("release History limit", () => {
     expect(result.limited).toBe(true);
   });
 
-  it("prepends an active release older than the latest 20 without dropping a recent release", () => {
+  it("appends an active release older than the latest 20 without dropping a recent release", () => {
     const allReleases = releases(37).map((release, index) => ({ ...release, isActive: index === 24 }));
     const result = limitReleaseHistory(allReleases, allReleases.length, allReleases[24]);
 
     expect(result.releases).toHaveLength(RELEASE_HISTORY_LIMIT + 1);
-    expect(result.releases[0]).toMatchObject({ id: "release-25", isActive: true });
-    expect(result.releases.slice(1).map((release) => release.id)).toEqual(
+    expect(result.releases.slice(0, RELEASE_HISTORY_LIMIT).map((release) => release.id)).toEqual(
       allReleases.slice(0, RELEASE_HISTORY_LIMIT).map((release) => release.id),
     );
+    expect(result.releases.at(-1)).toMatchObject({ id: "release-25", isActive: true });
   });
 });

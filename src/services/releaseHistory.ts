@@ -9,8 +9,9 @@ export interface ReleaseHistory<TRelease extends DocumentReleaseSummary = Docume
 }
 
 /**
- * Keeps the newest releases and, when needed, prepends the active release so an older restored
- * snapshot never disappears from History. The repository still limits its main query to 20 rows.
+ * Keeps the newest releases and, when needed, appends the older active release so a restored
+ * snapshot never disappears from History or displaces the latest release. The repository still
+ * limits its main query to 20 rows.
  */
 export const limitReleaseHistory = <TRelease extends DocumentReleaseSummary>(
   releases: TRelease[],
@@ -20,7 +21,7 @@ export const limitReleaseHistory = <TRelease extends DocumentReleaseSummary>(
   const latest = releases.slice(0, RELEASE_HISTORY_LIMIT);
   const includesActive = activeRelease && latest.some((release) => release.id === activeRelease.id);
   return {
-    releases: activeRelease && !includesActive ? [activeRelease, ...latest] : latest,
+    releases: activeRelease && !includesActive ? [...latest, activeRelease] : latest,
     totalCount,
     limited: totalCount > RELEASE_HISTORY_LIMIT,
   };
