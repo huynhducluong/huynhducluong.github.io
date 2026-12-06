@@ -1,7 +1,7 @@
-import { coverLetterSenderDefaults, createCoverLetterDraft } from "../cover-letter/defaults";
+import { createCoverLetterDraft, resolveCoverLetterSender } from "../cover-letter/defaults";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { renderCoverLetterMarkup } from "../cover-letter/renderCoverLetter";
-import { coverLetterOverflows, validateCoverLetter } from "../cover-letter/validation";
+import { coverLetterOverflows, measureCoverLetterWordsLeft, validateCoverLetter } from "../cover-letter/validation";
 import {
   archiveCoverLetter,
   createCoverLetter,
@@ -13,7 +13,7 @@ import {
   renameCoverLetter,
   updateCoverLetterDraft,
 } from "../services/coverLetterRepository";
-import { escapeHtml, profileName } from "../shared/format";
+import { escapeHtml } from "../shared/format";
 import { loadProfessionalProfile } from "../services/websiteRepository";
 import { applyDocumentTheme, createCustomDocumentTheme, findDocumentTheme } from "../themes/documentThemes";
 import type { CoverLetterEvidenceOption, CoverLetterInput, CoverLetterRecord, CoverLetterSenderSnapshot, CoverLetterStatus } from "../types/coverLetter";
@@ -69,18 +69,11 @@ let stale = false;
 let editorTab: CoverLetterEditorTab = "content";
 let previewZoom = createPreviewZoomState();
 let previewZoomController: PreviewZoomController | undefined;
-let sharedSender: CoverLetterSenderSnapshot = coverLetterSenderDefaults;
+let sharedSender: CoverLetterSenderSnapshot = resolveCoverLetterSender();
 const lastOpenedStorageKey = "hdl-admin-cover-letter-last-opened";
 
 export const updateCoverLetterSharedProfile = (professional: ProfessionalProfileContent): void => {
-  sharedSender = {
-    name: profileName(professional.profile.name, "en"),
-    professionalTitle: professional.profile.professionalTitle.en,
-    email: professional.profile.email,
-    phone: professional.profile.phone,
-    location: professional.profile.location.en,
-    portfolioUrl: coverLetterSenderDefaults.portfolioUrl,
-  };
+  sharedSender = resolveCoverLetterSender(professional.profile);
 };
 
 const base = import.meta.env.BASE_URL;
@@ -310,7 +303,7 @@ const editorView = (): string => {
               })}
               ${renderAdminSectionCard({
                 title: "Letter body",
-                note: "Keep claims factual and aim for 250–400 words.",
+                note: "Keep claims factual and use the preview to check available space.",
                 content: `${textarea("Opening paragraph", "openingParagraph", 5, true)}
                   ${textarea("Experience and fit", "fitParagraph", 7, true)}
                   ${textarea("Why this company", "companyParagraph", 6, true)}
@@ -421,13 +414,20 @@ const updatePreview = (root: ParentNode): void => {
   if (validationList) validationList.innerHTML = validation.errors.length || validation.warnings.length
     ? `${validation.errors.length ? `<h3>Errors</h3><ul class="is-error">${validation.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${validation.warnings.length ? `<h3>Warnings</h3><ul>${validation.warnings.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}`
     : "<p>Required content is ready for final review.</p>";
-  requestAnimationFrame(() => {
-    const overflow = page ? coverLetterOverflows(page) : false;
+  const updateFit = (): void => {
+    if (!page?.isConnected) return;
+    const overflow = coverLetterOverflows(page);
+    const wordsLeft = overflow ? 0 : measureCoverLetterWordsLeft(page, validation.wordCount);
     const fitState = root.querySelector<HTMLElement>("[data-cl-fit-state]");
     if (fitState) {
-      fitState.textContent = overflow ? "Page overflow" : "Fits one page";
+      const remaining = wordsLeft ? `About ${wordsLeft} ${wordsLeft === 1 ? "word" : "words"} left` : "Page is full";
+      fitState.textContent = overflow ? "Page overflow" : `Fits one page · ${remaining}`;
       fitState.dataset.kind = overflow ? "error" : "success";
     }
+  };
+  requestAnimationFrame(() => {
+    updateFit();
+    if (page?.isConnected && document.fonts.status === "loading") void document.fonts.ready.then(updateFit);
   });
 };
 
