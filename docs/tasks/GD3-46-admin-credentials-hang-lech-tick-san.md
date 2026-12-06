@@ -10,7 +10,8 @@ Sổ #69 và #70 (W-95, W-96; [ADR-064](../../decisions/ADR-REGISTER.md)):
 1. **#69** Admin › Professional Profile › Credentials › Evidence: hàng chọn file chờ tải lên (`.admin-credential-pending`: tên file, nhãn "Type" + ô chọn, nút Upload, Cancel) **lệch**: nhãn "Type" nằm trên ô chọn làm hai nút thấp hơn tên file.
 2. **#70** hộp "Adjust evidence crops" (`projectCoverCropper.ts`, khối `data-project-cover-crop-evidence`): ô "Show in Portfolio" bị **xếp dọc và chữ bị cắt ra ngoài khung** ("Sho…" nằm ngoài panel, ô tick nằm trên chữ). Phải một dòng: ô tick + chữ, chữ đọc đủ trong panel.
 3. **#70 (hành vi):** lần đầu lưu crop của một minh chứng, ô "Show in Portfolio" **tick sẵn**; lần sau theo giá trị đã lưu. Lời nhắc ID / ngày sinh vẫn hiện; hộp xác nhận hiện tại khi bật: không hiện cho lần tick sẵn, vẫn hiện khi người dùng tắt rồi bật lại.
-4. **Tìm và sửa chỗ tương tự:** mọi nơi dùng `.admin-inline-check` hoặc checkbox + nhãn trong panel / hộp thoại hẹp, và mọi hàng "file + ô chọn + nút" khác của Admin, có cùng kiểu lệch hoặc chữ nhô khỏi khung.
+4. **Download file minh chứng (W-97, Sổ #71):** thêm "Download" vào menu "…" của file minh chứng, cạnh "Hide from Portfolio" và "Delete file" (mẫu: "Download original" ở `src/admin/mediaRows.ts`). File là **riêng tư**: tải bằng link ký tạm (`createSignedUrl`, có sẵn trong `credentialRepository.ts` cho nút Open) với tên file gốc; không đưa file vào bộ nhớ công khai; lỗi hiện toast, có test.
+5. **Tìm và sửa chỗ tương tự:** mọi nơi dùng `.admin-inline-check` hoặc checkbox + nhãn trong panel / hộp thoại hẹp, và mọi hàng "file + ô chọn + nút" khác của Admin, có cùng kiểu lệch hoặc chữ nhô khỏi khung.
 
 ## 2. Căn cứ
 
