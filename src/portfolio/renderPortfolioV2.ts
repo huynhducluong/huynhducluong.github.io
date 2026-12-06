@@ -22,6 +22,7 @@ import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
 import { isPortfolioPlaceholderText, isPublishableWorkflowStep } from "./textContent";
 import { parseCredentialDescription } from "./credentialDescription";
+import { truncatePortfolioAutomationFlowText } from "./textFit";
 
 // Every visible string lives here so the Vietnamese PDF never falls back to English chrome.
 const copy = {
@@ -37,7 +38,7 @@ const copy = {
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
     captionToolOutput: "Tool workflow or output", captionToolInput: "Tool input or interface", captionToolGenerated: "Generated geometry or output",
     captionClosing: "Selected infrastructure BIM model",
-    builtWith: "Built with", workflow: "Workflow", step: (index: number) => `Step ${index}`, video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
+    builtWith: "Built with", inputToGeometry: "Input → Geometry", workflow: "Workflow", step: (index: number) => `Step ${index}`, video: "Video", watchVideo: (name: string) => `Watch video: ${name}`,
     credentialKinds: {
       professional_certification: "Professional certification", academic_degree: "Academic degree", language_exam: "Language exam",
       license: "License", course: "Course", award: "Award", membership: "Membership", other: "Credential",
@@ -55,7 +56,7 @@ const copy = {
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
     captionToolOutput: "Quy trình hoặc kết quả của công cụ", captionToolInput: "Dữ liệu đầu vào hoặc giao diện công cụ", captionToolGenerated: "Hình học hoặc kết quả được tạo",
     captionClosing: "Mô hình BIM hạ tầng tiêu biểu",
-    builtWith: "Công nghệ sử dụng", workflow: "Quy trình", step: (index: number) => `Bước ${index}`, video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
+    builtWith: "Công nghệ sử dụng", inputToGeometry: "Đầu vào → Hình học", workflow: "Quy trình", step: (index: number) => `Bước ${index}`, video: "Video", watchVideo: (name: string) => `Xem video: ${name}`,
     credentialKinds: {
       professional_certification: "Chứng chỉ chuyên môn", academic_degree: "Bằng cấp", language_exam: "Chứng chỉ ngoại ngữ",
       license: "Giấy phép", course: "Khóa học", award: "Giải thưởng", membership: "Hội viên", other: "Chứng chỉ",
@@ -310,7 +311,26 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
   const statement = escapeHtml(localized(data.content.automationStatement, language));
   const heading = (): string => `<p class="portfolio-kicker">${text.selectedAutomation} / ${twoDigits(index + 1)}</p><h2>${escapeHtml(tool.name)}</h2>${statement ? `<p class="portfolio-automation__subtitle"${mark("automation_statement", true)}>${statement}</p>` : ""}${videoLink(tool.youtubeUrl, tool.name, language)}`;
   if (layout === "automation.input-geometry") {
-    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}<div class="portfolio-automation__geometry-grid"><section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}<div class="portfolio-automation__brief"><p><strong>${text.problem}</strong>${escapeHtml(localized(tool.problem, language))}</p><p><strong>${text.solution}</strong>${escapeHtml(localized(tool.solution, language))}</p></div></section><div class="portfolio-automation__media-pair"><figure>${imageMarkup(media.primary, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, numberedCaption(1, text.captionToolInput))}</figcaption></figure><figure>${imageMarkup(media.supporting, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(media.supporting, language, numberedCaption(2, text.captionToolGenerated))}</figcaption></figure></div></div></div>`;
+    const mediaItems = [
+      { media: media.primary, position: 1, caption: text.captionToolInput },
+      { media: media.supporting, position: 2, caption: text.captionToolGenerated },
+    ].filter((item) => showPlaceholders || Boolean(mediaSource(item.media, "landscape")));
+    const figures = mediaItems.map((item) => `<figure>${imageMarkup(item.media, toolName, language, "landscape", "portfolio-automation__image")}<figcaption>${mediaCaption(item.media, language, numberedCaption(item.position, item.caption))}</figcaption></figure>`);
+    const flow = `<div class="portfolio-automation__flow"><span aria-hidden="true">→</span><strong>${text.inputToGeometry}</strong></div>`;
+    const mediaFlow = figures.length
+      ? `<div class="portfolio-automation__media-flow${figures.length === 1 ? " is-single" : ""}">${figures.length === 2 ? `${figures[0]}${flow}${figures[1]}` : figures[0]}</div>`
+      : "";
+    const problem = truncatePortfolioAutomationFlowText(localized(tool.problem, language));
+    const solution = truncatePortfolioAutomationFlowText(localized(tool.solution, language));
+    const detailSections = [
+      problem ? `<section><p class="portfolio-kicker">${text.problem}</p><p data-portfolio-fit-text>${escapeHtml(problem)}</p></section>` : "",
+      solution ? `<section><p class="portfolio-kicker">${text.solution}</p><p data-portfolio-fit-text>${escapeHtml(solution)}</p></section>` : "",
+      tool.technologies.length ? `<section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section>` : "",
+    ].filter(Boolean);
+    const details = detailSections.length
+      ? `<div class="portfolio-automation__flow-details" data-portfolio-fit-container ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
+      : "";
+    return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}${mediaFlow}${details}</div>`;
   }
   // Only real content: the tool's Workflow steps, then its benefit as the Outcome. Nothing is invented.
   const storedSteps = (tool.workflowSteps ?? []).map((step, stepIndex) => {

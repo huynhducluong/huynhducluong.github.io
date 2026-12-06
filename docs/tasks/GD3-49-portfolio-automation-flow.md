@@ -48,15 +48,17 @@ Sổ #74 (W-100), [ADR-066](../../decisions/ADR-REGISTER.md) phương án A. Lay
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1–4, mỗi bước có commit `wip`: (1) dựng Flow đủ dữ liệu; (2) cân bố cục khi thiếu ảnh/cột; (3) rút gọn narrative ở cuối câu bằng sức chứa dùng chung; (4) cập nhật bộ chọn Admin, snapshot, đo giao diện và kiểm cuối.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đo token trước/sau.
+- Nhánh, commit cuối trước báo cáo: `gd3/49-portfolio-automation-flow` · `eed2c7a`.
+- File đã đổi: `src/portfolio/{renderPortfolioV2,textFit,textFit.test,layouts,layouts.test}.ts`, `src/portfolio/__snapshots__/{detailN11.test,editMarkers.test}.ts.snap`, `src/styles/{portfolio-screen,admin-documents}.css`, `src/admin/adminStyles.test.ts`. File dùng chung: `renderPortfolioV2.ts`, `textFit.ts`, `layouts.ts`, `portfolio-screen.css`, `admin-documents.css`. Không đổi token, theme, Vite, dependency, dữ liệu người vận hành hay migration.
+- `verify:admin`: PASS đúng một lần từ `D:\…`; typecheck, 71 file / 581 test và build đạt. Admin initial JS 94,0 / 115,0 kB gzip; CSS 27,8 / 28,0 kB gzip. Bộ test đích trước cổng cuối: 5 file / 129 test đạt. Snapshot chỉ đổi hai bản EN/VI của `automation.input-geometry` trong mỗi bộ snapshot; Classic và Workflow không đổi.
+- **Công cụ đo (mốc → sau):** mốc cũ hai ảnh khoảng 78 × 68 mm và khoảng trắng lớn; sau sửa, Chromium fixture dùng `cacheStorage` đo 8 ca EN/VI × đủ/một/không ảnh/chữ dài. Ca đủ: hai khung rộng 120 mm, tỉ lệ crop 1,333, khoảng Flow 35 mm, ba cột nội dung; ca một ảnh: một khung, không Flow, sai lệch tâm 0 mm; ca không ảnh: không figure/Flow, dải nội dung tự cân; ca chữ dài kết thúc bằng dấu câu, không dấu ba chấm giữa câu. Cả 8 ca không overflow và `findPortfolioLayoutIssues = []`. Đã mở xem 6 ảnh EN/VI của ca đủ, một và không ảnh; bố cục cân, không khung/chữ giữ chỗ; ảnh tạm đã xóa. Thumbnail Admin đo ở 1.440/1.180/820 px × comfortable/compact: không scroll ngang, option nằm trọn; ba track khoảng 29,8 / 10,4 / 29,8 px, chip 10,4 × 10,4 px, dải dưới 76,4 × 14,3 px; đã mở ảnh kiểm. `portfolio-text-fit-check` toàn bộ còn báo lỗi đã có từ trước ở layout Workflow (EN 9 clamp, VI 6 clamp, trang 24–26), trùng kết quả GD3-47 và ngoài phạm vi vì đề bài cấm đổi Workflow; các ca Flow riêng đều đạt như số đo trên. `portfolio-detail-check` và `portfolio-video-link-check` chưa chạy theo quyền tùy chọn của đề bài; Claude chạy khi review.
+- **Checklist `ui-guidelines` §9:** (1) PASS `verify:admin`. (2) Không đổi Website; kiểm tài liệu EN/VI trong Chromium. (3) Không đổi Website/link/alt. (4) Các trang Flow A4 ngang có overflow = false và issue rỗng; chưa mở hộp thoại Chrome Print hay xuất PDF riêng, Claude kiểm khi review. (5) Không đổi theme; renderer dùng token tài liệu, fixture kiểm trên theme hiện tại; Claude kiểm thêm preset sáng/tối khi review. (6) Admin preview dùng cùng renderer; thumbnail và option đã đo, không đổi zoom Fit. (7) PASS EN/VI với đủ, thiếu ảnh và chữ dài; không chạm header/footer, issue rỗng. (8) Kicker/tiêu đề giữ khung Automation hiện có; không rail. (9) Ảnh vẫn qua renderer/overlay chung; vị trí Flow không phụ thuộc overlay. (10) Chỉ dùng token kiểu chữ tài liệu; không đổi CV/Cover Letter, không phát sinh lỗi layout Flow.
+- **Checklist `admin-ui-guidelines` §14:** (1) PASS. (2) Chỉ thay option Portfolio, giữ cùng cấu trúc option anh em; khác biệt thumbnail là chủ ý để mô tả Flow. (3) PASS comfortable/compact. (4) PASS 1.440/1.180/820 px. (5) Không thêm điều khiển; radio và tên truy cập hiện có giữ nguyên. (6) Không thêm dropdown. (7) Không đổi dialog. (8) Preview/output tiếp tục dùng cùng renderer; không đổi trạng thái lưu. (9) Copy option cố định nằm trọn ở cả sáu ca đo; narrative dài được kiểm riêng. (10) Không thêm trường/card. (11) Không đổi điều hướng/reveal. (12) Không chạm hàng form/toggle. (13) Không chạm upload/pending. (14) Không chạm selection heading. (15) Giữ ba option layout hiện có, không thêm lựa chọn. (16) Không chạm disclosure/nhãn bắt buộc.
+- **Checklist `docs/92` §2:** (1) hai checklist guideline ghi trên. (2) Áp UI-16 (ghi từng mục), UI-19 (mở ảnh và đo phần nhìn thấy), UI-21 (không clamp/chữ giữ chỗ) và UI-22 (sức chứa 240 ký tự khai báo một chỗ, test ca đầy nhất). (3) Đo renderer thật trong trang A4 và bộ chọn Admin ở hai density; các trạng thái dữ liệu đủ/một/không ảnh đều có fixture. (4) Thử narrative dài ở cả EN/VI và dải ba cột đầy đủ. (5) Số đo vị trí/tỉ lệ/issue ghi trên. (6) File dùng chung ghi trên. (7) Không phát hiện lỗi UI mới; lỗi Workflow là tồn tại trước và không do thay đổi này.
+- Chỗ làm khác đề bài và lý do: không. Không sửa Classic/Workflow, không thêm crop, không migration. Hai kiểm tra cần đăng nhập được để Claude review theo đúng phần tùy chọn của đề bài.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 

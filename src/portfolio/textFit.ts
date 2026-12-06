@@ -9,6 +9,9 @@ export const PORTFOLIO_PROJECT_TEXT_CAPACITY: Record<FittedProjectLayout, Record
   "project.editorial": { summary: 600, story: 600 },
 };
 
+/** Character guidance for each narrative column below the Input → Geometry media Flow. */
+export const PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY = 240;
+
 export const portfolioTextCapacity = (layout: ProjectLayout, kind: PortfolioTextKind): number | null =>
   layout in PORTFOLIO_PROJECT_TEXT_CAPACITY
     ? PORTFOLIO_PROJECT_TEXT_CAPACITY[layout as FittedProjectLayout][kind]
@@ -38,6 +41,9 @@ export const truncatePortfolioText = (value: string, capacity: number): string =
   }
   return result;
 };
+
+export const truncatePortfolioAutomationFlowText = (value: string): string =>
+  truncatePortfolioText(value, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY);
 
 const sourceText = new WeakMap<HTMLElement, string>();
 

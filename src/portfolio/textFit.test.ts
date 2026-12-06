@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextShorterPortfolioText, portfolioTextCapacity, truncatePortfolioText } from "./textFit";
+import { nextShorterPortfolioText, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY, portfolioTextCapacity, truncatePortfolioAutomationFlowText, truncatePortfolioText } from "./textFit";
 
 describe("Portfolio sentence-aware text fitting", () => {
   it("drops complete trailing sentences before touching the first", () => {
@@ -18,5 +18,19 @@ describe("Portfolio sentence-aware text fitting", () => {
     expect(portfolioTextCapacity("project.editorial", "summary")).toBe(600);
     expect(portfolioTextCapacity("project.editorial", "story")).toBe(600);
     expect(portfolioTextCapacity("project.balanced", "summary")).toBeNull();
+  });
+
+  it("keeps the Input to Geometry guidance in one constant and drops complete trailing sentences", () => {
+    const first = "The first complete sentence explains the core automation challenge clearly.";
+    const second = "The second complete sentence adds implementation context for the reviewer.";
+    const third = "The third complete sentence is deliberately repeated with enough detail to exceed the available Flow column capacity.";
+    const source = `${first} ${second} ${third} ${third}`;
+    const result = truncatePortfolioAutomationFlowText(source);
+
+    expect(PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY).toBe(240);
+    expect(result.length).toBeLessThanOrEqual(PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY);
+    expect(result).toMatch(/[.!?]$/);
+    expect(result).not.toContain("…");
+    expect(source.startsWith(result)).toBe(true);
   });
 });

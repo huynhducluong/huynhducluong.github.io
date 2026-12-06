@@ -98,6 +98,13 @@ describe("Admin stylesheet contract", () => {
     expect(narrow).toMatch(/small > span \+ span::before \{\s*content: none/);
   });
 
+  it("previews Input to Geometry as two visuals, a centre Flow and a brief strip", () => {
+    const documents = Object.values(import.meta.glob<string>("../styles/admin-documents.css", { query: "?raw", import: "default", eager: true }))[0];
+    expect(documents).toMatch(/data-layout-preview="geometry"[^}]*grid-template-columns: 1fr \.35fr 1fr;[^}]*grid-template-rows: 1\.4fr \.6fr;/);
+    expect(documents).toMatch(/data-layout-preview="geometry"[^}]*i:nth-child\(3\)[^{]*\{[^}]*grid-column: 2;[^}]*border-radius: 50%;[^}]*background: var\(--color-primary\);/);
+    expect(documents).toMatch(/data-layout-preview="geometry"[^}]*i:nth-child\(4\)[^{]*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;/);
+  });
+
   it("gives phones one page scroll with a usable editor and preview (W-74)", () => {
     const adminUi = Object.values(import.meta.glob<string>("../styles/admin-ui.css", { query: "?raw", import: "default", eager: true }))[0];
     const start = adminUi.indexOf(" * Phones (W-74)");

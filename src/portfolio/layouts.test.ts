@@ -90,6 +90,12 @@ describe("Portfolio layout system", () => {
       expect(renderPortfolio(data)).toContain(`data-portfolio-layout="${option.id}"`);
     });
   });
+
+  it("describes the Input to Geometry Admin option as the approved Flow", () => {
+    const option = automationLayoutOptions.find((item) => item.id === "automation.input-geometry");
+    expect(option).toMatchObject({ preview: "geometry" });
+    expect(option?.description).toContain("Two Landscape visuals linked as a Flow");
+  });
 });
 
 describe("Portfolio image overlay (docs/ui-guidelines.md §8.4)", () => {
@@ -615,6 +621,79 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).toContain('<p class="portfolio-kicker">Workflow</p>');
     expect(page).toContain("<li><span>01 / Input</span><strong>Alignment from Civil 3D</strong></li>");
     expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong>Hours saved per deck</strong></li>');
+  });
+
+  it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    data.tools[0].images = [
+      { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "Đầu vào" } },
+      { id: "geometry", kind: "gallery", displayOrder: 2, storagePath: "https://example.com/geometry.jpg", alt: { en: "Geometry", vi: "Hình học" } },
+    ];
+    data.tools[0].problem = { en: "Manual input is slow.", vi: "Nhập thủ công mất thời gian." };
+    data.tools[0].solution = { en: "The tool generates geometry.", vi: "Công cụ tạo hình học." };
+    data.tools[0].technologies = ["C#", "Revit API"];
+
+    const english = pageOf(renderPortfolio(data, "en"), "automation.input-geometry");
+    expect(english).toContain('class="portfolio-automation__media-flow"');
+    expect(english).toContain('class="portfolio-automation__flow"');
+    expect(english).toContain("Input → Geometry");
+    expect(english.match(/data-crop-profile="landscape"/g)).toHaveLength(2);
+    expect(english).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 3"');
+    expect(english).toContain("<p class=\"portfolio-kicker\">The challenge</p><p data-portfolio-fit-text>Manual input is slow.</p>");
+    expect(english).toContain("<p class=\"portfolio-kicker\">Built with</p><ul class=\"portfolio-tags\"><li>C#</li><li>Revit API</li></ul>");
+
+    const vietnamese = pageOf(renderPortfolio(data, "vi"), "automation.input-geometry");
+    expect(vietnamese).toContain("Đầu vào → Hình học");
+    expect(vietnamese).toContain("<p class=\"portfolio-kicker\">Thách thức</p><p data-portfolio-fit-text>Nhập thủ công mất thời gian.</p>");
+    expect(vietnamese).not.toMatch(/The challenge|The approach|Built with|Input → Geometry/);
+  });
+
+  it("balances Input to Geometry when images or brief columns are missing", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    data.tools[0].images = [
+      { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "" } },
+    ];
+    data.tools[0].problem = { en: "Challenge text.", vi: "" };
+    data.tools[0].solution = { en: "", vi: "" };
+    data.tools[0].technologies = ["C#"];
+
+    let page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).toContain('class="portfolio-automation__media-flow is-single"');
+    expect(page.match(/<figure>/g)).toHaveLength(1);
+    expect(page).not.toContain('class="portfolio-automation__flow"');
+    expect(page).not.toContain("Project image placeholder");
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 2"');
+    expect(page).not.toContain("The approach");
+
+    const adminPage = pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), "automation.input-geometry");
+    expect(adminPage.match(/<figure>/g)).toHaveLength(2);
+    expect(adminPage).toContain('class="portfolio-automation__flow"');
+    expect(adminPage).toContain("Project image placeholder");
+
+    data.tools[0].images = [];
+    data.tools[0].technologies = [];
+    page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).not.toContain("portfolio-automation__media-flow");
+    expect(page).not.toContain("portfolio-image-placeholder");
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 1"');
+    expect(page.match(/portfolio-automation__flow-details[^]*?<section>/g)).toHaveLength(1);
+  });
+
+  it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    const sentence = "A complete sentence explains the automation flow without ending in the middle.";
+    data.tools[0].problem = { en: `${sentence} ${sentence} ${sentence} ${sentence}`, vi: "" };
+    data.tools[0].solution = { en: `${sentence} ${sentence} ${sentence} ${sentence}`, vi: "" };
+
+    const page = pageOf(renderPortfolio(data), "automation.input-geometry");
+    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container');
+    const fitted = [...page.matchAll(/<p data-portfolio-fit-text>([^<]+)<\/p>/g)].map((match) => match[1]);
+    expect(fitted).toHaveLength(2);
+    expect(fitted.every((text) => text.endsWith(".") && !text.includes("…"))).toBe(true);
+    expect(fitted.every((text) => text.length <= 240)).toBe(true);
   });
 
   it("hides default or incomplete workflow rows publicly and localizes their Admin reminders", () => {
