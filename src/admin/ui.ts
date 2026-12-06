@@ -1,4 +1,5 @@
 import { escapeHtml } from "../shared/format";
+import { RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "../services/releaseHistory";
 
 const tabKeys = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
 const adminDateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
@@ -12,6 +13,17 @@ export const formatAdminDate = (value: string | number | Date): string =>
 
 export const formatAdminDateTime = (value: string | number | Date): string =>
   adminDateTimeFormatter.format(new Date(value));
+
+type AdminReleaseHistorySummary = Pick<ReleaseHistory, "totalCount" | "limited">;
+
+/** Shared count copy for the CV, Portfolio and Homepage History buttons. */
+export const adminReleaseHistoryButtonText = ({ totalCount, limited }: AdminReleaseHistorySummary): string =>
+  `History (${limited ? `${RELEASE_HISTORY_LIMIT}+` : totalCount})`;
+
+/** Shared limit note for the CV, Portfolio and Homepage History dialogs. */
+export const renderAdminReleaseHistoryLimitNote = ({ totalCount, limited }: AdminReleaseHistorySummary): string => limited
+  ? `<p class="admin-release-history__limit-note">Showing the latest ${RELEASE_HISTORY_LIMIT} of ${totalCount} versions.</p>`
+  : "";
 
 /** The only dropdown chevron glyph in Admin: selects, pickers, comboboxes and the document switcher all use it. */
 export const adminChevronIcon = '<svg viewBox="0 0 16 16" focusable="false" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldCloseDialogOnBackdrop, adminDocumentMetaText, adminSelectionCountText, bindAdminDisclosureReveal, renderAdminDocumentHeader, renderAdminFieldLabel, renderAdminPreviewOptions, renderAdminSelectionHeading, renderAdminTextCapacity } from "./ui";
+import { shouldCloseDialogOnBackdrop, adminDocumentMetaText, adminReleaseHistoryButtonText, adminSelectionCountText, bindAdminDisclosureReveal, renderAdminDocumentHeader, renderAdminFieldLabel, renderAdminPreviewOptions, renderAdminReleaseHistoryLimitNote, renderAdminSelectionHeading, renderAdminTextCapacity } from "./ui";
 
 describe("Admin disclosure reveal", () => {
   it("exports the shared disclosure binding", () => {
@@ -60,6 +60,24 @@ describe("Admin document header meta", () => {
     });
 
     expect(markup).toContain('<p class="admin-document-meta" title="draft · Not published yet">');
+  });
+});
+
+describe("Admin release History summary", () => {
+  it.each([0, 12, 20])("renders the exact History count for %i versions", (totalCount) => {
+    const history = { totalCount, limited: false };
+
+    expect(adminReleaseHistoryButtonText(history)).toBe(`History (${totalCount})`);
+    expect(renderAdminReleaseHistoryLimitNote(history)).toBe("");
+  });
+
+  it.each([21, 37])("renders 20+ and the shared limit note for %i versions", (totalCount) => {
+    const history = { totalCount, limited: true };
+
+    expect(adminReleaseHistoryButtonText(history)).toBe("History (20+)");
+    expect(renderAdminReleaseHistoryLimitNote(history)).toBe(
+      `<p class="admin-release-history__limit-note">Showing the latest 20 of ${totalCount} versions.</p>`,
+    );
   });
 });
 

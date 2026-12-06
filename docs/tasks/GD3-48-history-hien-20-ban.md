@@ -30,15 +30,16 @@ Sổ #72 (W-98), [ADR-065](../../decisions/ADR-REGISTER.md) phương án B: hộ
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1–4, mỗi bước có commit `wip`: (1) giới hạn truy vấn, tổng số, giữ bản active và test thuần; (2) renderer chung cho `History (n)` / `History (20+)` và ghi chú; (3) nối CV, Portfolio, Homepage, giữ hành vi dialog; (4) verify, đo và mở ảnh giao diện.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đo token trước/sau.
+- Nhánh và commit cuối trước báo cáo: `gd3/48-history-hien-20-ban` · `3b87b78`.
+- File đã đổi: `src/services/{releaseHistory,releaseHistory.test,profileDocumentRepository,websiteRepository}.ts`, `src/admin/{profileDocumentWorkspace,siteWorkspace,ui,ui.test}.ts`. File dùng chung: `src/services/releaseHistory.ts` và `src/admin/ui.ts`. Không đổi CSS, token, theme, Vite, dependency hay migration.
+- `verify:admin`: PASS một lần từ `D:\…`; typecheck, 71 file / 575 test và build đạt. Admin initial JS 94,0 / 115,0 kB gzip; CSS 27,5 / 28,0 kB gzip. Diff không thêm thao tác xóa dữ liệu.
+- **Công cụ đo (mốc → sau):** mã cũ giới hạn 12; dữ liệu thật sau sửa hiện Homepage `History (11)`, CV `History (16)`, Portfolio `History (14)`, số hàng khớp từng nút. Playwright dùng cache storage đo 18 ca: Homepage/CV/Portfolio × 1.440/1.180/820 px × comfortable/compact. Cả 18 ca: dialog nằm trọn viewport, trang không cuộn ngang, nút nằm trọn viewport và không cắt chữ; Escape và focus nút Close + Enter đều đóng dialog. Dialog 608 × 650 px, mép trái lần lượt 416/286/106 px. DOM-only mô phỏng 37 bản (không ghi Supabase) trên ba màn ở 820 px hiện đúng `History (20+)` và `Showing the latest 20 of 37 versions.`, chữ và dialog không cắt/tràn. `shots --stress` đúng ba view ở 1.180 px không báo overflow hay `NO TOOLTIP`; chỉ có cắt gọn `with tooltip` hợp lệ. Đã mở và so cạnh ba ảnh History; ảnh tạm đã xóa.
+- **Checklist `admin-ui-guidelines` §14:** (1) PASS. (2) CV, Portfolio và Homepage dùng cùng hai renderer; Profile/Cover Letter không có History này. (3) PASS comfortable và compact trên cả ba màn. (4) PASS 1.440, 1.180 và 820 px. (5) nút có tên nhìn thấy; Homepage được bổ sung `aria-haspopup` / `aria-controls`; Escape và Close bằng Enter đạt. (6) không thêm dropdown. (7) giữ dialog chung hiện có, cùng header/gutter/footer; đã mở và so cạnh cả ba. (8) không đổi preview hay output đã lưu. (9) số đếm cố định không cắt; stress dữ liệu dài không overflow/`NO TOOLTIP`. (10) không thêm trường/card. (11) không đổi điều hướng/reveal. (12) không chạm hàng form hay toggle. (13) không chạm upload/pending. (14) không chạm selection heading. (15) không thêm lựa chọn lặp. (16) không chạm disclosure hay nhãn bắt buộc.
+- **Checklist `docs/92` §2:** (1) checklist Admin ghi trên. (2) áp UI-01 (container thật), UI-02 (copy cố định), UI-14 (stress), UI-16 (ghi từng mục) và UI-19 (phần tử nhìn thấy trọn vẹn). (3) đo dialog trong workspace thật, hai density; History không có toggle nội dung. (4) dữ liệu người dùng ở đây chỉ là version/ngày; stress toàn view bằng chuỗi 130 ký tự đạt theo quy tắc tooltip. (5) số đo viewport/dialog/nút và tràn ghi trên. (6) file dùng chung ghi trên. (7) không phát hiện lỗi UI mới.
+- Chỗ làm khác đề bài và lý do: không. Khi bản active cũ nằm ngoài 20 bản mới nhất, đặt nó sau 20 bản theo đúng thứ tự thời gian (một trong hai cách đề bài cho phép), để metadata “latest” không đổi nghĩa. Không có thao tác restore/compare sẵn trong ba dialog nên không thêm mới; hành vi xem và đóng dialog giữ nguyên.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 

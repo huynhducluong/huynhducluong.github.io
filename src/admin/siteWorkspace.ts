@@ -26,6 +26,7 @@ import {
 import { educationSummary, experienceSummary } from "./profileEntrySummary";
 import { documentThemes } from "../themes/documentThemes";
 import type { DocumentReleaseSummary } from "../types/portfolio";
+import type { ReleaseHistory } from "../services/releaseHistory";
 import type { ProfilePhotoAsset } from "../types/profilePhoto";
 import type { ProfessionalCredential } from "../types/credential";
 import type { ProfessionalProfileContent, WebsiteContent, WebsiteRuntimeData } from "../types/website";
@@ -45,6 +46,7 @@ import {
   type PreviewZoomState,
 } from "./previewZoom";
 import {
+  adminReleaseHistoryButtonText,
   bindAdminYearPickers,
   formatAdminDate,
   formatAdminDateTime,
@@ -55,6 +57,7 @@ import {
   revealAdminElement,
   renderAdminPreviewLanguageToggle,
   renderAdminPreviewOptions,
+  renderAdminReleaseHistoryLimitNote,
   renderAdminPreviewSelect,
   renderAdminPreviewToolbar,
   renderAdminSectionCard,
@@ -90,7 +93,7 @@ interface WorkspaceCallbacks {
 
 const state: {
   runtime: WebsiteRuntimeData | null;
-  releases: DocumentReleaseSummary[];
+  releases: ReleaseHistory<DocumentReleaseSummary>;
   photos: ProfilePhotoAsset[];
   credentials: ProfessionalCredential[];
   credentialError: string;
@@ -107,7 +110,7 @@ const state: {
   expandedProfileEntries: Set<string>;
 } = {
   runtime: null,
-  releases: [],
+  releases: { releases: [], totalCount: 0, limited: false },
   photos: [],
   credentials: [],
   credentialError: "",
@@ -808,9 +811,9 @@ const websiteView = (): string => {
   const validationContent = publishValidation.errors.length || publishValidation.warnings.length
     ? `<div class="admin-site-validation"><section><h3>Required fixes</h3>${publishValidation.errors.length ? `<ul>${publishValidation.errors.map((issue) => `<li>${escapeHtml(issue)}</li>`).join("")}</ul>` : "<p>All required checks pass.</p>"}</section><section><h3>Recommendations</h3>${publishValidation.warnings.length ? `<ul>${publishValidation.warnings.map((issue) => `<li>${escapeHtml(issue)}</li>`).join("")}</ul>` : "<p>No recommendations.</p>"}</section></div>`
     : "<p data-document-validation-ready>Website content and selected items are ready to publish.</p>";
-  const latest = state.releases[0];
-  const releaseHistory = state.releases.length
-    ? `<ol class="admin-release-history__list">${state.releases.map((item, index) => `<li><div><strong>${index === 0 ? "Latest release" : "Published release"}</strong><span>${formatAdminDateTime(item.publishedAt)}</span></div><code>${escapeHtml(item.version)}</code></li>`).join("")}</ol>`
+  const latest = state.releases.releases[0];
+  const releaseHistory = state.releases.releases.length
+    ? `<ol class="admin-release-history__list">${state.releases.releases.map((item, index) => `<li><div><strong>${index === 0 ? "Latest release" : "Published release"}</strong><span>${formatAdminDateTime(item.publishedAt)}</span></div><code>${escapeHtml(item.version)}</code></li>`).join("")}</ol>`
     : '<p class="admin-empty">No Website release has been published yet.</p>';
   const viewportControls = renderAdminPreviewSelect({
     label: "Website viewport",
@@ -844,7 +847,7 @@ const websiteView = (): string => {
       title: "Homepage",
       meta: `<span class="status status--draft">Draft</span><span class="admin-document-meta__detail">${latest ? `Last published ${formatAdminDateTime(latest.publishedAt)}` : "Not published yet"}</span>`,
       saveState: '<span data-site-save-state data-dirty="false" aria-live="polite">Saved</span>',
-      utilityActions: `<button class="button button--secondary admin-action-utility" type="button" data-website-history-open>History (${state.releases.length})</button>`,
+      utilityActions: `<button class="button button--secondary admin-action-utility" type="button" data-website-history-open aria-haspopup="dialog" aria-controls="website-release-history-dialog">${adminReleaseHistoryButtonText(state.releases)}</button>`,
       saveActions: '<button class="button button--secondary admin-action-save" type="submit" form="website-editor-form">Save draft</button>',
       primaryActions: '<button class="button admin-action-publish" type="button" data-publish-website>Publish</button>',
     })}
@@ -859,7 +862,7 @@ const websiteView = (): string => {
       </section>
       <aside class="admin-site-preview">${previewToolbar}<div class="admin-site-frame" data-viewport="${state.viewport}" data-zoom="${state.previewZoom.mode}" tabindex="0" aria-label="Scrollable website preview"><div class="admin-embedded-preview-stage" data-embedded-preview-stage><iframe title="${websitePreviewTitle(state.previewPage)} draft preview" src="${websitePreviewPath(state.previewPage, runtime)}" data-website-iframe scrolling="no" tabindex="-1"></iframe></div></div></aside>
     </div>
-    <dialog class="admin-dialog admin-release-history" data-website-history-dialog aria-labelledby="website-release-history-title"><form method="dialog"><div><p class="section-kicker">Website</p><h2 id="website-release-history-title">Release history</h2><p>Versions are generated automatically when a release is published.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="Website history status" hidden></section></div>${releaseHistory}<div class="admin-actions"><button class="button button--secondary" type="button" data-website-history-close>Close</button></div></form></dialog>
+    <dialog id="website-release-history-dialog" class="admin-dialog admin-release-history" data-website-history-dialog aria-labelledby="website-release-history-title"><form method="dialog"><div><p class="section-kicker">Website</p><h2 id="website-release-history-title">Release history</h2><p>Versions are generated automatically when a release is published.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="Website history status" hidden></section></div>${renderAdminReleaseHistoryLimitNote(state.releases)}${releaseHistory}<div class="admin-actions"><button class="button button--secondary" type="button" data-website-history-close>Close</button></div></form></dialog>
     <dialog id="website-validation-dialog" class="admin-dialog admin-document-check-dialog" data-website-validation-dialog aria-labelledby="website-validation-title"><form method="dialog"><div><p class="section-kicker">Website</p><h2 id="website-validation-title">Pre-publish check</h2><p>Required fixes block publishing. Recommendations are optional.</p><section class="admin-dialog-status-region" data-admin-dialog-status aria-label="Website validation status" hidden></section></div><div class="admin-document-check-dialog__content" data-website-validation-content>${validationContent}</div><div class="admin-actions"><button class="button button--secondary" type="button" data-website-validation-close>Close</button></div></form></dialog>
   </section>`;
 };
