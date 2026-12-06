@@ -68,15 +68,28 @@ Test thuần cho từng hàm (điện thoại, ẩn bước trống, rút gọn 
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
+- Đã xong bước: 1 số điện thoại dùng chung; 2 ẩn chữ/khung giữ chỗ ở bản xuất nhưng giữ lời nhắc trong preview Admin; 3 cho chỉ số dài xuống dòng và giữ số liệu ngắn trên một dòng; 4 bỏ `line-clamp`, đo box thật sau font/ảnh, rút gọn cuối câu và thêm bộ đếm Admin theo layout; 5 test, đo và mở ảnh kiểm tra. Mỗi bước có một commit `wip`.
+- Người code · đã dùng trước / sau: Codex · giao diện phiên này không cung cấp bộ đếm token trước/sau, không ghi số ước đoán.
+- Nhánh, commit cuối phần code/kiểm: `gd3/44-sua-portfolio-chu` · `0122e42` (`wip(GD3-44 bước 5): hoàn tất kiểm tra và đo giao diện`). Không push, không gộp.
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  - Dùng chung: `src/shared/format.ts`, `src/admin/ui.ts`, `src/styles/portfolio-screen.css`.
+  - Admin: `src/admin/portfolioProjectSelection.ts`, `src/admin/profileDocumentWorkspace.ts` và test tương ứng (`portfolioProjectSelection.test.ts`, `ui.test.ts`).
+  - Output: `src/main.ts`; `src/cover-letter/renderCoverLetter.ts`; `src/cv/renderCv.ts`, `renderDynamicCv.ts` và snapshot; `src/portfolio/main.ts`, `renderPortfolioV2.ts`, `textContent.ts`, `textFit.ts` cùng test/snapshot Portfolio liên quan (`detailN11`, `editMarkers`, `factsN9`, `indexPages`, `layouts`).
+  - Không đổi `tokens.css`, theme, `vite.config.ts`; không thêm dependency hay migration.
+- `verify:admin`: PASS, chạy đúng một lần từ ổ `D:`; TypeScript đạt, 67 file / 531 test đạt, build đạt; Admin initial JS 94,1 / 115 kB gzip, CSS 27,4 / 28 kB gzip.
 - Công cụ đo (mốc → sau):
+  - `portfolio-text-fit-check --list`: EN `clamp 11 → 0`, `frame 3 → 0`, `placeholder 9 → 1`; VI `clamp 4 → 0`, `frame 0 → 0`, `placeholder 7 → 1`. Một dòng còn lại ở mỗi ngôn ngữ là `Test tool` trang 25, nội dung người vận hành được §2 cho phép. Phép ép dữ liệu dài: đã rút gọn, vừa box và kết thúc bằng dấu câu.
+  - `public-document-fit-check`: PASS toàn bộ CV/Portfolio ở 320, 360, 390, 430, 844, 932 và 1440 px; tỉ lệ CV 0,707, Portfolio 1,414; khổ in CV 794 px và Portfolio 1123 px; toolbar, vùng bấm 44 px, link ngôn ngữ và chế độ in đều đạt.
+  - `public-document-language-check`: PASS EN/VI; CV 2 trang, Portfolio 26 trang trên màn hình và khi in, 0 overflow/`findPortfolioLayoutIssues`, không trang trắng cuối.
+  - `home-viewport-check --section=phone`: PASS toàn bộ ma trận số điện thoại. Các output hiển thị `0348 299 911`; test xác nhận `tel:` bỏ khoảng trắng và chuỗi không phải số Việt Nam 10 chữ số được giữ nguyên.
+  - Đã mở xem ảnh Portfolio trang 9, 22, 23 bằng EN/VI. Dòng vai trò trang 22 EN đo lại trong DOM: mép trái cách trang 42 px, không bị cắt; header/footer và các khung ảnh không chạm nhau.
+  - Không chạy các tool cần đăng nhập Admin (`portfolio-detail-check`, `portfolio-credentials-check`, `portfolio-video-link-check`, `portfolio-edit-markers-check`, `shots`) theo ngoại lệ §3 bước 5; Claude chạy khi review.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `docs/ui-guidelines.md` §9: (1) PASS `verify:admin`; (2) PASS EN/VI và các cỡ 320–1440 px bằng các tool công khai, thao tác bàn phím của toolbar PASS; (3) PASS không scroll ngang ở 360 px, link giữ ngôn ngữ, alt ảnh không đổi; (4) PASS 2 trang CV / 26 trang Portfolio, 0 overflow/issues và không trang trắng cuối; (5) không đổi màu/theme, đã xem preset đang publish, chưa đổi sang preset thứ hai vì lượt code không dùng phiên Admin; (6) renderer preview nhúng dùng cùng mã và test xác nhận vẫn giữ lời nhắc, zoom Fit live chưa chạy do không chạy tool đăng nhập; (7) PASS Technical/Editorial và toàn bộ trang đã publish ở EN/VI với dữ liệu dài, `clamp/frame/issues = 0`; (8) PASS khi mở trang 9/22/23, kicker/tiêu đề thẳng hàng, header/footer trên nền trắng; (9) không đổi overlay/ảnh, test snapshot giữ markup nhuộm ảnh, chưa chạy toggle overlay live; (10) không thêm kiểu chữ ngoài token, CV EN/VI 2 trang và Portfolio 0 lỗi; Cover Letter không đổi layout, test renderer đạt.
+  - `docs/admin-ui-guidelines.md` §14: (1) PASS; (2) định dạng điện thoại đồng nhất năm output, bộ đếm chỉ thuộc Portfolio có chủ ý; (3)–(4) chưa chạy mật độ header và ba cỡ Admin live vì không dùng phiên đăng nhập; (5) không thêm điều khiển; (6) không thêm dropdown; (7) không đổi dialog; (8) preview và output gọi cùng `renderPortfolioV2`/`fitPortfolioText`, test embedded/public đạt, chưa so live sau Save; (9) test dữ liệu Summary/Story dài và cảnh báo đạt, `shots --stress` chưa chạy; (10) không thêm trường/card; (11) không đổi điều hướng/focus; (12) chỉ thêm ghi chú đếm trong disclosure hiện có, test markup đạt, `shots` live chưa chạy; (13) không đổi upload/pending; (14) không đổi selection heading; (15) bộ đếm đọc đúng layout Technical/Editorial đang chọn và có test, không thêm select; (16) ghi chú nằm trong disclosure hiện có, không thêm box/cấp lồng.
+  - `docs/92-ui-rules.md` §2: (1) đã ghi riêng §9 và Admin §14 ở trên; (2) đã đọc §1 và áp UI-21: `clamp/frame/placeholder` đều được đo; (3) output công khai đã đo trong container thật, preview Admin live/toggle chưa chạy và đã nêu; (4) đã ép Summary/Story dài quá sức chứa ở cả EN/VI, không sửa nội dung người dùng; (5) số đo: `frame = 0`, `findPortfolioLayoutIssues = 0`, tỉ lệ 0,707/1,414, mép trái dòng vai trò trang 22 là 42 px; (6) file dùng chung là `src/shared/format.ts`, `src/admin/ui.ts`, `src/styles/portfolio-screen.css`, không đổi token/theme/Vite; (7) không phát hiện lỗi giao diện mới cần thêm UI-xx hay quy tắc mới.
+- Chỗ làm khác đề bài và lý do: không có. Các phép live cần đăng nhập và preset theme thứ hai được ghi rõ là chưa chạy, đúng ngoại lệ của đề bài; phần còn lại dùng test và tool công khai.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
