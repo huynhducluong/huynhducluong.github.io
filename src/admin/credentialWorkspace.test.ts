@@ -161,9 +161,10 @@ describe("Credential card layout (§6.4)", () => {
     expect(imageRow).toContain('data-credential-asset-crop="asset-one"');
     expect(imageRow).toContain('<img src="https://example.com/y.webp" alt="" loading="lazy">');
     expect(imageRow).toContain("Certificate · 266 KB · In Portfolio");
-    expect(imageRow).toMatch(/<details class="admin-document-more admin-more-menu">[\s\S]*data-credential-asset-hide="asset-one"[\s\S]*data-credential-asset-delete="asset-one"/);
+    expect(imageRow).toMatch(/<details class="admin-document-more admin-more-menu">[\s\S]*data-credential-asset-hide="asset-one"[\s\S]*data-credential-asset-download="asset-one"[^>]*>Download<\/button>[\s\S]*data-credential-asset-delete="asset-one"/);
     expect(pdfRow).not.toContain("data-credential-asset-crop");
     expect(pdfRow).not.toContain("data-credential-asset-hide");
+    expect(pdfRow).toContain('data-credential-asset-download="asset-pdf"');
     expect(pdfRow).toContain("Not printed in Portfolio");
     expect(pdfRow).toContain(">PDF</span>");
   });

@@ -103,6 +103,7 @@ const renderEvidenceRow = (asset: CredentialAsset, credentialId: string): string
   const portfolio = !image ? "Not printed in Portfolio" : asset.showInPortfolio ? "In Portfolio" : "";
   const more = [
     ...(asset.showInPortfolio ? [{ label: "Hide from Portfolio", attributes: `data-credential-asset-hide="${assetId}" data-credential-id="${credentialId}"` }] : []),
+    { label: "Download", attributes: `data-credential-asset-download="${assetId}" data-credential-id="${credentialId}"` },
     { label: "Delete file", attributes: `data-credential-asset-delete="${assetId}" data-credential-id="${credentialId}"`, tone: "danger" as const },
   ];
   return `<li>
@@ -553,19 +554,24 @@ export const bindProfessionalCredentials = (root: ParentNode, callbacks: Credent
     const id = button.dataset.relatedId;
     if (type && id) callbacks.showRelatedEntry(type, id);
   }));
-  root.querySelectorAll<HTMLButtonElement>("[data-credential-asset-open]").forEach((button) => button.addEventListener("click", () => {
+  root.querySelectorAll<HTMLButtonElement>("[data-credential-asset-open], [data-credential-asset-download]").forEach((button) => button.addEventListener("click", () => {
     const credential = callbacks.getCredentials().find((item) => item.id === button.dataset.credentialId);
-    const asset = credential?.assets.find((item) => item.id === button.dataset.credentialAssetOpen);
+    const downloadId = button.dataset.credentialAssetDownload;
+    const asset = credential?.assets.find((item) => item.id === (downloadId ?? button.dataset.credentialAssetOpen));
     if (!asset) return;
-    void openCredentialAsset(asset)
+    void openCredentialAsset(asset, downloadId ? "download" : "open")
       .then((url) => {
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
+        if (downloadId) {
+          anchor.download = asset.originalFilename;
+        } else {
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+        }
         anchor.click();
       })
-      .catch((error: Error) => callbacks.notify(error.message, "error"));
+      .catch((error) => callbacks.notify(error instanceof Error ? error.message : "The private evidence file is unavailable.", "error"));
   }));
   // The shared Portfolio media crop dialog (§7.1), loaded on first use and mounted beside the Credentials panel.
   let evidenceCropper: { host: HTMLElement; open: (target: import("./projectCoverCropper").PortfolioMediaCropTarget) => Promise<void> } | undefined;
