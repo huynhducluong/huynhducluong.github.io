@@ -26,6 +26,8 @@
 | GD3-44 sửa Portfolio chữ và khung | Lớn | **~15 % (10 – 22 %)** | +5 % | năm việc, nhiều layout, đo-rồi-nới + bộ đếm Admin, snapshot; người code mới (Codex) nên ước nới |
 | GD3-45 Cover Letter bản in, số từ, tên lạc, tên file | Vừa | **~15 % (10 – 25 %)** | +5 % | Codex: GD3-44 dự báo 15 % nhưng dùng 42 % (gấp 2,8), nên ước nới; bốn việc nhỏ, một đo Admin |
 | GD3-46 Admin Credentials hàng lệch, tick sẵn, Download | Nhỏ | **~10 % (6 – 18 %)** | +3 % | hai chỗ CSS, một mặc định, một mục menu, quét chỗ tương tự |
+| GD3-47 Portfolio Credentials dòng nhãn / giá trị | Nhỏ | **~12 % (8 – 20 %)** | +4 % | hàm cắt câu có test, trình dựng và CSS cho mọi layout Credentials EN / VI |
+| GD3-48 History hiện 20 bản | Nhỏ | **~7 % (4 – 12 %)** | +3 % | truy vấn giới hạn + ba chỗ nút / hộp thoại + test |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
