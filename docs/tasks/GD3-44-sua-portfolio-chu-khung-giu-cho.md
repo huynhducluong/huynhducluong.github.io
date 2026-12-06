@@ -1,6 +1,6 @@
 # GD3-44 — Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (nhóm N46)
 
-> **Trạng thái:** PHẢI SỬA (review 1: hai mục) · **Nhánh:** `gd3/44-sua-portfolio-chu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Lớn (nhiều layout, Admin và PDF) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 3 sạch) · **Nhánh:** `gd3/44-sua-portfolio-chu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Lớn (nhiều layout, Admin và PDF) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -133,3 +133,11 @@ Test thuần cho từng hàm (điện thoại, ẩn bước trống, rút gọn 
 - **Nên sửa (1):** bộ đếm Admin chỉ xuất hiện khi bảng "Projects & tools" được dựng với layout Technical / Editorial. Khi người vận hành đổi layout Projects ở tab Appearance (chưa lưu), nhãn layout của hàng đổi nhưng **bộ đếm không hiện** cho tới khi bảng dựng lại (đo: đổi sang Technical, 19 hàng có nhãn "Technical", 0 bộ đếm). Cho bộ đếm cập nhật theo layout đang chọn (cùng chỗ đã cập nhật `data-layout-label`), có test.
 - **Ghi nhận:** dữ liệu thật đang dùng layout Evidence nên bộ đếm không hiện ở hàng thật (đúng thiết kế). Dữ liệu thử của người vận hành (công cụ, ảnh) là chủ ý.
 - Kết luận: **PHẢI SỬA** (một mục) + một mục nên sửa.
+
+### Review 3 (2026-12-06, `a9e38ec`)
+
+- **Token:** Codex dùng thêm **4 %** (54 % → 50 %); tổng GD3-44 **50 %** (dự báo 15 %).
+- **Đã sửa đúng cả hai mục review 2.** `portfolio-detail-check --section=n9` với dữ liệu bản nháp thật: `[N9] facts` **PASS cả 6 tổ hợp** (Technical, Editorial, Balanced × EN, VI); `portfolio-text-fit-check --section=stress` All PASS (0 vấn đề, rút gọn ở cuối câu); bộ đếm Admin **cập nhật ngay khi đổi layout**: chuyển Projects sang Technical thì 19 hàng có bộ đếm "Summary EN: 235 / 350", sang Editorial thì "… / 600", không lỗi console. `verify:admin` 532 test, JS 94,1 / 115 kB, CSS 27,4 / 28,0 kB. `portfolio-edit-markers`, `portfolio-credentials`, `portfolio-video-link` (phần chỉ số), `portfolio-selection`, `dialog-backdrop`, `preview-language`, `admin-checkbox-size`, `public-document-fit / language`: PASS.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- **Ghi nhận (có sẵn, không do GD3-44):** phép `no-issue` của `portfolio-detail-check` và `portfolio-video-link-check` **báo cùng lỗi trên `main`**: với bản nháp hiện tại (3 công cụ được chọn) preview Admin ở layout Workflow báo "Page 24 – 26 (automation.workflow): content runs into the page header, footer or edge"; trang công khai không bị (layout đang dùng Input-geometry). Ghi lại để xử lý cùng đề bài Automation (GD3-49).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.

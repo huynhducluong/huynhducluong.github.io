@@ -161,6 +161,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-41](GD3-41-admin-dien-thoai-sua-duoc-cv-portfolio.md) | Admin trên điện thoại: sửa được CV và Portfolio (N43: W-74) | `ĐẠT` (gộp 2026-12-01, tự gộp theo ADR-018) |
 | [GD3-42](GD3-42-anh-nhe-hon.md) | Ảnh nhẹ hơn: nén khi tải lên, nhớ lâu, nén lại ảnh cũ (N44: W-78, ADR-059) | `ĐẠT` (gộp 2026-12-06) |
 | [GD3-43](GD3-43-dong-tab-cv.md) | Đóng tab CV: năm dự án đồng nhất, báo đúng khi không tải được, PDF cho máy đọc (N45: W-80, W-81, W-83, W-71; ADR-060) | `ĐẠT` (gộp 2026-12-02) |
-| [GD3-44](GD3-44-sua-portfolio-chu-khung-giu-cho.md) | Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (N46: W-85, W-86, W-87, W-88, W-89; ADR-062) | `PHẢI SỬA` (review 2: chỉ số N9 hồi quy, bộ đếm chưa live) |
+| [GD3-44](GD3-44-sua-portfolio-chu-khung-giu-cho.md) | Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (N46: W-85, W-86, W-87, W-88, W-89; ADR-062) | `ĐẠT, CHỜ DUYỆT` (review 3 sạch) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |
