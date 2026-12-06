@@ -8,9 +8,10 @@ import "../styles/cover-letter-view.css";
 import "../styles/cover-letter-print.css";
 import { requireAdminAccess } from "../admin/auth";
 import { getCoverLetter } from "../services/coverLetterRepository";
+import { loadProfessionalProfile } from "../services/websiteRepository";
 import { applyDocumentTheme, createCustomDocumentTheme } from "../themes/documentThemes";
 import { escapeHtml } from "../shared/format";
-import { coverLetterSenderDefaults } from "./defaults";
+import { resolveCoverLetterSender } from "./defaults";
 import { renderCoverLetterMarkup } from "./renderCoverLetter";
 import { coverLetterOverflows, validateCoverLetter } from "./validation";
 import {
@@ -36,6 +37,8 @@ const initialize = async (): Promise<void> => {
   try {
     const record = await getCoverLetter(id);
     if (!record) return showError("Cover letter not found.");
+    const professional = record.senderSnapshot ? null : await loadProfessionalProfile().catch(() => null);
+    const sender = record.senderSnapshot ?? resolveCoverLetterSender(professional?.profile);
     const validation = validateCoverLetter(record);
     document.body.classList.add("document-print-preview", "document-print-preview--portrait");
     const backHref = `${base}admin/?view=cover-letters&item=${encodeURIComponent(record.id)}`;
@@ -48,8 +51,9 @@ const initialize = async (): Promise<void> => {
         meta: "A4 portrait · 1 page · saved record",
       }),
       renderDocumentPrintStatus({ kind: "checking", title: "Checking PDF readiness…", detail: "Verifying content and the one-page A4 boundary." }),
+      !record.senderSnapshot && !professional ? '<p class="cover-letter-screen__notice" data-cl-sender-notice role="status">Could not load your Professional Profile. Default sender details are shown.</p>' : "",
       '<main class="cover-letter-screen"><div class="cover-letter-screen__canvas"><div data-document-root>',
-      renderCoverLetterMarkup(record, record.senderSnapshot ?? coverLetterSenderDefaults),
+      renderCoverLetterMarkup(record, sender),
       '</div></div></main>',
     ].join("");
 

@@ -1,4 +1,4 @@
-import { coverLetterSenderDefaults, createCoverLetterDraft } from "../cover-letter/defaults";
+import { createCoverLetterDraft, resolveCoverLetterSender } from "../cover-letter/defaults";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { renderCoverLetterMarkup } from "../cover-letter/renderCoverLetter";
 import { coverLetterOverflows, validateCoverLetter } from "../cover-letter/validation";
@@ -13,7 +13,7 @@ import {
   renameCoverLetter,
   updateCoverLetterDraft,
 } from "../services/coverLetterRepository";
-import { escapeHtml, profileName } from "../shared/format";
+import { escapeHtml } from "../shared/format";
 import { loadProfessionalProfile } from "../services/websiteRepository";
 import { applyDocumentTheme, createCustomDocumentTheme, findDocumentTheme } from "../themes/documentThemes";
 import type { CoverLetterEvidenceOption, CoverLetterInput, CoverLetterRecord, CoverLetterSenderSnapshot, CoverLetterStatus } from "../types/coverLetter";
@@ -69,18 +69,11 @@ let stale = false;
 let editorTab: CoverLetterEditorTab = "content";
 let previewZoom = createPreviewZoomState();
 let previewZoomController: PreviewZoomController | undefined;
-let sharedSender: CoverLetterSenderSnapshot = coverLetterSenderDefaults;
+let sharedSender: CoverLetterSenderSnapshot = resolveCoverLetterSender();
 const lastOpenedStorageKey = "hdl-admin-cover-letter-last-opened";
 
 export const updateCoverLetterSharedProfile = (professional: ProfessionalProfileContent): void => {
-  sharedSender = {
-    name: profileName(professional.profile.name, "en"),
-    professionalTitle: professional.profile.professionalTitle.en,
-    email: professional.profile.email,
-    phone: professional.profile.phone,
-    location: professional.profile.location.en,
-    portfolioUrl: coverLetterSenderDefaults.portfolioUrl,
-  };
+  sharedSender = resolveCoverLetterSender(professional.profile);
 };
 
 const base = import.meta.env.BASE_URL;
