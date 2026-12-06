@@ -96,3 +96,4 @@
 | 2026-11-17 | GD3-14 | Vừa | | | | N12: ô Hero tagline Admin + migration |
 | 2026-12-06 | GD3-44 (Codex) | Lớn | 100 % còn | 58 % còn | **~42 %** (dự báo 15 %; Codex dùng gấp ~2,8 lần ước tính) |
 | 2026-12-06 | GD3-44 sửa lần 1 – 2 (Codex) | Nhỏ | 58 % còn | 54 % còn, rồi 50 % còn | **~8 %** (hai lượt sửa); tổng GD3-44 **~50 %** |
+| 2026-12-06 | GD3-45 Cover Letter (Codex) | Vừa | 50 % còn | 43 % còn | **~7 %** (dự báo 15 %; ít hơn vì một mảng logic thuần) |

@@ -70,4 +70,21 @@ Test thuần cho từng hàm; `verify:admin`; checklist `ui-guidelines` §9 (PDF
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-06, `d1c5d65`)
+
+- **Token:** Codex dùng **7 %** (50 % → 43 % còn); dự báo 15 %.
+- **Đã đo (bản nháp thật, chỉ đọc; không in nội dung thư, không lưu / Finalize / nhân đôi):**
+  - `verify:admin` đạt: 551 test, JS 93,8 / 115,0 kB, CSS 27,4 / 28,0 kB.
+  - **W-91:** khối người gửi của preview Admin và trang in Draft **giống hệt nhau** (124 ký tự = 124 ký tự); thư Final vẫn in khối người gửi từ bản chụp, không hiện dòng báo lỗi hồ sơ.
+  - **W-92:** hết "250 – 400 từ" và ngưỡng 450. Admin hiện "Fits one page · About 25 words left" ở 1440, 1180 và 390 px (chữ không bị cắt, thanh công cụ không tràn ngang, ở 390 px xuống hai dòng gọn); đầu preview ghi "A4 · 238 words · Fits one page · About 25 words left · 2 warnings".
+  - **W-93:** trên bản nháp thật hai cảnh báo hiện **đúng** (tên công ty khác trong thư; tên công ty chưa nhắc trong thân thư). Probe dữ liệu giả: tên phần mềm (Autodesk, Revit, Navisworks) không bị báo; nhắc công ty khác có hậu tố ở thân thư hoặc lời chào thì báo; Finalize không bị chặn.
+  - **W-94:** tên file khi in đúng mẫu `Huynh-Duc-Luong-Cover-Letter-<công-ty>` (chỉ `A–Z a–z 0–9 -`), tiêu đề tab được trả lại sau khi in. Hộp lưu PDF của hệ điều hành người vận hành tự xem.
+  - Không có lỗi console.
+- **Checklist UI-16 / UI-19 / UI-20 (từng mục):** hàng tiêu đề preview đều nhau, thông tin phụ (số từ, "About 25 words left", số cảnh báo) cùng một dòng ở 1440 và 1180, xuống dòng gọn ở 390; không điều khiển mới nên không có hàng lệch; không chữ nhô khỏi khung (đo `scrollWidth`); ảnh Admin 1440 và 390 đã mở xem.
+- **Phải sửa:** không.
+- **Nên sửa (2):**
+  1. Cảnh báo "close to the page limit" dùng ngưỡng **cố định 252 từ** (90 % của 280), nhưng sức chứa thật phụ thuộc số đoạn và khối địa chỉ: fixture của Codex đã *đầy trang ở 242 từ* (không cảnh báo), còn thư thật ở trên còn chỗ cho ~25 từ ở 238 từ. Gây hai thông tin mâu thuẫn cạnh nhau. Nên dựa vào số đo thật: báo "close to the page limit" khi số từ còn lại ≤ ~10 % sức chứa đo được (hoặc ≤ ~30 từ).
+  2. Cảnh báo "company name is not mentioned" báo khi **thiếu bất kỳ** từ đặc trưng nào (`some`): thư chỉ viết "Example" cho "Example Infrastructure Ltd." vẫn bị báo. Nên báo khi **không có từ đặc trưng nào** xuất hiện (`every` thiếu), để không báo thừa khi gọi tắt tên công ty.
+- **Ghi nhận:** thư nhắc công ty cũ của người viết có hậu tố ("Past Employer Inc") cũng bị coi là "tên lạc": đúng thiết kế A (chỉ cảnh báo, không chặn); chấp nhận nhiễu nhỏ.
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF Cover Letter: khối người gửi Draft, tên file).
+- Kết luận: **ĐẠT, hai mục Nên sửa**. Nếu bạn muốn gộp ngay thì ghi nhận hai mục Nên sửa thành việc sau; nếu không thì Codex sửa trên cùng nhánh rồi review lại.
