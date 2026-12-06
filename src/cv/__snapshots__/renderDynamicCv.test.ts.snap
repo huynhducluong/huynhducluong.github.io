@@ -36,7 +36,7 @@ exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the out
       <section class="cv-sidebar-section">
         <h2 class="cv-section-heading">Contact</h2>
         <address class="cv-contact">
-          <div><strong>Phone</strong><a href="tel:0348299911">0348299911</a></div>
+          <div><strong>Phone</strong><a href="tel:0348299911">0348 299 911</a></div>
           <div><strong>Email</strong><a href="mailto:huynhluong321998@gmail.com">huynhluong321998@gmail.com</a></div>
           <div><strong>Address</strong><span>Thu Duc City, Ho Chi Minh, Viet Nam</span></div>
         </address>
@@ -244,7 +244,7 @@ exports[`CV output is escaped exactly once (AGENTS §5.3, W-66) > leaves the out
       <section class="cv-sidebar-section">
         <h2 class="cv-section-heading">Liên hệ</h2>
         <address class="cv-contact">
-          <div><strong>Điện thoại</strong><a href="tel:0348299911">0348299911</a></div>
+          <div><strong>Điện thoại</strong><a href="tel:0348299911">0348 299 911</a></div>
           <div><strong>Email</strong><a href="mailto:huynhluong321998@gmail.com">huynhluong321998@gmail.com</a></div>
           <div><strong>Địa chỉ</strong><span>Thành phố Thủ Đức, Thành phố Hồ Chí Minh, Việt Nam</span></div>
         </address>

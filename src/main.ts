@@ -12,7 +12,9 @@ import { loadPublicData, renderLoadState } from "./shared/loadState";
 import {
   escapeHtml,
   formatDate,
+  formatPhone,
   localize,
+  phoneHref,
   profileName,
   type Language,
 } from "./shared/format";
@@ -315,7 +317,7 @@ const renderPage = (language: Language): void => {
           </div>
           <div class="contact__links">
             <a class="button" href="mailto:${escapeHtml(profile.email)}">${text.email}</a>
-            <a class="button button--secondary" href="tel:${escapeHtml(profile.phone)}">${text.phone}</a>
+            <a class="button button--secondary" href="tel:${escapeHtml(phoneHref(profile.phone))}" aria-label="${text.phone}">${escapeHtml(formatPhone(profile.phone))}</a>
           </div>
         </div>
       </section>

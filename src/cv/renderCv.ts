@@ -11,7 +11,9 @@ import {
   formatDegreeClassification,
   escapeHtml,
   formatNumericDate,
+  formatPhone,
   localize,
+  phoneHref,
   profileName,
 } from "../shared/format";
 import type { Project } from "../types/career";
@@ -208,7 +210,7 @@ const renderSidebar = (): string => `
     <section class="cv-sidebar-section">
       ${renderSectionHeading("Contact")}
       <address class="cv-contact">
-        <div><strong>Phone</strong><a href="tel:${escapeHtml(profile.phone)}">${escapeHtml(profile.phone)}</a></div>
+        <div><strong>Phone</strong><a href="tel:${escapeHtml(phoneHref(profile.phone))}">${escapeHtml(formatPhone(profile.phone))}</a></div>
         <div><strong>Email</strong><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a></div>
         <div><strong>Address</strong><span>${localize(profile.location, language)}</span></div>
       </address>
