@@ -306,16 +306,16 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 .portfolio-automation { display: flex; height: var(--pf-body-height); flex-direction: column; padding: var(--pf-content-top) 0 6mm; }
 .portfolio-automation > h2 { margin: var(--pf-kicker-gap) 0 2mm; font-size: var(--pf-title-size); }
 .portfolio-automation__subtitle { color: var(--document-primary); font-size: var(--document-type-xl); }
-.portfolio-tools { display: grid; grid-template-columns: repeat(var(--pf-columns, 2), minmax(0, 1fr)); gap: 7mm; margin-top: 10mm; }
-.portfolio-tools article { display: flex; min-height: 100mm; flex-direction: column; padding: 8mm; border-top: 2mm solid var(--document-primary); background: var(--document-surface-muted); }
+.portfolio-tools { display: grid; grid-template-columns: repeat(var(--pf-columns, 2), minmax(0, 1fr)); gap: 7mm; margin-top: 7mm; }
+.portfolio-tools article { display: flex; min-height: 100mm; flex-direction: column; padding: 5mm 8mm; border-top: 2mm solid var(--document-primary); background: var(--document-surface-muted); }
 .portfolio-tools.is-single article { display: grid; min-height: 0; grid-template-columns: 1fr 1fr; column-gap: 12mm; align-content: start; }
 .portfolio-tools.is-single article > :not(p) { grid-column: 1 / -1; }
 .portfolio-tools article > span { color: var(--document-primary); font-size: var(--document-type-2xs); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
 .portfolio-tools h3 { margin-block: 3mm 6mm !important; font-size: var(--document-type-3xl); }
 .portfolio-tools p { display: grid; gap: 1.5mm; margin-bottom: 5mm !important; color: var(--document-text-muted); font-size: var(--document-type-xs); }
 .portfolio-tools p strong { color: var(--document-text); font-size: var(--document-type-2xs); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
-.portfolio-automation__workflow-grid { display: grid; flex: 1; min-height: 0; gap: 14mm; margin-top: 8mm; }
-.portfolio-automation__workflow-grid { grid-template-columns: 105mm 1fr; }
+.portfolio-automation__workflow-grid { display: grid; flex: 1; min-height: 0; grid-template-columns: 105mm 1fr; gap: 14mm; margin-top: 8mm; }
+.portfolio-automation__workflow-grid:has(.portfolio-workflow-steps) { grid-template-columns: 72mm minmax(0, 1fr); gap: 10mm; margin-top: 6mm; }
 .portfolio-automation__workflow-grid > aside { display: flex; flex-direction: column; gap: 6mm; padding: 8mm; background: var(--document-surface-muted); }
 .portfolio-automation__workflow-grid > aside section p:last-child { margin-top: 3mm !important; color: var(--document-text-muted); font-size: var(--document-type-base); }
 .portfolio-automation__image { display: block; width: 100%; object-fit: cover; }
@@ -323,16 +323,17 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
    workflow block the figure sits centred against the full-height aside instead of leaving a hole below it. */
 .portfolio-automation__workflow-grid > main { display: flex; min-height: 0; flex-direction: column; }
 .portfolio-automation__workflow-grid > main:not(:has(.portfolio-workflow-steps)) { justify-content: center; }
-.portfolio-automation__workflow-grid main > .portfolio-workflow-steps:first-of-type { margin-top: 5mm; }
+.portfolio-automation__workflow-grid main:has(.portfolio-workflow-steps) > figure { width: min(100%, 120mm); align-self: center; }
+.portfolio-automation__workflow-grid main > figure + .portfolio-workflow-steps { margin-top: 5mm; }
 .portfolio-automation__workflow-grid main > .portfolio-kicker { margin: 5mm 0 3mm; }
 /* Two columns, so a three-step workflow and its Outcome fit beside a 21:9 visual; a step alone on its row spans it. */
 .portfolio-workflow-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5mm; list-style: none; }
 .portfolio-workflow-steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.portfolio-workflow-steps li { display: grid; gap: 1mm; padding: 2.5mm 4mm; border-radius: 2mm; background: var(--document-surface-muted); }
+.portfolio-workflow-steps li { display: grid; align-content: start; gap: 1mm; padding: 2.5mm 3mm; overflow-wrap: anywhere; border-radius: 2mm; background: var(--document-surface-muted); }
 .portfolio-workflow-steps li.is-outcome { background: var(--document-primary); color: var(--document-on-primary); }
 .portfolio-workflow-steps span { color: var(--document-primary); font-size: var(--document-type-2xs); font-weight: var(--document-weight-black); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
 .portfolio-workflow-steps li.is-outcome span { color: inherit; }
-.portfolio-workflow-steps strong { display: -webkit-box; overflow: hidden; font-size: var(--document-type-lg); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.portfolio-workflow-steps strong { min-block-size: calc(var(--pf-step-lines) * 1lh); font-size: var(--document-type-base); line-height: var(--document-leading-relaxed); }
 /* Input → Geometry Flow: 120 + 35 + 120 mm fills the 275 mm page body. Both visuals keep the shared
    Automation frame and the exact Landscape crop; the centre column carries the relationship, not content. */
 .portfolio-automation__media-flow { display: grid; grid-template-columns: minmax(0, 120mm) 35mm minmax(0, 120mm); align-items: center; margin-top: 6mm; }

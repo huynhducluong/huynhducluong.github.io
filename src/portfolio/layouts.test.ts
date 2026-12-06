@@ -13,6 +13,7 @@ import {
   normalizePortfolioLayouts,
   portfolioCredentialPages,
   portfolioClassicAutomationPages,
+  PORTFOLIO_WORKFLOW_STEP_LINES,
   portfolioPageCount,
   profileLayoutOptions,
   projectLayoutOptions,
@@ -658,8 +659,9 @@ describe("Portfolio structured content (phase 3)", () => {
     data.tools[0].benefit = { en: "Hours saved per deck", vi: "" };
     const page = pageOf(renderPortfolio(data), "automation.workflow");
     expect(page).toContain('<p class="portfolio-kicker">Workflow</p>');
-    expect(page).toContain("<li><span>01 / Input</span><strong>Alignment from Civil 3D</strong></li>");
-    expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong>Hours saved per deck</strong></li>');
+    expect(page).toContain(`data-portfolio-fit-lines="${PORTFOLIO_WORKFLOW_STEP_LINES}" style="--pf-step-lines: ${PORTFOLIO_WORKFLOW_STEP_LINES}"`);
+    expect(page).toContain("<li><span>01 / Input</span><strong data-portfolio-fit-text>Alignment from Civil 3D</strong></li>");
+    expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong data-portfolio-fit-text>Hours saved per deck</strong></li>');
   });
 
   it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { nextShorterPortfolioText, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY, portfolioTextCapacity, truncatePortfolioAutomationFlowText, truncatePortfolioText } from "./textFit";
+import { nextShorterPortfolioText, nextWorkflowStepText, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY, portfolioTextCapacity, truncatePortfolioAutomationFlowText, truncatePortfolioText } from "./textFit";
 
 describe("Portfolio sentence-aware text fitting", () => {
+  it("fits workflow text with whole sentences and no mid-sentence fallback", () => {
+    expect(nextWorkflowStepText("Use a width of 1.5 m. Check the surface. Export the model.")).toBe("Use a width of 1.5 m. Check the surface.");
+    expect(nextWorkflowStepText("Kiểm tra tim tuyến. Xuất mô hình")).toBe("Kiểm tra tim tuyến.");
+    expect(nextWorkflowStepText("One sentence too long to fit.")).toBe("");
+  });
+
   it("drops complete trailing sentences before touching the first", () => {
     expect(nextShorterPortfolioText("First sentence. Second sentence! Third sentence?")).toBe("First sentence. Second sentence!");
     expect(truncatePortfolioText("First sentence. Second sentence! Third sentence?", 35)).toBe("First sentence. Second sentence!");
