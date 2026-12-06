@@ -1,6 +1,6 @@
 # GD3-45 — Cover Letter: bản in khớp preview, số từ đúng sức chứa, bắt tên công ty lạc, tên file rõ (nhóm N47)
 
-> **Trạng thái:** GIAO CODE (làm **sau** khi GD3-44 được gộp; tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/45-cover-letter-ban-in` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
+> **Trạng thái:** ĐẠT (gộp 2026-12-06, người vận hành duyệt; hai mục Nên sửa để làm sau) · **Nhánh:** `gd3/45-cover-letter-ban-in` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Vừa (~8 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
 > **Gộp (ADR-018):** đổi PDF Cover Letter (khối người gửi, tên file) → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
