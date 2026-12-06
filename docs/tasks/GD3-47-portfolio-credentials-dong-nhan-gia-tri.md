@@ -42,15 +42,17 @@ Graduated         2021
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong ba bước, mỗi bước có commit `wip`: (1) hàm tách mô tả và test, (2) renderer, CSS và test EN/VI, (3) đo bố cục, mở ảnh PDF và verify.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đo token trước/sau.
+- Nhánh và commit cuối trước báo cáo: `gd3/47-portfolio-credentials-dong` · `b28471c`.
+- File đổi: `src/portfolio/credentialDescription.ts` và test, `src/portfolio/renderPortfolioV2.ts`, `src/portfolio/layouts.test.ts`. Dùng chung trong Portfolio: `src/styles/portfolio-screen.css` và `src/portfolio/safeArea.ts` (bộ đo nhận thêm hộp danh sách Credential). Không đổi token, theme hay Vite.
+- `verify:admin` PASS một lần từ `D:\…`, 70 file / 564 test, typecheck và build đạt. Admin JS 93,8 / 115,0 kB và CSS 27,5 / 28,0 kB gzip. Không có migration hoặc dependency mới.
+- **Công cụ đo:** Chromium chạy 8 ca Bands/Dual × EN/VI × tiêu đề thường/dài với bằng cấp và TOEIC giả. Mỗi ca có 1 trang Credentials (2 thẻ), 0 `findPortfolioLayoutIssues`, không chữ vượt thẻ. Khung ảnh 1,333 (4:3), hai khung Dual lệch y 0 px; chữ cách footer ít nhất 38,8 px và mép thẻ ít nhất 15,1 px. Cụm nhãn/giá trị rộng khoảng 139 px EN và 161 px VI. Bốn PDF mẫu Bands/Dual × EN/VI đúng một trang A4 ngang, đã render PNG và mở xem. Ảnh/PDF tạm đã dọn.
+- **Đối chiếu bản publish:** cùng dữ liệu, renderer `main` và nhánh đều có 27 trang, 0 trang Credentials. `portfolio-text-fit-check --list` đạt `frame` và `placeholder` ở hai ngôn ngữ; `clamp` báo 9 đoạn EN và 6 đoạn VI trên ba trang Automation Workflow (24–26). Đo đối chứng thấy cùng số đoạn bị clamp và cùng 3 lỗi vùng an toàn ở `main`, ngoài GD3-47. Số trang của bản nháp Admin chưa được đo ở lượt này.
+- **Checklist `ui-guidelines` §9:** (1) PASS. (2)–(3) không áp dụng cho Website, phạm vi là renderer tài liệu Portfolio. (4) fixture ở cả 8 ca không tràn; 4 PDF mẫu một trang, không trang trắng; lỗi Workflow của bản publish ghi trên. (5) đã mở mẫu Personal Blue và Professional Navy. (6) preview dùng chung renderer, chưa đo zoom Fit trong Admin đăng nhập. (7) Bands và Dual đã đo cả EN/VI, tiêu đề dài và 0 lỗi Credentials; số đếm Admin chưa đo. (8) khung Dual thẳng hàng 0 px, đã mở ảnh và kiểm vùng header/footer trên trắng, giữ vị trí kicker/tiêu đề theo token. (9) giữ renderer ảnh Credential hiện có, chưa chạy toggle overlay live. (10) dùng token kiểu chữ tài liệu, không đổi CSS CV/Cover Letter.
+- **Checklist `docs/92` §2:** (1) đã đối chiếu checklist tài liệu. (2) áp UI-08/11/19/21 cho hàng ảnh, vùng an toàn, chữ trong thẻ và mở ảnh. (3) đo trong container A4 thật bằng Chromium với Bands/Dual; Admin đăng nhập chưa chạy. (4) dùng bằng cấp giả có tiêu đề dài và mô tả ba mục. (5) số đo khung, chữ, khoảng footer và số trang ghi trên. (6) file dùng chung ghi trên. (7) không phát hiện lỗi mới ở Credentials; Workflow đã có ở `main`.
+- Chỗ làm khác đề bài và lý do: không đổi dữ liệu hay phân trang. Bands giữ nguyên câu điểm TOEIC, Dual giữ dòng đơn vị cấp/năm như trước. Chưa chạy `portfolio-credentials-check.mjs` với phiên Admin; ca thay thế đã dựng và in bằng dữ liệu giả.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
