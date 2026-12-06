@@ -10,7 +10,7 @@ import {
   type StoredImage,
 } from "../services/imageOptimizationRepository";
 import { confirmAdmin } from "./confirmDialog";
-import { overviewAttentionEmptyStateMarkup } from "./overviewAttention";
+import { imageAttentionCopy, overviewAttentionEmptyStateMarkup } from "./overviewAttention";
 
 export interface ImageOptimizationCallbacks {
   notify: (text: string, kind?: "info" | "error" | "success") => void;
@@ -30,7 +30,15 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
   let heavy: StoredImage[] = [];
   let mode: "check" | "optimize" = row.hasAttribute("data-images-optimize") ? "optimize" : "check";
 
-  const setStatus = (text: string): void => { status.textContent = text; };
+  const setStatus = (text: string, detail = text): void => {
+    status.textContent = text;
+    status.title = detail;
+  };
+  const setHeavyTitle = (count: number): void => {
+    const copy = imageAttentionCopy(count);
+    title.textContent = copy.label;
+    title.title = copy.title;
+  };
   const setAction = (nextMode: "check" | "optimize"): void => {
     mode = nextMode;
     const label = nextMode === "check" ? "Check images" : "Optimize images";
@@ -79,12 +87,13 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
         setHealthy();
         return;
       }
-      title.textContent = `${plural(summary.count, "heavy image needs", "heavy images need")} optimizing`;
-      setStatus(`${plural(summary.count, "heavy image", "heavy images")}, about ${megabytes(summary.bytes)} in total. Optimizing makes smaller copies and keeps the old files.`);
+      setHeavyTitle(summary.count);
+      setStatus(`About ${megabytes(summary.bytes)} total.`, `${plural(summary.count, "heavy image", "heavy images")}, about ${megabytes(summary.bytes)} in total. Optimizing makes smaller copies and keeps the old files.`);
       setAction("optimize");
     } catch (error) {
       title.textContent = "Images could not be checked";
-      setStatus(`The images could not be checked: ${error instanceof Error ? error.message : "unknown error"}.`);
+      title.title = title.textContent;
+      setStatus("Try checking again.", `The images could not be checked: ${error instanceof Error ? error.message : "unknown error"}.`);
       setAction("check");
     } finally {
       if (row.isConnected) setBusy(false, "");
@@ -102,7 +111,7 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
     if (!confirmed) return;
     setBusy(true, "Optimizing…");
     try {
-      const result = await optimizeStoredImages(heavy, supabaseOptimizeDependencies(), ({ done, total }) => setStatus(`Optimizing image ${done} of ${total}…`));
+      const result = await optimizeStoredImages(heavy, supabaseOptimizeDependencies(), ({ done, total }) => setStatus(`Optimizing ${done} of ${total}…`));
       const failedText = result.failed.length ? ` ${plural(result.failed.length, "image", "images")} could not be optimized: ${result.failed.slice(0, 3).map((item) => `${item.image.storagePath.split("/").pop()} (${item.reason})`).join("; ")}${result.failed.length > 3 ? "…" : ""}.` : "";
       const publishText = result.optimized ? " Now publish the Website, CV and Portfolio again so visitors get the lighter images." : "";
       setStatus(`${plural(result.optimized, "image", "images")} optimized, about ${megabytes(result.savedBytes)} saved; ${result.unchanged} already light or not reducible.${failedText}${publishText}`);
@@ -115,12 +124,15 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
         return;
       }
       title.textContent = heavy.length
-        ? `${plural(heavy.length, "heavy image needs", "heavy images need")} optimizing`
+        ? imageAttentionCopy(heavy.length).label
         : "Images need another check";
+      title.title = heavy.length ? imageAttentionCopy(heavy.length).title : title.textContent;
+      setStatus(heavy.length ? "Some images need attention." : "Check images again.", `${plural(result.optimized, "image", "images")} optimized, about ${megabytes(result.savedBytes)} saved; ${result.unchanged} already light or not reducible.${failedText}${publishText}`);
       setAction("check");
     } catch (error) {
       title.textContent = "Image optimization stopped";
-      setStatus(`Optimizing stopped: ${error instanceof Error ? error.message : "unknown error"}.`);
+      title.title = title.textContent;
+      setStatus("Try checking again.", `Optimizing stopped: ${error instanceof Error ? error.message : "unknown error"}.`);
       setAction("check");
     } finally {
       if (row.isConnected) setBusy(false, "");

@@ -27,19 +27,21 @@ export const contentStatusLabel = (status: PublicationStatus): string =>
 export const overviewAttentionEmptyStateMarkup =
   '<div class="admin-empty-state"><span aria-hidden="true">&#10003;</span><div><strong>Everything is ready</strong><small>No draft content or images need attention.</small></div></div>';
 
+export const imageAttentionCopy = (count: number): { label: string; title: string } => ({
+  label: `${count} heavy ${count === 1 ? "image" : "images"}`,
+  title: `${count} heavy ${count === 1 ? "image needs" : "images need"} optimizing`,
+});
+
 const renderContentItem = (item: OverviewAttentionItem): string =>
   `<button type="button" data-select-item="${escapeHtml(item.id)}" data-item-type="${item.type}"><span><strong title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</strong><small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small></span><span class="status status--${item.status}">${contentStatusLabel(item.status)}</span></button>`;
 
 const renderImageItem = (state: Exclude<OverviewImageAttention, { kind: "healthy" }>): string => {
   const heavy = state.kind === "heavy";
-  const title = heavy
-    ? `${state.count} heavy ${state.count === 1 ? "image needs" : "images need"} optimizing`
-    : "Images have not been checked";
+  const title = heavy ? imageAttentionCopy(state.count) : { label: "Images not checked", title: "Images not checked" };
   const action = heavy ? "Optimize images" : "Check images";
-  const description = heavy
-    ? "Large images slow the website and use Supabase bandwidth."
-    : "Check for large files that slow the website and use Supabase bandwidth.";
-  return `<button type="button" data-image-optimization data-images-${heavy ? "optimize" : "check"} aria-label="${action}"><span><strong data-images-title>${title}</strong><small data-images-status role="status" aria-live="polite">${description}</small></span><span class="button${heavy ? "" : " button--secondary"}" data-images-action aria-hidden="true">${action}</span></button>`;
+  const description = heavy ? "Heavy images use bandwidth." : "Large files slow pages.";
+  const descriptionTitle = "Large images slow the website and use Supabase bandwidth.";
+  return `<button type="button" data-image-optimization data-images-${heavy ? "optimize" : "check"} aria-label="${action}"><span><strong data-images-title title="${title.title}">${title.label}</strong><small data-images-status role="status" aria-live="polite" title="${descriptionTitle}">${description}</small></span><span class="button${heavy ? "" : " button--secondary"}" data-images-action aria-hidden="true">${action}</span></button>`;
 };
 
 export const renderOverviewAttention = (

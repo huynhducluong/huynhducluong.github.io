@@ -15,16 +15,18 @@ describe("Overview attention list", () => {
 
     expect(result.count).toBe(2);
     expect(result.empty).toBe(false);
-    expect(result.listMarkup).toContain("Images have not been checked");
+    expect(result.listMarkup).toContain("Images not checked");
     expect(result.listMarkup).toContain("data-images-check");
     expect(result.listMarkup).toContain("Check images");
+    expect(result.listMarkup).toContain('title="Large images slow the website and use Supabase bandwidth."');
   });
 
   it("renders heavy images as one action regardless of the image count", () => {
     const result = renderOverviewAttention([], { kind: "heavy", count: 3 });
 
     expect(result.count).toBe(1);
-    expect(result.listMarkup).toContain("3 heavy images need optimizing");
+    expect(result.listMarkup).toContain('title="3 heavy images need optimizing"');
+    expect(result.listMarkup).toContain(">3 heavy images</strong>");
     expect(result.listMarkup).toContain("data-images-optimize");
     expect(result.listMarkup).toContain("Optimize images");
   });

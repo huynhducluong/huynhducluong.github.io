@@ -11,6 +11,7 @@ import textInputDialogSource from "./textInputDialog.ts?raw";
 import toastSource from "./toast.ts?raw";
 import adminSource from "../styles/admin.css?raw";
 import adminSiteSource from "../styles/admin-site.css?raw";
+import adminUiSource from "../styles/admin-ui.css?raw";
 
 const importPosition = (source: string, stylesheet: string): number =>
   source.indexOf(`import "../styles/${stylesheet}";`);
@@ -49,6 +50,7 @@ describe("Admin stylesheet contract", () => {
     expect(mainSource).toContain("Draft content and images that need action.");
     expect(mainSource).toContain("data-attention-count");
     expect(mainSource).not.toContain('id="admin-images-title"');
+    expect(adminUiSource).toMatch(/@media \(max-width: 900px\) \{\s*\.admin-overview-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   });
 
   it("gives the shell one top-bar height and a height-independent rail footer (§11)", () => {

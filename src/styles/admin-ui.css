@@ -1930,6 +1930,8 @@ html.admin-app .admin-segmented__options input:focus-visible + span {
 }
 
 @media (max-width: 900px) {
+  .admin-overview-grid { grid-template-columns: minmax(0, 1fr); }
+
   .admin-shell {
     height: 100dvh;
     grid-template-columns: 1fr;
