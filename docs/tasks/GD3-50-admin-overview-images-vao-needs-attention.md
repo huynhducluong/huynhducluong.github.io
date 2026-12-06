@@ -1,0 +1,44 @@
+# GD3-50 — Admin Overview: thẻ Images gộp vào Needs attention (nhóm N52)
+
+> **Trạng thái:** GIAO CODE (sau GD3-49) · **Nhánh:** `gd3/50-overview-images` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
+
+## 1. Mục tiêu
+
+Sổ #76 (W-102), [ADR-067](../../decisions/ADR-REGISTER.md) phương án A. Thẻ "Images" của Overview (`admin-images-title`, `src/admin/main.ts` ~dòng 983, logic `src/admin/imageOptimization.ts`) đứng riêng cạnh "Needs attention" (~dòng 988). Gộp: ảnh cần xử lý là **một mục** trong danh sách Needs attention.
+
+## 2. Căn cứ
+
+`docs/admin-ui-guidelines.md` §6, §14, `docs/92-ui-rules.md` UI-08, UI-16, UI-17, UI-19; [AGENTS §5](../../AGENTS.md) mục 2, 3, 5, 6; ADR-059 (luồng Check / Optimize giữ nguyên). Ngân sách bundle Admin: ghi lại mức tăng.
+
+## 3. Phạm vi
+
+1. Mục "Images" nằm **trong** danh sách Needs attention: có ảnh nặng hoặc chưa kiểm → một hàng "N ảnh nặng cần tối ưu" (hoặc "Chưa kiểm ảnh") + nút **Check images** mở đúng luồng Check / Optimize có sẵn; số trên đầu thẻ Needs attention tính cả mục này; cùng kiểu hàng với mục bản nháp (cùng chiều cao, nút ở cuối hàng).
+2. Khi ảnh ổn: **không** hiện hàng; chỉ một dòng trạng thái nhỏ ("Ảnh đã tối ưu") ở chân thẻ hoặc trong khối health. Không còn thẻ Images riêng; mô tả "Large images slow the website…" đưa vào tooltip hoặc dòng phụ của hàng.
+3. Thẻ Needs attention đổi tiêu đề phụ cho đúng ("Draft content and images that need action").
+4. Giữ nguyên luồng, hộp thoại Check / Optimize, `bindImageOptimization`; test thuần cho việc dựng danh sách (có / không ảnh cần xử lý); cập nhật test hiện có.
+5. Checklist admin-ui §14 từng mục và docs/92 §2; ảnh Overview ở 1440, 1180, 768, 390 (có và không ảnh cần xử lý, nếu dữ liệu cho phép; không bấm Optimize trên dữ liệu thật).
+
+**Không làm:** đổi luồng Optimize; migration.
+
+## 4. Tiêu chí nghiệm thu
+
+- [ ] Không còn thẻ Images riêng; ảnh cần xử lý là một hàng có nút Check images trong Needs attention; ảnh ổn thì không hàng.
+- [ ] Hàng đều nhau với các hàng khác, không cắt chữ ở 4 độ rộng.
+- [ ] `npm run verify:admin` đạt, trong ngân sách bundle.
+
+## 5. Báo cáo của người code
+
+- Đã xong bước:
+- Người code · đã dùng trước / sau:
+- Nhánh, commit cuối:
+- File đã đổi (ghi rõ file dùng chung):
+- `verify:admin`:
+- Công cụ đo (mốc → sau):
+- **Checklist giao diện từng mục:**
+- Chỗ làm khác đề bài và lý do:
+- Câu hỏi:
+
+## 6. Review của Claude
+
+(chưa review)

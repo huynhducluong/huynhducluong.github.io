@@ -29,6 +29,9 @@
 | GD3-47 Portfolio Credentials dòng nhãn / giá trị | Nhỏ | **~12 % (8 – 20 %)** | +4 % | hàm cắt câu có test, trình dựng và CSS cho mọi layout Credentials EN / VI |
 | GD3-48 History hiện 20 bản | Nhỏ | **~7 % (4 – 12 %)** | +3 % | truy vấn giới hạn + ba chỗ nút / hộp thoại + test |
 | GD3-49 Portfolio trang công cụ kiểu Flow | Vừa | **~20 % (12 – 30 %)** | +6 % | một layout, ba trường hợp thiếu dữ liệu, chữ rút gọn; Codex thường dùng 2,5 – 3 lần ước tính |
+| GD3-50 Overview Images vào Needs attention | Nhỏ | **~6 % (4 – 12 %)** | +2 % | một thẻ, một hàng, một test; Codex thường dùng 2,5 – 3 lần ước tính |
+| GD3-51 Automation sức chứa và thẻ bước | Vừa | **~18 % (10 – 30 %)** | +5 % | chia trang Classic, Workflow 3 dòng, đo ca đầy ở mọi layout |
+| GD3-52 CV thẻ công cụ thẳng hàng | Nhỏ | **~5 % (3 – 10 %)** | +2 % | CSS và một test |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
