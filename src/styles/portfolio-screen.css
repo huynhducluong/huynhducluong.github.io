@@ -351,6 +351,10 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 .portfolio-credentials { height: var(--pf-body-height); padding: var(--pf-content-top) 0 4mm; }
 .portfolio-credentials > h2 { margin: var(--pf-kicker-gap) 0 10mm; font-size: var(--pf-title-size); }
 .portfolio-credential__title { color: var(--document-text); font-size: var(--document-type-3xl); line-height: var(--document-leading-tight); }
+.portfolio-credential__facts { display: grid; grid-template-columns: fit-content(38mm) minmax(0, 1fr); gap: 1.5mm 4mm; width: fit-content; max-width: 110mm; margin: 0; font-size: var(--document-type-xs); line-height: var(--document-leading-body); overflow-wrap: anywhere; }
+.portfolio-credential__facts dt { color: var(--document-text-muted); }
+.portfolio-credential__facts dd { margin: 0; color: var(--document-text); font-weight: var(--document-weight-bold); }
+.portfolio-credential__description { display: block; max-width: 110mm; color: var(--document-text-muted); overflow-wrap: anywhere; }
 .portfolio-document-placeholder { display: grid; place-items: center; border: .4mm dashed var(--document-border); background: var(--document-surface); color: var(--document-text-muted); }
 /* Every credentials document slot is exactly Landscape (4:3), the shape Adjust crops positions. The crop keeps its
    own ratio inside a bordered white mat, with the padding contained by the fixed frame ratio. */
@@ -363,15 +367,19 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
 .portfolio-credentials--dual article { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding: 6mm; border: .3mm solid var(--document-border); border-radius: 2mm; background: var(--document-surface-muted); }
 .portfolio-credentials--dual article header { display: flex; min-height: 0; align-items: center; gap: 4mm; margin-bottom: 4mm; }
 .portfolio-credentials--dual article header span { display: grid; flex: none; width: 12mm; height: 12mm; place-items: center; border-radius: 1mm; background: var(--document-primary); color: var(--document-on-primary); font-weight: var(--document-weight-black); }
-/* The slot spans the card's width; its height follows from 4:3. */
-.portfolio-credentials--dual article > p { margin-top: 5mm !important; color: var(--document-text-muted); }
+.portfolio-credential__document { grid-row: 2; }
+.portfolio-credential__body { display: grid; grid-row: 3; align-content: start; gap: 2mm; margin-top: 5mm; color: var(--document-text-muted); }
+/* Detail rows reserve their height first. The shared image row takes the remaining page body, keeping its 4:3 frame. */
+.portfolio-credentials--dual:has(.portfolio-credential__facts, .portfolio-credential__description) { display: flex; flex-direction: column; }
+.portfolio-credentials--dual:has(.portfolio-credential__facts, .portfolio-credential__description) > div { min-height: 0; flex: 1; grid-template-rows: auto minmax(0, 1fr) auto; }
+.portfolio-credentials--dual:has(.portfolio-credential__facts, .portfolio-credential__description) .portfolio-credential__document { display: grid; min-height: 0; place-items: start center; container-type: size; }
+.portfolio-credentials--dual:has(.portfolio-credential__facts, .portfolio-credential__description) .portfolio-document-frame { width: min(100cqw, 100cqh * 4 / 3); }
 .portfolio-credentials--bands > div { display: grid; gap: 6mm; }
 /* Both bands keep the document on the left, so the two text columns start on one line. The 72 mm column gives a
    72 × 54 mm Landscape slot, which keeps two bands inside the body height. */
 .portfolio-credentials--bands article { display: grid; grid-template-columns: 72mm 1fr; gap: 12mm; padding: 5mm; border-radius: 2mm; background: var(--document-surface-muted); }
 .portfolio-credentials--bands section { display: grid; align-content: center; gap: 3mm; }
-.portfolio-credentials--bands section > p:not(.portfolio-kicker),
-.portfolio-credentials--bands small { color: var(--document-text-muted); }
+.portfolio-credentials--bands section > p:not(.portfolio-kicker) { color: var(--document-text-muted); }
 
 /* Closings ---------------------------------------------------------------------------- */
 .portfolio-page--closing { background: var(--document-primary); color: var(--document-on-primary); }

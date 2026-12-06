@@ -19,7 +19,7 @@ export const countSafeAreaViolations = (page: PortfolioBox, items: readonly Port
   return items.filter((item) => item.bottom > item.top && (item.top < safeTop || item.bottom > safeBottom)).length;
 };
 
-const CONTENT_SELECTOR = "h1, h2, h3, p, li, figure, address, small, strong, a, span";
+const CONTENT_SELECTOR = "h1, h2, h3, p, li, figure, address, small, strong, a, span, .portfolio-credential__facts";
 
 /** Elements inside [data-pf-bleed] (full-height images and rails) may run under the chrome by design. */
 const contentBoxes = (page: HTMLElement): PortfolioBox[] => [...page.querySelectorAll<HTMLElement>(CONTENT_SELECTOR)]

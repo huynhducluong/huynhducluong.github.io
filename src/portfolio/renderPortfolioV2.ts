@@ -21,6 +21,7 @@ import { projectYears } from "../shared/projectYears";
 import { indexMetaLine } from "./indexFit";
 import type { PortfolioEditField } from "./editMarkers";
 import { isPortfolioPlaceholderText, isPublishableWorkflowStep } from "./textContent";
+import { parseCredentialDescription } from "./credentialDescription";
 
 // Every visible string lives here so the Vietnamese PDF never falls back to English chrome.
 const copy = {
@@ -30,6 +31,7 @@ const copy = {
     selectedAutomation: "Selected BIM automation", automation: "Automation",
     problem: "The challenge", solution: "The approach", outcome: "Outcome", contribution: "Selected contribution", myContribution: "My contribution",
     credentials: "Education & credentials", credentialsSubtitle: "Selected supporting documents", documentPlaceholder: "Document preview placeholder",
+    credentialFacts: { classification: "Classification", studyMode: "Mode of study", graduationYear: "Graduated" },
     contentPending: "Content to be supplied", connect: "Let’s connect", email: "Email", phone: "Phone", location: "Location",
     year: "Year", present: "Present", tools: "Tools", selectedProjects: "Selected projects", capabilities: "Capabilities", automationTools: "Automation tools", credentialCount: "Credentials",
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
@@ -47,6 +49,7 @@ const copy = {
     selectedAutomation: "Tự động hóa BIM tiêu biểu", automation: "Tự động hóa",
     problem: "Thách thức", solution: "Giải pháp", outcome: "Kết quả", contribution: "Đóng góp tiêu biểu", myContribution: "Đóng góp của tôi",
     credentials: "Học vấn & chứng chỉ", credentialsSubtitle: "Tài liệu minh chứng đã chọn", documentPlaceholder: "Vị trí tài liệu minh chứng",
+    credentialFacts: { classification: "Xếp loại", studyMode: "Hình thức đào tạo", graduationYear: "Tốt nghiệp" },
     contentPending: "Nội dung sẽ được bổ sung", connect: "Kết nối", email: "Email", phone: "Điện thoại", location: "Địa điểm",
     year: "Năm", present: "Hiện tại", tools: "Công cụ", selectedProjects: "Dự án đã chọn", capabilities: "Năng lực", automationTools: "Công cụ tự động hóa", credentialCount: "Chứng chỉ",
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
@@ -326,6 +329,25 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
 const credentialTitle = (credential: PortfolioCredential | undefined, language: Language): string => credential ? localized(credential.title, language) : copy[language].documentPlaceholder;
 const credentialMeta = (credential: PortfolioCredential | undefined, language: Language): string => credential ? [localized(credential.issuer, language), credential.issuedOn?.slice(0, 4)].filter(Boolean).join(" · ") : copy[language].contentPending;
 const credentialKind = (kind: CredentialKind, language: Language): string => copy[language].credentialKinds[kind] ?? copy[language].credentialKinds.other;
+type CredentialFactKey = keyof typeof copy.en.credentialFacts;
+const credentialFactLabels = new Map<string, CredentialFactKey>([
+  ["degree classification", "classification"], ["xếp loại tốt nghiệp", "classification"],
+  ["mode of study", "studyMode"], ["hình thức đào tạo", "studyMode"],
+  ["year of graduation", "graduationYear"], ["năm tốt nghiệp", "graduationYear"],
+]);
+
+const credentialDescription = (credential: PortfolioCredential | undefined, language: Language, showSingleLine: boolean): string => {
+  if (!credential) return "";
+  const { facts, paragraph, singleLine } = parseCredentialDescription(localized(credential.description, language), credentialTitle(credential, language));
+  const details = facts.length ? `<dl class="portfolio-credential__facts">${facts.map(({ label, value }) => {
+    const key = credentialFactLabels.get(label.normalize("NFC").toLowerCase().replace(/\s+/g, " "));
+    return `<dt>${escapeHtml(key ? copy[language].credentialFacts[key] : label)}</dt><dd>${escapeHtml(value)}</dd>`;
+  }).join("")}</dl>` : "";
+  // Bands already prints the single-line description; Dual keeps only its existing issuer/year line in that case.
+  const prose = paragraph && (showSingleLine || !singleLine) ? `<small class="portfolio-credential__description">${escapeHtml(paragraph)}</small>` : "";
+  return details + prose;
+};
+
 const renderCredentials = (language: Language, credentialPage: PortfolioCredentialPage, pageIndex: number, pageTotal: number): string => {
   // Placeholders only stand in for an empty selection; a short page keeps its real items.
   const credentials: Array<PortfolioCredential | undefined> = credentialPage.credentials.length
@@ -343,8 +365,11 @@ const renderCredentials = (language: Language, credentialPage: PortfolioCredenti
     // The slot keeps the layout's document area; the page inside takes the crop's own ratio (never re-cropped).
     return `<div class="portfolio-document-frame portfolio-document-slot"><span class="portfolio-document-preview" data-crop-profile="${preview.profile}" data-portfolio-credential-preview><img src="${escapeHtml(source)}" alt="${escapeHtml(credentialTitle(credential, language))}"></span></div>`;
   };
-  if (credentialPage.layout === "credentials.dual") return `<div class="portfolio-credentials portfolio-credentials--dual"><p class="portfolio-kicker">${kicker}</p><h2>${copy[language].credentials}</h2><div>${credentials.map((credential, index) => `<article><header><span>${twoDigits(firstNumber + index)}</span>${title(credential)}</header>${documentFrame(credential)}<p>${escapeHtml(credentialMeta(credential, language))}</p></article>`).join("")}</div></div>`;
-  return `<div class="portfolio-credentials portfolio-credentials--bands"><p class="portfolio-kicker">${kicker}</p><h2>${copy[language].credentials}</h2><div>${credentials.map((credential, index) => `<article>${documentFrame(credential)}<section><p class="portfolio-kicker">${twoDigits(firstNumber + index)}${credential ? ` / ${escapeHtml(credentialKind(credential.kind, language))}` : ""}</p>${title(credential)}<p>${escapeHtml(credentialMeta(credential, language))}</p>${credential?.description && localized(credential.description, language) ? `<small>${escapeHtml(localized(credential.description, language))}</small>` : ""}</section></article>`).join("")}</div></div>`;
+  if (credentialPage.layout === "credentials.dual") return `<div class="portfolio-credentials portfolio-credentials--dual"><p class="portfolio-kicker">${kicker}</p><h2>${copy[language].credentials}</h2><div>${credentials.map((credential, index) => {
+    const frame = documentFrame(credential);
+    return `<article><header><span>${twoDigits(firstNumber + index)}</span>${title(credential)}</header>${frame ? `<div class="portfolio-credential__document">${frame}</div>` : ""}<div class="portfolio-credential__body"><p>${escapeHtml(credentialMeta(credential, language))}</p>${credentialDescription(credential, language, false)}</div></article>`;
+  }).join("")}</div></div>`;
+  return `<div class="portfolio-credentials portfolio-credentials--bands"><p class="portfolio-kicker">${kicker}</p><h2>${copy[language].credentials}</h2><div>${credentials.map((credential, index) => `<article>${documentFrame(credential)}<section><p class="portfolio-kicker">${twoDigits(firstNumber + index)}${credential ? ` / ${escapeHtml(credentialKind(credential.kind, language))}` : ""}</p>${title(credential)}<p>${escapeHtml(credentialMeta(credential, language))}</p>${credentialDescription(credential, language, true)}</section></article>`).join("")}</div></div>`;
 };
 
 const renderClosing = (data: PortfolioRuntimeData, language: Language, projects: PortfolioProject[]): string => {
