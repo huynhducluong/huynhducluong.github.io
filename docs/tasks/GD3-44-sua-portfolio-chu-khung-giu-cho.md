@@ -1,6 +1,6 @@
 # GD3-44 — Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (nhóm N46)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/44-sua-portfolio-chu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Lớn (nhiều layout, Admin và PDF) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
+> **Trạng thái:** PHẢI SỬA (review 1: hai mục) · **Nhánh:** `gd3/44-sua-portfolio-chu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Lớn (nhiều layout, Admin và PDF) · **Người đang code:** Codex (hoặc Claude — cửa sổ code nếu Codex dừng)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -93,4 +93,13 @@ Test thuần cho từng hàm (điện thoại, ẩn bước trống, rút gọn 
 
 ## 6. Review của Claude
 
-(chưa review)
+- Ngày, commit đã review: 2026-12-06, `f252af9` (thư mục review riêng, dev server cổng 5198, đăng nhập Admin).
+- **Token:** dự báo ~15 % (10 – 22 %); Codex dùng **42 %** (trước 100 %, sau 58 % còn).
+- **Dữ liệu thật đã đổi:** từ sau 3/12 người vận hành đã đổi layout: 19 trang dự án đang dùng **Evidence**, bìa Split image, công cụ Input-geometry; Evidence không in tóm tắt. Vì vậy phép đo trên bản publish **không thử được** phần sửa Technical / Editorial; tôi ép dữ liệu thật vào từng layout trong bộ nhớ và thêm hai phần đo vào `portfolio-text-fit-check` (`--section=capacity`, `--section=stress`).
+- **Đạt:** `verify:admin` 531 test, Admin JS 94,1 / 115 kB, CSS 27,4 / 28,0 kB; `portfolio-text-fit-check` (bản publish): clamp 0, frame 0, placeholder chỉ còn "Test tool"; ép Technical, Editorial, Balanced, Classic với dữ liệu thật: 26 trang, 0 trang tràn, 0 vấn đề bố cục, **cả 19 tóm tắt (dài tới 271 ký tự) hiện đủ** (trước đây 11 / 19 bị cắt); **số điện thoại "0348 299 911"** ở trang chủ, CV (EN, VI), Portfolio, `tel:` không dấu cách; PDF EN không còn "HDL", "Step n", "None", "coming soon" (PDF 14,3 MB); chỉ số tràn khung đã hết (frame 0 ở mọi layout).
+- **Phải sửa (2):**
+  1. **`fitPortfolioText` không chạy được ở layout Technical.** Khối cần co (`<aside data-portfolio-fit-container>`) cao tự nhiên theo nội dung, nên `scrollHeight <= clientHeight` luôn đúng và không đoạn nào bị rút gọn; đoạn dài làm **cả trang tràn**. Đo (`--section=stress`, 1100 ký tự): Technical **19 / 19 trang tràn, 0 rút gọn** (trước khi sửa, `line-clamp` ít nhất còn giữ trang trong khung); Editorial đúng (19 đoạn rút gọn ở cuối câu, 0 vấn đề). Cần so với chỗ **còn lại của trang** (đáy vùng nội dung / dải footer), không so khối với chính nó.
+  2. **Hằng số sức chứa của bộ đếm Admin sai.** `PORTFOLIO_PROJECT_TEXT_CAPACITY`: Technical tóm tắt 520 và mỗi mục Challenge · Approach · Outcome 210, Editorial 440 và 160. Đo thật (`--section=capacity`, 0 vấn đề bố cục): Technical tóm tắt **~350** (400 ký tự đã có 2 / 19 trang lỗi, 450: 11 / 19), Technical mỗi mục **~150** (200: 6 / 57 lỗi), Editorial cả hai **≥ 600**. Bộ đếm không cảnh báo chỗ đáng cảnh báo (Technical) và cảnh báo thừa (Editorial). Dùng số đo thật, đặt ở một chỗ, có test đối chiếu.
+- **Nên sửa:** không.
+- **Ghi nhận:** (1) bộ đếm Admin chưa thấy được với dữ liệu hiện tại vì layout đang là Evidence; cần xem lại khi review lần 2 bằng cách đổi layout trong Admin (không lưu). (2) Ảnh của hai công cụ đang là ảnh "Project visuals coming soon" do người vận hành tải lên (không phải khung giữ chỗ của mã), nên vẫn in ra: nội dung, người vận hành thay ảnh thật. (3) "Test tool" còn ở Portfolio (nội dung). (4) Chưa kiểm `portfolio-edit-markers-check`, `portfolio-detail-check`, `shots --stress` trên nhánh này (chạy lại ở review 2). (5) Token Codex 42 % so với dự báo 15 %: ước tính cho Codex nên nhân khoảng 2,5 – 3.
+- Kết luận: **PHẢI SỬA** (hai mục, cùng một tệp `textFit.ts` và hằng số của nó).
