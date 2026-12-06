@@ -54,4 +54,13 @@ Graduated         2021
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-06, `8f2a47d`)
+
+- **Token:** Codex không ghi số trước / sau; dự báo 8 – 20 %.
+- **`verify:admin` đạt:** 70 file / 564 test, JS 93,8 / 115,0 kB, CSS 27,5 / 28,0 kB.
+- **Đã đo (dữ liệu publish thật, ép layout trong bộ nhớ, không đăng nhập, không ghi gì):** Bands và Dual × EN và VI, trang Credentials (27 – 28 / 29): **0 vấn đề bố cục ở trang Credentials** (chỉ còn ba trang Workflow 24 – 26 đã có trên `main`, chờ GD3-51); nhãn đúng "Classification · Mode of study · Graduated" (EN) và "Xếp loại · Hình thức đào tạo · Tốt nghiệp" (VI); thẻ TOEIC giữ một dòng như cũ. Ảnh Bands EN và Dual VI đã mở xem: bằng cấp thành ba dòng nhãn / giá trị, không còn hàng dài, không lấn header / footer, khung ảnh 4 : 3.
+- **Phải sửa:** không.
+- **Nên sửa (1):** bản VI in thêm dòng "Bằng Kỹ sư ngành Kỹ thuật xây dựng công trình giao thông." dưới ba dòng nhãn, **trùng ý với tiêu đề** ("Bằng Kỹ sư – Kỹ thuật xây dựng công trình giao thông"): hàm `parseCredentialDescription` chỉ bỏ câu *bằng đúng* tiêu đề (EN thì bị bỏ vì trùng hẳn). Vi phạm AGENTS §5.8 ("một thông tin không in hai lần"). Nên bỏ cả câu **gần trùng tiêu đề** (một câu chứa gần hết từ của tiêu đề hoặc ngược lại, ví dụ ≥ 80 % từ trùng), có test với cặp VI này (dùng chữ giả tương tự, không dữ liệu thật).
+- **Ghi nhận:** thẻ TOEIC ở Dual để trống phía dưới ảnh vì không có thêm dòng (chấp nhận, đúng đề bài "thẻ một dòng giữ nguyên").
+- **Cần người vận hành chốt:** duyệt gộp (đổi giao diện PDF Portfolio, ADR-018).
+- Kết luận: **ĐẠT, một mục Nên sửa, chờ duyệt.**
