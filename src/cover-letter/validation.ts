@@ -6,6 +6,11 @@ export interface CoverLetterValidation {
   wordCount: number;
 }
 
+// ADR-063: the reviewed A4 page fit 278 body words with a typical recipient block; adding 40 overflowed it.
+export const COVER_LETTER_BODY_CAPACITY = 280;
+const CONCISE_WORD_COUNT = 200;
+const CLOSE_TO_CAPACITY = Math.ceil(COVER_LETTER_BODY_CAPACITY * 0.9);
+
 const words = (value: string): number => value.trim() ? value.trim().split(/\s+/).length : 0;
 const hasPlaceholder = (value: string): boolean => /\[[^\]]+\]|\{\{[^}]+\}\}|\b(?:TODO|TBC|PLACEHOLDER)\b/i.test(value);
 
@@ -27,8 +32,8 @@ export const validateCoverLetter = (letter: CoverLetterInput): CoverLetterValida
   if (hasPlaceholder(printableText)) errors.push("Replace all placeholder markers before finalizing.");
 
   const wordCount = [letter.openingParagraph, letter.fitParagraph, letter.companyParagraph, letter.closingParagraph].reduce((total, paragraph) => total + words(paragraph), 0);
-  if (wordCount < 220) warnings.push("The body is concise; 250–400 words is usually a stronger target.");
-  if (wordCount > 450) warnings.push("The body is long and may overflow the one-page layout.");
+  if (wordCount < CONCISE_WORD_COUNT) warnings.push("The body is concise.");
+  if (wordCount >= CLOSE_TO_CAPACITY) warnings.push("The body is close to the page limit.");
   if (!letter.recipientName.trim()) warnings.push("Recipient name is blank; the generic salutation will be used.");
   if (!letter.projectIds.length && !letter.toolIds.length) warnings.push("No project or automation-tool evidence is linked to this draft.");
   return { errors, warnings, wordCount };
@@ -36,3 +41,24 @@ export const validateCoverLetter = (letter: CoverLetterInput): CoverLetterValida
 
 export const coverLetterOverflows = (page: HTMLElement): boolean =>
   page.scrollHeight > page.clientHeight + 2 || page.scrollWidth > page.clientWidth + 2;
+
+/** Estimate with the rendered body density, or a typical line of text before the body has any words. */
+export const estimateCoverLetterWordsLeft = (remainingHeight: number, lineHeight: number, wordCount: number, bodyLines: number): number => {
+  if (lineHeight <= 0) return 0;
+  const wordsPerLine = bodyLines > 0 && wordCount > 0 ? wordCount / bodyLines : 12;
+  return Math.max(0, Math.floor(Math.floor(remainingHeight / lineHeight) * wordsPerLine));
+};
+
+export const measureCoverLetterWordsLeft = (page: HTMLElement, wordCount: number): number => {
+  const body = page.querySelector<HTMLElement>(".cover-letter-page__body");
+  const signOff = page.querySelector<HTMLElement>(".cover-letter-page__signoff");
+  if (!body || !signOff) return 0;
+  // offset metrics are in layout pixels, independent of the Admin preview zoom transform.
+  const lineHeight = parseFloat(getComputedStyle(body).lineHeight);
+  if (!Number.isFinite(lineHeight) || lineHeight <= 0) return 0;
+  const bodyLines = [...body.querySelectorAll<HTMLElement>("p:not(.cover-letter-page__salutation)")]
+    .reduce((total, paragraph) => total + Math.round(paragraph.offsetHeight / lineHeight), 0);
+  const bottomPadding = parseFloat(getComputedStyle(page).paddingBottom);
+  const remainingHeight = page.clientHeight - bottomPadding - signOff.offsetTop - signOff.offsetHeight;
+  return estimateCoverLetterWordsLeft(remainingHeight, lineHeight, wordCount, bodyLines);
+};
