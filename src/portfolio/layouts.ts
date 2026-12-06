@@ -86,6 +86,16 @@ export const automationLayoutOptions: readonly PortfolioLayoutOption<AutomationL
   { id: "automation.input-geometry", label: "Input to Geometry", description: "Two Landscape visuals linked as a Flow, with a concise brief below.", preview: "geometry" },
 ];
 
+export const PORTFOLIO_CLASSIC_TOOLS_PER_PAGE = 3;
+export const PORTFOLIO_WORKFLOW_STEP_LINES = 3;
+
+/** Splits the already-ordered Classic selection without dropping or reordering tools. */
+export const portfolioClassicAutomationPages = <T>(tools: readonly T[]): T[][] =>
+  Array.from({ length: Math.ceil(tools.length / PORTFOLIO_CLASSIC_TOOLS_PER_PAGE) }, (_, page) => {
+    const start = page * PORTFOLIO_CLASSIC_TOOLS_PER_PAGE;
+    return tools.slice(start, start + PORTFOLIO_CLASSIC_TOOLS_PER_PAGE);
+  });
+
 export const credentialsLayoutOptions: readonly PortfolioLayoutOption<CredentialsLayout>[] = [
   { id: "credentials.dual", label: "Dual Documents", description: "Two equal document frames with concise metadata.", preview: "dual" },
   { id: "credentials.bands", label: "Document Bands", description: "Flexible horizontal bands for mixed document formats.", preview: "bands" },

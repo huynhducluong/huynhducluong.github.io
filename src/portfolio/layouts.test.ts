@@ -12,6 +12,7 @@ import {
   modernPortfolioLayouts,
   normalizePortfolioLayouts,
   portfolioCredentialPages,
+  portfolioClassicAutomationPages,
   portfolioPageCount,
   profileLayoutOptions,
   projectLayoutOptions,
@@ -31,6 +32,20 @@ const runtime = (): PortfolioRuntimeData => ({
 });
 
 describe("Portfolio layout system", () => {
+  it.each([
+    [0, []],
+    [1, [1]],
+    [3, [3]],
+    [4, [3, 1]],
+    [6, [3, 3]],
+    [7, [3, 3, 1]],
+  ] as const)("splits %i Classic tools into pages of at most three", (count, sizes) => {
+    const tools = Array.from({ length: count }, (_, index) => index + 1);
+    const pages = portfolioClassicAutomationPages(tools);
+    expect(pages.map((page) => page.length)).toEqual(sizes);
+    expect(pages.flat()).toEqual(tools);
+  });
+
   it("uses the document default when no item override exists", () => {
     const data = runtime();
     const project = data.projects[0];
