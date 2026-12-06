@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextShorterPortfolioText, portfolioTextCapacity, PORTFOLIO_PROJECT_TEXT_CAPACITY, truncatePortfolioText } from "./textFit";
+import { nextShorterPortfolioText, portfolioTextCapacity, truncatePortfolioText } from "./textFit";
 
 describe("Portfolio sentence-aware text fitting", () => {
   it("drops complete trailing sentences before touching the first", () => {
@@ -12,9 +12,11 @@ describe("Portfolio sentence-aware text fitting", () => {
     expect(truncatePortfolioText("One very long first sentence without punctuation", 22)).toMatch(/…$/);
   });
 
-  it("keeps measured capacities in one table for the fitted layouts", () => {
-    expect(PORTFOLIO_PROJECT_TEXT_CAPACITY["project.technical"].summary).toBeGreaterThan(PORTFOLIO_PROJECT_TEXT_CAPACITY["project.editorial"].summary);
-    expect(portfolioTextCapacity("project.technical", "story")).toBe(210);
+  it("uses the safe lengths measured in Chromium for each layout and text kind", () => {
+    expect(portfolioTextCapacity("project.technical", "summary")).toBe(350);
+    expect(portfolioTextCapacity("project.technical", "story")).toBe(150);
+    expect(portfolioTextCapacity("project.editorial", "summary")).toBe(600);
+    expect(portfolioTextCapacity("project.editorial", "story")).toBe(600);
     expect(portfolioTextCapacity("project.balanced", "summary")).toBeNull();
   });
 });

@@ -37,11 +37,14 @@ describe("Portfolio project rows (§6.7)", () => {
 
   it("shows bilingual used/capacity guidance for the selected fitted layout", () => {
     const item = project();
-    item.summary = { en: "x".repeat(521), vi: "Ngắn" };
+    item.summary = { en: "x".repeat(351), vi: "Ngắn" };
     const html = renderPortfolioProjectRow({ project: item, ready: true, layout: "project.technical", layoutLabel: "Technical", projectText: "summary", limit: 3, chosenIds: undefined });
-    expect(html).toContain("Summary EN: 521 / 520 · Will be shortened in layout Technical");
-    expect(html).toContain("Summary VI: 4 / 520");
+    expect(html).toContain("Summary EN: 351 / 350 · Will be shortened in layout Technical");
+    expect(html).toContain("Summary VI: 4 / 350");
     expect(html).toContain('class="admin-field-hint is-warning"');
+    const editorial = renderPortfolioProjectRow({ project: item, ready: true, layout: "project.editorial", layoutLabel: "Editorial", projectText: "summary", limit: 3, chosenIds: undefined });
+    expect(editorial).toContain("Summary EN: 351 / 600");
+    expect(editorial).not.toContain("Will be shortened in layout Editorial");
   });
 
   it("renders a tool row with the same switch, disabled and uncounted when not Ready", () => {

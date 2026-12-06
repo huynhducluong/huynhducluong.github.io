@@ -68,6 +68,8 @@ Test thuần cho từng hàm (điện thoại, ẩn bước trống, rút gọn 
 
 ## 5. Báo cáo của người code
 
+### Lượt giao code ban đầu
+
 - Đã xong bước: 1 số điện thoại dùng chung; 2 ẩn chữ/khung giữ chỗ ở bản xuất nhưng giữ lời nhắc trong preview Admin; 3 cho chỉ số dài xuống dòng và giữ số liệu ngắn trên một dòng; 4 bỏ `line-clamp`, đo box thật sau font/ảnh, rút gọn cuối câu và thêm bộ đếm Admin theo layout; 5 test, đo và mở ảnh kiểm tra. Mỗi bước có một commit `wip`.
 - Người code · đã dùng trước / sau: Codex · giao diện phiên này không cung cấp bộ đếm token trước/sau, không ghi số ước đoán.
 - Nhánh, commit cuối phần code/kiểm: `gd3/44-sua-portfolio-chu` · `0122e42` (`wip(GD3-44 bước 5): hoàn tất kiểm tra và đo giao diện`). Không push, không gộp.
@@ -90,6 +92,16 @@ Test thuần cho từng hàm (điện thoại, ẩn bước trống, rút gọn 
   - `docs/92-ui-rules.md` §2: (1) đã ghi riêng §9 và Admin §14 ở trên; (2) đã đọc §1 và áp UI-21: `clamp/frame/placeholder` đều được đo; (3) output công khai đã đo trong container thật, preview Admin live/toggle chưa chạy và đã nêu; (4) đã ép Summary/Story dài quá sức chứa ở cả EN/VI, không sửa nội dung người dùng; (5) số đo: `frame = 0`, `findPortfolioLayoutIssues = 0`, tỉ lệ 0,707/1,414, mép trái dòng vai trò trang 22 là 42 px; (6) file dùng chung là `src/shared/format.ts`, `src/admin/ui.ts`, `src/styles/portfolio-screen.css`, không đổi token/theme/Vite; (7) không phát hiện lỗi giao diện mới cần thêm UI-xx hay quy tắc mới.
 - Chỗ làm khác đề bài và lý do: không có. Các phép live cần đăng nhập và preset theme thứ hai được ghi rõ là chưa chạy, đúng ngoại lệ của đề bài; phần còn lại dùng test và tool công khai.
 - Câu hỏi: không.
+
+### Lượt sửa theo review 1
+
+- Đã xử lý hai mục “Phải sửa” trên nhánh `gd3/44-sua-portfolio-chu`. `src/portfolio/textFit.ts` đo đáy các khối trong cột so với đáy vùng nội dung A4, chừa dải footer và đệm của layout. Editorial vẫn kiểm tràn bên trong cột khi khung ảnh co. Khi đo lại trước lúc in, hàm dùng lại nguyên văn để chọn đoạn vừa chỗ.
+- Bộ đếm Admin dùng ngưỡng Summary / mỗi mục Story là **350 / 150** cho Technical và **600 / 600** cho Editorial. `--section=capacity` xác nhận Technical chưa phải rút ở 350 và 150. Ở mốc kế tiếp, Summary 400 ký tự phải rút 2/19 đoạn, Story 200 ký tự phải rút 8/57 đoạn. Editorial vừa tới mốc cao nhất đã đo là 600. `textFit.ts` là nguồn ngưỡng chung, có test đối chiếu cả bốn giá trị và test cảnh báo Admin tại 351 ký tự.
+- `--section=stress` PASS với 1.100 ký tự mỗi đoạn. Technical từ 19/19 trang tràn ở review xuống 0 lỗi, 19/19 Summary và 57/57 đoạn Story rút gọn đúng cuối câu. Editorial cũng 0 lỗi, cả 19 Summary và 57 đoạn Story rút đúng cuối câu.
+- Đã mở ảnh Technical với Summary EN ở 1.500 px và Story VI ở 390 px, đối chiếu cột chữ với cột ảnh và vùng footer. Mọi trang Technical trong hai lượt đo có 0 lỗi bố cục. Khoảng cách nhỏ nhất tới footer lần lượt là 24,1 px và 7,6 px ở kích thước hiển thị tương ứng. Văn bản rút gọn khớp giữa màn hình và chế độ in Chromium.
+- `public-document-language-check` PASS. Portfolio đang publish có 28 trang EN/VI ở cả màn hình và bản in, 0 tràn. Đối chứng với module trước sửa (`977ae22`) trên cùng dữ liệu cũng có 28 trang. `portfolio-text-fit-check --list` vẫn có `clamp = 0`, `frame = 0` cho EN/VI. Mỗi ngôn ngữ chỉ còn `Test tool` ở trang 25, ngoại lệ nội dung trong đề bài.
+- Checklist lượt sửa: UI guideline §9 mục 4 và 7–8 đã kiểm lại bằng Chromium, số đo và ảnh ở trên. Admin §14 mục 2, 9 và 15 đã kiểm lại hiển thị ngưỡng và cảnh báo bằng test renderer. `docs/92` §2 mục 3–6 có container thật, dữ liệu dài, số đo và file dùng chung `src/portfolio/textFit.ts`. Hai file test là `src/portfolio/textFit.test.ts` và `src/admin/portfolioProjectSelection.test.ts`. Lượt này chưa chạy preview Admin có đăng nhập, `shots --stress` hay kiểm preset theme thứ hai. Các mục khác giữ kết quả ở lượt giao code.
+- `verify:admin` PASS một lần từ `D:\…` với 67 file / 531 test, build đạt. Bundle Admin JS 94,1 / 115,0 kB và CSS 27,4 / 28,0 kB gzip. Không có migration, thay đổi dependency hay bước thủ công. Không có câu hỏi.
 
 ## 6. Review của Claude
 

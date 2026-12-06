@@ -3,10 +3,10 @@ import type { ProjectLayout } from "../types/portfolio";
 export type PortfolioTextKind = "summary" | "story";
 export type FittedProjectLayout = "project.technical" | "project.editorial";
 
-/** Character guidance measured against the two fixed text rails; runtime fitting still uses the real rendered box. */
+/** Conservative character guidance from portfolio-text-fit-check --section=capacity (GD3-44 review). */
 export const PORTFOLIO_PROJECT_TEXT_CAPACITY: Record<FittedProjectLayout, Record<PortfolioTextKind, number>> = {
-  "project.technical": { summary: 520, story: 210 },
-  "project.editorial": { summary: 440, story: 160 },
+  "project.technical": { summary: 350, story: 150 },
+  "project.editorial": { summary: 600, story: 600 },
 };
 
 export const portfolioTextCapacity = (layout: ProjectLayout, kind: PortfolioTextKind): number | null =>
@@ -39,19 +39,36 @@ export const truncatePortfolioText = (value: string, capacity: number): string =
   return result;
 };
 
-const containerFits = (container: HTMLElement): boolean => container.scrollHeight <= container.clientHeight + 1;
+const sourceText = new WeakMap<HTMLElement, string>();
 
 /** Uses the final browser layout after fonts/images settle; source nodes are recreated on every language render. */
 export const fitPortfolioText = (root: ParentNode): void => {
   root.querySelectorAll<HTMLElement>("[data-portfolio-fit-container]").forEach((container) => {
+    const page = container.closest<HTMLElement>(".portfolio-page");
+    if (!page?.offsetHeight) return;
     const targets = [...container.querySelectorAll<HTMLElement>("[data-portfolio-fit-text]")];
-    const source = new Map(targets.map((target) => [target, target.textContent?.trim() ?? ""]));
+    if (!targets.length) return;
+
+    // The Technical grid track can grow with its contents. Measure against the fixed A4 page,
+    // using the rail's bottom padding (which reserves the footer and its gutter).
+    const pageBox = page.getBoundingClientRect();
+    const scale = pageBox.height / page.offsetHeight;
+    const bottom = pageBox.bottom - parseFloat(getComputedStyle(container).paddingBottom) * scale;
+    const children = [...container.children];
+    // Editorial figures may shrink while their contents still overflow the fixed rail.
+    const fits = (): boolean => container.scrollHeight <= container.clientHeight + 1
+      && children.every((child) => child.getBoundingClientRect().bottom <= bottom + scale);
+
+    let guard = targets.length;
     targets.forEach((target) => {
-      target.textContent = source.get(target) ?? "";
+      const current = target.textContent?.trim() ?? "";
+      const source = target.dataset.portfolioFitShortened ? sourceText.get(target) ?? current : current;
+      sourceText.set(target, source);
+      if (source !== current) target.textContent = source;
+      guard += source.split(/\s+/).length;
       delete target.dataset.portfolioFitShortened;
     });
-    let guard = targets.reduce((total, target) => total + (source.get(target)?.split(/\s+/).length ?? 0), 0) + targets.length;
-    while (!containerFits(container) && guard-- > 0) {
+    while (!fits() && guard-- > 0) {
       const candidates = targets
         .map((target) => ({ target, text: target.textContent?.trim() ?? "" }))
         .filter(({ text }) => text)
