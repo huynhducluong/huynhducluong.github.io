@@ -71,11 +71,13 @@ describe("GD3-11: fact markup", () => {
   it("marks long values wide and short ones not", () => {
     expect(html("VND 25.773 trillion")).toContain('<div class="is-wide"><strong class="portfolio-fact__value">');
     expect(html("18 km + 3 km + 2")).toContain('<div class="is-wide">');
+    expect(html("Construction drawing design")).toContain('<div class="is-wide"><strong>Construction drawing design</strong>');
     // Few characters, many words: still a normal cell (only the length decides).
     expect(html("4 làn xe")).toContain('<div><strong class="portfolio-fact__value">');
     // Whitespace is normalised before measuring: 13 characters stay normal however wide the gaps are.
     expect(html("18   km      +   3")).toContain('<div><strong class="portfolio-fact__value">');
     expect(html("4 lanes")).toContain('<div><strong class="portfolio-fact__value">');
+    expect(html("143,051 m²")).toContain('<div><strong class="portfolio-fact__value">');
     expect(html("2026")).not.toContain("portfolio-fact__");
   });
   it("uses a span-free value so fact label rules never touch it", () => {
@@ -106,8 +108,9 @@ describe("GD3-11: fact CSS", () => {
     expect(rules.length).toBeGreaterThanOrEqual(4);
     for (const rule of rules) for (const selector of rule.selector.split(",")) expect(selector.trim(), selector).toMatch(/^\.portfolio-page(\s|$)/);
   });
-  it("keeps a fact value on one line, baseline aligned", () => {
-    expect(code).toMatch(/\.portfolio-fact__value\s*\{[^}]*display: flex[^}]*align-items: baseline[^}]*white-space: nowrap/);
+  it("keeps short facts on one line and lets wide facts wrap on the baseline", () => {
+    expect(code).toMatch(/\.portfolio-fact__value\s*\{[^}]*display: flex[^}]*flex-wrap: nowrap[^}]*align-items: baseline[^}]*white-space: nowrap/);
+    expect(code).toMatch(/> div\.is-wide \.portfolio-fact__value\s*\{[^}]*flex-wrap: wrap[^}]*white-space: normal[^}]*overflow-wrap: anywhere/);
   });
   it("prints the unit small and bold, the number at the fact's own size", () => {
     expect(code).toMatch(/\.portfolio-fact__unit\s*\{[^}]*font-size: var\(--document-type-xl\)[^}]*font-weight: var\(--document-weight-bold\)/);

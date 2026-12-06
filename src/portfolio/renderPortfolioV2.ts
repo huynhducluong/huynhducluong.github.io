@@ -142,9 +142,10 @@ const isWideFact = (value: string): boolean => value.trim().replace(/\s+/g, " ")
 const keyFactMarkup = (value: string, label: string): string => {
   const parts = factValueParts(value);
   const caption = `<span>${escapeHtml(label)}</span>`;
-  if (!parts) return `<div><strong>${escapeHtml(value)}</strong>${caption}</div>`;
+  const attributes = isWideFact(value) ? ' class="is-wide"' : "";
+  if (!parts) return `<div${attributes}><strong>${escapeHtml(value)}</strong>${caption}</div>`;
   const inner = parts.map((part) => `<b class="portfolio-fact__${part.kind}">${escapeHtml(part.text)}</b>`).join(" ");
-  return `<div${isWideFact(value) ? ' class="is-wide"' : ""}><strong class="portfolio-fact__value">${inner}</strong>${caption}</div>`;
+  return `<div${attributes}><strong class="portfolio-fact__value">${inner}</strong>${caption}</div>`;
 };
 // Unknown content is omitted (§8.4): a project without responsibilities prints no contribution block at all.
 const contributionItems = (data: PortfolioRuntimeData, project: PortfolioProject, layout: ProjectLayout) =>
