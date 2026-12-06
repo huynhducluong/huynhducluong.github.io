@@ -1,7 +1,7 @@
 import { documentThemes } from "../themes/documentThemes";
 import { renderDocumentWebLinks } from "../shared/documentWebLinks";
 import { projectYears } from "../shared/projectYears";
-import { assetUrl, escapeHtml, formatDegreeClassification, formatNumericDate, localize, profileName, type Language } from "../shared/format";
+import { assetUrl, escapeHtml, formatDegreeClassification, formatNumericDate, formatPhone, localize, phoneHref, profileName, type Language } from "../shared/format";
 import type { ContentPoint } from "../types/career";
 import type { CvRuntimeData, CvRuntimeProject } from "../types/cvContent";
 import { orderedCvBackground } from "./backgroundOrder";
@@ -102,7 +102,7 @@ export const renderDynamicCv = (data: CvRuntimeData, adminPreview = false, langu
       <section class="cv-sidebar-section">
         ${heading(text.contact)}
         <address class="cv-contact">
-          <div><strong>${text.phone}</strong><a href="tel:${escapeHtml(profile.phone)}">${escapeHtml(profile.phone)}</a></div>
+          <div><strong>${text.phone}</strong><a href="tel:${escapeHtml(phoneHref(profile.phone))}">${escapeHtml(formatPhone(profile.phone))}</a></div>
           <div><strong>${text.email}</strong><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a></div>
           <div><strong>${text.address}</strong><span>${localized(profile.location, language)}</span></div>
         </address>

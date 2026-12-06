@@ -15,6 +15,11 @@ export const escapeHtml = (value: string): string =>
       })[character] ?? character,
   );
 
+export const formatPhone = (phone: string): string =>
+  /^0\d{9}$/.test(phone) ? phone.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3") : phone;
+
+export const phoneHref = (phone: string): string => phone.replace(/\s+/g, "");
+
 export const localize = (
   value: LocalizedText,
   language: Language,

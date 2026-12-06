@@ -1,16 +1,9 @@
 import { renderDocumentWebLinks } from "../shared/documentWebLinks";
-import { escapeHtml } from "../shared/format";
+import { escapeHtml, formatPhone } from "../shared/format";
 import type { CoverLetterInput, CoverLetterSenderSnapshot } from "../types/coverLetter";
 
 const lines = (value: string): string =>
   value.split(/\r?\n/).map((line) => escapeHtml(line.trim())).filter(Boolean).join("<br>");
-
-const formatPhone = (phone: string): string => {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length === 10 && digits.startsWith("0")
-    ? digits.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3")
-    : phone;
-};
 
 const formatApplicationDate = (value: string): string => {
   const [year, month, day] = value.split("-").map(Number);

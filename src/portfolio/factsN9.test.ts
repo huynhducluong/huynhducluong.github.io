@@ -71,11 +71,13 @@ describe("GD3-11: fact markup", () => {
   it("marks long values wide and short ones not", () => {
     expect(html("VND 25.773 trillion")).toContain('<div class="is-wide"><strong class="portfolio-fact__value">');
     expect(html("18 km + 3 km + 2")).toContain('<div class="is-wide">');
+    expect(html("Construction drawing design")).toContain('<div class="is-wide"><strong>Construction drawing design</strong>');
     // Few characters, many words: still a normal cell (only the length decides).
     expect(html("4 làn xe")).toContain('<div><strong class="portfolio-fact__value">');
     // Whitespace is normalised before measuring: 13 characters stay normal however wide the gaps are.
     expect(html("18   km      +   3")).toContain('<div><strong class="portfolio-fact__value">');
     expect(html("4 lanes")).toContain('<div><strong class="portfolio-fact__value">');
+    expect(html("143,051 m²")).toContain('<div><strong class="portfolio-fact__value">');
     expect(html("2026")).not.toContain("portfolio-fact__");
   });
   it("uses a span-free value so fact label rules never touch it", () => {
@@ -106,8 +108,14 @@ describe("GD3-11: fact CSS", () => {
     expect(rules.length).toBeGreaterThanOrEqual(4);
     for (const rule of rules) for (const selector of rule.selector.split(",")) expect(selector.trim(), selector).toMatch(/^\.portfolio-page(\s|$)/);
   });
-  it("keeps a fact value on one line, baseline aligned", () => {
-    expect(code).toMatch(/\.portfolio-fact__value\s*\{[^}]*display: flex[^}]*align-items: baseline[^}]*white-space: nowrap/);
+  it("keeps short facts on one line and lets wide facts wrap on the baseline", () => {
+    const valueRules = rules.filter(({ selector }) => selector.endsWith(" .portfolio-fact__value"))
+      .map(({ selector, body }) => ({ selector, declarations: body.split(";").map((part) => part.trim()).filter(Boolean).sort() }));
+    const value = ".portfolio-page .portfolio-project-facts";
+    expect(valueRules).toEqual([
+      { selector: `${value} .portfolio-fact__value`, declarations: ["align-items: baseline", "display: flex", "gap: 1.2mm", "white-space: nowrap"] },
+      { selector: `${value} > div.is-wide .portfolio-fact__value`, declarations: ["flex-wrap: wrap", "min-width: 0", "overflow-wrap: anywhere", "white-space: normal"] },
+    ]);
   });
   it("prints the unit small and bold, the number at the fact's own size", () => {
     expect(code).toMatch(/\.portfolio-fact__unit\s*\{[^}]*font-size: var\(--document-type-xl\)[^}]*font-weight: var\(--document-weight-bold\)/);

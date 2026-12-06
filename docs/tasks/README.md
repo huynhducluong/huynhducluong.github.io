@@ -161,7 +161,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-41](GD3-41-admin-dien-thoai-sua-duoc-cv-portfolio.md) | Admin trên điện thoại: sửa được CV và Portfolio (N43: W-74) | `ĐẠT` (gộp 2026-12-01, tự gộp theo ADR-018) |
 | [GD3-42](GD3-42-anh-nhe-hon.md) | Ảnh nhẹ hơn: nén khi tải lên, nhớ lâu, nén lại ảnh cũ (N44: W-78, ADR-059) | `ĐẠT` (gộp 2026-12-06) |
 | [GD3-43](GD3-43-dong-tab-cv.md) | Đóng tab CV: năm dự án đồng nhất, báo đúng khi không tải được, PDF cho máy đọc (N45: W-80, W-81, W-83, W-71; ADR-060) | `ĐẠT` (gộp 2026-12-02) |
-| [GD3-44](GD3-44-sua-portfolio-chu-khung-giu-cho.md) | Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (N46: W-85, W-86, W-87, W-88, W-89; ADR-062) | `GIAO CODE` (Lớn; Codex; cần người vận hành duyệt gộp) |
+| [GD3-44](GD3-44-sua-portfolio-chu-khung-giu-cho.md) | Sửa Portfolio: chữ không bị cắt, không tràn, không chữ giữ chỗ; số điện thoại một dạng (N46: W-85, W-86, W-87, W-88, W-89; ADR-062) | `ĐẠT` (gộp 2026-12-06) |
 | [GD3-45](GD3-45-cover-letter-ban-in-so-tu-ten-cong-ty.md) | Cover Letter: bản in khớp preview, số từ đúng sức chứa, bắt tên công ty lạc, tên file rõ (N47: W-91 – W-94; ADR-063) | `GIAO CODE` (Vừa; sau GD3-44; Codex; cần người vận hành duyệt gộp) |
 | [GD3-46](GD3-46-admin-credentials-hang-lech-tick-san.md) | Admin Credentials: hàng upload hết lệch, "Show in Portfolio" đúng chỗ và tick sẵn lần đầu (N48: W-95, W-96; ADR-064) | `GIAO CODE` (Nhỏ; sau GD3-45; gồm Download file minh chứng, W-97; Claude gộp được nếu sạch) |
 | [GD3-47](GD3-47-portfolio-credentials-dong-nhan-gia-tri.md) | Portfolio: thẻ Credential in thành dòng "nhãn: giá trị" (N49: W-99; ADR-065) | `GIAO CODE` (Nhỏ; sau GD3-46; cần người vận hành duyệt gộp) |
