@@ -175,8 +175,10 @@ const credentialCard = (
         <span class="admin-credential-file__identity"><span class="admin-truncate admin-credential-file__name" data-credential-pending-name></span><small data-credential-pending-meta></small></span>
         <div class="admin-credential-pending__controls">
           <label class="admin-credential-pending__kind"><span>Type</span>${renderAdminSelectControl({ attributes: "data-credential-upload-kind", options: documentKindOptions(), className: "admin-select-control--compact" })}</label>
-          <button class="button" type="button" data-credential-pending-upload>Upload</button>
-          <button class="button button--secondary" type="button" data-credential-pending-cancel>Cancel</button>
+          <div class="admin-actions admin-credential-pending__actions">
+            <button class="button" type="button" data-credential-pending-upload>Upload</button>
+            <button class="button button--secondary" type="button" data-credential-pending-cancel>Cancel</button>
+          </div>
         </div>
       </div>
     </section>`}

@@ -877,6 +877,7 @@ button.admin-profile-photo-control {
 
 .admin-crop-evidence-settings[hidden] { display: none; }
 
+.admin-crop-evidence-settings .admin-inline-check { min-height: var(--admin-control-height-sm); }
 .admin-crop-evidence-settings .admin-field-hint { margin: -.25rem 0 0; }
 
 .admin-project-cover-crop-footer {
@@ -965,6 +966,10 @@ button.admin-profile-photo-control {
   .admin-project-cover-crop-preview:has(.admin-crop-evidence-settings:not([hidden])) {
     display: grid;
     grid-template-rows: auto;
+  }
+
+  .admin-project-cover-crop-dialog .admin-photo-crop-dialog__layout:has(.admin-crop-evidence-settings:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .admin-project-cover-crop-preview > :not(.admin-crop-evidence-settings) { display: none; }
@@ -1431,9 +1436,10 @@ button.admin-profile-photo-control {
 .admin-credential-pending { border-style: dashed; background: var(--admin-color-selected); }
 .admin-credential-pending[hidden] { display: none; }
 .admin-credential-pending__controls { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; }
+.admin-credential-pending__actions { flex: none; gap: .6rem; }
 html.admin-app .admin-credential-pending__kind { display: flex; min-width: 0; flex: 1 1 7rem; align-items: center; gap: .45rem; font-size: var(--admin-text-xs); }
 .admin-credential-pending__kind .admin-select-control { flex: 1; }
-.admin-credential-pending__controls :is(select, .button) { min-height: var(--admin-control-height); }
+.admin-credential-pending__kind select { height: var(--admin-control-height); }
 .admin-credential-file__identity { display: grid; min-width: 0; gap: .1rem; }
 .admin-credential-file__name { color: var(--admin-color-text); font-size: var(--admin-text-xs); font-weight: var(--admin-weight-bold); }
 .admin-credential-file__identity small { color: var(--admin-color-text-muted); font-size: var(--admin-text-2xs); }
