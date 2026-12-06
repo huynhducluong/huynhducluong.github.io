@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import cvMain from "../cv/dynamicMain.ts?raw";
 import portfolioMain from "../portfolio/main.ts?raw";
+import coverLetterMain from "../cover-letter/main.ts?raw";
 import renderCv from "../cv/renderDynamicCv.ts?raw";
 import { cvRuntimeSeed } from "../data/cvSeed";
 import { renderDynamicCv } from "../cv/renderDynamicCv";
@@ -24,6 +25,15 @@ describe("document file name (ADR-060, W-81)", () => {
     expect(documentFileName("Nguyễn Văn A", { en: "Sr. BIM / VDC Lead (Roads)", vi: "" }, "cv", "en")).toBe("Nguyen-Van-A-Sr-BIM-VDC-Lead-Roads-CV");
     expect(documentFileName("Nguyễn Văn A", undefined, "cv", "en")).toBe("Nguyen-Van-A-CV");
   });
+
+  it("names the Cover Letter after the sender and company, with a capped company segment", () => {
+    const fileName = (company?: string): string => documentFileName("Jane Doe", title, "cover-letter", "en", company);
+    expect(fileName("Ví Dụ & Partners Co., Ltd.")).toBe("Jane-Doe-Cover-Letter-Vi-Du-Partners-Co-Ltd");
+    expect(fileName()).toBe("Jane-Doe-Cover-Letter");
+    expect(fileName("---")).toBe("Jane-Doe-Cover-Letter");
+    expect(fileName(`${"A".repeat(39)} Example Company`)).toBe(`Jane-Doe-Cover-Letter-${"A".repeat(39)}`);
+    expect(fileName("A".repeat(41))).toBe(`Jane-Doe-Cover-Letter-${"A".repeat(40)}`);
+  });
 });
 
 describe("the tab keeps its title once printing is over", () => {
@@ -42,11 +52,12 @@ describe("the tab keeps its title once printing is over", () => {
     expect(page.title).toBe("HUYNH DUC LUONG | English CV");
   });
 
-  it("is bound on the CV and the Portfolio pages", () => {
+  it("is bound on the CV, Portfolio and Cover Letter pages", () => {
     expect(cvMain).toContain("bindPrintFileName(");
     expect(cvMain).toContain('documentFileName(data.content.profile.name, data.content.profile.professionalTitle, "cv", language)');
     expect(portfolioMain).toContain("bindPrintFileName(");
     expect(portfolioMain).toContain('"portfolio", language)');
+    expect(coverLetterMain).toContain('bindPrintFileName(() => documentFileName(sender.name, undefined, "cover-letter", "en", record.companyName))');
   });
 });
 

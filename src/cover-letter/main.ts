@@ -10,6 +10,7 @@ import { requireAdminAccess } from "../admin/auth";
 import { getCoverLetter } from "../services/coverLetterRepository";
 import { loadProfessionalProfile } from "../services/websiteRepository";
 import { applyDocumentTheme, createCustomDocumentTheme } from "../themes/documentThemes";
+import { bindPrintFileName, documentFileName } from "../shared/documentFileName";
 import { escapeHtml } from "../shared/format";
 import { resolveCoverLetterSender } from "./defaults";
 import { renderCoverLetterMarkup } from "./renderCoverLetter";
@@ -58,6 +59,7 @@ const initialize = async (): Promise<void> => {
     ].join("");
 
     document.title = (record.companyName || "Cover Letter") + " - " + (record.positionTitle || "Application") + " | Huynh Duc Luong";
+    bindPrintFileName(() => documentFileName(sender.name, undefined, "cover-letter", "en", record.companyName));
     const page = app.querySelector<HTMLElement>("[data-cover-letter-page]");
     if (page) applyDocumentTheme(page, createCustomDocumentTheme(record.theme.primary, record.theme.accent));
     await document.fonts.ready;
