@@ -23,6 +23,19 @@
 | 7 | Người tuyển dụng và máy đọc (ATS) | Copy chữ từ PDF ra theo thứ tự hợp lý; tên và liên hệ ở đầu; tên file tải về rõ ràng; đọc lướt 30 giây thấy được vai trò và điểm mạnh | Claude đo, **Bạn** duyệt |
 | 8 | Riêng tư và ổn định | Không lộ thông tin riêng / dữ liệu Admin trên trang công khai; không lỗi console; mất mạng báo lỗi rõ, không mất bản nháp | Claude |
 
+### 2.1 Ma trận trường (ADR-070, tiêu chí 1)
+
+Mỗi tab có một bảng, lưu trong báo cáo review (`docs/reviews/`, không có dữ liệu riêng tư):
+
+| Trường trong Admin | In ra ở đâu (trang / PDF / cả hai) | Điều kiện (layout, bật / tắt, EN / VI) | Kết quả |
+|---|---|---|---|
+
+- **Thiếu:** nhập hoặc bật một trường trong Admin mà bản publish không hiện (kể cả bị ẩn vì layout không có chỗ, hoặc bị rút gọn).
+- **Dư:** đầu ra có chữ hay ảnh mà không lần được về trường Admin nào (ngoài chuỗi cố định của tài liệu qua `copy`).
+- Trường **cố ý không in** (ghi chú riêng, dự án tham chiếu của Cover Letter, trường chỉ dành cho một layout) ghi cột "Điều kiện" và coi là đạt.
+- Đo bằng dữ liệu có đủ trường (dữ liệu thử của người vận hành là chủ ý), so với bản **đã publish**; thiếu hay dư là **Phải sửa**, ghi W-xx.
+- Áp từ review Homepage; CV, Portfolio và Cover Letter chạy bù khi mở lại tab.
+
 ## 3. Mục riêng theo tab
 
 ### 3.1 CV (làm trước)
