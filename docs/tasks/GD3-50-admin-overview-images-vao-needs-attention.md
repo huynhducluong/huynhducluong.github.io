@@ -41,4 +41,13 @@ Sổ #76 (W-102), [ADR-067](../../decisions/ADR-REGISTER.md) phương án A. Th�
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-07, `16741b4`)
+
+- **Token:** Codex không ghi số trước / sau; dự báo 4 – 12 %.
+- **`verify:admin` đạt:** 72 file / 585 test, JS 94,3 / 115,0 kB, **CSS 27,8 / 28,0 kB (không tăng)**.
+- **Đo trên Admin thật (chỉ đọc; ghi bị chặn; bấm "Check images" thật, không bấm Optimize; phiên và ảnh đã xóa):** ở 1440, 1180, 768 và 390 px: không còn thẻ Images riêng; một hàng "Images not checked" trong Needs attention, cao **66,9 px** ở cả 4 cỡ, nút nằm trong thẻ, không chữ bị cắt, không nút lồng nút (hàng là `<button>`, "Check images" là `<span class="button">`); số đếm 1. Bấm Check (dữ liệu thật không có ảnh nặng): hàng biến mất, số đếm **1 → 0**, thẻ hiện "Everything is ready" và dòng chân thẻ "Images are optimized." Ảnh 390 px (trước) và 1440 px (sau) đã mở xem. Không lỗi console.
+- **Phải sửa:** không.
+- **Nên sửa (1):** kết quả Check **không được nhớ**: rời Overview sang Projects rồi quay lại (không tải lại trang), hàng "Images not checked" **hiện lại**, số đếm về 1. Vì lúc chưa kiểm cũng tính là cần xử lý, thẻ Needs attention **không bao giờ báo "Everything is ready"** nếu người vận hành không bấm Check lại mỗi lần vào Overview; thành thông báo luôn bật. Gợi ý: nhớ kết quả trong phiên (biến module hoặc `sessionStorage` kèm giờ, ví dụ 30 phút): đã Check ổn thì không hiện lại hàng; còn ảnh nặng thì giữ hàng "N heavy images" kèm nút Optimize; hết hạn thì về "chưa kiểm". Có test.
+- **Ghi nhận:** hàng ảnh nặng hiện "N heavy images" cạnh "Optimize images", câu đầy đủ trong tooltip (Codex làm khác chút để không cắt chữ ở 390 px; chấp nhận). Trạng thái ảnh nặng thật chưa thấy được trên dữ liệu (không có ảnh nặng); có test thuần.
+- **Cần người vận hành chốt:** không (chỉ Admin, không migration).
+- Kết luận: **ĐẠT, một mục Nên sửa.** Theo ADR-018 có Nên sửa chưa làm thì chờ người vận hành.
