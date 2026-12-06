@@ -58,15 +58,18 @@ Test thuần cho từng hàm; `verify:admin`; checklist `ui-guidelines` §9 (PDF
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
-- **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1–5, mỗi bước có một commit `wip`. Draft dùng người gửi từ hồ sơ hiện tại, Final giữ snapshot. Admin đo số từ còn vừa trang, phát hiện tên công ty lạc và tên công ty vắng trong thân thư. Trang in đặt tên PDF theo người gửi và công ty, rồi trả lại tiêu đề tab.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đo token trước/sau.
+- Nhánh và commit cuối trước báo cáo: `gd3/45-cover-letter-ban-in` · `6c1bc19`.
+- File đổi: `src/admin/coverLetterWorkspace.ts`; `src/cover-letter/{defaults,main,validation,validation.test,renderCoverLetter.test}.ts`; `src/styles/cover-letter-{view,print}.css`. File dùng chung: `src/shared/documentFileName.ts` và test. Không đổi token, theme hay cấu hình Vite.
+- `verify:admin` PASS, chạy một lần từ ổ `D:`. TypeScript, 68 file / 551 test và build đạt. Bundle Admin JS 93,8 / 115,0 kB, CSS 27,4 / 28,0 kB gzip. Không có dependency mới hay migration.
+- **Công cụ đo (mốc → sau):** Chromium chạy mã trang in và Admin với dữ liệu giả nạp trong phiên trình duyệt. Draft và preview có HTML khối người gửi giống nhau. Final dùng snapshot, không gọi tải hồ sơ. Khi giả lập lỗi hồ sơ, dòng báo hiện trên màn hình và ẩn trong chế độ in. PDF Draft và Final đều đúng một trang A4, đã render và mở xem từng trang. Tên khi in có dạng `Jane-Doe-Cover-Letter-Example-Infrastructure-Ltd`, tiêu đề tab được khôi phục.
+- **Sức chứa và Finalize:** mẫu 180 từ còn 104 px tới lề dưới, với dòng 19,33 px, Admin báo còn khoảng 50 từ. Mẫu 242 từ còn 8 px và báo `Page is full`. Mẫu 257 từ vượt 12 px và bị chặn Finalize. Cảnh báo tên công ty lạc vẫn cho mở xác nhận Finalize. Ngưỡng tĩnh 450 từ được thay bằng cảnh báo từ 252 từ (90% của mốc tham chiếu 280), dưới 200 từ báo `concise`. Số đo trực tiếp phản ánh độ dài từ và khối địa chỉ của từng thư.
+- **Checklist `ui-guidelines` §9:** (1) PASS `verify:admin`. (2)–(3) không áp dụng, phạm vi là Cover Letter riêng tư. (4) PDF hai mẫu đều một trang, không có trang trắng, ca ép dài báo tràn. (5) đã mở PDF với Personal Blue và Professional Navy. (6) preview Admin dùng cùng renderer, Fit giữ nguyên số đo khi thử bằng fixture. (7)–(9) không áp dụng cho layout Portfolio. (10) Cover Letter một trang, giữ kiểu chữ theo token hiện có.
+- **Checklist `admin-ui-guidelines` §14:** (1) PASS. (2) dùng cùng toolbar với CV/Portfolio, phần ước tính chỉ dành cho Cover Letter. (3) chưa kiểm hai mật độ header bằng phiên Admin. (4) PASS tại 1.440, 1.180 và 390 px, toolbar đo rộng 784, 638 và 350 px, không tràn ngang. (5) không thêm điều khiển. (6) không thêm dropdown. (7) dùng dialog hiện có, đã mở xác nhận bằng fixture. (8) preview/print dùng cùng renderer, khối người gửi Draft khớp. (9) đã ép nội dung dài tới tràn, chưa chạy `shots --stress`. (10) không thêm trường/card. (11) không đổi điều hướng/focus. (12) không đổi hàng form, đã đo trạng thái preview vừa/đầy/tràn. (13) không đổi upload/pending. (14) không đổi danh sách lựa chọn. (15) không thêm lựa chọn lặp trên hàng. (16) không đổi disclosure hay nhãn bắt buộc.
+- **Checklist `docs/92` §2:** (1) đã đối chiếu hai checklist trên. (2) đã áp UI-16, UI-19 và UI-20 khi đo và mở ảnh toolbar ở desktop/điện thoại. (3) đã chạy renderer và sự kiện form thật trong trình duyệt với fixture, gồm Fit và các trạng thái cuối trang. (4) ca dài dùng dữ liệu giả. (5) có số đo 794 × 1123 px cho trang HTML A4, khoảng trống và tràn ghi trên. (6) file dùng chung ghi trên. (7) không phát hiện lỗi UI mới trong phép đo.
+- Chỗ làm khác đề bài và lý do: không có thay đổi thiết kế. Chưa kiểm phiên Admin đăng nhập với bản ghi thật hay hộp thoại lưu PDF của hệ điều hành. Chromium đã kiểm sự kiện in, tên đề xuất, tiêu đề tab và render PDF với dữ liệu giả, không ghi lên Supabase. Ảnh và PDF kiểm tra đã được dọn khỏi thư mục tạm.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
