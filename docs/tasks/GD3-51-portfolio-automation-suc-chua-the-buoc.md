@@ -1,6 +1,6 @@
 # GD3-51 — Portfolio Automation: Classic chia trang theo sức chứa, thẻ bước Workflow 3 dòng (nhóm N53)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-49, cùng file trình dựng) · **Nhánh:** `gd3/51-automation-suc-chua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-07, người vận hành duyệt; một mục Nên sửa chuyển sang GD3-53) · **Nhánh:** `gd3/51-automation-suc-chua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu

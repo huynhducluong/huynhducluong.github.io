@@ -168,7 +168,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-48](GD3-48-history-hien-20-ban.md) | History publish chỉ hiện 20 bản gần nhất (N50: W-98; ADR-065) | `ĐẠT` (gộp 2026-12-06) |
 | [GD3-49](GD3-49-portfolio-automation-flow.md) | Portfolio: trang công cụ "Input to Geometry" dựng lại kiểu Flow (N51: W-100; ADR-066) | `ĐẠT` (gộp 2026-12-06) |
 | [GD3-50](GD3-50-admin-overview-images-vao-needs-attention.md) | Admin Overview: thẻ Images gộp vào Needs attention (N52: W-102; ADR-067) | `ĐẠT` (gộp 2026-12-07) |
-| [GD3-51](GD3-51-portfolio-automation-suc-chua-the-buoc.md) | Portfolio Automation: Classic chia trang ≤ 3 công cụ, thẻ bước Workflow 3 dòng (N53: W-103, W-104; ADR-068, UI-22) | `ĐẠT, CHỜ DUYỆT` (review 1: không Phải sửa, một Nên sửa) |
+| [GD3-51](GD3-51-portfolio-automation-suc-chua-the-buoc.md) | Portfolio Automation: Classic chia trang ≤ 3 công cụ, thẻ bước Workflow 3 dòng (N53: W-103, W-104; ADR-068, UI-22) | `ĐẠT` (gộp 2026-12-07) |
 | [GD3-52](GD3-52-cv-the-cong-cu-thang-hang.md) | CV: thẻ công cụ cao bằng nhau, thẻ công nghệ thẳng hàng (N54: W-105; ADR-069) | `GIAO CODE` (Nhỏ; sau GD3-51; cần người vận hành duyệt gộp) |
 | [GD3-53](GD3-53-don-canh-bao-cover-letter-va-dong-trung-credential.md) | Dọn năm mục Nên sửa: ngưỡng "gần đầy" Cover Letter, cảnh báo tên công ty, câu gần trùng tiêu đề ở Credentials, trang công cụ Flow không ảnh còn thừa trắng, nhớ kết quả Check ảnh ở Overview (từ review GD3-45, 47, 49, 50) | `GIAO CODE` (Nhỏ; sau GD3-52; đổi PDF Portfolio nhẹ, cần người vận hành duyệt) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
