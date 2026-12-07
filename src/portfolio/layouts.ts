@@ -80,11 +80,21 @@ export const projectLayoutOptions: readonly PortfolioLayoutOption<Exclude<Projec
   { id: "project.evidence", label: "Evidence", description: "Two visuals and three clearly separated contributions.", preview: "evidence" },
 ];
 
+export const PORTFOLIO_CLASSIC_TOOLS_PER_PAGE = 3;
+export const PORTFOLIO_WORKFLOW_STEP_LINES = 3;
+
 export const automationLayoutOptions: readonly PortfolioLayoutOption<AutomationLayout>[] = [
-  { id: "automation.classic", label: "Classic Overview", description: "Multiple selected tools summarized on one page.", preview: "classic" },
+  { id: "automation.classic", label: "Classic Overview", description: `Up to ${PORTFOLIO_CLASSIC_TOOLS_PER_PAGE} tools per page.`, preview: "automation-classic" },
   { id: "automation.workflow", label: "Workflow", description: "A step-by-step case study page for each tool.", preview: "workflow" },
   { id: "automation.input-geometry", label: "Input to Geometry", description: "Two Landscape visuals linked as a Flow, with a concise brief below.", preview: "geometry" },
 ];
+
+/** Splits the already-ordered Classic selection without dropping or reordering tools. */
+export const portfolioClassicAutomationPages = <T>(tools: readonly T[]): T[][] =>
+  Array.from({ length: Math.ceil(tools.length / PORTFOLIO_CLASSIC_TOOLS_PER_PAGE) }, (_, page) => {
+    const start = page * PORTFOLIO_CLASSIC_TOOLS_PER_PAGE;
+    return tools.slice(start, start + PORTFOLIO_CLASSIC_TOOLS_PER_PAGE);
+  });
 
 export const credentialsLayoutOptions: readonly PortfolioLayoutOption<CredentialsLayout>[] = [
   { id: "credentials.dual", label: "Dual Documents", description: "Two equal document frames with concise metadata.", preview: "dual" },
@@ -219,8 +229,8 @@ export const portfolioCredentialPages = (data: PortfolioRuntimeData): PortfolioC
 export const portfolioPageCount = (data: PortfolioRuntimeData, language: Language = "en"): number => {
   const selectedTools = data.tools.filter((tool) => tool.includeInPortfolio);
   const toolLayouts = selectedTools.map((tool) => resolveAutomationLayout(data, tool.id));
-  const automationPages = (toolLayouts.includes("automation.classic") ? 1 : 0)
-    + toolLayouts.filter((layout) => layout !== "automation.classic").length;
+  const classicPages = portfolioClassicAutomationPages(toolLayouts.filter((layout) => layout === "automation.classic")).length;
+  const automationPages = classicPages + toolLayouts.filter((layout) => layout !== "automation.classic").length;
   const projects = data.projects.filter((project) => project.includeInPortfolio);
   // Cover, profile and closing, then the index pages (as many as the selection needs) and one page per project.
   return 3

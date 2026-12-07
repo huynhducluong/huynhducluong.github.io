@@ -20,6 +20,18 @@ export const portfolioTextCapacity = (layout: ProjectLayout, kind: PortfolioText
 const completeSentences = (text: string): string[] =>
   text.match(/[^.!?…]+[.!?…]+(?:["')\]]+)?(?=\s|$)/g)?.map((sentence) => sentence.trim()) ?? [];
 
+const sentenceSegmenter = new Intl.Segmenter(["en", "vi"], { granularity: "sentence" });
+
+/** Strict fit for a workflow card: retain a prefix of whole sentences, or omit text that cannot fit. */
+export const nextWorkflowStepText = (value: string): string => {
+  const text = value.trim();
+  const endings = [...sentenceSegmenter.segment(text)]
+    .filter(({ segment }) => /[.!?]["')\]]*$/.test(segment.trim()) && !segment.trim().endsWith("..."))
+    .map(({ index, segment }) => index + segment.trimEnd().length);
+  const end = endings.findLast((offset) => offset < text.length);
+  return end === undefined ? "" : text.slice(0, end);
+};
+
 export const nextShorterPortfolioText = (value: string): string => {
   const text = value.trim();
   if (!text) return "";
@@ -54,6 +66,8 @@ export const fitPortfolioText = (root: ParentNode): void => {
     if (!page?.offsetHeight) return;
     const targets = [...container.querySelectorAll<HTMLElement>("[data-portfolio-fit-text]")];
     if (!targets.length) return;
+    const lineLimit = Number(container.dataset.portfolioFitLines);
+    const shorten = lineLimit ? nextWorkflowStepText : nextShorterPortfolioText;
 
     // The Technical grid track can grow with its contents. Measure against the fixed A4 page,
     // using the rail's bottom padding (which reserves the footer and its gutter).
@@ -73,15 +87,22 @@ export const fitPortfolioText = (root: ParentNode): void => {
       if (source !== current) target.textContent = source;
       guard += source.split(/\s+/).length;
       delete target.dataset.portfolioFitShortened;
+      if (lineLimit) {
+        const maxHeight = parseFloat(getComputedStyle(target).lineHeight) * lineLimit;
+        while (target.offsetHeight > maxHeight + 1 && target.textContent) {
+          target.textContent = shorten(target.textContent);
+          target.dataset.portfolioFitShortened = "true";
+        }
+      }
     });
     while (!fits() && guard-- > 0) {
       const candidates = targets
         .map((target) => ({ target, text: target.textContent?.trim() ?? "" }))
         .filter(({ text }) => text)
         .sort((a, b) => b.text.length - a.text.length);
-      const candidate = candidates.find(({ text }) => nextShorterPortfolioText(text) !== text);
+      const candidate = candidates.find(({ text }) => shorten(text) !== text);
       if (!candidate) break;
-      const next = nextShorterPortfolioText(candidate.text);
+      const next = shorten(candidate.text);
       candidate.target.textContent = next;
       candidate.target.dataset.portfolioFitShortened = "true";
     }

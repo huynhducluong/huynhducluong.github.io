@@ -1318,6 +1318,8 @@
 .admin-layout-option[data-layout-preview="evidence"] .admin-layout-option__thumbnail,
 .admin-layout-option[data-layout-preview="dual"] .admin-layout-option__thumbnail { grid-template-columns: repeat(2, 1fr); }
 .admin-layout-option[data-layout-preview="workflow"] .admin-layout-option__thumbnail { grid-template-columns: 1fr 1.8fr; }
+.admin-layout-option[data-layout-preview="automation-classic"] .admin-layout-option__thumbnail { grid-template-columns: repeat(3, 1fr); grid-template-rows: .4fr 1fr; }
+.admin-layout-option[data-layout-preview="automation-classic"] .admin-layout-option__thumbnail i:first-child { grid-column: 1 / -1; }
 .admin-layout-option[data-layout-preview="geometry"] .admin-layout-option__thumbnail { grid-template-columns: 1fr .35fr 1fr; grid-template-rows: 1.4fr .6fr; }
 .admin-layout-option[data-layout-preview="geometry"] .admin-layout-option__thumbnail i:first-child { grid-column: 1; grid-row: 1; background: var(--admin-color-surface-muted); }
 .admin-layout-option[data-layout-preview="geometry"] .admin-layout-option__thumbnail i:nth-child(2) { grid-column: 3; grid-row: 1; }

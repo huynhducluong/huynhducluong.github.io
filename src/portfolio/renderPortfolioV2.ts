@@ -14,7 +14,7 @@ import type {
   ProjectLayout,
 } from "../types/portfolio";
 import { pickCredentialPreview } from "../shared/credentialPreviews";
-import { PORTFOLIO_CREDENTIALS_PER_PAGE, credentialsLayoutDocumentProfile, PORTFOLIO_PROFILE_CARD_ITEMS, portfolioCapabilityGroups, portfolioIndexPages, portfolioContributionLimit, portfolioCredentialPages, portfolioProjectResponsibilities, type PortfolioCredentialPage, portfolioPageCount, resolveAutomationLayout, resolveProjectLayout } from "./layouts";
+import { PORTFOLIO_CLASSIC_TOOLS_PER_PAGE, PORTFOLIO_CREDENTIALS_PER_PAGE, PORTFOLIO_WORKFLOW_STEP_LINES, credentialsLayoutDocumentProfile, PORTFOLIO_PROFILE_CARD_ITEMS, portfolioCapabilityGroups, portfolioClassicAutomationPages, portfolioIndexPages, portfolioContributionLimit, portfolioCredentialPages, portfolioProjectResponsibilities, type PortfolioCredentialPage, portfolioPageCount, resolveAutomationLayout, resolveProjectLayout } from "./layouts";
 import { resolvePortfolioMedia } from "./mediaSlots";
 import { renderDocumentWebLinks } from "../shared/documentWebLinks";
 import { projectYears } from "../shared/projectYears";
@@ -29,7 +29,7 @@ const copy = {
   en: {
     profile: "Professional profile", selectedWork: "Selected work", projectIndex: "Project index", projectsUnit: "projects", projectIndexPage: (page: number, total: number) => `Project index (${page}/${total})`,
     noProjects: "No published projects have been selected for the Portfolio PDF.", imagePlaceholder: "Project image placeholder",
-    selectedAutomation: "Selected BIM automation", automation: "Automation",
+    selectedAutomation: "Selected BIM automation", automation: "Automation", continued: "continued",
     problem: "The challenge", solution: "The approach", outcome: "Outcome", contribution: "Selected contribution", myContribution: "My contribution",
     credentials: "Education & credentials", credentialsSubtitle: "Selected supporting documents", documentPlaceholder: "Document preview placeholder",
     credentialFacts: { classification: "Classification", studyMode: "Mode of study", graduationYear: "Graduated" },
@@ -47,7 +47,7 @@ const copy = {
   vi: {
     profile: "Hồ sơ chuyên môn", selectedWork: "Dự án tiêu biểu", projectIndex: "Danh mục dự án", projectsUnit: "dự án", projectIndexPage: (page: number, total: number) => `Danh mục dự\u00a0án (${page}/${total})`,
     noProjects: "Chưa có dự án đã xuất bản nào được chọn cho Portfolio PDF.", imagePlaceholder: "Vị trí hình ảnh dự án",
-    selectedAutomation: "Tự động hóa BIM tiêu biểu", automation: "Tự động hóa",
+    selectedAutomation: "Tự động hóa BIM tiêu biểu", automation: "Tự động hóa", continued: "tiếp",
     problem: "Thách thức", solution: "Giải pháp", outcome: "Kết quả", contribution: "Đóng góp tiêu biểu", myContribution: "Đóng góp của tôi",
     credentials: "Học vấn & chứng chỉ", credentialsSubtitle: "Tài liệu minh chứng đã chọn", documentPlaceholder: "Vị trí tài liệu minh chứng",
     credentialFacts: { classification: "Xếp loại", studyMode: "Hình thức đào tạo", graduationYear: "Tốt nghiệp" },
@@ -302,7 +302,12 @@ const renderProject = (data: PortfolioRuntimeData, project: PortfolioProject, la
   return { layout, html: `<div class="portfolio-project portfolio-project--classic"><div class="portfolio-project__visual" data-pf-bleed>${imageMarkup(media.primary, project.name, language, "portrait")}</div><div class="portfolio-project__content">${projectHeading(project, language, index)}${summaryBlock("portfolio-project__summary")}${contributionItems(data, project, layout).length ? `<ul class="portfolio-responsibilities">${contributionItems(data, project, layout).map((point) => `<li>${escapeHtml(localized(point.text, language))}</li>`).join("")}</ul>` : ""}${projectTags}</div></div>` };
 };
 
-const renderClassicAutomation = (data: PortfolioRuntimeData, tools: PortfolioTool[], language: Language): string => `<div class="portfolio-page__inner portfolio-automation portfolio-automation--classic"><p class="portfolio-kicker">${copy[language].selectedAutomation}</p><h2 class="portfolio-title"${mark("automation_statement", true)}>${escapeHtml(localized(data.content.automationStatement, language))}</h2><div class="portfolio-tools${tools.length === 1 ? " is-single" : ""}" ${columnsStyle(tools.length, 3)}>${tools.map((tool, index) => `<article><span>${copy[language].automation} ${twoDigits(index + 1)}</span><h3>${escapeHtml(tool.name)}</h3><p><strong>${copy[language].problem}</strong>${escapeHtml(localized(tool.problem, language))}</p><p><strong>${copy[language].solution}</strong>${escapeHtml(localized(tool.solution, language))}</p>${tagList(tool.technologies)}${videoLink(tool.youtubeUrl, tool.name, language)}</article>`).join("")}</div></div>`;
+const renderClassicAutomation = (data: PortfolioRuntimeData, tools: PortfolioTool[], language: Language, firstIndex: number): string => {
+  const text = copy[language];
+  const kicker = firstIndex ? `${text.selectedAutomation} · ${text.continued}` : text.selectedAutomation;
+  const cards = tools.map((tool, index) => `<article><span>${text.automation} ${twoDigits(firstIndex + index + 1)}</span><h3>${escapeHtml(tool.name)}</h3><p><strong>${text.problem}</strong>${escapeHtml(localized(tool.problem, language))}</p><p><strong>${text.solution}</strong>${escapeHtml(localized(tool.solution, language))}</p>${tagList(tool.technologies)}${videoLink(tool.youtubeUrl, tool.name, language)}</article>`).join("");
+  return `<div class="portfolio-page__inner portfolio-automation portfolio-automation--classic"><p class="portfolio-kicker">${kicker}</p><h2 class="portfolio-title"${mark("automation_statement", true)}>${escapeHtml(localized(data.content.automationStatement, language))}</h2><div class="portfolio-tools${tools.length === 1 ? " is-single" : ""}" ${columnsStyle(tools.length, PORTFOLIO_CLASSIC_TOOLS_PER_PAGE)}>${cards}</div></div>`;
+};
 const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layout: AutomationLayout, language: Language, index: number): string => {
   const text = copy[language];
   const benefit = tool.benefit ? localized(tool.benefit, language) : "";
@@ -342,7 +347,7 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
   const outcome = showPlaceholders || !isPortfolioPlaceholderText(benefit) ? [text.outcome, benefit || text.contentPending] : null;
   const steps = [...storedSteps, ...(outcome ? [outcome] : [])];
   const numbered = steps.length > 1;
-  const workflow = steps.length ? `${numbered ? `<p class="portfolio-kicker">${text.workflow}</p>` : ""}<ol class="portfolio-workflow-steps">${steps.map(([label, value], stepIndex) => `<li${label === text.outcome && stepIndex === steps.length - 1 && benefit ? ' class="is-outcome"' : ""}><span>${numbered ? `${twoDigits(stepIndex + 1)} / ` : ""}${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></li>`).join("")}</ol>` : "";
+  const workflow = steps.length ? `${numbered ? `<p class="portfolio-kicker">${text.workflow}</p>` : ""}<ol class="portfolio-workflow-steps" data-portfolio-fit-container data-portfolio-fit-lines="${PORTFOLIO_WORKFLOW_STEP_LINES}" style="--pf-step-lines: ${PORTFOLIO_WORKFLOW_STEP_LINES}">${steps.map(([label, value], stepIndex) => `<li${label === text.outcome && stepIndex === steps.length - 1 && benefit ? ' class="is-outcome"' : ""}><span>${numbered ? `${twoDigits(stepIndex + 1)} / ` : ""}${escapeHtml(label)}</span><strong data-portfolio-fit-text>${escapeHtml(value)}</strong></li>`).join("")}</ol>` : "";
   return `<div class="portfolio-automation portfolio-automation--workflow">${heading()}<div class="portfolio-automation__workflow-grid"><aside><section><p class="portfolio-kicker">${text.problem}</p><p>${escapeHtml(localized(tool.problem, language))}</p></section><section><p class="portfolio-kicker">${text.solution}</p><p>${escapeHtml(localized(tool.solution, language))}</p></section>${tagList(tool.technologies)}</aside><main><figure class="portfolio-automation__visual">${imageMarkup(media.primary, toolName, language, "wide", "portfolio-automation__image")}<figcaption>${mediaCaption(media.primary, language, text.captionToolOutput)}</figcaption></figure>${workflow}</main></div></div>`;
 };
 
@@ -451,7 +456,10 @@ const renderPortfolioPages = (data: PortfolioRuntimeData, language: Language): s
     pages.push(numbered(rendered.html, "project", String(rendered.layout), text.selectedWork));
   });
   const classicTools = selectedTools.filter((tool) => resolveAutomationLayout(data, tool.id) === "automation.classic");
-  if (classicTools.length) pages.push(numbered(renderClassicAutomation(data, classicTools, language), "automation", "automation.classic", text.selectedAutomation));
+  portfolioClassicAutomationPages(classicTools).forEach((tools, index) => {
+    const firstIndex = index * PORTFOLIO_CLASSIC_TOOLS_PER_PAGE;
+    pages.push(numbered(renderClassicAutomation(data, tools, language, firstIndex), "automation", "automation.classic", text.selectedAutomation));
+  });
   selectedTools.filter((tool) => resolveAutomationLayout(data, tool.id) !== "automation.classic").forEach((tool, index) => {
     const layout = resolveAutomationLayout(data, tool.id);
     pages.push(numbered(renderAutomation(data, tool, layout, language, index), "automation", layout, text.selectedAutomation));
