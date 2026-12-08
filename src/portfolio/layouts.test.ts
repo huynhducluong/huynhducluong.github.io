@@ -665,6 +665,29 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong data-portfolio-fit-text>Hours saved per deck</strong></li>');
   });
 
+  it("fills the Workflow column with a container-sized visual and prints only a user caption when steps exist", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.workflow";
+    data.tools[0].workflowSteps = [{ id: "s1", label: { en: "Input", vi: "Đầu vào" }, text: { en: "Verified source", vi: "Nguồn đã kiểm tra" } }];
+    data.tools[0].benefit = { en: "Coordinated output", vi: "Kết quả phối hợp" };
+    data.tools[0].images = [{
+      id: "workflow", kind: "cover", displayOrder: 1, storagePath: "https://example.com/workflow.jpg",
+      alt: { en: "Example workflow", vi: "Quy trình mẫu" },
+    }];
+
+    let page = pageOf(renderPortfolio(data, "en"), "automation.workflow");
+    expect(page).toContain('<div class="portfolio-automation__visual-slot"><span class="portfolio-media portfolio-automation__image" data-crop-profile="wide">');
+    expect(page).not.toContain("Tool workflow or output");
+    expect(screenCss).toMatch(/main:has\(\.portfolio-workflow-steps\) > figure \{[^}]*width: 100%;[^}]*flex: 1 1 auto;/);
+    expect(screenCss).toMatch(/\.portfolio-automation__visual-slot \{[^}]*container-type: size;/);
+    expect(screenCss).toMatch(/\.portfolio-automation__image \{ width: min\(100cqw, calc\(100cqh \* var\(--pf-crop-ratio-n\)\)\); \}/);
+
+    data.tools[0].images[0].caption = { en: "User workflow caption", vi: "Chú thích quy trình" };
+    page = pageOf(renderPortfolio(data, "vi"), "automation.workflow");
+    expect(page).toContain("<figcaption>Chú thích quy trình</figcaption>");
+    expect(page).not.toContain("Quy trình hoặc kết quả của công cụ");
+  });
+
   it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
