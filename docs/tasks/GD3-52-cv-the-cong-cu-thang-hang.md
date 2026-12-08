@@ -1,6 +1,6 @@
 # GD3-52 — CV: thẻ công cụ cao bằng nhau, hàng thẻ công nghệ thẳng hàng (nhóm N54)
 
-> **Trạng thái:** GIAO CODE (sau GD3-51) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** PHẢI SỬA (review 1: thẻ công nghệ dính chữ Solution) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF CV → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -50,4 +50,11 @@ Sổ #79 (W-105), [ADR-069](../../decisions/ADR-REGISTER.md) phương án A. CV 
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-08, `bce2ce0`)
+
+- **`verify:admin` đạt:** 73 file / 595 test; `cv-close-check --section=years` và `public-document-fit-check` All PASS.
+- **Đo CV trang 2 (bản publish thật, chỉ đọc), EN và VI:** hai thẻ cao bằng nhau, hàng thẻ công nghệ thẳng nhau (lệch 0 px), 2 trang, 0 tràn. Mục tiêu của đề bài đạt.
+- **Phải sửa (1) — hồi quy:** khoảng cách giữa đoạn Solution và hàng thẻ công nghệ còn **0 px** ở thẻ cao nhất (EN: [0 ; 14,4] px) và ở **cả hai thẻ** bản VI ([0 ; 0] px); trên `main` là `margin-top: 2mm`. Chữ "…to Google Sheets." dính sát chip "C#" (thấy rõ ở ảnh). Nguyên nhân: `margin-top: 2mm` bị thay bằng `auto`, mà `auto` bằng 0 khi thẻ không còn chỗ thừa. Sửa: giữ khoảng tối thiểu 2 mm cùng với ghim đáy (ví dụ `margin-top: auto !important; padding-top: 2mm;`, hoặc đặt khoảng cách ở đoạn chữ phía trên); sau sửa đo gap ≥ ~7 px ở mọi thẻ EN và VI, hàng thẻ vẫn thẳng, CV vẫn 2 trang không tràn. Thêm vào test CSS điều kiện giữ khoảng tối thiểu (E-002), và ghi số đo gap vào mục 5.
+- **Nên sửa:** không. **Cần người vận hành chốt:** chưa (sau khi sửa: duyệt gộp vì đổi PDF CV).
+- **Bài học đo (UI-16):** đo "thẳng hàng" mà không đo khoảng cách với khối phía trên nên Codex không thấy; đã mở ảnh nhưng không soi khe này. Claude sẽ đo cả khe trên / dưới khi review hàng ghim đáy.
+- Kết luận: **PHẢI SỬA**.
