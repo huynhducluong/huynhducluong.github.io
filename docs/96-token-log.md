@@ -33,6 +33,7 @@
 | GD3-51 Automation sức chứa và thẻ bước | Vừa | **~18 % (10 – 30 %)** | +5 % | chia trang Classic, Workflow 3 dòng, đo ca đầy ở mọi layout |
 | GD3-52 CV thẻ công cụ thẳng hàng | Nhỏ | **~5 % (3 – 10 %)** | +2 % | CSS và một test |
 | GD3-53 Dọn ba mục Nên sửa | Nhỏ | **~4 % (2 – 8 %)** | +2 % | hai điều kiện cảnh báo và một so khớp gần trùng, có test |
+| GD3-54 Flow tên dài: thu ảnh | Nhỏ | **~6 % (4 – 10 %)** | +3 % | một bước đo trong trình duyệt và test; mục này đã lặp ba vòng ở GD3-53 |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
