@@ -30,6 +30,27 @@ describe("Portfolio credential descriptions (ADR-065)", () => {
     });
   });
 
+  it("removes a near-duplicate Vietnamese title while keeping its facts", () => {
+    const title = "Bằng Kỹ sư – Kỹ thuật xây dựng hạ tầng mẫu";
+    expect(parseCredentialDescription("Bằng Kỹ sư ngành Kỹ thuật xây dựng hạ tầng mẫu. Trường: Example University. Xếp loại: Giỏi.", title)).toEqual({
+      facts: [
+        { label: "Trường", value: "Example University" },
+        { label: "Xếp loại", value: "Giỏi" },
+      ],
+      paragraph: "",
+      singleLine: false,
+    });
+  });
+
+  it("removes a near-duplicate English title but keeps other meaning and labeled values", () => {
+    const title = "Engineer Degree – Example Infrastructure Engineering";
+    expect(parseCredentialDescription("Engineer Degree in Example Infrastructure Engineering. The program covered sustainable design. Award: Example Infrastructure Engineering.", title)).toEqual({
+      facts: [{ label: "Award", value: "Example Infrastructure Engineering" }],
+      paragraph: "The program covered sustainable design.",
+      singleLine: false,
+    });
+  });
+
   it("keeps an isolated TOEIC score as one line, including after removing a repeated heading", () => {
     const title = "TOEIC Listening & Reading";
     const paragraph = "TOEIC Listening & Reading score: 570/990.";
