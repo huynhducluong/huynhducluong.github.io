@@ -747,7 +747,7 @@ describe("Portfolio structured content (phase 3)", () => {
       expect(page).toContain("data-portfolio-fit-container");
     }
     expect(screenCss).toMatch(/\.portfolio-automation--geometry:has\(\.portfolio-automation__media-flow\) \.portfolio-automation__flow-details \{ flex: 1; min-height: 0; \}/);
-    expect(screenCss).toMatch(/\.portfolio-automation--geometry:has\(> \.portfolio-video-link\) \.portfolio-automation__media-flow \{ grid-template-columns: minmax\(0, 108mm\) 35mm minmax\(0, 108mm\); justify-content: center; margin-top: 2mm; \}/);
+    expect(screenCss).toMatch(/\.portfolio-page \.portfolio-automation--geometry:has\(> \.portfolio-video-link\) \.portfolio-automation__media-flow \{ grid-template-columns: minmax\(0, 108mm\) 35mm minmax\(0, 108mm\); justify-content: center; margin-top: 2mm; \}/);
   });
 
   it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
