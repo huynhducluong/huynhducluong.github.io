@@ -1,6 +1,6 @@
 # GD3-52 — CV: thẻ công cụ cao bằng nhau, hàng thẻ công nghệ thẳng hàng (nhóm N54)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 2 sạch) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-08, người vận hành duyệt) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF CV → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
