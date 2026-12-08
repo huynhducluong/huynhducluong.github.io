@@ -828,6 +828,7 @@ body.document-embedded .cv-preview-shell {
   flex-wrap: wrap;
   gap: 1mm;
   margin-top: auto !important;
+  padding-top: 2mm;
   list-style: none;
 }
 
