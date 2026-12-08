@@ -823,7 +823,7 @@ body.document-embedded .cv-preview-shell {
   line-height: var(--document-leading-body);
 }
 
-.cv-tool__technologies {
+.cv-page .cv-tool__technologies {
   display: flex;
   flex-wrap: wrap;
   gap: 1mm;
