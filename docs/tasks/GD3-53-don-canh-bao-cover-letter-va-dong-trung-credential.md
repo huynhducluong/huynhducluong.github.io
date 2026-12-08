@@ -1,6 +1,6 @@
 # GD3-53 — Dọn sáu mục Nên sửa: cảnh báo Cover Letter, câu gần trùng tiêu đề ở Credentials, trang Flow không ảnh, nhớ kết quả Check ảnh, Flow tên dài kèm Video
 
-> **Trạng thái:** PHẢI SỬA (review 2: trang Flow tên dài làm mất chữ) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 3: còn một Nên sửa, có sẵn trên main) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi chữ in của PDF Portfolio (bỏ một câu trùng) → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -97,3 +97,22 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
   - **Tiêu chí:** 4 ca (tên ngắn / dài × có / không Video), EN và VI: chữ trong dải **bằng đúng chữ nguồn** (dữ liệu thật ~120 – 150 ký tự), `findPortfolioLayoutIssues` rỗng. Test phải **so nội dung chữ**, không chỉ đếm vấn đề bố cục.
 - **Ghi nhận:** có link Video thì khung ảnh thu từ 120 xuống 108 mm (ADR-066 ghi "~120 mm"); chấp nhận được, sẽ báo người vận hành khi xin duyệt.
 - Kết luận: **PHẢI SỬA** (một mục); năm mục còn lại đạt.
+
+### Review 3 (2026-12-08, `fc18256`)
+
+- **`verify:admin` đạt:** 73 file / 604 test, JS 94,5 / 115,0 kB, CSS 27,8 / 28,0 kB.
+- **Đo trang Flow, so chữ in với chữ nguồn, EN và VI (dữ liệu publish thật, ép trong bộ nhớ, chỉ đọc):**
+
+| Ca | Nhánh này | `main` (đang chạy) |
+|---|---|---|
+| Tên ngắn, có / không Video | chữ nguyên, 0 vấn đề, cách footer 9,9 / 16,3 mm | không đo |
+| Tên dài, có Video | chữ nguyên, 0 vấn đề (cách footer 1 mm) | **cắt giữa câu**, 1 vấn đề |
+| Tên dài, không Video | chữ nguyên, **lấn footer 5,5 mm** | chữ nguyên, lấn 5,5 mm |
+| Tên dài + Video + chữ ~230 ký tự + 7 thẻ | chữ nguyên, **lấn footer 7,7 mm** | **mất toàn bộ chữ** (0 ký tự), lấn 14,6 mm |
+
+- **Đính chính review 2:** `main` **có** lỗi mất chữ (ở ca có Video), không chỉ nhánh này. Nhánh này tốt hơn `main` ở mọi ca đã đo.
+- **Phải sửa:** không (không còn mất chữ; không ca nào tệ hơn `main`).
+- **Nên sửa (1):** tên dài làm đáy chữ **đè lên footer** (ảnh đã mở xem: thấy rõ) khi không có Video hoặc chữ dài. Tiêu chí "4 ca đều rỗng" của review 2 **chưa đạt** ở ca tên dài không Video. Cách làm đề xuất: bước đo trong trình duyệt **thu bề rộng khung ảnh** (biến CSS) từng nấc cho tới khi dải ba cột nằm trên vùng an toàn, không đụng chữ; test 4 ca + ca chữ dài, so nội dung chữ và `findPortfolioLayoutIssues`.
+- Dữ liệu thật (tên công cụ ngắn) không gặp ca nào ở trên.
+- **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai; khung ảnh trang có Video thu 120 → 108 mm).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
