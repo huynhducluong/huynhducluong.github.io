@@ -792,6 +792,7 @@ body.document-embedded .cv-preview-shell {
 .cv-selected-tools {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   column-gap: 7mm;
   padding-top: 2.8mm;
   border-top: 0.4mm solid var(--document-border);
@@ -802,6 +803,8 @@ body.document-embedded .cv-preview-shell {
 }
 
 .cv-tool {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 4mm;
   border-top: 1.2mm solid var(--document-primary);
@@ -824,7 +827,7 @@ body.document-embedded .cv-preview-shell {
   display: flex;
   flex-wrap: wrap;
   gap: 1mm;
-  margin-top: 2mm !important;
+  margin-top: auto !important;
   list-style: none;
 }
 
