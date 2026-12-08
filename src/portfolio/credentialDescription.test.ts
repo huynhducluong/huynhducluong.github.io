@@ -60,11 +60,13 @@ describe("Portfolio credential descriptions (ADR-065)", () => {
     });
   });
 
-  it("keeps an isolated TOEIC score as one line, including after removing a repeated heading", () => {
+  it("parses an isolated English or Vietnamese score as one labeled fact", () => {
     const title = "TOEIC Listening & Reading";
-    const paragraph = "TOEIC Listening & Reading score: 570/990.";
-    expect(parseCredentialDescription(paragraph, title)).toEqual({ facts: [], paragraph, singleLine: true });
-    expect(parseCredentialDescription(`${title}. ${paragraph}`, title)).toEqual({ facts: [], paragraph, singleLine: true });
+    const english = "TOEIC Listening & Reading score: 570/990.";
+    const vietnamese = "Điểm TOEIC Nghe & Đọc: 570/990.";
+    expect(parseCredentialDescription(english, title)).toEqual({ facts: [{ label: "TOEIC Listening & Reading score", value: "570/990" }], paragraph: "", singleLine: true });
+    expect(parseCredentialDescription(`${title}. ${english}`, title)).toEqual({ facts: [{ label: "TOEIC Listening & Reading score", value: "570/990" }], paragraph: "", singleLine: true });
+    expect(parseCredentialDescription(vietnamese, "TOEIC Nghe & Đọc")).toEqual({ facts: [{ label: "Điểm TOEIC Nghe & Đọc", value: "570/990" }], paragraph: "", singleLine: true });
   });
 
   it("keeps free-form sentences in one paragraph, including prose alongside a fact", () => {

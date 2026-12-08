@@ -393,7 +393,7 @@ describe("Portfolio credential pages", () => {
     const vi = renderPortfolio(data, "vi");
     for (const output of [en, vi]) {
       expect(credentialPageCount(output)).toBe(1);
-      expect(output.match(/<dl class="portfolio-credential__facts">/g)).toHaveLength(1);
+      expect(output.match(/<dl class="portfolio-credential__facts">/g)).toHaveLength(2);
     }
     expect(en).toContain("<dt>Classification</dt><dd>Excellent</dd><dt>Mode of study</dt><dd>Full-time</dd><dt>Graduated</dt><dd>2021</dd>");
     expect(en).toContain("<dt>Result &amp; scope</dt><dd>R&amp;D &lt;Practice&gt;</dd>");
@@ -401,9 +401,8 @@ describe("Portfolio credential pages", () => {
     expect(vi).toContain("<dt>Xếp loại</dt><dd>Giỏi</dd><dt>Hình thức đào tạo</dt><dd>Chính quy</dd><dt>Tốt nghiệp</dt><dd>2021</dd>");
     expect(vi).not.toContain(`${title.vi}.`);
     expect(vi).not.toContain("<dt>Classification</dt>");
-    const score = "TOEIC Listening &amp; Reading score: 570/990.";
-    if (layout.id === "credentials.bands") expect(en).toContain(`<small class="portfolio-credential__description">${score}</small>`);
-    else expect(en).not.toContain(score);
+    expect(en).toContain("<dt>Score</dt><dd>570/990</dd>");
+    expect(vi).toContain("<dt>Điểm</dt><dd>570/990</dd>");
   });
 
   it.each(credentialsLayoutOptions)("keeps free-form descriptions together in $id", (layout) => {
