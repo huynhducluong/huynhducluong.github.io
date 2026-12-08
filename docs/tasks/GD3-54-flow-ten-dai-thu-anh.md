@@ -1,6 +1,6 @@
 # GD3-54 — Portfolio Input to Geometry: tên công cụ dài không đè footer
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/54-flow-ten-dai` từ `main` · **Ngày giao:** 2026-12-08 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/54-flow-ten-dai` từ `main` · **Ngày giao:** 2026-12-08 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -51,4 +51,9 @@ Mục "Nên sửa" còn lại của [GD3-53](GD3-53-don-canh-bao-cover-letter-va
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-08, `76ced6e`)
+
+- **`verify:admin` đạt:** 73 file / 605 test, JS 94,5 / 115,0 kB, CSS 27,8 / 28,0 kB.
+- **Đo (dữ liệu publish thật, ép trong bộ nhớ, chỉ đọc), EN và VI, chữ in so với chữ nguồn:** cả 5 ca chữ **nguyên văn**, `findPortfolioLayoutIssues` rỗng. Khung ảnh: tên ngắn 120 mm (có Video 108 mm, như trước); tên dài 108 mm (cách footer 3,5 mm; có Video 1 mm); tên dài + Video + chữ 230 ký tự + 7 thẻ 96 mm (1,3 mm). Bề ngang 390 px cho cùng kết quả. Ảnh ca nặng nhất đã mở xem: không đè footer, hai khung cân giữa.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
