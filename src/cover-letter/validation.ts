@@ -54,7 +54,7 @@ const companyWarnings = (companyName: string, salutation: string, body: string):
   }
   const significantWords = company.split(" ").filter((word) => word.length >= 4);
   const bodyWords = new Set(companyWords(body));
-  if (significantWords.some((word) => !bodyWords.has(word))) warnings.push("The company name is not mentioned in the letter.");
+  if (significantWords.length && significantWords.every((word) => !bodyWords.has(word))) warnings.push("The company name is not mentioned in the letter.");
   return warnings;
 };
 

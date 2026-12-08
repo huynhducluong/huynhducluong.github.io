@@ -81,11 +81,20 @@ describe("Cover Letter company warnings", () => {
     })).toEqual([]);
   });
 
-  it("checks significant whole words in the body independently of the greeting", () => {
+  it("accepts one significant company word as a shorthand", () => {
+    expect(companyWarnings({
+      ...application,
+      openingParagraph: "I am applying to Example.",
+      companyParagraph: "I value the technical work.",
+    })).toEqual([]);
+  });
+
+  it("warns only when every significant company word is absent from the body", () => {
     const letter = {
       ...application,
       salutation: "Dear Example Infrastructure Ltd.,",
-      openingParagraph: "An exemplary infrastructure team.",
+      openingParagraph: "I am applying to the transport team.",
+      companyParagraph: "I value the technical work.",
     };
     expect(companyWarnings(letter)).toEqual([missing]);
     expect(validateCoverLetter(letter).errors).toEqual([]);
