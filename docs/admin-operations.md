@@ -106,6 +106,8 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 
 **Hằng tuần (1 phút):** Usage → cached egress của kỳ hiện tại và cột từng ngày. Ngày không ai làm việc phải ≈ 0.
 
+**Số đo 2026-12-02 → 12-08 (người vận hành gửi ảnh Usage, sau khi nén ảnh):** cached egress cộng dồn **0,248 GB**, egress **0,109 GB**, Storage 0,046 GB; theo ngày: cached 165 MB (2/12), ~70 MB (6/12, ngày review nhiều), ≈ 0 (7/12), vài MB (8/12). Tốc độ này ≈ 1 – 1,5 GB / tháng, dưới xa hạn mức Free 5 GB: điều kiện (2) đạt nếu giữ tới hết hai tuần. Còn thiếu điều kiện (3) sao lưu (MASTER_PLAN #16).
+
 **Điều kiện hạ về Free** (hạ có hiệu lực ngay, phần chưa dùng được hoàn dưới dạng credit; phần vượt được tính khi đổi gói): (1) ảnh đã nén và Publish lại (GD3-42), `/portfolio/` ≤ 8 MB, trang chủ ≤ 2,5 MB; (2) hai tuần liền cached egress ≤ 1 GB; (3) **đã có sao lưu**: Free không có sao lưu tự động, xuất bằng Supabase CLI (`db dump`) và tải bucket ảnh, cất ngoài Git; (4) số project ≤ 2; (5) có cách giữ dự án không bị tạm dừng sau 1 tuần không hoạt động (người xem hoặc tác vụ tự động gọi dữ liệu vài ngày một lần); (6) nhớ: vượt lại sau khi hạ thì bị chặn ngay, không có ân hạn mới.
 
 **Giải pháp lâu dài** (MASTER_PLAN #16 và #17): dựng **bản tĩnh lúc deploy** (nội dung đã publish và ảnh đã duyệt nằm trong bản deploy GitHub Pages; vừa làm SEO và thẻ chia sẻ, vừa khiến người xem không còn chạm Supabase), cùng xuất sao lưu. Khi xong, Supabase chỉ phục vụ Admin và gói Free đủ lâu dài.
