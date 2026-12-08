@@ -682,7 +682,7 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(english).toContain('class="portfolio-automation__flow"');
     expect(english).toContain("Input → Geometry");
     expect(english.match(/data-crop-profile="landscape"/g)).toHaveLength(2);
-    expect(english).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 3"');
+    expect(english).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 3"');
     expect(english).toContain("<p class=\"portfolio-kicker\">The challenge</p><p data-portfolio-fit-text>Manual input is slow.</p>");
     expect(english).toContain("<p class=\"portfolio-kicker\">Built with</p><ul class=\"portfolio-tags\"><li>C#</li><li>Revit API</li></ul>");
 
@@ -707,7 +707,7 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page.match(/<figure>/g)).toHaveLength(1);
     expect(page).not.toContain('class="portfolio-automation__flow"');
     expect(page).not.toContain("Project image placeholder");
-    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 2"');
+    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 2"');
     expect(page).not.toContain("The approach");
 
     const adminPage = pageOf(renderPortfolio(data, "en", { showPlaceholders: true }), "automation.input-geometry");
@@ -720,7 +720,7 @@ describe("Portfolio structured content (phase 3)", () => {
     page = pageOf(renderPortfolio(data), "automation.input-geometry");
     expect(page).not.toContain("portfolio-automation__media-flow");
     expect(page).not.toContain("portfolio-image-placeholder");
-    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 1"');
+    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 1"');
     expect(page.match(/portfolio-automation__flow-details[^]*?<section>/g)).toHaveLength(1);
   });
 
@@ -730,27 +730,37 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(screenCss).toMatch(/\.portfolio-automation__flow-details > section > p:last-child \{[^}]*font-size: var\(--document-type-sm\); \}/);
   });
 
-  it("gives a long Flow title with Video a fitted remaining-height details area", () => {
+  it("keeps the exact Flow source text for short and long titles, with and without Video", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
-    data.tools[0].name = "Example Automated Geometry Coordination and Model Delivery Workflow Tool";
-    data.tools[0].youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
     data.tools[0].images = [
       { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "Đầu vào" } },
       { id: "geometry", kind: "gallery", displayOrder: 2, storagePath: "https://example.com/geometry.jpg", alt: { en: "Geometry", vi: "Hình học" } },
     ];
+    const problem = { en: "Manual modeling of complex bridge deck geometry is slow. Repeated coordination checks increase delivery risk.", vi: "Dựng hình học bản mặt cầu phức tạp thủ công rất chậm. Việc kiểm tra phối hợp lặp lại làm tăng rủi ro bàn giao." };
+    const solution = { en: "Development converts verified inputs into coordinated geometry. The complete workflow preserves review context.", vi: "Phát triển chuyển đầu vào đã kiểm tra thành hình học được phối hợp. Quy trình đầy đủ giữ nguyên bối cảnh kiểm tra." };
+    data.tools[0].problem = problem;
+    data.tools[0].solution = solution;
 
-    for (const language of ["en", "vi"] as const) {
-      const page = pageOf(renderPortfolio(data, language), "automation.input-geometry");
-      expect(page).toContain(`<h2>${data.tools[0].name}</h2>`);
-      expect(page).toContain("portfolio-video-link");
-      expect(page).toContain("data-portfolio-fit-container");
+    for (const name of ["Example Geometry Tool", "Example Automated Geometry Coordination and Model Delivery Workflow Tool"]) {
+      data.tools[0].name = name;
+      for (const youtubeUrl of [undefined, "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]) {
+        data.tools[0].youtubeUrl = youtubeUrl;
+        for (const language of ["en", "vi"] as const) {
+          const page = pageOf(renderPortfolio(data, language), "automation.input-geometry");
+          expect(page).toContain(`<h2>${name}</h2>`);
+          expect(page).toContain(`data-portfolio-fit-text>${problem[language]}</p>`);
+          expect(page).toContain(`data-portfolio-fit-text>${solution[language]}</p>`);
+          expect(page.includes("portfolio-video-link")).toBe(Boolean(youtubeUrl));
+          expect(page).not.toMatch(/portfolio-automation__flow-details[^>]*data-portfolio-fit-container/);
+        }
+      }
     }
-    expect(screenCss).toMatch(/\.portfolio-automation--geometry:has\(\.portfolio-automation__media-flow\) \.portfolio-automation__flow-details \{ flex: 1; min-height: 0; \}/);
+    expect(screenCss).not.toMatch(/\.portfolio-automation--geometry:has\(\.portfolio-automation__media-flow\) \.portfolio-automation__flow-details \{[^}]*flex: 1/);
     expect(screenCss).toMatch(/\.portfolio-page \.portfolio-automation--geometry:has\(> \.portfolio-video-link\) \.portfolio-automation__media-flow \{ grid-template-columns: minmax\(0, 108mm\) 35mm minmax\(0, 108mm\); justify-content: center; margin-top: 2mm; \}/);
   });
 
-  it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
+  it("caps long Input to Geometry narratives before render without enabling browser fitting", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
     const sentence = "A complete sentence explains the automation flow without ending in the middle.";
@@ -758,7 +768,8 @@ describe("Portfolio structured content (phase 3)", () => {
     data.tools[0].solution = { en: `${sentence} ${sentence} ${sentence} ${sentence}`, vi: "" };
 
     const page = pageOf(renderPortfolio(data), "automation.input-geometry");
-    expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container');
+    expect(page).toContain('class="portfolio-automation__flow-details" style="--pf-columns: 3"');
+    expect(page).not.toMatch(/portfolio-automation__flow-details[^>]*data-portfolio-fit-container/);
     const fitted = [...page.matchAll(/<p data-portfolio-fit-text>([^<]+)<\/p>/g)].map((match) => match[1]);
     expect(fitted).toHaveLength(2);
     expect(fitted.every((text) => text.endsWith(".") && !text.includes("…"))).toBe(true);
