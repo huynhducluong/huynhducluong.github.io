@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.106.0 · **Cập nhật:** 2026-12-08 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.109.0 · **Cập nhật:** 2026-12-08 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -78,6 +78,9 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.109.0 | 2026-12-08 | Review 3 GD3-53: ĐẠT, chờ duyệt; không còn mất chữ (main đang chạy còn lỗi này ở trang Flow tên dài có Video); còn một Nên sửa: tên dài đè footer |
+| 1.108.0 | 2026-12-08 | Review 2 GD3-53: năm mục đạt; PHẢI SỬA trang Flow tên dài làm mất gần hết chữ Challenge / Approach (phép đo bố cục không bắt được) |
+| 1.107.0 | 2026-12-08 | Review 1 GD3-53: một lỗi (bỏ nhầm câu Credential chứa trọn tiêu đề ngắn, do đề bài ghi sai điều kiện); mục tiêu 4 – 6 chưa làm vì đề bài thiếu bước và tiêu chí, đã bổ sung |
 | 1.106.0 | 2026-12-08 | GD3-52 ĐẠT, người vận hành duyệt, **gộp** và push: thẻ công cụ trên CV cao bằng nhau, hàng thẻ công nghệ thẳng hàng, giữ khe 2 mm (W-105, ADR-069); còn GD3-53 (sáu mục dọn) |
 | 1.105.0 | 2026-12-08 | Review GD3-52 (CV thẻ công cụ): PHẢI SỬA một mục (thẻ công nghệ dính chữ Solution, 0 px); trả lại Codex |
 | 1.104.0 | 2026-12-07 | GD3-51 ĐẠT, người vận hành duyệt, **gộp** và push: Classic Overview chia trang tối đa 3 công cụ, thẻ bước Workflow đủ 3 dòng rút ở cuối câu, Index và Credentials đạt ca đầy, quy tắc UI-22 (W-103, W-104, ADR-068); mục Nên sửa (Flow tên dài + Video) chuyển sang GD3-53 (sáu mục); tiếp theo GD3-52 |

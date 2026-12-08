@@ -10,7 +10,7 @@ import {
   type StoredImage,
 } from "../services/imageOptimizationRepository";
 import { confirmAdmin } from "./confirmDialog";
-import { imageAttentionCopy, overviewAttentionEmptyStateMarkup } from "./overviewAttention";
+import { imageAttentionCopy, overviewAttentionEmptyStateMarkup, storeOverviewImageAttention } from "./overviewAttention";
 
 export interface ImageOptimizationCallbacks {
   notify: (text: string, kind?: "info" | "error" | "success") => void;
@@ -55,6 +55,7 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
     if (busy) action.textContent = label;
   };
   const setHealthy = (message = "Images are optimized."): void => {
+    storeOverviewImageAttention({ kind: "healthy" });
     const section = row.closest<HTMLElement>(".admin-overview-card--attention");
     const list = row.closest<HTMLElement>(".admin-attention-list");
     const count = section?.querySelector<HTMLElement>("[data-attention-count]");
@@ -87,10 +88,12 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
         setHealthy();
         return;
       }
+      storeOverviewImageAttention({ kind: "heavy", count: summary.count });
       setHeavyTitle(summary.count);
       setStatus(`About ${megabytes(summary.bytes)} total.`, `${plural(summary.count, "heavy image", "heavy images")}, about ${megabytes(summary.bytes)} in total. Optimizing makes smaller copies and keeps the old files.`);
       setAction("optimize");
     } catch (error) {
+      storeOverviewImageAttention({ kind: "unchecked" });
       title.textContent = "Images could not be checked";
       title.title = title.textContent;
       setStatus("Try checking again.", `The images could not be checked: ${error instanceof Error ? error.message : "unknown error"}.`);
@@ -101,6 +104,30 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
   };
 
   const optimize = async (): Promise<void> => {
+    if (!heavy.length) {
+      setBusy(true, "Checking…");
+      try {
+        heavy = await scanHeavyImages();
+        const restoredSummary = summarizeImages(heavy);
+        if (!restoredSummary.count) {
+          setHealthy();
+          return;
+        }
+        storeOverviewImageAttention({ kind: "heavy", count: restoredSummary.count });
+        setHeavyTitle(restoredSummary.count);
+        setStatus(`About ${megabytes(restoredSummary.bytes)} total.`, `${plural(restoredSummary.count, "heavy image", "heavy images")}, about ${megabytes(restoredSummary.bytes)} in total. Optimizing makes smaller copies and keeps the old files.`);
+        setAction("optimize");
+      } catch (error) {
+        storeOverviewImageAttention({ kind: "unchecked" });
+        title.textContent = "Images could not be checked";
+        title.title = title.textContent;
+        setStatus("Try checking again.", `The images could not be checked: ${error instanceof Error ? error.message : "unknown error"}.`);
+        setAction("check");
+        return;
+      } finally {
+        if (row.isConnected) setBusy(false, "");
+      }
+    }
     const summary = summarizeImages(heavy);
     const confirmed = await confirmAdmin({
       eyebrow: "Optimize images",
@@ -123,6 +150,7 @@ export const bindImageOptimization = (root: ParentNode, callbacks: ImageOptimiza
         setHealthy();
         return;
       }
+      storeOverviewImageAttention(heavy.length ? { kind: "heavy", count: heavy.length } : { kind: "unchecked" });
       title.textContent = heavy.length
         ? imageAttentionCopy(heavy.length).label
         : "Images need another check";

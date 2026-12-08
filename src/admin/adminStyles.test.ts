@@ -46,7 +46,7 @@ describe("Admin stylesheet contract", () => {
   });
 
   it("keeps image maintenance inside the Needs attention list (GD3-50)", () => {
-    expect(mainSource).toContain("renderOverviewAttention(attentionItems, { kind: \"unchecked\" })");
+    expect(mainSource).toContain("renderOverviewAttention(attentionItems, readStoredOverviewImageAttention())");
     expect(mainSource).toContain("Draft content and images that need action.");
     expect(mainSource).toContain("data-attention-count");
     expect(mainSource).not.toContain('id="admin-images-title"');

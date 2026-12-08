@@ -1,7 +1,7 @@
 import { createCoverLetterDraft, resolveCoverLetterSender } from "../cover-letter/defaults";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { renderCoverLetterMarkup } from "../cover-letter/renderCoverLetter";
-import { coverLetterOverflows, measureCoverLetterWordsLeft, validateCoverLetter } from "../cover-letter/validation";
+import { coverLetterOverflows, coverLetterPageFitWarnings, measureCoverLetterWordsLeft, validateCoverLetter } from "../cover-letter/validation";
 import {
   archiveCoverLetter,
   createCoverLetter,
@@ -400,24 +400,28 @@ const updatePreview = (root: ParentNode): void => {
   const validation = validateCoverLetter(letter);
   const wordCount = root.querySelector<HTMLElement>("[data-cl-word-count]");
   if (wordCount) wordCount.textContent = `${validation.wordCount} words`;
-  const validationCount = root.querySelector<HTMLElement>("[data-cl-validation-count]");
-  if (validationCount) {
-    validationCount.textContent = validation.errors.length
-      ? `${validation.errors.length} error${validation.errors.length === 1 ? "" : "s"}`
-      : validation.warnings.length
-        ? `${validation.warnings.length} warning${validation.warnings.length === 1 ? "" : "s"}`
-        : "Ready";
-    const validationButton = validationCount.closest<HTMLElement>("[data-cl-validation-open]");
-    if (validationButton) validationButton.dataset.kind = validation.errors.length ? "error" : validation.warnings.length ? "warning" : "success";
-  }
-  const validationList = root.querySelector<HTMLElement>("[data-cl-validation]");
-  if (validationList) validationList.innerHTML = validation.errors.length || validation.warnings.length
-    ? `${validation.errors.length ? `<h3>Errors</h3><ul class="is-error">${validation.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${validation.warnings.length ? `<h3>Warnings</h3><ul>${validation.warnings.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}`
-    : "<p>Required content is ready for final review.</p>";
+  const updateValidation = (warnings: string[]): void => {
+    const validationCount = root.querySelector<HTMLElement>("[data-cl-validation-count]");
+    if (validationCount) {
+      validationCount.textContent = validation.errors.length
+        ? `${validation.errors.length} error${validation.errors.length === 1 ? "" : "s"}`
+        : warnings.length
+          ? `${warnings.length} warning${warnings.length === 1 ? "" : "s"}`
+          : "Ready";
+      const validationButton = validationCount.closest<HTMLElement>("[data-cl-validation-open]");
+      if (validationButton) validationButton.dataset.kind = validation.errors.length ? "error" : warnings.length ? "warning" : "success";
+    }
+    const validationList = root.querySelector<HTMLElement>("[data-cl-validation]");
+    if (validationList) validationList.innerHTML = validation.errors.length || warnings.length
+      ? `${validation.errors.length ? `<h3>Errors</h3><ul class="is-error">${validation.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${warnings.length ? `<h3>Warnings</h3><ul>${warnings.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}`
+      : "<p>Required content is ready for final review.</p>";
+  };
+  updateValidation(validation.warnings);
   const updateFit = (): void => {
     if (!page?.isConnected) return;
     const overflow = coverLetterOverflows(page);
     const wordsLeft = overflow ? 0 : measureCoverLetterWordsLeft(page, validation.wordCount);
+    updateValidation([...validation.warnings, ...coverLetterPageFitWarnings(wordsLeft)]);
     const fitState = root.querySelector<HTMLElement>("[data-cl-fit-state]");
     if (fitState) {
       const remaining = wordsLeft ? `About ${wordsLeft} ${wordsLeft === 1 ? "word" : "words"} left` : "Page is full";

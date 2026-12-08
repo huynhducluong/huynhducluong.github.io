@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createCoverLetterDraft } from "./defaults";
-import { COVER_LETTER_BODY_CAPACITY, estimateCoverLetterWordsLeft, validateCoverLetter } from "./validation";
+import {
+  COVER_LETTER_BODY_CAPACITY,
+  COVER_LETTER_PAGE_LIMIT_WARNING_WORDS_LEFT,
+  coverLetterPageFitWarnings,
+  estimateCoverLetterWordsLeft,
+  validateCoverLetter,
+} from "./validation";
 
 describe("Cover Letter body length", () => {
   const warningsAt = (wordCount: number): string[] => validateCoverLetter({
@@ -13,11 +19,13 @@ describe("Cover Letter body length", () => {
     expect(warningsAt(200)).not.toContain("The body is concise.");
   });
 
-  it("warns from 90 percent of the measured capacity", () => {
+  it("warns only from the measured words left, at ten percent of capacity", () => {
     expect(COVER_LETTER_BODY_CAPACITY).toBe(280);
-    expect(warningsAt(251)).not.toContain("The body is close to the page limit.");
-    expect(warningsAt(252)).toContain("The body is close to the page limit.");
-    expect(warningsAt(280)).toContain("The body is close to the page limit.");
+    expect(COVER_LETTER_PAGE_LIMIT_WARNING_WORDS_LEFT).toBe(28);
+    expect(warningsAt(280)).not.toContain("The body is close to the page limit.");
+    expect(coverLetterPageFitWarnings(29)).toEqual([]);
+    expect(coverLetterPageFitWarnings(28)).toEqual(["The body is close to the page limit."]);
+    expect(coverLetterPageFitWarnings(0)).toEqual(["The body is close to the page limit."]);
   });
 
   it("counts only complete remaining lines and uses the rendered word density", () => {
@@ -73,11 +81,20 @@ describe("Cover Letter company warnings", () => {
     })).toEqual([]);
   });
 
-  it("checks significant whole words in the body independently of the greeting", () => {
+  it("accepts one significant company word as a shorthand", () => {
+    expect(companyWarnings({
+      ...application,
+      openingParagraph: "I am applying to Example.",
+      companyParagraph: "I value the technical work.",
+    })).toEqual([]);
+  });
+
+  it("warns only when every significant company word is absent from the body", () => {
     const letter = {
       ...application,
       salutation: "Dear Example Infrastructure Ltd.,",
-      openingParagraph: "An exemplary infrastructure team.",
+      openingParagraph: "I am applying to the transport team.",
+      companyParagraph: "I value the technical work.",
     };
     expect(companyWarnings(letter)).toEqual([missing]);
     expect(validateCoverLetter(letter).errors).toEqual([]);

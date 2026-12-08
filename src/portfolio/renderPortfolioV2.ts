@@ -333,7 +333,7 @@ const renderAutomation = (data: PortfolioRuntimeData, tool: PortfolioTool, layou
       tool.technologies.length ? `<section><p class="portfolio-kicker">${text.builtWith}</p>${tagList(tool.technologies)}</section>` : "",
     ].filter(Boolean);
     const details = detailSections.length
-      ? `<div class="portfolio-automation__flow-details" data-portfolio-fit-container ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
+      ? `<div class="portfolio-automation__flow-details" ${columnsStyle(detailSections.length, 3)}>${detailSections.join("")}</div>`
       : "";
     return `<div class="portfolio-automation portfolio-automation--geometry">${heading()}${mediaFlow}${details}</div>`;
   }
