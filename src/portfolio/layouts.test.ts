@@ -596,6 +596,8 @@ describe("Portfolio content controls (phase 2)", () => {
 });
 
 describe("Portfolio structured content (phase 3)", () => {
+  const screenCss = Object.values(import.meta.glob<string>("../styles/portfolio-screen.css", { query: "?raw", import: "default", eager: true }))[0];
+
   const pageOf = (markup: string, layoutId: string): string => markup.split('<section class="portfolio-page ').find((part) => part.includes(`data-portfolio-layout="${layoutId}"`)) ?? "";
   const fact = (id: string, value: string, label: string) => ({ id, value: { en: value, vi: "" }, label: { en: label, vi: "" } });
 
@@ -720,6 +722,12 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).not.toContain("portfolio-image-placeholder");
     expect(page).toContain('class="portfolio-automation__flow-details" data-portfolio-fit-container style="--pf-columns: 1"');
     expect(page.match(/portfolio-automation__flow-details[^]*?<section>/g)).toHaveLength(1);
+  });
+
+  it("moves the no-image Flow brief under the heading and promotes its body type only", () => {
+    expect(screenCss).toMatch(/\.portfolio-automation--geometry:not\(:has\(\.portfolio-automation__media-flow\)\) \.portfolio-automation__flow-details \{ align-content: start; margin-top: 6mm; \}/);
+    expect(screenCss).toMatch(/\.portfolio-automation--geometry:not\(:has\(\.portfolio-automation__media-flow\)\) \.portfolio-automation__flow-details > section > p:last-child \{ font-size: var\(--document-type-base\); \}/);
+    expect(screenCss).toMatch(/\.portfolio-automation__flow-details > section > p:last-child \{[^}]*font-size: var\(--document-type-sm\); \}/);
   });
 
   it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
