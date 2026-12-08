@@ -9,7 +9,8 @@ export interface CoverLetterValidation {
 // ADR-063: the reviewed A4 page fit 278 body words with a typical recipient block; adding 40 overflowed it.
 export const COVER_LETTER_BODY_CAPACITY = 280;
 const CONCISE_WORD_COUNT = 200;
-const CLOSE_TO_CAPACITY = Math.ceil(COVER_LETTER_BODY_CAPACITY * 0.9);
+export const COVER_LETTER_PAGE_LIMIT_WARNING_WORDS_LEFT = Math.ceil(COVER_LETTER_BODY_CAPACITY * 0.1);
+const CLOSE_TO_PAGE_LIMIT_WARNING = "The body is close to the page limit.";
 
 const words = (value: string): number => value.trim() ? value.trim().split(/\s+/).length : 0;
 const hasPlaceholder = (value: string): boolean => /\[[^\]]+\]|\{\{[^}]+\}\}|\b(?:TODO|TBC|PLACEHOLDER)\b/i.test(value);
@@ -77,7 +78,6 @@ export const validateCoverLetter = (letter: CoverLetterInput): CoverLetterValida
   const body = [letter.openingParagraph, letter.fitParagraph, letter.companyParagraph, letter.closingParagraph].join("\n");
   const wordCount = words(body);
   if (wordCount < CONCISE_WORD_COUNT) warnings.push("The body is concise.");
-  if (wordCount >= CLOSE_TO_CAPACITY) warnings.push("The body is close to the page limit.");
   if (!letter.recipientName.trim()) warnings.push("Recipient name is blank; the generic salutation will be used.");
   if (!letter.projectIds.length && !letter.toolIds.length) warnings.push("No project or automation-tool evidence is linked to this draft.");
   warnings.push(...companyWarnings(letter.companyName, letter.salutation, body));
@@ -86,6 +86,9 @@ export const validateCoverLetter = (letter: CoverLetterInput): CoverLetterValida
 
 export const coverLetterOverflows = (page: HTMLElement): boolean =>
   page.scrollHeight > page.clientHeight + 2 || page.scrollWidth > page.clientWidth + 2;
+
+export const coverLetterPageFitWarnings = (wordsLeft: number): string[] =>
+  wordsLeft <= COVER_LETTER_PAGE_LIMIT_WARNING_WORDS_LEFT ? [CLOSE_TO_PAGE_LIMIT_WARNING] : [];
 
 /** Estimate with the rendered body density, or a typical line of text before the body has any words. */
 export const estimateCoverLetterWordsLeft = (remainingHeight: number, lineHeight: number, wordCount: number, bodyLines: number): number => {
