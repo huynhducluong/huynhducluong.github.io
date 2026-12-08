@@ -66,7 +66,7 @@ import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
-import { contentStatusLabel, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
+import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
 
 interface AdminMediaRow {
   id: string;
@@ -956,7 +956,7 @@ const overviewView = (): string => {
       status: item.status,
     };
   });
-  const attention = renderOverviewAttention(attentionItems, { kind: "unchecked" });
+  const attention = renderOverviewAttention(attentionItems, readStoredOverviewImageAttention());
   const coreSchemaHealthy = adminSchemaHealth.checks.transactionalPublishing
     && adminSchemaHealth.checks.releaseAwareMedia
     && adminSchemaHealth.checks.contentReadiness;

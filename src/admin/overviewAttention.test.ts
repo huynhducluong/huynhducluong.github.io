@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
+import {
+  OVERVIEW_IMAGE_ATTENTION_TTL_MS,
+  readStoredOverviewImageAttention,
+  renderOverviewAttention,
+  storeOverviewImageAttention,
+  type OverviewAttentionItem,
+} from "./overviewAttention";
+
+const memoryStorage = () => {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+};
 
 const draft: OverviewAttentionItem = {
   id: "project-1",
@@ -39,5 +54,30 @@ describe("Overview attention list", () => {
     expect(result.listMarkup).not.toContain("data-image-optimization");
     expect(result.listMarkup).toContain("Everything is ready");
     expect(result.footerMarkup).toContain("Images are optimized.");
+  });
+});
+
+describe("Overview image check session", () => {
+  const checkedAt = 1_000_000;
+
+  it("restores a healthy check within thirty minutes", () => {
+    const storage = memoryStorage();
+    storeOverviewImageAttention({ kind: "healthy" }, storage, checkedAt);
+
+    expect(readStoredOverviewImageAttention(storage, checkedAt + OVERVIEW_IMAGE_ATTENTION_TTL_MS - 1)).toEqual({ kind: "healthy" });
+  });
+
+  it("restores the heavy image count within thirty minutes", () => {
+    const storage = memoryStorage();
+    storeOverviewImageAttention({ kind: "heavy", count: 3 }, storage, checkedAt);
+
+    expect(readStoredOverviewImageAttention(storage, checkedAt + 60_000)).toEqual({ kind: "heavy", count: 3 });
+  });
+
+  it("returns to unchecked when the result expires", () => {
+    const storage = memoryStorage();
+    storeOverviewImageAttention({ kind: "healthy" }, storage, checkedAt);
+
+    expect(readStoredOverviewImageAttention(storage, checkedAt + OVERVIEW_IMAGE_ATTENTION_TTL_MS)).toEqual({ kind: "unchecked" });
   });
 });

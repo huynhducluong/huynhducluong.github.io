@@ -14,6 +14,63 @@ export type OverviewImageAttention =
   | { kind: "heavy"; count: number }
   | { kind: "healthy"; message?: string };
 
+interface OverviewImageAttentionStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+const imageAttentionStorageKey = "hdl-overview-image-attention";
+export const OVERVIEW_IMAGE_ATTENTION_TTL_MS = 30 * 60 * 1000;
+
+const resolveImageAttentionStorage = (storage?: OverviewImageAttentionStorage | null): OverviewImageAttentionStorage | null => {
+  if (storage !== undefined) return storage;
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage;
+};
+
+export const readStoredOverviewImageAttention = (
+  storage?: OverviewImageAttentionStorage | null,
+  now = Date.now(),
+): OverviewImageAttention => {
+  try {
+    const target = resolveImageAttentionStorage(storage);
+    const raw = target?.getItem(imageAttentionStorageKey);
+    if (!target || !raw) return { kind: "unchecked" };
+    const snapshot = JSON.parse(raw) as { kind?: unknown; count?: unknown; checkedAt?: unknown };
+    const checkedAt = typeof snapshot.checkedAt === "number" ? snapshot.checkedAt : Number.NaN;
+    const age = now - checkedAt;
+    if (!Number.isFinite(checkedAt) || age < 0 || age >= OVERVIEW_IMAGE_ATTENTION_TTL_MS) {
+      target.removeItem(imageAttentionStorageKey);
+      return { kind: "unchecked" };
+    }
+    if (snapshot.kind === "healthy") return { kind: "healthy" };
+    if (snapshot.kind === "heavy" && Number.isInteger(snapshot.count) && Number(snapshot.count) > 0) {
+      return { kind: "heavy", count: Number(snapshot.count) };
+    }
+    target.removeItem(imageAttentionStorageKey);
+    return { kind: "unchecked" };
+  } catch {
+    return { kind: "unchecked" };
+  }
+};
+
+export const storeOverviewImageAttention = (
+  state: OverviewImageAttention,
+  storage?: OverviewImageAttentionStorage | null,
+  checkedAt = Date.now(),
+): OverviewImageAttention => {
+  try {
+    const target = resolveImageAttentionStorage(storage);
+    if (!target) return state;
+    if (state.kind === "unchecked") target.removeItem(imageAttentionStorageKey);
+    else target.setItem(imageAttentionStorageKey, JSON.stringify({ kind: state.kind, ...(state.kind === "heavy" ? { count: state.count } : {}), checkedAt }));
+  } catch {
+    // The Overview remains usable when session storage is unavailable.
+  }
+  return state;
+};
+
 export interface OverviewAttentionMarkup {
   count: number;
   empty: boolean;
