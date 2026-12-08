@@ -730,6 +730,26 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(screenCss).toMatch(/\.portfolio-automation__flow-details > section > p:last-child \{[^}]*font-size: var\(--document-type-sm\); \}/);
   });
 
+  it("gives a long Flow title with Video a fitted remaining-height details area", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.input-geometry";
+    data.tools[0].name = "Example Automated Geometry Coordination and Model Delivery Workflow Tool";
+    data.tools[0].youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    data.tools[0].images = [
+      { id: "input", kind: "cover", displayOrder: 1, storagePath: "https://example.com/input.jpg", alt: { en: "Input", vi: "Đầu vào" } },
+      { id: "geometry", kind: "gallery", displayOrder: 2, storagePath: "https://example.com/geometry.jpg", alt: { en: "Geometry", vi: "Hình học" } },
+    ];
+
+    for (const language of ["en", "vi"] as const) {
+      const page = pageOf(renderPortfolio(data, language), "automation.input-geometry");
+      expect(page).toContain(`<h2>${data.tools[0].name}</h2>`);
+      expect(page).toContain("portfolio-video-link");
+      expect(page).toContain("data-portfolio-fit-container");
+    }
+    expect(screenCss).toMatch(/\.portfolio-automation--geometry:has\(\.portfolio-automation__media-flow\) \.portfolio-automation__flow-details \{ flex: 1; min-height: 0; \}/);
+    expect(screenCss).toMatch(/\.portfolio-automation--geometry:has\(> \.portfolio-video-link\) \.portfolio-automation__media-flow \{ grid-template-columns: minmax\(0, 108mm\) 35mm minmax\(0, 108mm\); justify-content: center; margin-top: 2mm; \}/);
+  });
+
   it("marks long Input to Geometry narratives for sentence-aware browser fitting", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
