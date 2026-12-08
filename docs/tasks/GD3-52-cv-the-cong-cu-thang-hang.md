@@ -1,6 +1,6 @@
 # GD3-52 — CV: thẻ công cụ cao bằng nhau, hàng thẻ công nghệ thẳng hàng (nhóm N54)
 
-> **Trạng thái:** PHẢI SỬA (review 1: thẻ công nghệ dính chữ Solution) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 2 sạch) · **Nhánh:** `gd3/52-cv-the-cong-cu` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF CV → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -60,3 +60,10 @@ Sổ #79 (W-105), [ADR-069](../../decisions/ADR-REGISTER.md) phương án A. CV 
 - **Nên sửa:** không. **Cần người vận hành chốt:** chưa (sau khi sửa: duyệt gộp vì đổi PDF CV).
 - **Bài học đo (UI-16):** đo "thẳng hàng" mà không đo khoảng cách với khối phía trên nên Codex không thấy; đã mở ảnh nhưng không soi khe này. Claude sẽ đo cả khe trên / dưới khi review hàng ghim đáy.
 - Kết luận: **PHẢI SỬA**.
+
+### Review 2 (2026-12-08, `11a0bf8`)
+
+- **Đã sửa đúng mục review 1:** khe từ đoạn Solution tới chip đầu tiên **7,5 px (= 2 mm)** ở thẻ cao nhất, EN [7,5 ; 22] px, VI [7,5 ; 7,5] px; hàng chip vẫn thẳng, hai thẻ cao bằng nhau (EN 164 px, VI 149,6 px); CV 2 trang, 0 tràn. Ảnh EN đã mở xem. (Phép đo dùng mép chip đầu tiên: khoảng cách nay nằm trong `padding-top` của danh sách.)
+- `verify:admin` đạt (73 file / 595 test, JS 94,3 / 115,0 kB, CSS 27,8 / 28,0 kB); `cv-close-check --section=years` và `public-document-fit-check` All PASS.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF CV).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
