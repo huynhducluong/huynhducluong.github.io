@@ -43,6 +43,7 @@ describe("Portfolio sentence-aware text fitting", () => {
   it("selects the next smaller Input to Geometry media width only when the page does not fit", () => {
     expect(PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS).toEqual([120, 108, 96, 84]);
     expect(nextPortfolioAutomationFlowMediaWidth(120, true)).toBe(120);
+    expect(nextPortfolioAutomationFlowMediaWidth(108, true)).toBe(108);
     expect(nextPortfolioAutomationFlowMediaWidth(120, false)).toBe(108);
     expect(nextPortfolioAutomationFlowMediaWidth(108, false)).toBe(96);
     expect(nextPortfolioAutomationFlowMediaWidth(96, false)).toBe(84);
