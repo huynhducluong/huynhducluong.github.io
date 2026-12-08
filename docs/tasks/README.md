@@ -171,6 +171,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-51](GD3-51-portfolio-automation-suc-chua-the-buoc.md) | Portfolio Automation: Classic chia trang ≤ 3 công cụ, thẻ bước Workflow 3 dòng (N53: W-103, W-104; ADR-068, UI-22) | `ĐẠT` (gộp 2026-12-07) |
 | [GD3-52](GD3-52-cv-the-cong-cu-thang-hang.md) | CV: thẻ công cụ cao bằng nhau, thẻ công nghệ thẳng hàng (N54: W-105; ADR-069) | `ĐẠT` (gộp 2026-12-08) |
 | [GD3-53](GD3-53-don-canh-bao-cover-letter-va-dong-trung-credential.md) | Dọn năm mục Nên sửa: ngưỡng "gần đầy" Cover Letter, cảnh báo tên công ty, câu gần trùng tiêu đề ở Credentials, trang công cụ Flow không ảnh còn thừa trắng, nhớ kết quả Check ảnh ở Overview (từ review GD3-45, 47, 49, 50) | `ĐẠT` (gộp 2026-12-08) |
-| [GD3-54](GD3-54-flow-ten-dai-thu-anh.md) | Portfolio Input to Geometry: tên công cụ dài không đè footer, thu ảnh chứ không cắt chữ (từ review GD3-53) | `ĐẠT, CHỜ DUYỆT` (review 1 sạch) |
+| [GD3-54](GD3-54-flow-ten-dai-thu-anh.md) | Portfolio Input to Geometry: tên công cụ dài không đè footer, thu ảnh chứ không cắt chữ (từ review GD3-53) | `ĐẠT` (gộp 2026-12-08) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

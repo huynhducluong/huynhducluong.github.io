@@ -1,6 +1,6 @@
 # GD3-54 — Portfolio Input to Geometry: tên công cụ dài không đè footer
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/54-flow-ten-dai` từ `main` · **Ngày giao:** 2026-12-08 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-08, người vận hành duyệt) · **Nhánh:** `gd3/54-flow-ten-dai` từ `main` · **Ngày giao:** 2026-12-08 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
