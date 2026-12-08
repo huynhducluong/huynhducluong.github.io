@@ -86,6 +86,13 @@
 - **Bài học:** `git add -A` sau khi gộp lỗi commit nguyên dấu xung đột mà không cảnh báo; test và deploy vẫn xanh vì file hỏng là tài liệu.
 - **Phòng ngừa:** chạy `git merge` **riêng một lệnh**, xem `git diff --name-only --diff-filter=U` rỗng mới làm tiếp; trước khi push chạy `git grep -n "^<<<<<<< \|^>>>>>>> " HEAD` (không được có dòng nào).
 
+<a id="e-011"></a>
+## E-011 — Script đổi trạng thái chèn chữ rác vào đầu docs/93 và không đổi dòng cần đổi (2026-12-09)
+- **Hiện tượng:** sau ba lần gộp (GD3-45, 46, 51), mười dòng W-91 … W-104 vẫn ghi `GIAO CODE`, còn dòng 1 của `docs/93` bị chèn mười đoạn "ĐÃ XỬ LÝ …"; đã commit và push, sổ Google Docs cũng hiện sai.
+- **Nguyên nhân:** script dựng `RegExp` từ chuỗi viết qua heredoc, mất một lớp dấu `\` nên mẫu kết thúc bằng nhánh rỗng và khớp ở đầu file. Script chỉ kiểm "file có đổi", không kiểm đúng dòng đã đổi.
+- **Bài học:** sửa bảng Markdown bằng cách tìm **đúng dòng** (`startsWith`) rồi cắt chuỗi, không dùng regex trên cả file.
+- **Phòng ngừa:** viết script bằng công cụ ghi file (không heredoc khi có dấu `\`); sau khi sửa phải đọc lại đúng các dòng vừa đổi và `git diff --stat`; kiểm dòng đầu file.
+
 ## Mẫu
 
 ```markdown
