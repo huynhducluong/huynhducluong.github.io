@@ -32,19 +32,21 @@ Sổ #79 (W-105), [ADR-069](../../decisions/ADR-REGISTER.md) phương án A. CV 
   1. CSS: lưới `.cv-selected-tools` kéo giãn theo hàng; `.cv-tool` là cột flex; `.cv-tool__technologies` ghim đáy bằng `margin-top: auto`.
   2. Test CSS dương và đo ca 1 / 2 / 3 thẻ; chụp, mở xem CV trang 2 EN / VI và so trước / sau.
   3. Chạy công cụ fit, kiểm preview Admin EN / VI, `verify:admin` và checklist giao diện.
+  4. Sửa Review 1: giữ khe tối thiểu 2 mm phía trên hàng chip; dùng selector `.cv-page .cv-tool__technologies` để thắng reset `.cv-page ul`; mở lại ảnh và đo khe từng thẻ EN / VI.
 - Người code · đã dùng trước / sau: Codex · phiên này không cung cấp chỉ số token trước / sau.
-- Nhánh, commit cuối: `gd3/52-cv-the-cong-cu` · `526face` (code và test; commit báo cáo theo sau).
+- Nhánh, commit cuối: `gd3/52-cv-the-cong-cu` · `be5412a` (sửa Review 1; `2ca154d` là bước thêm khe và test trước khi phép đo phát hiện cần tăng độ đặc hiệu selector).
 - File đã đổi (ghi rõ file dùng chung): `src/styles/cv-screen.css` (dùng chung CV công khai và preview CV trong Admin); `src/cv/toolCards.test.ts`; file đề bài này (chỉ mục 5).
 - `verify:admin`: PASS — TypeScript; 73 file / 595 test; build; ngân sách Admin JS 94,3 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
 - Công cụ đo (mốc → sau):
-  - `npx.cmd vitest run src/cv/toolCards.test.ts`: PASS 1 / 1.
-  - Đo Chrome CV trang 2, đã mở bốn ảnh trước / sau rồi xóa ảnh tạm: EN lệch đỉnh / đáy hàng công nghệ `14,41 px → 0 px`; VI `0 px → 0 px`; chiều cao hai thẻ lệch `0 px → 0 px` ở cả hai ngôn ngữ. Ca 1 thẻ giữ chiều cao nội dung (`156,42 px` EN; `142,02 px` VI); ca 3 thẻ có hai hàng, hai thẻ hàng đầu lệch `0 px`.
+  - `npx.cmd vitest run src/cv/toolCards.test.ts`: PASS 1 / 1; test khóa `stretch`, cột flex, ghim đáy, selector thắng reset và khe 2 mm.
+  - Đo Chrome CV trang 2 lượt đầu: EN lệch đỉnh / đáy hàng công nghệ `14,41 px → 0 px`; VI `0 px → 0 px`; chiều cao hai thẻ lệch `0 px → 0 px`. Ca 1 thẻ không bị kéo sang chiều cao hàng khác; ca 3 thẻ có hai hàng, hai thẻ hàng đầu lệch `0 px`.
+  - Đo lại sau Review 1, đã mở ảnh EN / VI rồi xóa ảnh tạm: khe từ đáy Solution đến chip đầu tiên EN `[0; 14,41] px → [7,55; 21,95] px`, VI `[0; 0] px → [7,55; 7,55] px`; đỉnh hàng chip, đáy danh sách và chiều cao hai thẻ đều lệch `0 px`; cả hai ngôn ngữ vẫn 2 trang, 0 tràn.
   - `node tools/cv-close-check.mjs --section=years`: All PASS — CV EN / VI đều 2 trang, 0 trang tràn; các phép Year liên quan cũng đạt.
   - `node tools/public-document-fit-check.mjs`: All PASS — CV / Portfolio ở toàn bộ cỡ 320–1440 px; CV in rộng 794 px = 210 mm; không cuộn ngang, tỉ lệ và toolbar đạt.
   - `node tools/preview-language-check.mjs`: All PASS — preview Website, CV và Portfolio đổi EN / VI đúng; CV đạt cả bấm ngay sau tải, sau ổn định và hai lần bấm nhanh.
 - **Checklist giao diện từng mục:**
   - `ui-guidelines.md` §9: (1) đạt `verify:admin`; (2)–(3) không áp dụng — không đổi Website; (4) đạt — CV EN / VI 2 trang, 0 tràn, ảnh trang 2 đã mở xem, khổ in 210 mm; (5) không áp dụng — không đổi theme / màu; (6) đạt — CSS CV dùng chung với preview Admin, kiểm EN / VI đạt, không đổi cơ chế Fit; (7)–(9) không áp dụng — không đổi layout Portfolio; (10) đạt — chỉ dùng typography / màu `--document-*`, CV EN / VI vẫn 2 trang.
-  - `docs/92-ui-rules.md` §2: (1) đã chạy checklist §9; (2) UI-08 / UI-16 / UI-21 / UI-22 đã áp — hàng thẳng theo hàng, ảnh đã mở xem, không cắt chữ, đo ca 1 / 2 / 3 thẻ; (3) đã kiểm trong trang CV thật, không có toggle liên quan; (4) đã kiểm dữ liệu publish thực tế, gồm BIM Classification Engine là Solution dài nhất; (5) đã ghi số đo lệch và overflow ở trên; (6) file dùng chung là `src/styles/cv-screen.css`; (7) không phát hiện lỗi giao diện mới.
+  - `docs/92-ui-rules.md` §2: (1) đã chạy checklist §9; (2) UI-08 / UI-16 / UI-21 / UI-22 đã áp — hàng thẳng theo hàng, ảnh đã mở xem, đo cả khe trên chip, không cắt chữ, đo ca 1 / 2 / 3 thẻ; (3) đã kiểm trong trang CV thật, không có toggle liên quan; (4) đã kiểm dữ liệu publish thực tế, gồm BIM Classification Engine là Solution dài nhất; (5) đã ghi số đo khe, độ lệch và overflow ở trên; (6) file dùng chung là `src/styles/cv-screen.css`; (7) không phát hiện lỗi giao diện mới.
 - Chỗ làm khác đề bài và lý do: Không.
 - Câu hỏi: Không.
 
