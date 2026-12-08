@@ -14,7 +14,7 @@
 
 **Số đo hiện tại (bản publish):** cột phải 193 mm; cột trái từ 61,1 đến 192 mm; khung ảnh 120 × 61,9 mm, ảnh 111,5 × 47,8 mm; đáy lưới cách đáy cột trái 7,7 mm.
 
-**Demo đã chốt (A2):** khung 193 mm, ảnh ~145 × 62 mm, đáy lưới thẳng đáy cột trái, không chú thích mặc định. Ảnh demo ở `D:\\wt\\demo-workflow\\2-A-bo-chu-thich.png` (ngoài repo).
+**Demo đã chốt (A2):** khung 193 mm, ảnh ~145 × 62 mm, đáy lưới thẳng đáy cột trái, không chú thích mặc định. Ảnh demo ở `D:\wt\demo-workflow\2-A-bo-chu-thich.png` (ngoài repo).
 
 ## 3. Phạm vi và bước
 
@@ -30,7 +30,7 @@
 - [ ] TOEIC và bằng cấp cùng kiểu nhãn / giá trị ở Bands và Dual, EN và VI; không tràn.
 - [ ] Trang Workflow dữ liệu thật: khung = bề ngang lưới; đáy lưới thẳng đáy cột trái; ảnh 21 : 9, rộng ≥ 140 mm.
 - [ ] Các ca đầy ở bước 3 đạt.
-- [ ] `npm run verify:admin` đạt (từ `D:\\…`), trong ngân sách bundle.
+- [ ] `npm run verify:admin` đạt (từ `D:\…`), trong ngân sách bundle.
 
 ## 5. Báo cáo của người code
 
