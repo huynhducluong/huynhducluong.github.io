@@ -1,6 +1,6 @@
 # GD3-53 — Dọn sáu mục Nên sửa: cảnh báo Cover Letter, câu gần trùng tiêu đề ở Credentials, trang Flow không ảnh, nhớ kết quả Check ảnh, Flow tên dài kèm Video
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-52) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** PHẢI SỬA (review 1: một lỗi mục 3; mục 4 – 6 chưa làm) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi chữ in của PDF Portfolio (bỏ một câu trùng) → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -25,6 +25,10 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 
 1. Cảnh báo "gần đầy" theo số đo thật + test hàm thuần (ngưỡng ở một chỗ). 2. Cảnh báo tên công ty (`every`) + test (gọi tắt không báo; không từ nào báo). 3. So khớp gần trùng ở `parseCredentialDescription` + test (cặp VI giả tương tự, EN, câu khác ý vẫn giữ, TOEIC một dòng không đổi). 4. `verify:admin`, báo cáo.
 
+**Bổ sung 2026-12-08 (mục tiêu 4 – 6 ở §1; Claude thêm mục tiêu mà quên ghi vào phần này):**
+
+5. Sửa điều kiện "gần trùng tiêu đề" (mục 6). 6. Trang Flow **không ảnh** bớt trắng (mục tiêu 4). 7. Overview nhớ kết quả Check trong phiên (mục tiêu 5). 8. Flow tên dài + Video không lấn footer (mục tiêu 6). 9. `verify:admin`, cập nhật báo cáo.
+
 **Không làm:** đổi sức chứa 280, đổi nội dung thư, đổi nhãn Credentials, migration.
 
 ## 4. Tiêu chí nghiệm thu
@@ -32,7 +36,10 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 - [ ] "Close to the page limit" chỉ hiện khi số đo thật còn ≤ ~28 từ; test.
 - [ ] Gọi tắt tên công ty không bị báo thừa; không có từ nào thì báo; test.
 - [ ] Bản VI Credentials không in câu gần trùng tiêu đề; câu khác ý vẫn in; `findPortfolioLayoutIssues` rỗng.
-- [ ] `npm run verify:admin` đạt, trong ngân sách bundle.
+- [ ] Trang Flow không ảnh: cỡ chữ ba cột lớn hơn một bậc, khối dồn lên sát tiêu đề; `findPortfolioLayoutIssues` rỗng EN và VI; ca có ảnh không đổi.
+- [ ] Overview: đã Check ổn thì rời đi rồi quay lại không hiện lại hàng ảnh (trong ~30 phút); còn ảnh nặng thì giữ hàng Optimize; hết hạn về "chưa kiểm"; test.
+- [ ] Flow tên ~75 ký tự + link Video: `findPortfolioLayoutIssues` rỗng EN và VI.
+- [ ] `npm run verify:admin` đạt, trong ngân sách bundle (CSS Admin không tăng).
 
 ## 5. Báo cáo của người code
 
@@ -59,4 +66,10 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-08, `4f2be63`) — mục tiêu 1 – 3
+
+- **Mục tiêu 4 – 6 chưa làm: lỗi của đề bài, không phải của người code.** Claude thêm ba mục vào §1 nhưng không thêm vào §3 và §4. Đã bổ sung hai phần đó ở trên; làm tiếp trên cùng nhánh.
+- **Đọc diff:** cảnh báo "gần đầy" lấy từ số đo thật ở một chỗ (`coverLetterPageFitWarnings`) và gộp đúng vào danh sách cảnh báo; tên công ty chỉ báo khi không từ đặc trưng nào xuất hiện. Hai mục này đúng.
+- **Phải sửa (1):** `repeatsTitle` (`src/portfolio/credentialDescription.ts`) bỏ câu khi **một trong hai** tỉ lệ ≥ 80 %. Vế "≥ 80 % từ của tiêu đề nằm trong câu" làm **mất câu có thông tin**: tiêu đề ngắn "PMP Certification" và mô tả "The PMP certification covers 35 hours of training." thì cả câu bị bỏ khỏi PDF. Công thức này do đề bài ghi sai (lỗi của Claude). Sửa thành: chỉ bỏ khi **cả hai** tỉ lệ ≥ 80 % (câu và tiêu đề gần như cùng tập từ). Ca VI cần bỏ vẫn bị bỏ (11/12 và 11/11). Thêm test: câu dài chứa trọn tiêu đề ngắn **được giữ**.
+- **Chưa đo:** mục tiêu 1 – 3 trên giao diện thật; Claude đo cùng lượt review sau.
+- Kết luận: **PHẢI SỬA** + làm tiếp mục tiêu 4 – 6.
