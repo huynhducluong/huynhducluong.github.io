@@ -51,6 +51,15 @@ describe("Portfolio credential descriptions (ADR-065)", () => {
     });
   });
 
+  it("keeps a longer sentence that contains a short title and adds information", () => {
+    const sentence = "The PMP certification covers 35 hours of training.";
+    expect(parseCredentialDescription(sentence, "PMP Certification")).toEqual({
+      facts: [],
+      paragraph: sentence,
+      singleLine: true,
+    });
+  });
+
   it("keeps an isolated TOEIC score as one line, including after removing a repeated heading", () => {
     const title = "TOEIC Listening & Reading";
     const paragraph = "TOEIC Listening & Reading score: 570/990.";

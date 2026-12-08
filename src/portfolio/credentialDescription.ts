@@ -12,7 +12,7 @@ const repeatsTitle = (sentence: string, titleWords: Set<string>): boolean => {
   const sentenceWords = wordSet(sentence);
   if (!sentenceWords.size || !titleWords.size) return false;
   const shared = [...sentenceWords].filter((word) => titleWords.has(word)).length;
-  return shared / sentenceWords.size >= 0.8 || shared / titleWords.size >= 0.8;
+  return shared / sentenceWords.size >= 0.8 && shared / titleWords.size >= 0.8;
 };
 
 /** Split only at sentence breaks so a decimal or colon inside a value stays intact. */
