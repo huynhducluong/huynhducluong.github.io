@@ -1,6 +1,6 @@
 # GD3-53 — Dọn sáu mục Nên sửa: cảnh báo Cover Letter, câu gần trùng tiêu đề ở Credentials, trang Flow không ảnh, nhớ kết quả Check ảnh, Flow tên dài kèm Video
 
-> **Trạng thái:** PHẢI SỬA (review 1: một lỗi mục 3; mục 4 – 6 chưa làm) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** PHẢI SỬA (review 2: trang Flow tên dài làm mất chữ) · **Nhánh:** `gd3/53-don-nen-sua` từ `main` · **Ngày giao:** 2026-12-06 · **Cỡ:** Nhỏ (~4 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi chữ in của PDF Portfolio (bỏ một câu trùng) → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -81,3 +81,17 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 - **Phải sửa (1):** `repeatsTitle` (`src/portfolio/credentialDescription.ts`) bỏ câu khi **một trong hai** tỉ lệ ≥ 80 %. Vế "≥ 80 % từ của tiêu đề nằm trong câu" làm **mất câu có thông tin**: tiêu đề ngắn "PMP Certification" và mô tả "The PMP certification covers 35 hours of training." thì cả câu bị bỏ khỏi PDF. Công thức này do đề bài ghi sai (lỗi của Claude). Sửa thành: chỉ bỏ khi **cả hai** tỉ lệ ≥ 80 % (câu và tiêu đề gần như cùng tập từ). Ca VI cần bỏ vẫn bị bỏ (11/12 và 11/11). Thêm test: câu dài chứa trọn tiêu đề ngắn **được giữ**.
 - **Chưa đo:** mục tiêu 1 – 3 trên giao diện thật; Claude đo cùng lượt review sau.
 - Kết luận: **PHẢI SỬA** + làm tiếp mục tiêu 4 – 6.
+
+### Review 2 (2026-12-08, `2a0430c`)
+
+- **`verify:admin` đạt:** 73 file / 604 test, JS 94,5 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đạt (đo trên giao diện thật, chỉ đọc):** Overview: Check xong thì hàng ảnh biến mất và **không hiện lại** khi sang Projects rồi quay lại, cả sau khi tải lại trang. Cover Letter: bản nháp "About 25 words left" hiện thêm "close to the page limit" (3 cảnh báo). Credentials Dual VI: câu gần trùng tiêu đề không còn in. Flow **không ảnh**: khối chữ dồn lên (đỉnh ở 61 mm), 0 vấn đề. Flow có Video tên ngắn: khung ảnh 108 mm, chữ đủ nguyên, 0 vấn đề. Sửa điều kiện "gần trùng" đúng như review 1.
+- **Phải sửa (1), nặng:** trang Input to Geometry với **tên công cụ dài** làm **mất gần hết chữ Challenge và Approach** trong PDF:
+  - tên ~75 ký tự, **không** Video: chữ còn **"Manua…" / "Develo…"** (EN), **"Dự…" / "Ph…"** (VI);
+  - tên dài **có** Video: cắt giữa câu "Manual modeling of complex bridge deck geometry is…".
+  - `findPortfolioLayoutIssues` vẫn trả rỗng nên phép đo ở mục 5 không thấy (đúng kiểu lỗi UI-21). Trên `main` ca này chỉ lấn footer ~9,5 px, **chữ còn đủ**: bản sửa làm kết quả xấu hơn.
+  - Nguyên nhân: `.portfolio-automation__flow-details { flex: 1; min-height: 0 }` khi có ảnh làm dải ba cột co theo chỗ còn lại, tiêu đề hai dòng thì chỗ còn rất ít và bộ rút gọn cắt tới từng từ.
+  - **Cách sửa:** nhường chỗ bằng **ảnh**, không bằng chữ: khi tiêu đề xuống hai dòng (có hay không Video) thu nhỏ khung ảnh đủ để dải ba cột giữ nguyên chữ (hoặc giảm cỡ tiêu đề một bậc). Chữ trong dải ba cột chỉ được rút **ở cuối câu** (ADR-062), không bao giờ cắt giữa câu hay giữa từ.
+  - **Tiêu chí:** 4 ca (tên ngắn / dài × có / không Video), EN và VI: chữ trong dải **bằng đúng chữ nguồn** (dữ liệu thật ~120 – 150 ký tự), `findPortfolioLayoutIssues` rỗng. Test phải **so nội dung chữ**, không chỉ đếm vấn đề bố cục.
+- **Ghi nhận:** có link Video thì khung ảnh thu từ 120 xuống 108 mm (ADR-066 ghi "~120 mm"); chấp nhận được, sẽ báo người vận hành khi xin duyệt.
+- Kết luận: **PHẢI SỬA** (một mục); năm mục còn lại đạt.
