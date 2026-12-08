@@ -1,4 +1,5 @@
 import type { ProjectLayout } from "../types/portfolio";
+import { PORTFOLIO_PAGE_MM } from "./safeArea";
 
 export type PortfolioTextKind = "summary" | "story";
 export type FittedProjectLayout = "project.technical" | "project.editorial";
@@ -11,6 +12,24 @@ export const PORTFOLIO_PROJECT_TEXT_CAPACITY: Record<FittedProjectLayout, Record
 
 /** Character guidance for each narrative column below the Input → Geometry media Flow. */
 export const PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY = 240;
+export const PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS = [120, 108, 96, 84] as const;
+
+export const nextPortfolioAutomationFlowMediaWidth = (currentWidth: number, fits: boolean): number => {
+  if (fits) return currentWidth;
+  return PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS.find((width) => width < currentWidth) ?? currentWidth;
+};
+
+export const selectPortfolioAutomationFlowMediaWidth = (currentWidth: number, overflowMm: number): number => {
+  let width = currentWidth;
+  let remainingOverflow = Math.max(0, overflowMm);
+  while (remainingOverflow > 0) {
+    const nextWidth = nextPortfolioAutomationFlowMediaWidth(width, false);
+    if (nextWidth === width) break;
+    remainingOverflow -= (width - nextWidth) * 3 / 4;
+    width = nextWidth;
+  }
+  return width;
+};
 
 export const portfolioTextCapacity = (layout: ProjectLayout, kind: PortfolioTextKind): number | null =>
   layout in PORTFOLIO_PROJECT_TEXT_CAPACITY
@@ -59,8 +78,32 @@ export const truncatePortfolioAutomationFlowText = (value: string): string =>
 
 const sourceText = new WeakMap<HTMLElement, string>();
 
+const fitPortfolioAutomationFlowMedia = (root: ParentNode): void => {
+  root.querySelectorAll<HTMLElement>(".portfolio-automation--geometry").forEach((geometry) => {
+    const mediaFlow = geometry.querySelector<HTMLElement>(".portfolio-automation__media-flow");
+    const details = geometry.querySelector<HTMLElement>(".portfolio-automation__flow-details");
+    const footer = geometry.closest<HTMLElement>(".portfolio-page")?.querySelector<HTMLElement>(".portfolio-page-footer");
+    if (!mediaFlow || !details || !footer) return;
+
+    mediaFlow.style.removeProperty("--pf-automation-flow-media-width");
+    const width = parseFloat(getComputedStyle(mediaFlow).getPropertyValue("--pf-automation-flow-media-width"));
+    if (!Number.isFinite(width)) return;
+
+    const page = geometry.closest<HTMLElement>(".portfolio-page");
+    if (!page) return;
+    const pageBox = page.getBoundingClientRect();
+    const overflowMm = (details.getBoundingClientRect().bottom - footer.getBoundingClientRect().top)
+      / (pageBox.height / PORTFOLIO_PAGE_MM.height);
+    const fittedWidth = selectPortfolioAutomationFlowMediaWidth(width, overflowMm);
+    if (fittedWidth !== width) {
+      mediaFlow.style.setProperty("--pf-automation-flow-media-width", `${fittedWidth}mm`);
+    }
+  });
+};
+
 /** Uses the final browser layout after fonts/images settle; source nodes are recreated on every language render. */
 export const fitPortfolioText = (root: ParentNode): void => {
+  fitPortfolioAutomationFlowMedia(root);
   root.querySelectorAll<HTMLElement>("[data-portfolio-fit-container]").forEach((container) => {
     const page = container.closest<HTMLElement>(".portfolio-page");
     if (!page?.offsetHeight) return;
