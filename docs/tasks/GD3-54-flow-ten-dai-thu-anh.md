@@ -29,14 +29,25 @@ Mục "Nên sửa" còn lại của [GD3-53](GD3-53-don-canh-bao-cover-letter-va
 ## 5. Báo cáo của người code
 
 - Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  1. Thêm biến CSS độ rộng khung Flow và phép đo đồng bộ trong `fitPortfolioText`: đo đáy dải chi tiết với mép trên footer, rồi chọn trong các nấc 120 → 108 → 96 → 84 mm; giữ tỉ lệ Landscape 4 : 3 và căn giữa. Không thay đổi chữ, cỡ chữ hay cho dải chi tiết co.
+  2. Khóa trường hợp đã vừa: tên ngắn không Video giữ 120 mm; có Video giữ 108 mm; Flow một ảnh dùng cùng biến độ rộng.
+  3. Thêm test hàm thuần chọn nấc và năm ca renderer; đo Chromium đủ 5 ca × EN/VI, so nguyên văn DOM với nguồn và mở hai ảnh ca nặng nhất.
+  4. Chạy `verify:admin`, hoàn tất checklist và báo cáo.
+- Người code · đã dùng trước / sau: Codex · phiên này không cung cấp chỉ số token trước / sau.
+- Nhánh, commit cuối: `gd3/54-flow-ten-dai` · `5e5d449` (bước 3; commit báo cáo bước 4 theo sau). Bước 1: `54b755c`; bước 2: `465b0bd`.
+- File đã đổi (ghi rõ file dùng chung): `src/portfolio/textFit.ts` (fitter dùng chung cho Portfolio công khai, preview nhúng và trước khi in), `src/styles/portfolio-screen.css` (mọi bản xem/in Portfolio), `src/portfolio/textFit.test.ts`, `src/portfolio/layouts.test.ts`; file đề bài này (chỉ mục 5). Không đổi renderer, CSS Admin, token, theme hay cấu hình build.
+- `verify:admin`: PASS — TypeScript; 73 file / 605 test; build; ngân sách Admin JS 94,5 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Không migration, không thêm phụ thuộc.
 - Công cụ đo (mốc → sau):
+  - Mốc đề bài: tên dài không Video lấn footer 5,5 mm; tên dài + Video + chữ dày + 7 thẻ lấn 7,7 mm.
+  - Test đích `textFit.test.ts` + `layouts.test.ts`: PASS 61 / 61. Hàm thuần giữ nấc khi đã vừa và chọn `120 + 5,5 mm lấn → 108`, `108 + 7,7 mm lấn → 96`, tối thiểu 84 mm.
+  - Chromium, tên ngắn không Video: EN/VI giữ 120 mm, cách footer 9,9 / 14,2 mm. Tên ngắn có Video: giữ 108 mm, cách footer 16,3 / 20,7 mm.
+  - Chromium, tên dài không Video: chọn 108 mm, cách footer 3,5 / 7,9 mm. Tên dài có Video, chữ thường: giữ 108 mm, cách footer 1,0 / 5,3 mm.
+  - Chromium, tên dài + Video + 7 thẻ + hai đoạn 225–233 ký tự: chọn 96 mm, cách footer 1,3 / 5,6 mm. Cả 10 lượt đều `actual === source`, `data-portfolio-fit-shortened = 0`, `findPortfolioLayoutIssues = []`. Đã mở ảnh stress EN và VI: chữ đủ, hai khung cân giữa, không chạm footer.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `ui-guidelines.md` §9: (1) PASS — `verify:admin`; (2)–(3) N/A — không đổi shell responsive, điều khiển, link hay ảnh/alt; (4) PASS — 10 lượt trên trang A4 cố định không overflow, không đổi số/cấu trúc trang; (5) N/A — không đổi theme hay màu; (6) PASS — phép co nằm trong fitter dùng chung của preview nhúng và trước khi in, không đổi zoom; (7) PASS — toàn bộ family Input to Geometry được đo EN/VI với năm ca, issues rỗng và khoảng cách footer dương; (8) PASS — chỉ khung ảnh co và vẫn căn giữa, heading/header/footer không đổi; (9) N/A — không đổi overlay hoặc markup ảnh; (10) PASS — không đổi kiểu chữ/token, chữ EN/VI nguyên văn và không có lỗi layout.
+  - `docs/92-ui-rules.md` §2: (1) đã chạy checklist §9; (2) áp UI-21/UI-23 — so chữ DOM với nguồn và mở ảnh ca dài nhất, không chỉ tin layout issues; (3) N/A không có toggle; (4) đã thử tên ~75 ký tự, hai đoạn tới 233 ký tự và 7 thẻ; (5) đã ghi độ rộng, khoảng cách footer, `shortened` và issues ở trên; (6) file dùng chung đã liệt kê, không đổi Admin/token/theme/config; (7) không phát hiện lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: Vẫn dùng đúng bốn nấc, nhưng hàm thuần tính nấc đầu tiên đủ bù phần lấn theo tỉ lệ 4 : 3 trong một lượt đồng bộ, thay vì chờ một frame trình duyệt sau từng nấc. `fitPortfolioText` còn được gọi đồng bộ trong `beforeprint`; cách này giữ kết quả in xác định và đã được Chromium xác nhận ở cả 10 lượt.
+- Câu hỏi: Không.
 
 ## 6. Review của Claude
 
