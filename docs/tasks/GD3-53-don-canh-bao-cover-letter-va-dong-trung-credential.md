@@ -37,14 +37,25 @@ Sáu mục "Nên sửa" từ review ([GD3-45](GD3-45-cover-letter-ban-in-so-tu-t
 ## 5. Báo cáo của người code
 
 - Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  1. Cảnh báo gần đầy Cover Letter chuyển từ mốc 252 từ sang số đo thật: hàm thuần cảnh báo khi còn ≤ 28 từ; Admin ghép cảnh báo sau khi trang render; giữ cảnh báo concise dưới 200 từ.
+  2. Tên công ty: chỉ báo thiếu khi mọi từ đặc trưng đều vắng; gọi tắt `Example` cho `Example Infrastructure Ltd.` không báo, không có từ nào thì báo.
+  3. Credentials: bỏ câu không nhãn gần trùng tiêu đề khi tập từ một phía được bao phủ ≥ 80 %; giữ câu khác ý, `Nhãn: giá trị` và TOEIC một dòng.
+  4. Chạy test liên quan từng bước, `verify:admin` và đối chiếu checklist bắt buộc.
+- Người code · đã dùng trước / sau: Codex · phiên này không cung cấp chỉ số token trước / sau.
+- Nhánh, commit cuối: `gd3/53-don-nen-sua` · `f943b3e` (bước 3; commit báo cáo theo sau). Các bước trước: `6b48d41`, `01debff`.
+- File đã đổi (ghi rõ file dùng chung): `src/cover-letter/validation.ts` (dùng chung Admin và bản in Cover Letter), `src/cover-letter/validation.test.ts`, `src/admin/coverLetterWorkspace.ts`, `src/portfolio/credentialDescription.ts` (dùng chung renderer Credentials), `src/portfolio/credentialDescription.test.ts`; file đề bài này (chỉ mục 5). Không đổi CSS, token, theme hay cấu hình build.
+- `verify:admin`: PASS — TypeScript; 73 file / 598 test; build; ngân sách Admin JS 94,3 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
 - Công cụ đo (mốc → sau):
+  - Bước 1, `npx.cmd vitest run src/cover-letter/validation.test.ts`: PASS 16 / 16; mốc cố định 252 từ bị bỏ; số đo còn `29 → không báo`, `28 → báo`, `0 → báo`; thân thư 280 từ không tự báo nếu chưa có số đo trang.
+  - Bước 2, cùng test: PASS 17 / 17; gọi tắt một từ đặc trưng không báo; thiếu mọi từ đặc trưng báo; greeting không thay cho thân thư; tên chỉ có từ ngắn không báo rỗng.
+  - Bước 3, `npx.cmd vitest run src/portfolio/credentialDescription.test.ts`: PASS 7 / 7; cặp gần trùng VI / EN giả bị bỏ, prose khác ý và câu nhãn được giữ, TOEIC một dòng không đổi.
+  - `npm.cmd run verify:admin`: PASS toàn bộ 598 test, gồm test layout / safe-area hiện có; không chạy công cụ ảnh nặng vì không đổi CSS/layout, Claude đo trình duyệt đủ layout khi review theo mục 1.1.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - Admin §14: (1) PASS `verify:admin`; (2) PASS — thay đổi có chủ ý chỉ ở validation Cover Letter, dùng mẫu status/dialog sẵn có; (3) N/A — không đổi header; (4) N/A — không đổi responsive/layout; (5) N/A — không thêm điều khiển; (6) N/A — không thêm dropdown; (7) PASS — không đổi cấu trúc dialog, chỉ cập nhật nội dung warning bằng renderer sẵn có; (8) PASS — warning và dòng “words left” cùng lấy số đo từ preview render hiện tại; (9) PASS — dữ liệu test dùng tên giả dài, HTML động vẫn qua `escapeHtml`; (10)–(16) N/A — không thêm/sửa form grid, card, điều hướng, hàng form, upload, selection, segmented hay disclosure.
+  - `ui-guidelines.md` §9: (1) PASS; (2)–(3) N/A — không đổi Website; (4) PASS theo full suite, chỉ bỏ nội dung trùng nên không tăng tràn; (5) N/A — không đổi màu/theme; (6) PASS — Admin vẫn render cùng Cover Letter/Credential output, không đổi zoom; (7) PASS theo parser EN/VI và test layout hiện có, công cụ trình duyệt để review; (8)–(9) N/A — không đổi chrome/overlay; (10) PASS — không đổi typography/CSS, hợp đồng số trang không đổi.
+  - `docs/92-ui-rules.md` §2: (1) đã chạy hai checklist trên; (2) áp UI-21/UI-22 — không thêm cắt chữ/placeholder, bỏ nội dung trùng; (3) không có toggle mới; (4) test dùng `Example Infrastructure Ltd.`, `Example University` và câu dài giả; (5) không có yêu cầu căn hàng mới, full suite layout đạt; (6) đã liệt kê hai file dùng chung, không đổi CSS/token/theme/config; (7) không phát hiện lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: Không. Thực hiện đúng bốn bước tại mục 3 và tiêu chí mục 4; không code các mục Mục tiêu 4–6 vì chúng không nằm trong “Phạm vi và bước” hay tiêu chí nghiệm thu, tránh tự mở rộng phạm vi theo AGENTS §1.1.
+- Câu hỏi: Đề bài nêu sáu mục ở Mục tiêu nhưng chỉ giao ba sửa đổi trong Phạm vi. Khuyến nghị Claude tách Mục tiêu 4–6 thành đề bài code riêng (ba phần độc lập: layout Flow, sessionStorage Overview, sức chứa Flow) để có bước/test/nghiệm thu rõ; cái giá là thêm một vòng giao code, nhưng tránh gộp thay đổi chưa có phạm vi. Mẫu trả lời ngắn: “Tách 4–6 thành đề bài mới.”
 
 ## 6. Review của Claude
 
