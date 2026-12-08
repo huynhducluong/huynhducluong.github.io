@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextPortfolioAutomationFlowMediaWidth, nextShorterPortfolioText, nextWorkflowStepText, PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY, portfolioTextCapacity, truncatePortfolioAutomationFlowText, truncatePortfolioText } from "./textFit";
+import { nextPortfolioAutomationFlowMediaWidth, nextShorterPortfolioText, nextWorkflowStepText, PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS, PORTFOLIO_AUTOMATION_FLOW_TEXT_CAPACITY, portfolioTextCapacity, selectPortfolioAutomationFlowMediaWidth, truncatePortfolioAutomationFlowText, truncatePortfolioText } from "./textFit";
 
 describe("Portfolio sentence-aware text fitting", () => {
   it("fits workflow text with whole sentences and no mid-sentence fallback", () => {
@@ -48,5 +48,9 @@ describe("Portfolio sentence-aware text fitting", () => {
     expect(nextPortfolioAutomationFlowMediaWidth(108, false)).toBe(96);
     expect(nextPortfolioAutomationFlowMediaWidth(96, false)).toBe(84);
     expect(nextPortfolioAutomationFlowMediaWidth(84, false)).toBe(84);
+    expect(selectPortfolioAutomationFlowMediaWidth(120, 0)).toBe(120);
+    expect(selectPortfolioAutomationFlowMediaWidth(120, 5.5)).toBe(108);
+    expect(selectPortfolioAutomationFlowMediaWidth(108, 7.7)).toBe(96);
+    expect(selectPortfolioAutomationFlowMediaWidth(120, 20)).toBe(84);
   });
 });

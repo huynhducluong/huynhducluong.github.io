@@ -730,7 +730,7 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(screenCss).toMatch(/\.portfolio-automation__flow-details > section > p:last-child \{[^}]*font-size: var\(--document-type-sm\); \}/);
   });
 
-  it("keeps the exact Flow source text for short and long titles, with and without Video", () => {
+  it("keeps exact Flow source text in the five short, long, Video, and dense cases", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
     data.tools[0].images = [
@@ -739,21 +739,29 @@ describe("Portfolio structured content (phase 3)", () => {
     ];
     const problem = { en: "Manual modeling of complex bridge deck geometry is slow. Repeated coordination checks increase delivery risk.", vi: "Dựng hình học bản mặt cầu phức tạp thủ công rất chậm. Việc kiểm tra phối hợp lặp lại làm tăng rủi ro bàn giao." };
     const solution = { en: "Development converts verified inputs into coordinated geometry. The complete workflow preserves review context.", vi: "Phát triển chuyển đầu vào đã kiểm tra thành hình học được phối hợp. Quy trình đầy đủ giữ nguyên bối cảnh kiểm tra." };
-    data.tools[0].problem = problem;
-    data.tools[0].solution = solution;
+    const denseProblem = { en: "Modeling bridge deck geometry is slow and difficult to coordinate across disciplines. Repeated checks consume delivery time and increase the risk of inconsistent updates. Engineers need a clear record of every verified input.", vi: "Dựng hình học bản mặt cầu phức tạp thủ công rất chậm và khó phối hợp giữa các bộ môn. Việc kiểm tra lặp lại tốn thời gian bàn giao và làm tăng rủi ro cập nhật không nhất quán. Kỹ sư cũng cần hồ sơ rõ ràng cho mọi đầu vào đã kiểm tra." };
+    const denseSolution = { en: "Development converts alignment, profile, width, and superelevation inputs into coordinated geometry. The workflow preserves review context, supports repeatable updates, and gives the team a model for downstream coordination.", vi: "Phát triển chuyển tim tuyến, trắc dọc, bề rộng và siêu cao đã kiểm tra thành hình học được phối hợp. Quy trình giữ nguyên bối cảnh kiểm tra, hỗ trợ cập nhật lặp lại và cung cấp mô hình đáng tin cậy cho công tác phối hợp tiếp theo." };
+    const shortName = "Example Geometry Tool";
+    const longName = "Example Automated Geometry Coordination and Model Delivery Workflow Tool Suite";
+    const video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    const variants = [
+      { name: shortName, youtubeUrl: undefined, problem, solution, technologies: ["C#", "Revit API", "WPF"] },
+      { name: shortName, youtubeUrl: video, problem, solution, technologies: ["C#", "Revit API", "WPF"] },
+      { name: longName, youtubeUrl: undefined, problem, solution, technologies: ["C#", "Revit API", "WPF"] },
+      { name: longName, youtubeUrl: video, problem, solution, technologies: ["C#", "Revit API", "WPF"] },
+      { name: longName, youtubeUrl: video, problem: denseProblem, solution: denseSolution, technologies: ["C#", "Revit API", "Civil 3D API", "WPF", "Dynamo", "Python", "Git"] },
+    ];
 
-    for (const name of ["Example Geometry Tool", "Example Automated Geometry Coordination and Model Delivery Workflow Tool"]) {
-      data.tools[0].name = name;
-      for (const youtubeUrl of [undefined, "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]) {
-        data.tools[0].youtubeUrl = youtubeUrl;
-        for (const language of ["en", "vi"] as const) {
-          const page = pageOf(renderPortfolio(data, language), "automation.input-geometry");
-          expect(page).toContain(`<h2>${name}</h2>`);
-          expect(page).toContain(`data-portfolio-fit-text>${problem[language]}</p>`);
-          expect(page).toContain(`data-portfolio-fit-text>${solution[language]}</p>`);
-          expect(page.includes("portfolio-video-link")).toBe(Boolean(youtubeUrl));
-          expect(page).not.toMatch(/portfolio-automation__flow-details[^>]*data-portfolio-fit-container/);
-        }
+    for (const variant of variants) {
+      Object.assign(data.tools[0], variant);
+      for (const language of ["en", "vi"] as const) {
+        const page = pageOf(renderPortfolio(data, language), "automation.input-geometry");
+        expect(page).toContain(`<h2>${variant.name}</h2>`);
+        expect(page).toContain(`data-portfolio-fit-text>${variant.problem[language]}</p>`);
+        expect(page).toContain(`data-portfolio-fit-text>${variant.solution[language]}</p>`);
+        expect(page.includes("portfolio-video-link")).toBe(Boolean(variant.youtubeUrl));
+        expect(page.match(/<li>/g)).toHaveLength(variant.technologies.length);
+        expect(page).not.toMatch(/portfolio-automation__flow-details[^>]*data-portfolio-fit-container/);
       }
     }
     expect(screenCss).not.toMatch(/\.portfolio-automation--geometry:has\(\.portfolio-automation__media-flow\) \.portfolio-automation__flow-details \{[^}]*flex: 1/);

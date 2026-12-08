@@ -1,4 +1,5 @@
 import type { ProjectLayout } from "../types/portfolio";
+import { PORTFOLIO_PAGE_MM } from "./safeArea";
 
 export type PortfolioTextKind = "summary" | "story";
 export type FittedProjectLayout = "project.technical" | "project.editorial";
@@ -16,6 +17,18 @@ export const PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS = [120, 108, 96, 84] as cons
 export const nextPortfolioAutomationFlowMediaWidth = (currentWidth: number, fits: boolean): number => {
   if (fits) return currentWidth;
   return PORTFOLIO_AUTOMATION_FLOW_MEDIA_WIDTHS.find((width) => width < currentWidth) ?? currentWidth;
+};
+
+export const selectPortfolioAutomationFlowMediaWidth = (currentWidth: number, overflowMm: number): number => {
+  let width = currentWidth;
+  let remainingOverflow = Math.max(0, overflowMm);
+  while (remainingOverflow > 0) {
+    const nextWidth = nextPortfolioAutomationFlowMediaWidth(width, false);
+    if (nextWidth === width) break;
+    remainingOverflow -= (width - nextWidth) * 3 / 4;
+    width = nextWidth;
+  }
+  return width;
 };
 
 export const portfolioTextCapacity = (layout: ProjectLayout, kind: PortfolioTextKind): number | null =>
@@ -73,14 +86,17 @@ const fitPortfolioAutomationFlowMedia = (root: ParentNode): void => {
     if (!mediaFlow || !details || !footer) return;
 
     mediaFlow.style.removeProperty("--pf-automation-flow-media-width");
-    let width = parseFloat(getComputedStyle(mediaFlow).getPropertyValue("--pf-automation-flow-media-width"));
+    const width = parseFloat(getComputedStyle(mediaFlow).getPropertyValue("--pf-automation-flow-media-width"));
     if (!Number.isFinite(width)) return;
 
-    while (details.getBoundingClientRect().bottom > footer.getBoundingClientRect().top) {
-      const nextWidth = nextPortfolioAutomationFlowMediaWidth(width, false);
-      if (nextWidth === width) break;
-      width = nextWidth;
-      mediaFlow.style.setProperty("--pf-automation-flow-media-width", `${width}mm`);
+    const page = geometry.closest<HTMLElement>(".portfolio-page");
+    if (!page) return;
+    const pageBox = page.getBoundingClientRect();
+    const overflowMm = (details.getBoundingClientRect().bottom - footer.getBoundingClientRect().top)
+      / (pageBox.height / PORTFOLIO_PAGE_MM.height);
+    const fittedWidth = selectPortfolioAutomationFlowMediaWidth(width, overflowMm);
+    if (fittedWidth !== width) {
+      mediaFlow.style.setProperty("--pf-automation-flow-media-width", `${fittedWidth}mm`);
     }
   });
 };
