@@ -174,5 +174,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-54](GD3-54-flow-ten-dai-thu-anh.md) | Portfolio Input to Geometry: tên công cụ dài không đè footer, thu ảnh chứ không cắt chữ (từ review GD3-53) | `ĐẠT` (gộp 2026-12-08) |
 | [GD3-55](GD3-55-credential-mot-kieu-va-khung-anh-workflow.md) | Portfolio: mọi thẻ Credential một kiểu nhãn / giá trị; trang Workflow khung ảnh rộng bằng lưới bước (W-107, W-108; ADR-071, ADR-072) | `GIAO CODE` (Vừa; cần người vận hành duyệt gộp) |
 | [GD3-56](GD3-56-trang-profile-the-nang-luc-so-nam.md) | Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience" thay "Capabilities" (W-109; ADR-073) | `GIAO CODE` (Nhỏ; sau GD3-55; cần người vận hành duyệt gộp) |
+| [GD3-57](GD3-57-cover-letter-trash.md) | Cover Letter vào Trash 30 ngày (Draft, Final, Archived), **có migration** và redeploy tác vụ dọn (W-110; ADR-074) | `GIAO CODE` (Vừa; sau GD3-56; người vận hành chạy migration trước khi gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

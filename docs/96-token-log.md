@@ -36,6 +36,7 @@
 | GD3-54 Flow tên dài: thu ảnh | Nhỏ | **~6 % (4 – 10 %)** | +3 % | một bước đo trong trình duyệt và test; mục này đã lặp ba vòng ở GD3-53 |
 | GD3-55 Credential một kiểu, khung ảnh Workflow | Vừa | **~10 % (6 – 18 %)** | +3 % | một hàm tách mô tả, một bố cục CSS, đo ca nhiều bước |
 | GD3-56 Trang Profile: thẻ năng lực, số năm | Nhỏ | **~8 % (5 – 14 %)** | +3 % | đưa ngày Experience vào dữ liệu Portfolio, một chỉ số, một mục chọn Admin |
+| GD3-57 Cover Letter vào Trash | Vừa | **~22 % (14 – 35 %)** | +6 % | migration, trigger khóa Final, Edge Function, Trash UI và test; Codex thường dùng 2,5 – 3 lần ước tính |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
