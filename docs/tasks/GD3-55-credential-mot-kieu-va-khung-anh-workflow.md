@@ -1,6 +1,6 @@
 # GD3-55 — Portfolio: thẻ Credential một kiểu; trang Workflow khung ảnh rộng bằng lưới bước
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/55-credential-va-workflow` từ `main` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/55-credential-va-workflow` từ `main` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -68,4 +68,10 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-09, `cdcea3f`)
+
+- **`verify:admin` đạt:** 73 file / 610 test, JS 94,5 / 115,0 kB, CSS 27,8 / 28,0 kB.
+- **Đo trên dữ liệu publish thật (chỉ đọc), EN và VI:** Workflow: khung 193 mm = bề ngang lưới, ảnh 142,5 × 61,1 mm (tỉ lệ 2,33), đáy lưới và mép trên thẳng cột trái (0 mm), không chú thích mặc định, 0 vấn đề, không thẻ nào bị cắt. Credential Bands và Dual: TOEIC "Score=570/990" / "Điểm=570/990", bằng cấp ba dòng, cùng một kiểu; 0 vấn đề. Ca nặng (tên hai dòng + Video): ảnh 88 × 37,7 mm, vẫn thẳng đáy, 0 vấn đề. Ảnh Credential Dual VI và ca nặng đã mở xem.
+- **Ghi nhận:** ca "6 bước, ảnh 11,8 mm" trong báo cáo **không xảy ra được**: Admin cho tối đa 3 bước (`MAX_TOOL_WORKFLOW_STEPS`) cộng Outcome = 4 thẻ. Ca 4 thẻ + chú thích tự nhập: ảnh cao ~32 mm, chấp nhận.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
