@@ -40,7 +40,7 @@
 
 **Phép tính chỗ** (khi có yêu cầu "không cắt", "một hàng", "thẳng hàng"): kích thước có sẵn ở màn hình / trang nhỏ nhất, tổng các phần, phần dư.
 
-**Chữ in mới (bắt buộc khi đề bài đổi nội dung in của CV / Portfolio / Cover Letter / Homepage):** mỗi chữ hoặc số mới đến từ (a) ô nhập nào trong Admin, (b) nhãn cố định qua `copy` (ghi "không sửa từ Admin"), hoặc (c) giá trị tính ra từ trường nào, **và Admin hiện giá trị cùng nguồn** ([E-012](../91-error-bank.md#e-012)).
+**Chữ in mới (khi đề bài đổi nội dung in của CV / Portfolio / Cover Letter / Homepage):** mỗi chữ hoặc số mới đến từ (a) ô nhập nào trong Admin, (b) nhãn cố định qua `copy`, hoặc (c) giá trị tính ra từ trường nào; chỗ nào chưa chắc thì **hỏi người vận hành** ([E-012](../91-error-bank.md#e-012)).
 
 ## 3b. Các bước (mỗi bước: test liên quan + commit `wip(<đề bài> bước k): …`, ghi vào mục 5)
 1. …

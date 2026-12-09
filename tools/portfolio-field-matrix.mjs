@@ -114,8 +114,9 @@ for (const [key, layouts] of Object.entries(result.printedIn)) {
   const value = result.fields[key];
   if (!value) { console.log(`${key.padEnd(26)} (trống)`); continue; }
   const other = !layouts.length && result.elsewhere.includes(key);
-  if (!layouts.length && !other) missing += 1;
-  console.log(`${key.padEnd(26)} ${value.padEnd(40)} ${layouts.length ? layouts.join(", ") : other ? "trang khác (không thuộc bìa / giới thiệu / lời kết)" : "NOT PRINTED"}`);
+  const metadata = key === "version"; // nhãn quản lý phiên bản, không in là đúng thiết kế (người vận hành xác nhận 2026-12-10)
+  if (!layouts.length && !other && !metadata) missing += 1;
+  console.log(`${key.padEnd(26)} ${value.padEnd(40)} ${layouts.length ? layouts.join(", ") : other ? "trang khác (không thuộc bìa / giới thiệu / lời kết)" : metadata ? "không in (nhãn phiên bản, đúng thiết kế)" : "NOT PRINTED"}`);
 }
 
 console.log(`\n== 3. Trường của dự án "${result.projectName}": layout nào có in (summary / story = chế độ chữ) ==`);

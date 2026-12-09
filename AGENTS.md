@@ -99,7 +99,7 @@ Thuộc tính đi kèm: `[CẦN KIỂM THỬ]` — đã chốt thiết kế như
 5. **Review nhất quán:** checklist mục 7.
 6. **Commit:** mỗi quyết định một commit (mục 8), rồi viết đề bài nếu cần code.
 
-Mỗi đề xuất phải nêu: tác động tới Website / CV / Portfolio / Cover Letter / Admin / Supabase; phương án đã cân nhắc và lý do không chọn; **một khuyến nghị rõ ràng**; bằng chứng (ảnh, số đo, file và dòng cụ thể). **Mọi câu hỏi gửi người vận hành** (kể cả câu hỏi ngắn cuối tin nhắn, câu hỏi trong báo cáo mục 5) theo mẫu: ví dụ cụ thể → các phương án → **khuyến nghị chọn phương án nào và vì sao** (lợi ích, rủi ro, cái giá của phương án bỏ) → mẫu trả lời ngắn. Không hỏi trống "bạn muốn A hay B?" (người vận hành nhắc 2026-11-15).
+Mỗi đề xuất phải nêu: tác động tới Website / CV / Portfolio / Cover Letter / Admin / Supabase; phương án đã cân nhắc và lý do không chọn; **một khuyến nghị rõ ràng**; bằng chứng (ảnh, số đo, file và dòng cụ thể). **Mọi câu hỏi gửi người vận hành** (kể cả câu hỏi ngắn cuối tin nhắn, câu hỏi trong báo cáo mục 5) theo mẫu: ví dụ cụ thể → các phương án → **khuyến nghị chọn phương án nào và vì sao** (lợi ích, rủi ro, cái giá của phương án bỏ) → mẫu trả lời ngắn. Không hỏi trống "bạn muốn A hay B?" (người vận hành nhắc 2026-11-15). **Không tự kết luận "lỗi" khi chưa chắc** một chữ hoặc ô nhập là in ra hay chỉ để quản lý trong Admin, hay là chủ ý hay không: liệt kê rồi **hỏi người vận hành** (2026-12-10, [E-012](docs/91-error-bank.md#e-012)).
 
 ## 5. Quy tắc bắt buộc về code và UI/UX
 
@@ -138,7 +138,7 @@ Mỗi đề xuất phải nêu: tác động tới Website / CV / Portfolio / Co
 - [ ] Bảng trạng thái, changelog, phiên bản trong `MASTER_PLAN.md` đã cập nhật?
 - [ ] Lỗi / sai giả định mới đã ghi vào `docs/91`? Lỗi giao diện mới đã thành UI-xx trong `docs/92`?
 - [ ] Có sửa giao diện: đã chạy checklist `docs/92` §2?
-- [ ] Có thay đổi chữ in trên CV / Portfolio / Cover Letter / Homepage: mỗi chữ mới thuộc loại nào ((a) có ô nhập, (b) nhãn cố định qua `copy`, (c) giá trị tính ra có hiển thị nguồn trong Admin)? Đã chạy ma trận trường ([E-012](docs/91-error-bank.md#e-012))?
+- [ ] Có thay đổi chữ in trên CV / Portfolio / Cover Letter / Homepage: mỗi chữ mới thuộc loại nào ((a) có ô nhập, (b) nhãn cố định qua `copy`, (c) giá trị tính ra)? Chỗ nào chưa chắc thì đã hỏi người vận hành chưa ([E-012](docs/91-error-bank.md#e-012))?
 - [ ] Có điểm dùng được cho dự án khác: đã thêm vào `docs/95`?
 
 ## 8. Quy ước commit
@@ -186,7 +186,7 @@ Thân commit ghi lý do, ngân sách bundle tăng, migration mới, và kết qu
 - `npm run verify:admin` — typecheck, test, build, ngân sách bundle Admin. Chạy trước khi báo xong; CI chạy đúng cổng này trước khi deploy.
 - `npm run shots` — chụp Admin ở ba màn hình mục tiêu (`docs/admin-ui-guidelines.md` §11). Cần phiên đăng nhập: người vận hành chạy `npm run shots:login` một lần mỗi máy / khi hết hạn.
 - Công cụ đo mở trình duyệt **phải** bọc `cacheStorage(await chromium.launch())` (`tools/lib/storage-cache.mjs`): ảnh công khai tải một lần rồi dùng lại từ máy, vì Supabase giới hạn băng thông ([W-78](docs/93-workflow-friction.md), ADR-059). `PF_CACHE_LOG=1` in số MB; `PF_CACHE=off` chỉ khi cần đo mạng thật, chạy ít lần.
-- `node tools/portfolio-field-matrix.mjs` — ma trận trường của Portfolio ([docs/97 §2.1](docs/97-review-tab.md), ADR-070): chữ in ra không lần được về dữ liệu, trường Content và trường dự án không in ở layout nào (cần dev server cổng 5199, không cần đăng nhập; thoát mã 1 nếu có trường Content "NOT PRINTED").
+- `node tools/portfolio-field-matrix.mjs` — ma trận trường của Portfolio ([docs/97 §2.1](docs/97-review-tab.md), ADR-070): chữ in ra không lần được về dữ liệu, trường Content và trường dự án không in ở layout nào (cần dev server cổng 5199, không cần đăng nhập; chỉ liệt kê, không kết luận lỗi; thoát mã 1 nếu một trường Content không in ở layout nào, trừ nhãn phiên bản).
 - `node tools/portfolio-credentials-check.mjs <thư-mục-tạm>` — đo các trang Credentials của Portfolio trên trình duyệt thật (cần `npm run dev -- --port 5199 --strictPort` đang chạy và `.auth/`); ảnh chụp ra thư mục tạm, không vào Git (E-008).
 - `node tools/preview-language-check.mjs` — đo công tắc EN / VI của preview Website, CV, Portfolio (cần dev server cổng 5199 và `.auth/`); xem [W-09](docs/93-workflow-friction.md).
 - `node tools/dialog-backdrop-check.mjs` — đo hành vi bấm ra ngoài của mọi hộp thoại Admin (cần dev server cổng 5199 và `.auth/`); xem [W-07](docs/93-workflow-friction.md), admin-ui §8.1.
