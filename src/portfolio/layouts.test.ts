@@ -688,6 +688,33 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).not.toContain("Quy trình hoặc kết quả của công cụ");
   });
 
+  it.each([1, 3, 4, 6])("keeps all source text in the %i-row Workflow case, with long title and Video in EN/VI", (count) => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.workflow";
+    data.tools[0].name = "Example Automated Geometry Coordination and Model Delivery Workflow Tool Suite";
+    data.tools[0].youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    data.tools[0].images = [{
+      id: "workflow", kind: "cover", displayOrder: 1, storagePath: "https://example.com/workflow.jpg",
+      alt: { en: "Example workflow", vi: "Quy trình mẫu" },
+    }];
+    data.tools[0].workflowSteps = Array.from({ length: count - 1 }, (_, index) => ({
+      id: `step-${index + 1}`,
+      label: { en: `Stage ${index + 1}`, vi: `Giai đoạn ${index + 1}` },
+      text: { en: `Verified source ${index + 1}`, vi: `Nguồn đã kiểm tra ${index + 1}` },
+    }));
+    data.tools[0].benefit = { en: "Coordinated model output", vi: "Kết quả mô hình phối hợp" };
+
+    for (const language of ["en", "vi"] as const) {
+      const page = pageOf(renderPortfolio(data, language), "automation.workflow");
+      const workflow = page.match(/<ol class="portfolio-workflow-steps"[^>]*>(.*?)<\/ol>/)?.[1] ?? "";
+      expect(workflow.match(/<li(?: class="is-outcome")?>/g)).toHaveLength(count);
+      expect(page).toContain(`<h2>${data.tools[0].name}</h2>`);
+      expect(page).toContain("portfolio-video-link");
+      data.tools[0].workflowSteps.forEach((step) => expect(page).toContain(`<strong data-portfolio-fit-text>${step.text[language]}</strong>`));
+      expect(page).toContain(`<strong data-portfolio-fit-text>${data.tools[0].benefit[language]}</strong>`);
+    }
+  });
+
   it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {
     const data = runtime();
     data.content.layouts.automationDefault = "automation.input-geometry";
