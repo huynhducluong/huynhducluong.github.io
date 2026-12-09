@@ -34,7 +34,7 @@ Mỗi tab có một bảng, lưu trong báo cáo review (`docs/reviews/`, không
 - **Dư:** đầu ra có chữ hay ảnh mà không lần được về trường Admin nào (ngoài chuỗi cố định của tài liệu qua `copy`).
 - Trường **cố ý không in** (ghi chú riêng, dự án tham chiếu của Cover Letter, trường chỉ dành cho một layout) ghi cột "Điều kiện" và coi là đạt.
 - Đo bằng dữ liệu có đủ trường (dữ liệu thử của người vận hành là chủ ý), so với bản **đã publish**; thiếu hay dư là **Phải sửa**, ghi W-xx.
-- Áp từ review Homepage; CV, Portfolio và Cover Letter chạy bù khi mở lại tab.
+- Áp từ review Homepage; CV, Portfolio và Cover Letter chạy bù khi mở lại tab. Portfolio có công cụ `node tools/portfolio-field-matrix.mjs`; CV, Cover Letter, Homepage làm bảng tay cho tới khi có công cụ tương tự.
 
 ## 3. Mục riêng theo tab
 

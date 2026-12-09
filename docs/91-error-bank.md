@@ -93,6 +93,13 @@
 - **Bài học:** sửa bảng Markdown bằng cách tìm **đúng dòng** (`startsWith`) rồi cắt chuỗi, không dùng regex trên cả file.
 - **Phòng ngừa:** viết script bằng công cụ ghi file (không heredoc khi có dấu `\`); sau khi sửa phải đọc lại đúng các dòng vừa đổi và `git diff --stat`; kiểm dòng đầu file.
 
+<a id="e-012"></a>
+## E-012 — Chữ mới trên bản in không có chỗ nhập hay giải thích trong Admin (2026-12-10)
+- **Hiện tại:** GD3-56 thêm chỉ số "5+ Years of experience" lên trang Profile của Portfolio. Giá trị **tính từ ngày bắt đầu sớm nhất** trong Professional Profile › Experience, nhưng Admin không có ô nhập và không nói số này đến từ đâu; người vận hành tìm không thấy chỗ nhập.
+- **Nguyên nhân:** đề bài (do Claude viết) chỉ yêu cầu "đưa giá trị vào dữ liệu", không yêu cầu Admin cho thấy nguồn; review đo bố cục và chữ in nhưng không hỏi "người vận hành sửa chữ này ở đâu".
+- **Bài học:** mỗi chữ mới trên CV, Portfolio, Cover Letter, Homepage phải thuộc một trong ba loại: **(a)** có ô nhập (ghi tên ô), **(b)** nhãn cố định qua `copy` (ghi rõ "không sửa từ Admin"), **(c)** giá trị tính ra (Admin phải hiện giá trị và nguồn).
+- **Phòng ngừa:** đề bài đổi nội dung in phải có mục "chữ in mới đến từ đâu"; review chạy `node tools/portfolio-field-matrix.mjs` (ma trận trường, ADR-070) và đọc lại các dòng mới; AGENTS §7 và §11 đã thêm mục này.
+
 ## Mẫu
 
 ```markdown
