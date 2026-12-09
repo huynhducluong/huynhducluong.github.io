@@ -15,6 +15,7 @@ import {
   saveProfileDocument,
 } from "../services/profileDocumentRepository";
 import { degreeClassificationValue, escapeHtml, type Language } from "../shared/format";
+import { fullYearsOfExperience } from "../shared/experienceYears";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
 import { profileDocumentRecommendations, validateProfileDocument } from "../shared/profileDocumentValidation";
 import { bindPreviewSender, type PreviewSender } from "../shared/previewProtocol";
@@ -413,6 +414,9 @@ const inheritSharedProfile = (shared: Profile, tailored: Profile): Profile => ({
   summary: structuredClone(tailored.summary),
 });
 
+const portfolioExperienceYears = (professional: ProfessionalProfileContent, documentYear: string): number | undefined =>
+  fullYearsOfExperience(professional.experiences, /^\d{4}$/.test(documentYear.trim()) ? documentYear : new Date());
+
 const composeCvDraft = (
   saved: CvRuntimeData,
   shared: CvRuntimeData,
@@ -495,6 +499,7 @@ const composePortfolioDraft = (
       ...normalizedSaved.content,
       profile: inheritSharedProfile(professional.profile, normalizedSaved.content.profile),
       skillGroups: structuredClone(professional.skillGroups),
+      experienceYears: portfolioExperienceYears(professional, normalizedSaved.content.year),
     },
     projects: shared.projects.map((item) => {
       const selection = savedProjects.get(item.id);
@@ -944,7 +949,7 @@ const portfolioBackgroundPanel = (runtime: PortfolioRuntimeData): string => {
   }) + portfolioProfilePagePanel(runtime);
 };
 
-const profileStatOptions: Array<[PortfolioProfileStat, string]> = [["projects", "Selected projects"], ["tools", "Automation tools"], ["capabilities", "Capabilities"], ["credentials", "Credentials"]];
+const profileStatOptions: Array<[PortfolioProfileStat, string]> = [["projects", "Selected projects"], ["tools", "Automation tools"], ["experience", "Years of experience"], ["credentials", "Credentials"]];
 
 /** Background › Profile page: which skill groups become capability cards, and which two figures the Portrait profile prints. */
 const portfolioProfilePagePanel = (runtime: PortfolioRuntimeData): string => {
@@ -1951,6 +1956,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
             professionalTitle: structuredClone(professional.profile.professionalTitle),
             summary: structuredClone(professional.profile.summary),
           };
+          state.portfolio.content.experienceYears = portfolioExperienceYears(professional, state.portfolio.content.year);
           state.dirty.portfolio = true;
         }
         callbacks.setDirty(true);

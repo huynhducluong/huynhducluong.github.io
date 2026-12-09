@@ -10,7 +10,7 @@ import type {
 } from "../types/portfolio";
 
 /** Content as stored: drafts saved before a field existed simply lack it; normalizing fills it from what they printed. */
-type PortfolioContentV2Field = "coverStatement" | "coverHighlight" | "footerText" | "automationStatement" | "profilePage" | "projectResponsibilities" | "projectText";
+type PortfolioContentV2Field = "coverStatement" | "coverHighlight" | "footerText" | "automationStatement" | "experienceYears" | "profilePage" | "projectResponsibilities" | "projectText";
 type StoredPortfolioContent = Omit<PortfolioContent, PortfolioContentV2Field> & Partial<Pick<PortfolioContent, PortfolioContentV2Field>>;
 import { supabase } from "./supabaseClient";
 import {
@@ -60,15 +60,17 @@ const normalizeImageOverlay = (
   };
 };
 
-const profileStats: PortfolioProfileStat[] = ["projects", "tools", "capabilities", "credentials"];
+const profileStats: PortfolioProfileStat[] = ["projects", "tools", "experience", "credentials"];
 const isProfileStat = (value: unknown): value is PortfolioProfileStat => profileStats.includes(value as PortfolioProfileStat);
+const normalizeProfileStat = (value: unknown, fallback: PortfolioProfileStat): PortfolioProfileStat =>
+  value === "capabilities" ? "experience" : isProfileStat(value) ? value : fallback;
 
 /** Drafts saved before these fields existed print exactly what they printed before. */
 const normalizeProfilePage = (value: Partial<PortfolioProfilePage> | null | undefined): PortfolioProfilePage => ({
   skillGroupIds: Array.isArray(value?.skillGroupIds) ? value.skillGroupIds.filter((id: unknown): id is string => typeof id === "string") : null,
   stats: [
-    isProfileStat(value?.stats?.[0]) ? value.stats[0] : portfolioContentSeed.profilePage.stats[0],
-    isProfileStat(value?.stats?.[1]) ? value.stats[1] : portfolioContentSeed.profilePage.stats[1],
+    normalizeProfileStat(value?.stats?.[0], portfolioContentSeed.profilePage.stats[0]),
+    normalizeProfileStat(value?.stats?.[1], portfolioContentSeed.profilePage.stats[1]),
   ],
 });
 
@@ -85,6 +87,7 @@ export const normalizePortfolioContent = (content: StoredPortfolioContent): Port
   coverHighlight: normalizeCoverHighlight((content as Partial<PortfolioContent>).coverHighlight),
   footerText: localized((content as Partial<PortfolioContent>).footerText as LocalizedText | undefined, localized(content.kicker as LocalizedText | string, portfolioContentSeed.kicker)),
   automationStatement: localized((content as Partial<PortfolioContent>).automationStatement as LocalizedText | undefined, portfolioContentSeed.automationStatement),
+  experienceYears: Number.isInteger(content.experienceYears) && Number(content.experienceYears) >= 0 ? Number(content.experienceYears) : undefined,
   profilePage: normalizeProfilePage((content as Partial<PortfolioContent>).profilePage),
   // Opt-in: drafts saved before the choice existed keep printing their summaries.
   projectText: content.projectText === "story" ? "story" : "summary",

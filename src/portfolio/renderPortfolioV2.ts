@@ -34,7 +34,7 @@ const copy = {
     credentials: "Education & credentials", credentialsSubtitle: "Selected supporting documents", documentPlaceholder: "Document preview placeholder",
     credentialFacts: { classification: "Classification", studyMode: "Mode of study", graduationYear: "Graduated", score: "Score" },
     contentPending: "Content to be supplied", connect: "Let’s connect", email: "Email", phone: "Phone", location: "Location",
-    year: "Year", present: "Present", tools: "Tools", selectedProjects: "Selected projects", capabilities: "Capabilities", automationTools: "Automation tools", credentialCount: "Credentials",
+    year: "Year", present: "Present", tools: "Tools", selectedProjects: "Selected projects", experience: "Years of experience", automationTools: "Automation tools", credentialCount: "Credentials",
     captionOverview: "Coordinated model overview", captionSupporting: "Supporting detail", captionEvidence: "Supporting evidence",
     captionToolOutput: "Tool workflow or output", captionToolInput: "Tool input or interface", captionToolGenerated: "Generated geometry or output",
     captionClosing: "Selected infrastructure BIM model",
@@ -52,7 +52,7 @@ const copy = {
     credentials: "Học vấn & chứng chỉ", credentialsSubtitle: "Tài liệu minh chứng đã chọn", documentPlaceholder: "Vị trí tài liệu minh chứng",
     credentialFacts: { classification: "Xếp loại", studyMode: "Hình thức đào tạo", graduationYear: "Tốt nghiệp", score: "Điểm" },
     contentPending: "Nội dung sẽ được bổ sung", connect: "Kết nối", email: "Email", phone: "Điện thoại", location: "Địa điểm",
-    year: "Năm", present: "Hiện tại", tools: "Công cụ", selectedProjects: "Dự án đã chọn", capabilities: "Năng lực", automationTools: "Công cụ tự động hóa", credentialCount: "Chứng chỉ",
+    year: "Năm", present: "Hiện tại", tools: "Công cụ", selectedProjects: "Dự án đã chọn", experience: "Năm kinh nghiệm", automationTools: "Công cụ tự động hóa", credentialCount: "Chứng chỉ",
     captionOverview: "Tổng quan mô hình phối hợp", captionSupporting: "Chi tiết bổ trợ", captionEvidence: "Minh chứng bổ trợ",
     captionToolOutput: "Quy trình hoặc kết quả của công cụ", captionToolInput: "Dữ liệu đầu vào hoặc giao diện công cụ", captionToolGenerated: "Hình học hoặc kết quả được tạo",
     captionClosing: "Mô hình BIM hạ tầng tiêu biểu",
@@ -204,15 +204,16 @@ const profilePhoto = (data: PortfolioRuntimeData, displayName: string): string =
 
 const profileFigures = (data: PortfolioRuntimeData, language: Language, selectedProjects: PortfolioProject[]): string => {
   const text = copy[language];
-  const figures: Record<PortfolioProfileStat, [number, string]> = {
+  const figures: Record<PortfolioProfileStat, [number | undefined, string]> = {
     projects: [selectedProjects.length, text.selectedProjects],
     tools: [data.tools.filter((tool) => tool.includeInPortfolio).length, text.automationTools],
-    capabilities: [data.content.skillGroups.length, text.capabilities],
+    experience: [data.content.experienceYears, text.experience],
     credentials: [(data.credentials ?? []).filter((item) => item.includeInPortfolio).length, text.credentialCount],
   };
-  // A figure of zero says nothing about the person, so it is left out.
-  return [...new Set(data.content.profilePage.stats)].map((stat) => figures[stat]).filter(([value]) => value > 0)
-    .map(([value, label]) => `<div><strong>${value}</strong><span>${label}</span></div>`).join("");
+  // Zero counts say nothing; zero full years is still a valid duration below one year.
+  return [...new Set(data.content.profilePage.stats)].map((stat) => ({ stat, figure: figures[stat] }))
+    .filter(({ stat, figure: [value] }) => value !== undefined && (stat === "experience" || value > 0))
+    .map(({ stat, figure: [value, label] }) => `<div><strong>${value}${stat === "experience" ? "+" : ""}</strong><span>${label}</span></div>`).join("");
 };
 
 const renderProfile = (data: PortfolioRuntimeData, language: Language, selectedProjects: PortfolioProject[]): string => {
@@ -220,7 +221,7 @@ const renderProfile = (data: PortfolioRuntimeData, language: Language, selectedP
   const { profile, skillGroups } = content;
   const displayName = profileName(profile.name, language);
   const cardGroups = portfolioCapabilityGroups(data);
-  const capabilityCards = cardGroups.map((group, index) => `<article><span>${twoDigits(index + 1)}</span><strong>${escapeHtml(localized(group.title, language))}</strong><p>${group.items.slice(0, PORTFOLIO_PROFILE_CARD_ITEMS).map((item) => escapeHtml(localized(item.label, language))).join(" · ")}</p></article>`).join("");
+  const capabilityCards = cardGroups.map((group) => `<article><strong>${escapeHtml(localized(group.title, language))}</strong><p>${group.items.slice(0, PORTFOLIO_PROFILE_CARD_ITEMS).map((item) => escapeHtml(localized(item.label, language))).join(" · ")}</p></article>`).join("");
   if (content.layouts.profile === "profile.portrait") return `<div class="portfolio-profile portfolio-profile--portrait"><aside>${profilePhoto(data, displayName)}<h2>${escapeHtml(displayName)}</h2><strong${mark("portfolio_profile_title")}>${escapeHtml(localized(profile.professionalTitle, language))}</strong></aside><main><p class="portfolio-kicker"${mark("about_kicker")}>${escapeHtml(localized(content.aboutKicker, language))}</p><h2${mark("about_heading")}>${escapeHtml(localized(content.aboutHeading, language))}</h2><p class="portfolio-lead"${mark("portfolio_summary")}>${escapeHtml(localized(profile.summary, language))}</p>${(() => { const figures = profileFigures(data, language, selectedProjects); return figures ? `<div class="portfolio-profile__stats">${figures}</div>` : ""; })()}<address><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a><span>${escapeHtml(formatPhone(profile.phone))} · ${escapeHtml(localized(profile.location, language))}</span></address><div class="portfolio-profile__cards" ${columnsStyle(cardGroups.length, 3)}>${capabilityCards}</div></main></div>`;
   if (content.layouts.profile === "profile.capability") return `<div class="portfolio-profile portfolio-profile--capability"><main><p class="portfolio-kicker"${mark("about_kicker")}>${escapeHtml(localized(content.aboutKicker, language))}</p><h2${mark("about_heading")}>${escapeHtml(localized(content.aboutHeading, language))}</h2><p class="portfolio-lead"${mark("portfolio_summary")}>${escapeHtml(localized(profile.summary, language))}</p><div class="portfolio-profile__capabilities">${capabilityCards}</div></main><aside>${profilePhoto(data, displayName)}<h2>${escapeHtml(displayName)}</h2><p${mark("portfolio_profile_title")}>${escapeHtml(localized(profile.professionalTitle, language))}</p><address><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a><strong>${escapeHtml(formatPhone(profile.phone))}</strong><span>${escapeHtml(localized(profile.location, language))}</span></address></aside></div>`;
   return `<div class="portfolio-profile portfolio-profile--classic"><aside>${profilePhoto(data, displayName)}<h2>${escapeHtml(displayName)}</h2><p${mark("portfolio_profile_title")}>${escapeHtml(localized(profile.professionalTitle, language))}</p><address><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a><span>${escapeHtml(formatPhone(profile.phone))}</span><span>${escapeHtml(localized(profile.location, language))}</span></address></aside><main><p class="portfolio-kicker"${mark("about_kicker")}>${escapeHtml(localized(content.aboutKicker, language))}</p><h2${mark("about_heading")}>${escapeHtml(localized(content.aboutHeading, language))}</h2><p class="portfolio-lead"${mark("portfolio_summary")}>${escapeHtml(localized(profile.summary, language))}</p><div class="portfolio-skill-grid">${skillGroups.map((group) => `<section><h3>${escapeHtml(localized(group.title, language))}</h3>${tagList(group.items.map((item) => localized(item.label, language)))}</section>`).join("")}</div></main></div>`;

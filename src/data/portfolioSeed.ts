@@ -6,14 +6,17 @@ import { profile } from "./profile";
 import { skillGroups } from "./skills";
 import type { PortfolioContent } from "../types/portfolio";
 import { modernPortfolioLayouts } from "../portfolio/layouts";
+import { fullYearsOfExperience } from "../shared/experienceYears";
+import { experiences } from "./experience";
 
 /** Default Primary tint over Portfolio images; also the value "Reset" restores in Admin. */
 export const DEFAULT_IMAGE_OVERLAY_OPACITY = 0.1;
+const portfolioSeedYear = String(new Date().getFullYear());
 
 export const portfolioContentSeed: PortfolioContent = {
   version: "2026-09",
   title: "PORTFOLIO",
-  year: String(new Date().getFullYear()),
+  year: portfolioSeedYear,
   kicker: { en: "BIM · Infrastructure · Automation", vi: "BIM · Hạ tầng · Tự động hóa" },
   aboutKicker: { en: "About me", vi: "Về tôi" },
   aboutHeading: {
@@ -43,7 +46,8 @@ export const portfolioContentSeed: PortfolioContent = {
   },
   footerText: { en: "BIM · Infrastructure · Automation", vi: "BIM · Hạ tầng · Tự động hóa" },
   automationStatement: { en: "Tools built around real delivery constraints.", vi: "Các công cụ được xây dựng từ yêu cầu triển khai thực tế." },
-  profilePage: { skillGroupIds: null, stats: ["projects", "capabilities"] },
+  experienceYears: fullYearsOfExperience(experiences, portfolioSeedYear),
+  profilePage: { skillGroupIds: null, stats: ["projects", "experience"] },
   projectResponsibilities: {},
   projectText: "summary",
   theme: { presetId: "personal-blue" },
