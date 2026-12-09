@@ -1,6 +1,6 @@
 # GD3-55 — Portfolio: thẻ Credential một kiểu; trang Workflow khung ảnh rộng bằng lưới bước
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/55-credential-va-workflow` từ `main` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-09, người vận hành duyệt) · **Nhánh:** `gd3/55-credential-va-workflow` từ `main` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
