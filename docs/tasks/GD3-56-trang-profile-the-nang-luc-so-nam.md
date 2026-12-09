@@ -1,6 +1,6 @@
 # GD3-56 — Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience"
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** PHẢI SỬA (review 2: Admin không cho thấy nguồn của số năm, E-012) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -93,3 +93,9 @@ Mã: `src/portfolio/renderPortfolioV2.ts` (`profileFigures`, `capabilityCards` �
 - **Ghi nhận:** bản publish hiện tại **chưa có số năm** (dữ liệu mới) nên chỉ số "Years of experience" chỉ hiện sau khi người vận hành bấm đồng bộ hồ sơ trong tab Portfolio rồi Publish.
 - **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
 - Kết luận: **ĐẠT, CHỜ DUYỆT**.
+
+
+### Review 2 (2026-12-10) — người vận hành hỏi "số năm nhập ở đâu?"
+
+- **Phải sửa (1):** chỉ số "Years of experience" là **giá trị tính ra** nhưng Admin không có ô nhập và **không nói nó từ đâu** ([E-012](../91-error-bank.md#e-012)); đề bài do Claude viết thiếu yêu cầu này. Sửa trên cùng nhánh: trong Admin › Portfolio › Background › Profile page, ngay cạnh lựa chọn chỉ số ("First / Second figure"), khi chọn **Years of experience** hiện một dòng gợi ý: `Calculated from the earliest Start date in Professional Profile › Experience: 5+ years (as of <năm bìa>). Edit the dates there.` (giá trị lấy từ `portfolioExperienceYears`; nếu không có ngày hợp lệ: `No valid Start date in Experience, so this figure is not printed.`). Dùng renderer gợi ý có sẵn (`admin-field-hint`), cập nhật khi đổi lựa chọn và khi bấm đồng bộ hồ sơ; **không thêm CSS Admin**. Test cho chuỗi gợi ý (có giá trị, không có ngày). Điền mục 5 loại (c) "giá trị tính ra có hiển thị nguồn" cho chỉ số này.
+- Kết luận: **PHẢI SỬA** (một mục), phần PDF vẫn đạt như review 1.
