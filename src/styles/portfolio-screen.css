@@ -175,16 +175,13 @@ html, body { background: #dfe8ec; }
 .portfolio-profile__cards { display: grid; grid-template-columns: repeat(var(--pf-columns, 3), minmax(0, 1fr)); gap: 5mm; margin-top: 8mm; }
 .portfolio-profile__cards article,
 .portfolio-profile__capabilities article { padding: 5mm; background: var(--document-surface-muted); }
-.portfolio-profile__cards span,
-.portfolio-profile__capabilities span { color: var(--document-primary); font-size: var(--document-type-3xl); font-weight: var(--document-weight-black); }
 .portfolio-profile__cards strong,
-.portfolio-profile__capabilities strong { display: block; margin: 2mm 0; color: var(--document-primary); font-size: var(--document-type-xs); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
+.portfolio-profile__capabilities strong { display: block; margin: 0 0 2mm; color: var(--document-primary); font-size: var(--document-type-xs); letter-spacing: var(--document-tracking-caps); text-transform: uppercase; }
 .portfolio-profile__cards p,
 .portfolio-profile__capabilities p { color: var(--document-text-muted); font-size: var(--document-type-2xs); }
 .portfolio-profile--capability { grid-template-columns: 1fr var(--pf-rail-right); }
 .portfolio-profile__capabilities { display: grid; gap: 0; margin-top: 10mm; }
-.portfolio-profile__capabilities article { display: grid; grid-template-columns: 14mm 1fr; padding: 5mm 0; border-top: .3mm solid var(--document-border); background: transparent; }
-.portfolio-profile__capabilities article p { grid-column: 2; }
+.portfolio-profile__capabilities article { padding: 5mm 0; border-top: .3mm solid var(--document-border); background: transparent; }
 .portfolio-profile--capability > aside { display: flex; flex-direction: column; }
 .portfolio-profile--capability .portfolio-about__photo { width: 58mm; height: 58mm; border-color: var(--document-on-primary); }
 .portfolio-profile--capability > aside h2 { margin: 2mm 0 3mm; font-size: var(--document-type-4xl); }

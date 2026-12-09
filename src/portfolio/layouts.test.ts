@@ -612,6 +612,25 @@ describe("Portfolio content controls (phase 2)", () => {
     expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain("<strong>5+</strong><span>Years of experience</span>");
     expect(pageOf(renderPortfolio(data, "vi"), "profile.portrait")).toContain("<strong>5+</strong><span>Năm kinh nghiệm</span>");
   });
+
+  it("prints unnumbered capability cards in every Profile layout and balances two or three portrait cards", () => {
+    const data = runtime();
+    const third = structuredClone(data.content.skillGroups[0]);
+    third.id = "third-capability";
+    third.title = { en: "Coordination", vi: "Điều phối" };
+    data.content.skillGroups.push(third);
+    data.content.profilePage.skillGroupIds = data.content.skillGroups.map((group) => group.id);
+    profileLayoutOptions.forEach((option) => {
+      data.content.layouts.profile = option.id;
+      const page = pageOf(renderPortfolio(data), option.id);
+      expect(page, option.id).not.toMatch(/<article><span>0[123]<\/span><strong>/);
+    });
+    data.content.layouts.profile = "profile.portrait";
+    data.content.profilePage.skillGroupIds = data.content.skillGroups.slice(0, 2).map((group) => group.id);
+    expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain('class="portfolio-profile__cards" style="--pf-columns: 2"');
+    data.content.profilePage.skillGroupIds = data.content.skillGroups.slice(0, 3).map((group) => group.id);
+    expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain('class="portfolio-profile__cards" style="--pf-columns: 3"');
+  });
 });
 
 describe("Portfolio structured content (phase 3)", () => {
