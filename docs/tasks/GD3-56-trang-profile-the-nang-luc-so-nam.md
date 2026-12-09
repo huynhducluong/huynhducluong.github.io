@@ -1,6 +1,6 @@
 # GD3-56 — Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience"
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch; còn một câu hỏi cho người vận hành, xem review 2) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-10, người vận hành duyệt) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -100,3 +100,5 @@ Mã: `src/portfolio/renderPortfolioV2.ts` (`profileFigures`, `capabilityCards` �
 - Chỉ số "Years of experience" là **giá trị tính ra** (từ ngày bắt đầu sớm nhất ở Professional Profile › Experience), không có ô nhập, và Admin hiện chưa nói điều đó. Người vận hành hỏi "nhập ở đâu".
 - **Chờ người vận hành chọn:** A) không đổi gì, chỉ ghi vào tài liệu; B) thêm **một dòng chữ nhỏ** dưới ô chọn chỉ số trong Admin › Portfolio › Background › Profile page, chỉ hiện khi chọn "Years of experience" ("Calculated from the earliest Start date in Professional Profile › Experience: 5+ years. Edit the dates there."). **Chưa giao Codex việc nào.**
 - Kết luận: phần PDF **ĐẠT, CHỜ DUYỆT**; không có mục Phải sửa.
+
+- **Quyết định 2026-12-10:** người vận hành chọn **A**: không thêm dòng gợi ý trong Admin; số năm tính từ ngày bắt đầu sớm nhất ở Professional Profile › Experience (ghi ở ADR-073 và `docs/ui-guidelines.md` §6). Hai ô nhập không in ở layout đang dùng: **giữ nguyên** (người vận hành: không cần nhắc).
