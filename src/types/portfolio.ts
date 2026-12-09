@@ -57,7 +57,7 @@ export interface PortfolioFeatureImage {
 export type PortfolioProjectText = "summary" | "story";
 
 /** Figures printed on the Portrait profile; each counts selected Portfolio content. */
-export type PortfolioProfileStat = "projects" | "tools" | "capabilities" | "credentials";
+export type PortfolioProfileStat = "projects" | "tools" | "experience" | "credentials";
 
 export interface PortfolioProfilePage {
   /** Skill groups shown as capability cards, in Professional Profile order; null = the first groups. */
@@ -93,6 +93,8 @@ export interface PortfolioContent {
   footerText: LocalizedText;
   /** One line for every Automation layout: Classic page title, Workflow and Input → Geometry subtitle. */
   automationStatement: LocalizedText;
+  /** Full years from the earliest Professional Profile Experience start; absent in legacy releases. */
+  experienceYears?: number;
   profilePage: PortfolioProfilePage;
   /** Responsibilities printed per project (Projects & tools); a project without an entry prints its first ones. */
   projectResponsibilities: Record<string, string[]>;

@@ -529,14 +529,15 @@ describe("Portfolio content controls (phase 2)", () => {
 
   it("keeps what an old draft printed: statement = About heading, footer = cover kicker, seed highlight", () => {
     const legacy = structuredClone(portfolioContentSeed) as Partial<typeof portfolioContentSeed>;
-    delete legacy.coverStatement; delete legacy.footerText; delete legacy.coverHighlight; delete legacy.automationStatement; delete legacy.profilePage;
+    delete legacy.coverStatement; delete legacy.footerText; delete legacy.coverHighlight; delete legacy.automationStatement; delete legacy.experienceYears; delete legacy.profilePage;
     legacy.aboutHeading = { en: "My own heading", vi: "Tiêu đề của tôi" };
     legacy.kicker = { en: "My kicker", vi: "Kicker của tôi" };
     const data = normalizePortfolioRuntimeData({ ...runtime(), content: legacy as typeof portfolioContentSeed });
     expect(data.content.coverStatement).toEqual(legacy.aboutHeading);
     expect(data.content.footerText).toEqual(legacy.kicker);
     expect(data.content.coverHighlight).toEqual(portfolioContentSeed.coverHighlight);
-    expect(data.content.profilePage).toEqual({ skillGroupIds: null, stats: ["projects", "capabilities"] });
+    expect(data.content.profilePage).toEqual({ skillGroupIds: null, stats: ["projects", "experience"] });
+    expect(data.content.experienceYears).toBeUndefined();
   });
 
   it("prints the cover statement, highlight and footer from their own fields; an empty highlight prints no aside", () => {
@@ -591,6 +592,25 @@ describe("Portfolio content controls (phase 2)", () => {
     expect(cards.indexOf(`<strong>${a.title.en}</strong>`)).toBeLessThan(cards.indexOf(`<strong>${b.title.en}</strong>`));
     expect(page).toContain("<strong>1</strong><span>Automation tools</span>");
     expect(page).not.toContain("Credentials</span>");
+  });
+
+  it("reads the legacy Capabilities choice as experience and omits it when a legacy release has no duration", () => {
+    const data = runtime();
+    data.content.layouts.profile = "profile.portrait";
+    data.content.profilePage = { skillGroupIds: null, stats: ["capabilities" as never, "projects"] };
+    delete data.content.experienceYears;
+    const normalized = normalizePortfolioRuntimeData(data);
+    expect(normalized.content.profilePage.stats).toEqual(["experience", "projects"]);
+    expect(pageOf(renderPortfolio(normalized), "profile.portrait")).not.toContain("Years of experience");
+  });
+
+  it("prints the experience duration with a plus sign and localized label", () => {
+    const data = runtime();
+    data.content.layouts.profile = "profile.portrait";
+    data.content.profilePage.stats = ["experience", "projects"];
+    data.content.experienceYears = 5;
+    expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain("<strong>5+</strong><span>Years of experience</span>");
+    expect(pageOf(renderPortfolio(data, "vi"), "profile.portrait")).toContain("<strong>5+</strong><span>Năm kinh nghiệm</span>");
   });
 });
 
