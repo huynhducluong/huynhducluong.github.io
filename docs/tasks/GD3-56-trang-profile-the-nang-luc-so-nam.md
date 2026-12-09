@@ -1,6 +1,6 @@
 # GD3-56 — Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience"
 
-> **Trạng thái:** GIAO CODE (làm **sau** khi GD3-55 được gộp; tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/56-profile-nang-luc` · **Ngày giao:** 2026-12-09 · **Cỡ:** Nhỏ (~5 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không có migration.
 
 ## 1. Mục tiêu
@@ -86,4 +86,10 @@ Mã: `src/portfolio/renderPortfolioV2.ts` (`profileFigures`, `capabilityCards` �
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-10, `95caa30`)
+
+- **`verify:admin` đạt:** 74 file / 617 test, JS 94,5 / 115,0 kB, CSS 27,8 / 28,0 kB.
+- **Đo (dữ liệu publish thật, ép số năm = 5 và thêm nhóm kỹ năng trong bộ nhớ, EN và VI, không ghi gì):** Profile Portrait với 2 và 3 nhóm: thẻ **không còn số**, chỉ số "5+ Years of experience" / "5+ Năm kinh nghiệm", không còn "Capabilities", 0 vấn đề bố cục; Capability 3 thẻ không số; Classic không in thẻ và chỉ số (đúng thiết kế). Tài liệu đã lưu chọn "capabilities" được đọc thành "experience". Ảnh trang Portrait với 3 nhóm đã mở xem: ba thẻ đều nhau.
+- **Ghi nhận:** bản publish hiện tại **chưa có số năm** (dữ liệu mới) nên chỉ số "Years of experience" chỉ hiện sau khi người vận hành bấm đồng bộ hồ sơ trong tab Portfolio rồi Publish.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
