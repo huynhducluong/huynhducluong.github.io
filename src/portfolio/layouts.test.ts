@@ -393,7 +393,7 @@ describe("Portfolio credential pages", () => {
     const vi = renderPortfolio(data, "vi");
     for (const output of [en, vi]) {
       expect(credentialPageCount(output)).toBe(1);
-      expect(output.match(/<dl class="portfolio-credential__facts">/g)).toHaveLength(1);
+      expect(output.match(/<dl class="portfolio-credential__facts">/g)).toHaveLength(2);
     }
     expect(en).toContain("<dt>Classification</dt><dd>Excellent</dd><dt>Mode of study</dt><dd>Full-time</dd><dt>Graduated</dt><dd>2021</dd>");
     expect(en).toContain("<dt>Result &amp; scope</dt><dd>R&amp;D &lt;Practice&gt;</dd>");
@@ -401,9 +401,8 @@ describe("Portfolio credential pages", () => {
     expect(vi).toContain("<dt>Xếp loại</dt><dd>Giỏi</dd><dt>Hình thức đào tạo</dt><dd>Chính quy</dd><dt>Tốt nghiệp</dt><dd>2021</dd>");
     expect(vi).not.toContain(`${title.vi}.`);
     expect(vi).not.toContain("<dt>Classification</dt>");
-    const score = "TOEIC Listening &amp; Reading score: 570/990.";
-    if (layout.id === "credentials.bands") expect(en).toContain(`<small class="portfolio-credential__description">${score}</small>`);
-    else expect(en).not.toContain(score);
+    expect(en).toContain("<dt>Score</dt><dd>570/990</dd>");
+    expect(vi).toContain("<dt>Điểm</dt><dd>570/990</dd>");
   });
 
   it.each(credentialsLayoutOptions)("keeps free-form descriptions together in $id", (layout) => {
@@ -664,6 +663,56 @@ describe("Portfolio structured content (phase 3)", () => {
     expect(page).toContain(`data-portfolio-fit-lines="${PORTFOLIO_WORKFLOW_STEP_LINES}" style="--pf-step-lines: ${PORTFOLIO_WORKFLOW_STEP_LINES}"`);
     expect(page).toContain("<li><span>01 / Input</span><strong data-portfolio-fit-text>Alignment from Civil 3D</strong></li>");
     expect(page).toContain('<li class="is-outcome"><span>02 / Outcome</span><strong data-portfolio-fit-text>Hours saved per deck</strong></li>');
+  });
+
+  it("fills the Workflow column with a container-sized visual and prints only a user caption when steps exist", () => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.workflow";
+    data.tools[0].workflowSteps = [{ id: "s1", label: { en: "Input", vi: "Đầu vào" }, text: { en: "Verified source", vi: "Nguồn đã kiểm tra" } }];
+    data.tools[0].benefit = { en: "Coordinated output", vi: "Kết quả phối hợp" };
+    data.tools[0].images = [{
+      id: "workflow", kind: "cover", displayOrder: 1, storagePath: "https://example.com/workflow.jpg",
+      alt: { en: "Example workflow", vi: "Quy trình mẫu" },
+    }];
+
+    let page = pageOf(renderPortfolio(data, "en"), "automation.workflow");
+    expect(page).toContain('<div class="portfolio-automation__visual-slot"><span class="portfolio-media portfolio-automation__image" data-crop-profile="wide">');
+    expect(page).not.toContain("Tool workflow or output");
+    expect(screenCss).toMatch(/main:has\(\.portfolio-workflow-steps\) > figure \{[^}]*width: 100%;[^}]*flex: 1 1 auto;/);
+    expect(screenCss).toMatch(/\.portfolio-automation__visual-slot \{[^}]*container-type: size;/);
+    expect(screenCss).toMatch(/\.portfolio-automation__image \{ width: min\(100cqw, calc\(100cqh \* var\(--pf-crop-ratio-n\)\)\); \}/);
+
+    data.tools[0].images[0].caption = { en: "User workflow caption", vi: "Chú thích quy trình" };
+    page = pageOf(renderPortfolio(data, "vi"), "automation.workflow");
+    expect(page).toContain("<figcaption>Chú thích quy trình</figcaption>");
+    expect(page).not.toContain("Quy trình hoặc kết quả của công cụ");
+  });
+
+  it.each([1, 3, 4, 6])("keeps all source text in the %i-row Workflow case, with long title and Video in EN/VI", (count) => {
+    const data = runtime();
+    data.content.layouts.automationDefault = "automation.workflow";
+    data.tools[0].name = "Example Automated Geometry Coordination and Model Delivery Workflow Tool Suite";
+    data.tools[0].youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    data.tools[0].images = [{
+      id: "workflow", kind: "cover", displayOrder: 1, storagePath: "https://example.com/workflow.jpg",
+      alt: { en: "Example workflow", vi: "Quy trình mẫu" },
+    }];
+    data.tools[0].workflowSteps = Array.from({ length: count - 1 }, (_, index) => ({
+      id: `step-${index + 1}`,
+      label: { en: `Stage ${index + 1}`, vi: `Giai đoạn ${index + 1}` },
+      text: { en: `Verified source ${index + 1}`, vi: `Nguồn đã kiểm tra ${index + 1}` },
+    }));
+    data.tools[0].benefit = { en: "Coordinated model output", vi: "Kết quả mô hình phối hợp" };
+
+    for (const language of ["en", "vi"] as const) {
+      const page = pageOf(renderPortfolio(data, language), "automation.workflow");
+      const workflow = page.match(/<ol class="portfolio-workflow-steps"[^>]*>(.*?)<\/ol>/)?.[1] ?? "";
+      expect(workflow.match(/<li(?: class="is-outcome")?>/g)).toHaveLength(count);
+      expect(page).toContain(`<h2>${data.tools[0].name}</h2>`);
+      expect(page).toContain("portfolio-video-link");
+      data.tools[0].workflowSteps.forEach((step) => expect(page).toContain(`<strong data-portfolio-fit-text>${step.text[language]}</strong>`));
+      expect(page).toContain(`<strong data-portfolio-fit-text>${data.tools[0].benefit[language]}</strong>`);
+    }
   });
 
   it("renders Input to Geometry as a localized two-image Flow with a three-column brief", () => {

@@ -23,8 +23,6 @@ export const parseCredentialDescription = (description: string, title: string): 
       const words = wordSet(sentence);
       return words.size > 0 && !repeatsTitle(sentence, titleWords);
     });
-  if (sentences.length <= 1) return { facts: [], paragraph: sentences[0] ?? "", singleLine: sentences.length === 1 };
-
   const facts: CredentialDescription["facts"] = [];
   const prose: string[] = [];
   for (const sentence of sentences) {
@@ -36,5 +34,5 @@ export const parseCredentialDescription = (description: string, title: string): 
     else prose.push(sentence);
   }
 
-  return { facts, paragraph: prose.join(" "), singleLine: false };
+  return { facts, paragraph: prose.join(" "), singleLine: sentences.length === 1 };
 };

@@ -323,7 +323,9 @@ body:not(.document-embedded) .portfolio-automation__workflow-grid:not(:has(main 
    workflow block the figure sits centred against the full-height aside instead of leaving a hole below it. */
 .portfolio-automation__workflow-grid > main { display: flex; min-height: 0; flex-direction: column; }
 .portfolio-automation__workflow-grid > main:not(:has(.portfolio-workflow-steps)) { justify-content: center; }
-.portfolio-automation__workflow-grid main:has(.portfolio-workflow-steps) > figure { width: min(100%, 120mm); align-self: center; }
+.portfolio-automation__workflow-grid main:has(.portfolio-workflow-steps) > figure { display: grid; width: 100%; min-height: 0; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr) auto; }
+.portfolio-automation__workflow-grid main:has(.portfolio-workflow-steps) .portfolio-automation__visual-slot { display: grid; min-height: 0; place-items: center; container-type: size; }
+.portfolio-automation__workflow-grid main:has(.portfolio-workflow-steps) .portfolio-automation__image { width: min(100cqw, calc(100cqh * var(--pf-crop-ratio-n))); }
 .portfolio-automation__workflow-grid main > figure + .portfolio-workflow-steps { margin-top: 5mm; }
 .portfolio-automation__workflow-grid main > .portfolio-kicker { margin: 5mm 0 3mm; }
 /* Two columns, so a three-step workflow and its Outcome fit beside a 21:9 visual; a step alone on its row spans it. */
