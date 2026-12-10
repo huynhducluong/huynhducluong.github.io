@@ -27,12 +27,12 @@ Sổ #84 (W-113), [ADR-075](../../decisions/ADR-REGISTER.md): thẻ thư trong d
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1, 2 và 3. Kiểm trong Chromium bằng dữ liệu giả: tìm theo công ty, vị trí và tiêu đề đều trả đúng thẻ ở cả ba chiều rộng. Tìm theo người nhận vẫn không khớp như trước.
+- Đã xong bước: 1, 2, 3 và 4. Kiểm trong Chromium bằng dữ liệu giả: tìm theo công ty, vị trí và tiêu đề đều trả đúng thẻ ở cả ba chiều rộng. Tìm theo người nhận vẫn không khớp như trước.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
+- `verify:admin`: Đạt TypeScript, 78 file / 642 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip. CSS 27,8 / 28,0 kB gzip, giữ nguyên asset CSS Admin `admin-BJ6VyLaJ.css`.
+- Công cụ đo (mốc → sau): Chromium qua Playwright, dữ liệu giả, container Admin thật, múi giờ America/Los_Angeles. Ở 1440 / 1180 / 390 px, dòng dài có bề rộng nội dung 1.252 → 1.089 px trong khung 208 / 208 / 166 px, thẻ cao 91 → 91 px. Cả hai mật độ header đều giữ `nowrap`, `overflow: hidden` và `text-overflow: ellipsis`, giống dòng phụ của thẻ Project trong Trash. Hộp dòng phụ và thẻ đều nằm trong khung, tooltip khớp toàn văn. Đã mở ảnh ngăn kéo ở cả ba chiều rộng, lưu ảnh giả ngoài Git.
 - **Checklist giao diện từng mục:**
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
