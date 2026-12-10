@@ -27,7 +27,7 @@ Sổ #84 (W-113), [ADR-075](../../decisions/ADR-REGISTER.md): thẻ thư trong d
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
