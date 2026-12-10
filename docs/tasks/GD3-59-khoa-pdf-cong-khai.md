@@ -106,3 +106,8 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 - Dòng giải thích dưới công tắc "Visitors can download or print this PDF" hiện **hai dòng** ("When off, Download PDF is dimmed and visitors cannot print. Changes take effect when you publish."); người vận hành muốn **một dòng**.
 - **Sửa (không đổi hành vi, không CSS):** thay bằng đúng câu: `Off: button dimmed and printing blocked. Takes effect on Publish.` (65 ký tự, vừa một dòng ở ≥ 768 px; trên điện thoại được phép xuống dòng tự nhiên). Sửa ở hàm dựng khối "Public PDF" (`publicPdfCard` trong `src/admin/profileDocumentWorkspace.ts`) và mọi test đang so chuỗi cũ; thêm khẳng định chuỗi mới. Điền mục 5.
 - Kết luận: phần còn lại của review 1 vẫn **ĐẠT**; chỉ chờ sửa chữ rồi xin duyệt gộp.
+
+### Review 3 (2026-12-10) — rút ngắn thêm
+
+- Câu của review 2 (65 ký tự) chỉ vừa một dòng ở 1440 px; ở 1180 và 768 px vẫn hai dòng (lỗi ước lượng của Claude, không phải của người code). Người vận hành chọn **B**: đúng câu **`Off: button dimmed, printing blocked.`** (37 ký tự, bỏ vế "Takes effect on Publish"; mọi thay đổi trong Admin vốn chỉ lên web khi Publish).
+- **Sửa:** thay chuỗi ở `publicPdfCard` (`src/admin/profileDocumentWorkspace.ts`) và test đang khẳng định câu cũ; đo lại bằng Chromium ở 1440, 1180, 768 và 390 px: **một dòng ở cả bốn**, ghi số đo vào mục 5. Không CSS, không đổi hành vi.
