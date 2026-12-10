@@ -1,6 +1,6 @@
 # GD3-60 — Portfolio trang Profile: mục trong thẻ năng lực là danh sách dọc (tên file giữ "chip" theo đề bài đầu)
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) (tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/60-profile-chip` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-10, người vận hành duyệt) · **Nhánh:** `gd3/60-profile-chip` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
