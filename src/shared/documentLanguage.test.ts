@@ -70,6 +70,7 @@ describe("public CV and Portfolio language (ADR-054)", () => {
 
   it("hides the notice on screen and prints only the notice on a locked page", () => {
     expect(previewCss).toMatch(/\.document-print-locked-notice \{\s*display: none;\s*\}/);
+    expect(previewCss).toMatch(/@media print \{[^]*?html\.print-locked body \{\s*min-height: 0;/);
     expect(previewCss).toMatch(/@media print \{[^]*?html\.print-locked body > :not\(\.document-print-locked-notice\) \{\s*display: none !important;/);
     expect(previewCss).toMatch(/@media print \{[^]*?html\.print-locked body > \.document-print-locked-notice \{\s*display: block;/);
   });

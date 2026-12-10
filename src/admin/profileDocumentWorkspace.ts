@@ -641,7 +641,7 @@ const latestReleaseMeta = (kind: ProfileDocumentKind): string => {
 
 const publicPdfCard = (content: CvContent | PortfolioContent): string => renderAdminSectionCard({
   title: "Public PDF",
-  content: `<label class="admin-inline-check"><input type="checkbox" name="allow_pdf" aria-describedby="public-pdf-help"${isPublicPdfAllowed(content) ? " checked" : ""}><span>Visitors can download or print this PDF</span></label>
+  content: `<label class="admin-switch admin-cv-background__item admin-selection-card admin-selection-card--single"><input type="checkbox" name="allow_pdf" data-selection-primary aria-describedby="public-pdf-help"${isPublicPdfAllowed(content) ? " checked" : ""}><span>Visitors can download or print this PDF</span></label>
     <small class="admin-field-hint" id="public-pdf-help">When off, Download PDF is dimmed and visitors cannot print. Changes take effect when you publish.</small>`,
 });
 
@@ -2013,6 +2013,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
   });
   root.querySelector<HTMLButtonElement>("[data-document-publish]")?.addEventListener("click", async (event) => {
     if (!activeDocument) return;
+    const publishButton = event.currentTarget as HTMLButtonElement;
     const payload = previewPayload(kind, form);
     const issues = validateProfileDocument(kind, payload);
     if (issues.length) {
@@ -2022,7 +2023,6 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       return;
     }
     if (!(await confirmAdmin({ eyebrow: `${documentLabel(kind)} release`, title: `Publish ${activeDocument.internalTitle}?`, message: `This will become the active public ${documentLabel(kind)} release.`, confirmLabel: `Publish ${documentLabel(kind)}` }))) return;
-    const publishButton = event.currentTarget as HTMLButtonElement;
     setButtonBusy(publishButton, true, "Publishing…");
     void (async () => {
       await saveProfileDocument(activeDocument.id, payload);

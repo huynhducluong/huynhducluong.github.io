@@ -38,14 +38,15 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1, 2, 3 và 4. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có. Hai trang công khai dùng chung trạng thái khóa nút, chặn phím và thông báo in.
+- Đã xong bước: 1, 2, 3, 4 và 5. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có. Hai trang công khai dùng chung trạng thái khóa nút, chặn phím và thông báo in.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+- `verify:admin`: Đạt TypeScript, 79 file / 657 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip. CSS 27,8 / 28,0 kB gzip, asset `admin-BJ6VyLaJ.css` giữ nguyên.
 - Công cụ đo (mốc → sau):
   - Phần đo giấy in của `public-document-fit-check`, đếm trang PDF của `public-document-language-check`, `cv-close-check --section=pdf` và cân PDF của `image-weight-check` đang đọc bản công khai. Với release khóa, hình học nội dung in đo ra 0 px, PDF chỉ còn một trang thông báo. Các phần đo màn hình vẫn dùng được. `document-images-check` còn cần bật cờ cho ca đối chứng nút tải sau khi ảnh hồi phục. Các phép in đi qua Admin preview có xác thực giữ luồng hiện tại.
   - Khi cần đo bản in đầy đủ, chặn GET tới `/rest/v1/profile_document_releases` trong Playwright và trả payload với `content.allowPdf: true` trong bộ nhớ. Nếu đang đo nguồn cũ, áp dụng tương tự cho `cv_releases` hoặc `portfolio_releases`. Giữ ca mặc định để đo chính trang thông báo. Phần cập nhật công cụ thuộc lượt review.
+  - Chromium với fixture cục bộ: thiếu cờ (EN) và Tắt (VI) đều tạo đúng một trang trong `page.pdf()`. Poppler trích đúng một dòng thông báo, CV A4 dọc và Portfolio A4 ngang. Đã mở ảnh cả bốn PDF khóa, trang đầu hai PDF Admin và ảnh công tắc / thanh công khai. Khi Bật và Publish qua RPC giả lập, PDF có lại nội dung: CV 2 trang, Portfolio mẫu 5 trang, đúng số trang như Admin. Save draft riêng không đổi bản công khai. Đã kiểm Ctrl/Cmd+P qua sự kiện bàn phím và kiểm Download PDF gọi `window.print` khi đã Publish.
 - **Checklist giao diện từng mục:**
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:

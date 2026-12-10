@@ -368,13 +368,17 @@ html:has(.document-print-toolbar--public) {
     display: none !important;
   }
 
+  html.print-locked body {
+    min-height: 0;
+  }
+
   html.print-locked body > :not(.document-print-locked-notice) {
     display: none !important;
   }
 
   html.print-locked body > .document-print-locked-notice {
     display: block;
-    margin: var(--space-6);
+    padding: var(--space-6);
   }
 }
 
