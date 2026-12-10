@@ -22,6 +22,7 @@ import {
 } from "../shared/documentPrintPreview";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { bindPrintFileName, documentFileName } from "../shared/documentFileName";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { renderDynamicCv } from "./renderDynamicCv";
@@ -120,7 +121,7 @@ const initialize = async (): Promise<void> => {
   const fit = createDocumentFit(app, ".cv-preview");
   const show = (next: CvRuntimeData, language: Language): void => {
     render(next, language);
-    mountPublicDocumentToolbar(app, "cv", language);
+    mountPublicDocumentToolbar(app, "cv", language, adminPreview || isPublicPdfAllowed(next.content));
     showDocumentImageNotice(app);
     fit();
   };

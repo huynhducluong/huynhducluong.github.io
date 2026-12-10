@@ -44,7 +44,7 @@ describe("public CV and Portfolio language (ADR-054)", () => {
   });
 
   it("renders the public toolbar: home in the same language, name, switch and a download that waits (ADR-056)", () => {
-    const english = renderPublicDocumentToolbar("cv", "en", "https://example.test/cv/");
+    const english = renderPublicDocumentToolbar("cv", "en", "https://example.test/cv/", true);
     expect(english).toContain('href="/" aria-label="Home"');
     expect(english).toContain('<strong title="CV">CV</strong>');
     expect(english).toContain('href="/cv/?lang=vi"');
@@ -52,11 +52,26 @@ describe("public CV and Portfolio language (ADR-054)", () => {
     expect(english).toContain("document-print-toolbar--public");
     expect(english).not.toContain("document-print-toolbar__state");
     expect(english).not.toContain("<small>");
-    const vietnamese = renderPublicDocumentToolbar("portfolio", "vi", "https://example.test/portfolio/?lang=vi");
+    const vietnamese = renderPublicDocumentToolbar("portfolio", "vi", "https://example.test/portfolio/?lang=vi", true);
     expect(vietnamese).toContain('href="/?lang=vi" aria-label="Trang chủ"');
     expect(vietnamese).toContain('href="/portfolio/"');
     expect(vietnamese).toContain(">Tải PDF</button>");
     expect(previewCss).toContain("[data-print-toolbar],");
+  });
+
+  it.each([
+    ["en", "Printing is disabled for this page.", "Download PDF"],
+    ["vi", "Trang này đã tắt tính năng in.", "Tải PDF"],
+  ] as const)("renders a disabled download with a reason in %s", (language, reason, label) => {
+    const toolbar = renderPublicDocumentToolbar("cv", language, "https://example.test/cv/", false);
+    expect(toolbar).toContain(`data-document-print disabled aria-disabled="true" title="${reason}">${label}</button>`);
+    expect(toolbar).toContain("data-document-language");
+  });
+
+  it("hides the notice on screen and prints only the notice on a locked page", () => {
+    expect(previewCss).toMatch(/\.document-print-locked-notice \{\s*display: none;\s*\}/);
+    expect(previewCss).toMatch(/@media print \{[^]*?html\.print-locked body > :not\(\.document-print-locked-notice\) \{\s*display: none !important;/);
+    expect(previewCss).toMatch(/@media print \{[^]*?html\.print-locked body > \.document-print-locked-notice \{\s*display: block;/);
   });
 
   it("has Vietnamese load errors for every English one", () => {

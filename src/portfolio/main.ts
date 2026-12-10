@@ -27,6 +27,7 @@ import type { StoredDocumentTheme } from "../types/theme";
 import { renderPortfolio } from "./renderPortfolioV2";
 import { createDocumentFit } from "../shared/documentFit";
 import { documentLoadErrors, mountPublicDocumentToolbar, readDocumentLanguage } from "../shared/documentLanguage";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { bindPrintFileName, documentFileName } from "../shared/documentFileName";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { findPortfolioLayoutIssues } from "./safeArea";
@@ -183,7 +184,7 @@ const initialize = async (): Promise<void> => {
   const fit = createDocumentFit(app, ".portfolio-document");
   const show = (next: PortfolioRuntimeData, language: Language): void => {
     render(next, language);
-    mountPublicDocumentToolbar(app, "portfolio", language);
+    mountPublicDocumentToolbar(app, "portfolio", language, adminPreview || isPublicPdfAllowed(next.content));
     showDocumentImageNotice(app);
     fit();
   };
