@@ -38,12 +38,14 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1, 2 và 3. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có. Hai trang công khai dùng chung trạng thái khóa nút, chặn phím và thông báo in.
+- Đã xong bước: 1, 2, 3 và 4. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có. Hai trang công khai dùng chung trạng thái khóa nút, chặn phím và thông báo in.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
 - `verify:admin`:
 - Công cụ đo (mốc → sau):
+  - Phần đo giấy in của `public-document-fit-check`, đếm trang PDF của `public-document-language-check`, `cv-close-check --section=pdf` và cân PDF của `image-weight-check` đang đọc bản công khai. Với release khóa, hình học nội dung in đo ra 0 px, PDF chỉ còn một trang thông báo. Các phần đo màn hình vẫn dùng được. `document-images-check` còn cần bật cờ cho ca đối chứng nút tải sau khi ảnh hồi phục. Các phép in đi qua Admin preview có xác thực giữ luồng hiện tại.
+  - Khi cần đo bản in đầy đủ, chặn GET tới `/rest/v1/profile_document_releases` trong Playwright và trả payload với `content.allowPdf: true` trong bộ nhớ. Nếu đang đo nguồn cũ, áp dụng tương tự cho `cv_releases` hoặc `portfolio_releases`. Giữ ca mặc định để đo chính trang thông báo. Phần cập nhật công cụ thuộc lượt review.
 - **Checklist giao diện từng mục:**
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
