@@ -27,15 +27,32 @@ Sổ #84 (W-113), [ADR-075](../../decisions/ADR-REGISTER.md): thẻ thư trong d
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
-- Công cụ đo (mốc → sau):
+- Đã xong bước: 1, 2, 3 và 4. Kiểm trong Chromium bằng dữ liệu giả: tìm theo công ty, vị trí và tiêu đề đều trả đúng thẻ ở cả ba chiều rộng. Tìm theo người nhận vẫn không khớp như trước.
+- Người code · đã dùng trước / sau: Codex. Phiên này không có số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/58-cover-letter-the-thu`. Commit WIP cuối `87ffc2a`, tiếp theo là commit báo cáo này.
+- File đã đổi (ghi rõ file dùng chung): `src/admin/coverLetterCardSubtitle.ts` và test cùng tên, `src/admin/coverLetterWorkspace.ts`, mục 5 của đề bài. Dùng lại `formatAdminDate` trong `src/admin/ui.ts` và CSS hiện có của thẻ thư. Không có file dùng chung thay đổi.
+- `verify:admin`: Đạt TypeScript, 78 file / 642 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip. CSS 27,8 / 28,0 kB gzip, giữ nguyên asset CSS Admin `admin-BJ6VyLaJ.css`.
+- Công cụ đo (mốc → sau): Chromium qua Playwright, dữ liệu giả, container Admin thật, múi giờ America/Los_Angeles. Ở 1440 / 1180 / 390 px, dòng dài có bề rộng nội dung 1.252 → 1.089 px trong khung 208 / 208 / 166 px, thẻ cao 91 → 91 px. Cả hai mật độ header đều giữ `nowrap`, `overflow: hidden` và `text-overflow: ellipsis`, giống dòng phụ của thẻ Project trong Trash. Hộp dòng phụ và thẻ đều nằm trong khung, tooltip khớp toàn văn. Đã mở ảnh ngăn kéo ở cả ba chiều rộng, lưu ảnh giả ngoài Git.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  1. §14.1 — Đạt. `verify:admin` xanh.
+  2. §14.2 — Đạt. Dòng phụ riêng theo ADR-075, dùng chung kiểu chữ và cắt gọn với thẻ Project trong Trash. Đã so thuộc tính CSS ở cả ba chiều rộng.
+  3. §14.3 — Đạt. Đo comfortable và compact, xác nhận trạng thái nút đổi mật độ.
+  4. §14.4 — Đạt. Đo 1440, 1180 và 390 px. Mở xem cả ba ảnh ngăn kéo.
+  5. §14.5 — Đạt trong phạm vi. Không thêm điều khiển. Kiểm mở ngăn kéo bằng Enter, đóng bằng Escape. Focus tự động vào ô tìm kiếm không xảy ra trong phép thử headless ở cả `main` và nhánh này.
+  6. §14.6 — Không áp dụng. Không có dropdown mới.
+  7. §14.7 — Không áp dụng. Không sửa dialog.
+  8. §14.8 — Không áp dụng. Không sửa preview hay nội dung in.
+  9. §14.9 — Đạt. Tên giả dài 144 ký tự có dấu ngoặc nhọn, ngoặc kép và `&`. Trình duyệt đọc đúng toàn văn trong tooltip, dòng hiện một hàng với dấu “…”. Số đo trước và sau ở trên.
+  10. §14.10 — Đạt trong phạm vi. Dùng thẻ hiện có, dòng phụ đủ dữ liệu vẫn cao một hàng, trạng thái Draft và hàng được chọn thể hiện như cũ. Không thêm trường.
+  11. §14.11 — Không áp dụng. Không thêm thao tác điều hướng hoặc cuộn.
+  12. §14.12 — Không áp dụng. Không sửa hàng form.
+  13. §14.13 — Không áp dụng. Không sửa upload hay mục pending.
+  14. §14.14 — Không áp dụng. Không sửa danh sách chọn hoặc hiện trong tài liệu.
+  15. §14.15 — Không áp dụng. Không thêm nhóm lựa chọn theo hàng.
+  16. §14.16 — Không áp dụng. Không sửa disclosure group.
+  - `docs/92` §2.1–2.7 — Checklist Admin ở trên. Đã đối chiếu UI-14, UI-16 và UI-18 trong ngăn kéo thật, cả hai mật độ, với dữ liệu giả dài. Có số đo trước và sau, không sửa file dùng chung. Không thấy lỗi UI mới trong phần thay đổi.
+- Chỗ làm khác đề bài và lý do: Không. Khi thiếu ngày thì hiện người nhận nếu có. Khi thiếu cả hai thì bỏ dòng phụ. Cả hai ca đều đã kiểm bằng test và trình duyệt.
+- Câu hỏi: Không.
 
 ## 6. Review của Claude
 
