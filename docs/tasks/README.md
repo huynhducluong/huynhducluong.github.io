@@ -176,7 +176,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-54](GD3-54-flow-ten-dai-thu-anh.md) | Portfolio Input to Geometry: tên công cụ dài không đè footer, thu ảnh chứ không cắt chữ (từ review GD3-53) | `ĐẠT` (gộp 2026-12-08) |
 | [GD3-55](GD3-55-credential-mot-kieu-va-khung-anh-workflow.md) | Portfolio: mọi thẻ Credential một kiểu nhãn / giá trị; trang Workflow khung ảnh rộng bằng lưới bước (W-107, W-108; ADR-071, ADR-072) | `ĐẠT` (gộp 2026-12-09) |
 | [GD3-56](GD3-56-trang-profile-the-nang-luc-so-nam.md) | Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience" thay "Capabilities" (W-109; ADR-073) | `ĐẠT` (gộp 2026-12-10) |
-| [GD3-57](GD3-57-cover-letter-trash.md) | Cover Letter vào Trash 30 ngày (Draft, Final, Archived), **có migration** và redeploy tác vụ dọn (W-110; ADR-074) | `PHẢI SỬA` (review 1: migration mất ngoại lệ đổi tên thư Final) |
+| [GD3-57](GD3-57-cover-letter-trash.md) | Cover Letter vào Trash 30 ngày (Draft, Final, Archived), **có migration** và redeploy tác vụ dọn (W-110; ADR-074) | `ĐẠT, CHỜ MIGRATION` (review 2 sạch) |
 | [GD3-58](GD3-58-cover-letter-the-thu-dong-phu.md) | Admin Cover letters: dòng phụ của thẻ thư hiện người nhận · ngày ứng tuyển (W-113; ADR-075) | `GIAO CODE` (Nhỏ; Claude gộp được nếu sạch) |
 | [GD3-59](GD3-59-khoa-pdf-cong-khai.md) | Khóa PDF công khai của CV và Portfolio, công tắc trong Admin, mặc định Tắt (W-114; ADR-076, thay ADR-058) | `GIAO CODE` (Vừa; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |

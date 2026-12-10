@@ -1,6 +1,6 @@
 # GD3-57 — Cover Letter vào Trash 30 ngày (Draft, Final, Archived)
 
-> **Trạng thái:** PHẢI SỬA (review 1: migration làm hỏng đổi tên thư Final / Archived) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ MIGRATION (review 2 sạch; người vận hành chạy migration rồi mới gộp) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018, ADR-019):** **có migration** và phải redeploy Edge Function → người vận hành chạy trên Supabase production, Admin Overview báo health tốt, **rồi mới gộp**.
 
 ## 1. Mục tiêu
@@ -77,3 +77,13 @@ W-110, [ADR-074](../../decisions/ADR-REGISTER.md): hiện thư Draft bị **xóa
 - **Chưa đo:** giao diện Trash (Move / Restore / Delete permanently) trên màn hình thật: Claude đo sau khi sửa.
 - Kết luận: **PHẢI SỬA** (một mục).
 
+
+
+### Review 2 (2026-12-10, `49b2025`)
+
+- **Đã sửa đúng mục review 1:** `protect_final_cover_letter` có lại `internal_title` ở cả hai nhánh (Archived và Final), test kiểm đủ danh sách và chặn đổi nội dung khác; `verify:admin` đạt, 77 file / 636 test, JS 95,1 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đã đo giao diện (Admin thật, chỉ đọc; ghi bị chặn; vì migration chưa chạy trên production nên cột Trash được giả lập trong trình duyệt; phiên và ảnh đã xóa):** menu More: thư Draft có "Print / PDF · Rename · Move to Trash", thư Final có "Print / PDF · Rename · Archive · Move to Trash"; màn Trash: thẻ "Cover Letter" kèm nhãn Draft / Final, "29 days left", nút **"Restore as Draft" / "Restore as Final"** và **"Delete permanently"** (đỏ), cùng kiểu thẻ Project / Tool; bộ lọc "All content · Projects · Tools · Cover letters" không bị cắt ở 1440 và 768 px; không cuộn ngang; không lỗi console. Chữ dài cắt "…" có tooltip (UI-14).
+- **Chưa đo được (cần migration trên production):** chuyển vào Trash, khôi phục, xóa hẳn và tác vụ dọn chạy thật; Claude kiểm sau khi người vận hành chạy migration (không dùng thư thật: dùng một thư Draft thử).
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** các bước tay bên dưới.
+- **Bước tay của người vận hành:** (1) Supabase › SQL Editor: dán nội dung `supabase/migrations/202612090001_cover_letter_trash.sql` rồi Run (chạy lại an toàn); (2) `supabase functions deploy purge-admin-trash --use-api` (giữ nguyên secret và lịch Cron); (3) Admin › Overview: System health **Healthy**, Purge database access **Ready**, Daily Trash cleanup **Active**.
+- Kết luận: **ĐẠT**, chờ migration.
