@@ -6,6 +6,8 @@
 // - Thư mục lưu nằm trong thư mục tạm của máy, ngoài repo; hết hạn sau 30 ngày. Xóa thư mục là tải lại.
 // - PF_CACHE_LOG=1 in số MB đã tải qua mạng và số MB lấy từ đĩa.
 // - PF_CACHE=off tắt (khi cần đo đúng hành vi mạng thật).
+// - Khóa PDF công khai (ADR-076): trang `/cv/` và `/portfolio/` mặc định in ra một trang thông báo. Để các phép đo bản in thấy nội dung, mọi
+//   context đặt `content.allowPdf = true` trong phản hồi bản publish (chỉ trong bộ nhớ, không ghi gì). `PF_PDF_LOCK=on` tắt việc này để đo chính trang khóa.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,13 +69,31 @@ if (process.env.PF_CACHE_LOG) {
 }
 
 /** Routes every context of this browser through the cache. Routes a tool adds itself still run first. */
+const releaseRows = (url) => url.pathname.includes("/rest/v1/profile_document_releases") || url.pathname.includes("/rest/v1/cv_releases") || url.pathname.includes("/rest/v1/portfolio_releases");
+
+/** Published documents carry `allowPdf` (ADR-076). Tools that print the public page need it on. */
+const allowPublicPdf = async (route) => {
+  try {
+    const response = await route.fetch();
+    const json = await response.json();
+    const rows = Array.isArray(json) ? json : [json];
+    rows.forEach((row) => { if (row?.payload?.content && typeof row.payload.content === "object") row.payload.content.allowPdf = true; });
+    return route.fulfill({ response, body: JSON.stringify(Array.isArray(json) ? rows : rows[0]) });
+  } catch {
+    return route.fallback();
+  }
+};
+
 export const cacheStorage = (browser) => {
-  if (process.env.PF_CACHE === "off") return browser;
-  mkdirSync(directory, { recursive: true });
+  const cache = process.env.PF_CACHE !== "off";
+  const lock = process.env.PF_PDF_LOCK === "on";
+  if (!cache && lock) return browser;
+  if (cache) mkdirSync(directory, { recursive: true });
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (options) => {
     const context = await newContext(options);
-    await context.route(isPublicObject, serve);
+    if (cache) await context.route(isPublicObject, serve);
+    if (!lock) await context.route(releaseRows, allowPublicPdf);
     return context;
   };
   browser.newPage = async (options) => (await browser.newContext(options)).newPage();
