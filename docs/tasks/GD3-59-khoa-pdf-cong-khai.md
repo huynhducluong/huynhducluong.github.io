@@ -81,6 +81,13 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 - Chỗ làm khác đề bài và lý do: Không đổi thiết kế. Chuyển việc lấy tham chiếu nút Publish lên trước `await` xác nhận trong callback hiện có để tránh lỗi `currentTarget` rỗng phát hiện khi kiểm luồng bật cờ rồi Publish. Kiểm thử Publish sử dụng Supabase giả lập cục bộ.
 - Câu hỏi: Không.
 
+### Bổ sung sau Review 2
+
+- Đã thay đúng câu dưới công tắc Public PDF dùng chung cho CV và Portfolio: `Off: button dimmed and printing blocked. Takes effect on Publish.` Không có test so chuỗi cũ. Đã thêm test khẳng định câu mới trong `src/admin/adminStyles.test.ts`. Giữ nguyên CSS và hành vi của công tắc.
+- `verify:admin` đạt 79 file / 658 test, build và kiểm bundle. JS 95,1 / 115,0 kB gzip. CSS giữ nguyên ở 27,8 / 28,0 kB gzip.
+- Chromium với fixture cục bộ đo cùng kết quả ở CV › Profile và Portfolio › Content: một dòng tại 1440 px, hai dòng tự nhiên tại 1180, 768 và 390 px. Không cắt chữ. Mốc một dòng từ 768 px ghi trong Review 2 chưa đạt với CSS và câu đã chốt.
+- Nhánh `gd3/59-khoa-pdf`. Commit `fix(GD3-59): rút gọn dòng giải thích Public PDF` chứa bản sửa và báo cáo này.
+
 ## 6. Review của Claude
 
 ### Review 1 (2026-12-10, `a2410e6`)
