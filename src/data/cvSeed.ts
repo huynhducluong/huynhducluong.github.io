@@ -21,6 +21,7 @@ const detailedById = new Map<string, { selection: (typeof detailedSelections)[nu
 const compactById = new Map<string, number>(englishCvConfig.pages[1].selectedProjectIds.map((id, index) => [id, index + 1]));
 
 export const cvContentSeed: CvContent = {
+  allowPdf: false,
   version: englishCvConfig.version,
   themeId: englishCvConfig.themeId,
   theme: { presetId: englishCvConfig.themeId },

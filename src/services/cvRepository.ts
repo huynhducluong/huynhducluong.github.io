@@ -12,6 +12,7 @@ import type {
 import { loadActiveProfileDocumentRelease } from "./profileDocumentRepository";
 import { withoutTrashed } from "./activeContent";
 import { normalizeProfile } from "../shared/format";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
 import { NoPublishedReleaseError } from "../shared/noPublishedRelease";
 
@@ -193,6 +194,7 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
       if (error) throw error;
       if (data?.payload) {
         const runtime = data.payload as CvRuntimeData;
+        runtime.content.allowPdf = isPublicPdfAllowed(runtime.content);
         runtime.content.theme ??= { presetId: runtime.content.themeId };
         runtime.content.profile = normalizeProfile(runtime.content.profile);
         return runtime;

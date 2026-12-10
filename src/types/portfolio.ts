@@ -76,6 +76,7 @@ export interface PortfolioImageOverlay {
 }
 
 export interface PortfolioContent {
+  allowPdf?: boolean;
   version: string;
   title: string;
   year: string;

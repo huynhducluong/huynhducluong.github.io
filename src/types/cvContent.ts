@@ -32,6 +32,7 @@ export interface CvBackgroundSelection {
 }
 
 export interface CvContent {
+  allowPdf?: boolean;
   version: string;
   themeId: string;
   theme: StoredDocumentTheme;

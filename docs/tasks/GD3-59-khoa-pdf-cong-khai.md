@@ -38,7 +38,7 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Cờ thiếu hoặc sai kiểu được đọc là Tắt, chỉ boolean `true` là Bật.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):

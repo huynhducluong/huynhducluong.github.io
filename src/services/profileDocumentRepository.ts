@@ -9,6 +9,7 @@ import type {
 } from "../types/profileDocument";
 import { supabase } from "./supabaseClient";
 import { normalizeProfile } from "../shared/format";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { limitReleaseHistory, RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "./releaseHistory";
 
 interface ProfileDocumentRow {
@@ -29,6 +30,7 @@ const normalizePayload = <TPayload extends ProfileDocumentPayload>(payload: TPay
     ...payload,
     content: {
       ...payload.content,
+      allowPdf: isPublicPdfAllowed(payload.content),
       profile: normalizeProfile(payload.content.profile),
     },
   } as TPayload;

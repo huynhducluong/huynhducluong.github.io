@@ -22,6 +22,7 @@ import {
 import { loadActiveProfileDocumentRelease } from "./profileDocumentRepository";
 import { withoutTrashed } from "./activeContent";
 import { normalizeProfile } from "../shared/format";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
 import { NoPublishedReleaseError } from "../shared/noPublishedRelease";
 import { legacyPortfolioLayouts, normalizePortfolioLayouts } from "../portfolio/layouts";
@@ -83,6 +84,7 @@ const normalizeCoverHighlight = (value: Partial<PortfolioCoverHighlight> | null 
 
 export const normalizePortfolioContent = (content: StoredPortfolioContent): PortfolioContent => ({
   ...content,
+  allowPdf: isPublicPdfAllowed(content),
   coverStatement: localized((content as Partial<PortfolioContent>).coverStatement as LocalizedText | undefined, localized(content.aboutHeading as LocalizedText | string, portfolioContentSeed.aboutHeading)),
   coverHighlight: normalizeCoverHighlight((content as Partial<PortfolioContent>).coverHighlight),
   footerText: localized((content as Partial<PortfolioContent>).footerText as LocalizedText | undefined, localized(content.kicker as LocalizedText | string, portfolioContentSeed.kicker)),
