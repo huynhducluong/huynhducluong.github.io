@@ -39,17 +39,47 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 ## 5. Báo cáo của người code
 
 - Đã xong bước: 1, 2, 3, 4 và 5. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có. Hai trang công khai dùng chung trạng thái khóa nút, chặn phím và thông báo in.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
+- Người code · đã dùng trước / sau: Codex. Phiên này không cung cấp số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/59-khoa-pdf`. Commit WIP cuối `c2c46c9`, tiếp theo là commit báo cáo này.
 - File đã đổi (ghi rõ file dùng chung):
+  - Dữ liệu: `src/types/{cvContent,portfolio}.ts`, `src/data/{cvSeed,portfolioSeed}.ts`, `src/services/{cvRepository,documentRepository,profileDocumentRepository}.ts`.
+  - Dùng chung: `src/shared/{publicPdfPolicy,documentLanguage,documentPrintPreview}.ts`, `src/styles/document-print-preview.css` và test của policy, toolbar, CSS in.
+  - Điểm vào: `src/admin/profileDocumentWorkspace.ts`, `src/cv/dynamicMain.ts`, `src/portfolio/main.ts`. Không có bước tay cho DB. Cần người vận hành duyệt gộp theo ADR-018.
 - `verify:admin`: Đạt TypeScript, 79 file / 657 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip. CSS 27,8 / 28,0 kB gzip, asset `admin-BJ6VyLaJ.css` giữ nguyên.
 - Công cụ đo (mốc → sau):
   - Phần đo giấy in của `public-document-fit-check`, đếm trang PDF của `public-document-language-check`, `cv-close-check --section=pdf` và cân PDF của `image-weight-check` đang đọc bản công khai. Với release khóa, hình học nội dung in đo ra 0 px, PDF chỉ còn một trang thông báo. Các phần đo màn hình vẫn dùng được. `document-images-check` còn cần bật cờ cho ca đối chứng nút tải sau khi ảnh hồi phục. Các phép in đi qua Admin preview có xác thực giữ luồng hiện tại.
   - Khi cần đo bản in đầy đủ, chặn GET tới `/rest/v1/profile_document_releases` trong Playwright và trả payload với `content.allowPdf: true` trong bộ nhớ. Nếu đang đo nguồn cũ, áp dụng tương tự cho `cv_releases` hoặc `portfolio_releases`. Giữ ca mặc định để đo chính trang thông báo. Phần cập nhật công cụ thuộc lượt review.
   - Chromium với fixture cục bộ: thiếu cờ (EN) và Tắt (VI) đều tạo đúng một trang trong `page.pdf()`. Poppler trích đúng một dòng thông báo, CV A4 dọc và Portfolio A4 ngang. Đã mở ảnh cả bốn PDF khóa, trang đầu hai PDF Admin và ảnh công tắc / thanh công khai. Khi Bật và Publish qua RPC giả lập, PDF có lại nội dung: CV 2 trang, Portfolio mẫu 5 trang, đúng số trang như Admin. Save draft riêng không đổi bản công khai. Đã kiểm Ctrl/Cmd+P qua sự kiện bàn phím và kiểm Download PDF gọi `window.print` khi đã Publish.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - Website/tài liệu §9.1 — Đạt. Cổng `verify:admin` xanh.
+  - §9.2 — Đạt. Chromium kiểm EN/VI ở 1440, 900 và 360 px. Đổi ngôn ngữ bằng Enter, kiểm Ctrl/Cmd+P bằng sự kiện bàn phím có thể hủy.
+  - §9.3 — Đạt trong phạm vi. Ở 360 px, `scrollWidth = 360 px`, mép phải nút 352 px. Link Home giữ `lang=vi`, chuyển ngôn ngữ giữ tham số khác. Renderer ảnh và alt dùng đường cũ.
+  - §9.4 — Đạt với fixture. Bản Tắt đúng một trang thông báo, Bật và Admin khớp số trang DOM, không có trang cuối phát sinh. Chưa chạy dữ liệu dài trên production.
+  - §9.5 — Chưa chạy ma trận hai preset. Ảnh đã mở xác nhận chữ thông báo tối trên nền trắng, độc lập theme tài liệu.
+  - §9.6 — Đạt. Preview nhúng cả CV và Portfolio nhận draft và dựng trang khi cờ Tắt. Đã chuyển Zoom In rồi Fit bằng bàn phím, trạng thái Fit cập nhật đúng.
+  - §9.7 — Không áp dụng cho từng family. Không sửa renderer layout, chỉ kiểm khổ giấy và số trang của fixture.
+  - §9.8 — Không áp dụng. Không sửa kicker, tiêu đề, header hay footer tài liệu.
+  - §9.9 — Không áp dụng. Không sửa lớp phủ ảnh, caption hay placeholder.
+  - §9.10 — Đạt trong phạm vi. Bản in khóa dùng font tài liệu hiện có và giữ A4 dọc/ngang. Dòng thông báo là nhãn cố định EN/VI từ `printLockCopy`, không lấy từ ô nhập. Cover Letter không có thêm nhánh khóa.
+  - Admin §14.1 — Đạt. Cổng `verify:admin` xanh.
+  - §14.2 — Đạt. CV và Portfolio dùng chung thẻ và tên hộp chọn. Homepage, Profile và Cover Letter nằm ngoài phạm vi ADR-076.
+  - §14.3 — Đạt. Đo comfortable và compact trong cả hai editor.
+  - §14.4 — Đạt. Đo ở 1440, 1180 và 780 px, mở ảnh cột hẹp.
+  - §14.5 — Đạt. Checkbox native có tên và `aria-describedby`, đổi bằng Space, khung focus nhìn thấy trong ảnh. Hộp CV / Portfolio cùng 16×16 px.
+  - §14.6 — Không áp dụng. Không thêm dropdown.
+  - §14.7 — Không áp dụng cho bố cục dialog. Đã xác nhận Publish qua hộp có sẵn của cả hai editor.
+  - §14.8 — Đạt. Draft Tắt vẫn in nội dung qua `mode=print`. Draft Bật chỉ đổi bản khách xem khi RPC Publish giả lập thành công.
+  - §14.9 — Đạt trong phạm vi. Phần mới chỉ có nhãn cố định. Nhãn và hướng dẫn xuống dòng ở pane hẹp để đọc đủ. Mép phải hàng chọn cách mép phải thẻ khoảng 15 px ở 780 px.
+  - §14.10 — Đạt. Cùng thẻ form và hàng checkbox có sẵn. Hộp chọn trong tài liệu archived theo luồng disable chung.
+  - §14.11 — Không áp dụng. Không thêm liên kết nhảy, đổi thứ tự hay focus validation.
+  - §14.12 — Đạt trong phạm vi. Đo hàng chứa checkbox ở cả hai editor, kiểm Tắt → Bật. Nhãn nằm cạnh hộp và giữ đủ chữ khi xuống dòng.
+  - §14.13 — Không áp dụng. Không sửa hàng upload.
+  - §14.14 — Không áp dụng. Không thêm danh sách lựa chọn hay số đếm.
+  - §14.15 — Không áp dụng. Một checkbox boolean, không có lựa chọn lặp theo hàng.
+  - §14.16 — Không áp dụng. Không sửa disclosure hay trường bắt buộc.
+  - `docs/92` §2 — Đã đối chiếu UI-16 và UI-19 trong container thật giữa CV và Portfolio. Đã mở ảnh và kiểm bằng Chromium/Poppler. Trong lượt kiểm đã sửa hai lỗi thuộc phần mới: nhãn vượt mép ở 780 px và bản in khóa thừa trang trắng. Vite có cảnh báo ResizeObserver khi thay đổi kích thước preview trong fixture; các kiểm tra Fit và in vẫn đạt.
+- Chỗ làm khác đề bài và lý do: Không đổi thiết kế. Chuyển việc lấy tham chiếu nút Publish lên trước `await` xác nhận trong callback hiện có để tránh lỗi `currentTarget` rỗng phát hiện khi kiểm luồng bật cờ rồi Publish. Kiểm thử Publish sử dụng Supabase giả lập cục bộ.
+- Câu hỏi: Không.
 
 ## 6. Review của Claude
 
