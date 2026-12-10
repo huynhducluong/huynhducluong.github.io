@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import migrationSource from "../../supabase/migrations/202612090001_cover_letter_trash.sql?raw";
 import purgeFunctionSource from "../../supabase/functions/purge-admin-trash/index.ts?raw";
 
+const protectionTrigger = migrationSource
+  .split("create or replace function public.protect_final_cover_letter()")[1]
+  ?.split("$$;")[0] ?? "";
+
 describe("202612090001 Cover Letter Trash migration", () => {
   it("adds an idempotent 30-day Trash state and removes direct Draft deletion", () => {
     expect(migrationSource).toContain("add column if not exists deleted_at timestamptz");
@@ -21,9 +25,23 @@ describe("202612090001 Cover Letter Trash migration", () => {
     expect(restoreBranch?.[1]).not.toContain("status =");
   });
 
-  it("keeps Final and Archived content immutable except for the Trash columns", () => {
-    expect(migrationSource).toContain("array['updated_at', 'deleted_at', 'deleted_by', 'purge_after']");
-    expect(migrationSource).toContain("array['status', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']");
+  it.each([
+    ["archived", "Archived cover letters are immutable"],
+    ["final", "Final cover letter content is immutable"],
+  ])("allows renaming %s letters while rejecting content changes", (status, rejection) => {
+    const branch = protectionTrigger.split(`if old.status = '${status}' then`)[1]
+      ?.split("if old.status =")[0] ?? "";
+    const comparison = branch.match(/if \(to_jsonb\(new\) - array\[([^\]]+)\]\) is distinct from\s*\(to_jsonb\(old\) - array\[([^\]]+)\]\) then\s*raise exception '([^']+)'/);
+    expect(comparison?.[3]).toBe(rejection);
+    const allowed = ["internal_title", "updated_at", "deleted_at", "deleted_by", "purge_after"];
+    if (status === "final") allowed.unshift("status");
+    for (const columns of comparison!.slice(1, 3)) {
+      const excluded = [...columns.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+      expect(excluded).toEqual(allowed);
+    }
+  });
+
+  it("blocks edits and finalization through save_cover_letter_draft for trashed Drafts", () => {
     expect(migrationSource).toContain("status = 'draft' and deleted_at is null");
   });
 

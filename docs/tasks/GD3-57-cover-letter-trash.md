@@ -32,20 +32,21 @@ W-110, [ADR-074](../../decisions/ADR-REGISTER.md): hiện thư Draft bị **xóa
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1, 2, 3, 4 và 5.
+- Đã xong bước: 1, 2, 3, 4 và 5. Đã sửa mục **Phải sửa (1)** của Review 1. Trigger `protect_final_cover_letter` giữ lại ngoại lệ `internal_title` từ migration `202610090001` cho cả Final và Archived, đồng thời vẫn khóa các trường nội dung.
 - Người code · đã dùng trước / sau: Codex · hệ thống phiên này không cung cấp số đếm token trước / sau.
-- Nhánh, commit cuối: `gd3/57-cover-letter-trash` · commit code cuối `573241c`; commit chứa báo cáo này là commit cuối của nhánh tại lúc bàn giao.
+- Nhánh, commit cuối: `gd3/57-cover-letter-trash` · commit `fix(GD3-57): giữ quyền đổi tên thư Final và Archived` chứa bản sửa Review 1 và báo cáo này.
 - File đã đổi (ghi rõ file dùng chung):
   - Database / tác vụ dọn: `supabase/migrations/202612090001_cover_letter_trash.sql`, `supabase/functions/purge-admin-trash/index.ts` (dùng chung cho Project, Tool và Cover Letter).
   - Dùng chung: `src/types/coverLetter.ts`, `src/services/coverLetterRepository.ts`, `src/admin/main.ts`.
   - Cover Letter: `src/admin/coverLetterTrash.ts`, `src/admin/coverLetterWorkspace.ts`.
   - Test: `src/admin/coverLetterTrash.test.ts`, `src/services/coverLetterRepository.test.ts`, `src/services/coverLetterTrashMigration.test.ts`.
-- `verify:admin`: **ĐẠT** sau bản sửa UI cuối — TypeScript đạt; 77 file / 634 test đạt; build đạt; Admin initial JS **95,1 / 115,0 kB gzip**, CSS **27,8 / 28,0 kB gzip**; không thêm CSS. Đã phải chạy lại cổng đầy đủ sau khi phép kiểm 768 px phát hiện và sửa nhãn bộ lọc bị cắt.
+  - Review 1 sửa migration `202612090001_cover_letter_trash.sql` và `src/services/coverLetterTrashMigration.test.ts`.
+- `verify:admin`: **ĐẠT** sau bản sửa Review 1. TypeScript, 77 file / 636 test, build và kiểm bundle đều đạt. Admin initial JS **95,1 / 115,0 kB gzip**, CSS **27,8 / 28,0 kB gzip**. Hai ca hồi quy Rename Final / Archived đều thất bại trước khi sửa trigger và đạt sau khi sửa (7/7 test cấu trúc migration và Edge Function). Chưa chạy migration trên Supabase.
 - **Bước tay cho người vận hành:**
   1. Chạy `supabase/migrations/202612090001_cover_letter_trash.sql` trên Supabase production.
   2. Redeploy Edge Function bằng `supabase functions deploy purge-admin-trash --use-api`; giữ nguyên secret / lịch Cron hiện có, không cần tạo secret mới.
   3. Refresh Admin → Overview và chỉ duyệt gộp khi `System health` là **Healthy**, `Publishing database` / `Purge database access` là **Ready**, `Daily Trash cleanup` là **Active**, và `Latest scheduled run` là **Passed** (hoặc **Pending** cho tới lần chạy 02:15 Asia/Bangkok đầu tiên).
-- **Checklist giao diện từng mục:**
+- **Checklist giao diện từng mục:** Kết quả dưới đây từ lượt triển khai ban đầu. Bản sửa Review 1 chỉ chạm SQL và test cấu trúc.
   1. Admin §14.1 — **Đạt:** `verify:admin` đạt như trên.
   2. §14.2 — **Đạt:** Move / Restore / Delete permanently dùng cùng renderer và mẫu hành động Trash hiện có của Project / Tool; khác biệt có chủ ý là Cover Letter khôi phục đúng Draft / Final / Archived.
   3. §14.3 — **Đạt:** kiểm cả header comfortable và compact trên Cover Letter.

@@ -17,9 +17,9 @@ create index if not exists cover_letters_trash_purge_idx
 on public.cover_letters (purge_after)
 where deleted_at is not null;
 
--- Final and Archived letters stay immutable. Moving them into or out of Trash
--- may only change the three Trash columns (plus updated_at maintained by the
--- existing timestamp trigger). A Final letter may still become Archived.
+-- Final and Archived letter content stays immutable. Preserve internal_title
+-- as editable library metadata (202610090001). Trash changes only its three
+-- columns and the managed updated_at. A Final letter may still become Archived.
 create or replace function public.protect_final_cover_letter()
 returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -27,8 +27,8 @@ begin
     if new.status <> 'archived' then
       raise exception 'Archived cover letters are immutable';
     end if;
-    if (to_jsonb(new) - array['updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
-       (to_jsonb(old) - array['updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
+    if (to_jsonb(new) - array['internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
+       (to_jsonb(old) - array['internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
       raise exception 'Archived cover letters are immutable';
     end if;
   end if;
@@ -37,8 +37,8 @@ begin
     if new.status not in ('final', 'archived') then
       raise exception 'Final cover letters may only be archived';
     end if;
-    if (to_jsonb(new) - array['status', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
-       (to_jsonb(old) - array['status', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
+    if (to_jsonb(new) - array['status', 'internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
+       (to_jsonb(old) - array['status', 'internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
       raise exception 'Final cover letter content is immutable';
     end if;
   end if;
