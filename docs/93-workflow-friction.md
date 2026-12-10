@@ -144,6 +144,7 @@
 | W-113 | 2026-12-10 | Admin › Cover letters, danh sách thư (Sổ #84) | Dòng phụ dưới tiêu đề thẻ thư lặp lại đúng chữ của tiêu đề (vị trí · công ty), cả hai đều bị cắt "…" | Cải thiện | Tiêu đề nội bộ đã chứa vị trí và công ty. Phương án: xem tin nhắn 2026-12-10 | `ĐÃ XỬ LÝ` (ADR-075; GD3-58 gộp 2026-12-10) |
 | W-114 | 2026-12-10 | Website › trang `/cv/` và `/portfolio/`, nút Download PDF (Sổ #85) | Muốn nút Download PDF luôn mờ và không bấm được (hoặc bật / tắt trong Admin, mục CV và Portfolio), và chặn Ctrl+P / in ở mọi máy | Cải thiện | Thay ADR-058 ("giữ nút Download PDF"). Trình duyệt không chặn được tuyệt đối (chụp màn hình, sao chép chữ, xem nguồn). Phương án: xem tin nhắn 2026-12-10 | `GIAO CODE` (người vận hành chọn A; ADR-076, thay ADR-058; GD3-59) |
 | W-115 | 2026-12-10 | Portfolio › trang Profile, thẻ năng lực (Sổ #86) | Tên phần mềm trong thẻ viết sát nhau, cách nhau bằng dấu chấm giữa, đọc khó; muốn cách trình bày khác đẹp, dễ đọc hơn | Cải thiện | Phương án: xem tin nhắn 2026-12-10 | `GIAO CODE` (người vận hành chọn A; ADR-077; GD3-60) |
+| W-116 | 2026-12-10 | Admin › Trash, hàng Cover Letter (chat, hỏi sau GD3-58) | Dòng phụ của hàng thư trong Trash vẫn lặp tiêu đề (vị trí · công ty); muốn dùng cùng dòng "người nhận · ngày ứng tuyển" như danh sách thư | Cải thiện | Mở rộng ADR-075; người vận hành chọn "có" | `GIAO CODE` (GD3-61) |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 

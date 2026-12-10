@@ -40,6 +40,7 @@
 | GD3-58 Thẻ thư: dòng phụ | Nhỏ | **~4 % (2 – 8 %)** | +2 % | một hàm dựng dòng và test |
 | GD3-59 Khóa PDF công khai | Vừa | **~16 % (10 – 30 %)** | +5 % | cờ trong dữ liệu, công tắc Admin, trang công khai, in, test |
 | GD3-60 Thẻ năng lực dạng chip | Nhỏ | **~5 % (3 – 10 %)** | +2 % | tái dùng `tagList`, một đoạn CSS, đo 2 / 3 nhóm EN và VI |
+| GD3-61 Trash: dòng phụ hàng thư | Nhỏ | **~3 % (2 – 6 %)** | +1 % | dùng lại hàm `coverLetterCardSubtitle`, một test |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
