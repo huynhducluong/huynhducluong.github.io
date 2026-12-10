@@ -30,11 +30,11 @@ Sổ #86 (W-115), [ADR-077](../../decisions/ADR-REGISTER.md) (đã **đổi sang
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1, 2 và 3. Chromium xác nhận các thẻ cao bằng nhau và không lấn vùng an toàn trong ca hai và ba thẻ EN/VI. Test xác nhận Portrait và Capability dùng danh sách mới, Classic giữ tag cũ.
+- Đã xong bước: 1, 2, 3 và 4. Chromium xác nhận các thẻ cao bằng nhau và không lấn vùng an toàn trong ca hai và ba thẻ EN/VI. Test xác nhận Portrait và Capability dùng danh sách mới, Classic giữ tag cũ.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+- `verify:admin`: Đạt TypeScript, 79 file / 662 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Không thêm CSS Admin.
 - Công cụ đo (mốc → sau):
 - **Checklist giao diện từng mục:**
 - Chỗ làm khác đề bài và lý do:
