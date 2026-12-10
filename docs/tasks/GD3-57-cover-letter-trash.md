@@ -1,6 +1,6 @@
 # GD3-57 — Cover Letter vào Trash 30 ngày (Draft, Final, Archived)
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-56; tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** PHẢI SỬA (review 1: migration làm hỏng đổi tên thư Final / Archived) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018, ADR-019):** **có migration** và phải redeploy Edge Function → người vận hành chạy trên Supabase production, Admin Overview báo health tốt, **rồi mới gộp**.
 
 ## 1. Mục tiêu
@@ -68,4 +68,11 @@ W-110, [ADR-074](../../decisions/ADR-REGISTER.md): hiện thư Draft bị **xóa
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-10, `a8d4807`)
+
+- **Đã đọc kỹ (chưa chạy trên Supabase):** thiết kế đúng ADR-074: ba cột Trash và ràng buộc, ba RPC mở rộng thêm loại `cover_letter` (đúng quyền: `is_portfolio_admin()`, thu hồi `anon`), khôi phục giữ nguyên `status`, `save_cover_letter_draft` chặn thư Draft đã vào Trash (cũng chặn Finalize), bỏ policy xóa trực tiếp, danh sách và trang in lọc `deleted_at is null`, tác vụ dọn xử lý thêm `cover_letters` (không có Storage), health check gồm bảng thư. Migration chạy lại được.
+- **Phải sửa (1) — hồi quy trong migration:** hàm `protect_final_cover_letter` viết lại trong `202612090001_cover_letter_trash.sql` **mất ngoại lệ `internal_title`** mà migration `202610090001_cover_letter_internal_title_metadata.sql` đã thêm ("tiêu đề nội bộ là siêu dữ liệu thư viện, đổi tên được kể cả thư Final / Archived"). Bản mới chỉ cho đổi `status`, `updated_at` và ba cột Trash, nên **Rename một thư Final hay Archived sẽ báo lỗi "Final cover letter content is immutable"** sau khi chạy migration. `src/services/coverLetterTrashMigration.test.ts` còn **khóa đúng lỗi này** (kỳ vọng hai mảng không có `internal_title`).
+- **Cách sửa:** trong migration, thêm `'internal_title'` vào **cả hai** mảng loại trừ (nhánh `archived` và nhánh `final`): `array['internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']` và `array['status', 'internal_title', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']`; sửa test cho khớp và **thêm test** khẳng định `internal_title` có trong cả hai mảng và hàm vẫn chặn đổi các trường nội dung khác. Khi viết lại bất kỳ hàm đã có nhiều migration, **đọc bản mới nhất** của hàm đó trước ([E-013](../91-error-bank.md#e-013)). Cập nhật mục 5.
+- **Chưa đo:** giao diện Trash (Move / Restore / Delete permanently) trên màn hình thật: Claude đo sau khi sửa.
+- Kết luận: **PHẢI SỬA** (một mục).
+
