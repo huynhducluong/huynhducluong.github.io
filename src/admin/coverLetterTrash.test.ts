@@ -73,6 +73,8 @@ describe("Cover Letter Trash Admin contract", () => {
 
   it("includes Cover Letters in the shared Trash filter and count", () => {
     expect(adminSource).toContain('["all", "project", "tool", "cover_letter"]');
+    expect(adminSource).toContain("data-content-filter-select");
+    expect(adminSource).toContain("renderAdminSelectControl");
     expect(adminSource).toContain("letters.trash");
     expect(adminSource).toContain("coverLetterTrashRecords()");
   });

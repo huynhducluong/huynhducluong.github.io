@@ -25,6 +25,7 @@ import {
   renderAdminFieldLabel,
   renderAdminFilePicker,
   renderAdminSectionCard,
+  renderAdminSelectControl,
   renderAdminWorkspaceState,
 } from "./ui";
 import { clearAdminToasts, showAdminToast } from "./toast";
@@ -1099,7 +1100,7 @@ const dashboardView = (): void => {
             <div class="admin-collection__heading"><div><small>Content</small><h2>${collectionTitle} <span>${collectionCount}</span></h2></div>${activeView === "projects" ? '<button class="button admin-action-new" type="button" data-new-project>+ New</button>' : activeView === "tools" ? '<button class="button admin-action-new" type="button" data-new-tool>+ New</button>' : ""}</div>
             <div class="admin-list-controls">
               <label class="admin-search"><span class="sr-only">Search content</span><input type="search" placeholder="Search by name or slug..." value="${escapeHtml(contentSearch)}" data-content-search></label>
-              ${activeView === "trash" ? `<div class="admin-filter-row" aria-label="Content type">${(["all", "project", "tool", "cover_letter"] as ContentFilter[]).map((filter) => `<button type="button" data-content-filter="${filter}" class="${contentFilter === filter ? "is-active" : ""}" aria-pressed="${contentFilter === filter}">${filter === "all" ? "All" : filter === "project" ? "Projects" : filter === "tool" ? "Tools" : "Cover letters"}</button>`).join("")}</div>` : `<div class="admin-filter-row" aria-label="Content status">${statusFilters.map((filter) => `<button type="button" data-status-filter="${filter}" class="${contentStatusFilter === filter ? "is-active" : ""}" aria-pressed="${contentStatusFilter === filter}">${filter === "all" ? "All" : contentStatusLabel(filter)}</button>`).join("")}</div>`}
+              ${activeView === "trash" ? `<label><span class="sr-only">Content type</span>${renderAdminSelectControl({ attributes: 'data-content-filter-select aria-label="Content type"', className: "admin-select-control--compact", options: (["all", "project", "tool", "cover_letter"] as ContentFilter[]).map((filter) => `<option value="${filter}"${contentFilter === filter ? " selected" : ""}>${filter === "all" ? "All content" : filter === "project" ? "Projects" : filter === "tool" ? "Tools" : "Cover letters"}</option>`).join("") })}</label>` : `<div class="admin-filter-row" aria-label="Content status">${statusFilters.map((filter) => `<button type="button" data-status-filter="${filter}" class="${contentStatusFilter === filter ? "is-active" : ""}" aria-pressed="${contentStatusFilter === filter}">${filter === "all" ? "All" : contentStatusLabel(filter)}</button>`).join("")}</div>`}
             </div>
             <div class="admin-collection__scroll" data-collection-view="${activeView}"><ul class="admin-content-list" data-content-list>${contentList()}</ul></div>
           </aside>` : ""}
@@ -2148,6 +2149,7 @@ const bindDashboard = (): void => {
   });
   app.querySelector("[data-delete-selected]")?.addEventListener("click", () => { void moveSelectedToTrash().catch((error: Error) => message(error.message, "error")); });
   app.querySelectorAll<HTMLButtonElement>("[data-content-filter]").forEach((button) => button.addEventListener("click", () => { contentFilter = button.dataset.contentFilter as ContentFilter; resetCurrentCollectionScroll(); dashboardView(); }));
+  app.querySelector<HTMLSelectElement>("[data-content-filter-select]")?.addEventListener("change", (event) => { contentFilter = (event.currentTarget as HTMLSelectElement).value as ContentFilter; resetCurrentCollectionScroll(); dashboardView(); });
   app.querySelectorAll<HTMLButtonElement>("[data-status-filter]").forEach((button) => button.addEventListener("click", () => { contentStatusFilter = button.dataset.statusFilter as ContentStatusFilter; resetCurrentCollectionScroll(); dashboardView(); }));
   app.querySelector<HTMLInputElement>("[data-content-search]")?.addEventListener("input", (event) => {
     contentSearch = (event.currentTarget as HTMLInputElement).value;
