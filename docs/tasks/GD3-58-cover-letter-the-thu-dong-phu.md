@@ -1,6 +1,6 @@
 # GD3-58 — Admin Cover letters: dòng phụ của thẻ thư không lặp tiêu đề
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-57) · **Nhánh:** `gd3/58-cover-letter-the-thu` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-10, review sạch) · **Nhánh:** `gd3/58-cover-letter-the-thu` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -56,4 +56,11 @@ Sổ #84 (W-113), [ADR-075](../../decisions/ADR-REGISTER.md): thẻ thư trong d
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-10, `5230848`)
+
+- **`verify:admin` đạt:** 78 file / 642 test, JS 95,1 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đo trên Admin thật (chỉ đọc, ghi bị chặn; phiên và ảnh đã xóa), 1440, 1180, 390 px:** dòng phụ là **người nhận · ngày ứng tuyển** (ví dụ "<người nhận> · 29 Sept 2026"), không còn lặp tiêu đề; dòng "Updated 10 Dec 2026" giữ nguyên; thẻ cao 91 px đều nhau; tiêu đề dài cắt "…" có tooltip; không cuộn ngang; không lỗi console. Ảnh 390 px đã mở xem.
+- **Ghi nhận (hỏi người vận hành, không phải lỗi):** ô tìm kiếm không tự nhận focus khi mở ngăn kéo, giống `main`; dòng phụ của màn Trash vẫn lặp tiêu đề (đề bài chỉ sửa danh sách thư).
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không (chỉ Admin, không migration).
+- Kết luận: **ĐẠT**, Claude tự gộp (ADR-018).
+
