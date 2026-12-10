@@ -1,0 +1,175 @@
+-- Reversible 30-day Trash for private Cover Letters.
+-- Apply after 202610270001_revoke_rpc_default_execute.sql.
+
+alter table public.cover_letters
+  add column if not exists deleted_at timestamptz,
+  add column if not exists deleted_by uuid references auth.users(id) on delete set null,
+  add column if not exists purge_after timestamptz;
+
+alter table public.cover_letters drop constraint if exists cover_letters_trash_state;
+alter table public.cover_letters add constraint cover_letters_trash_state check (
+  (deleted_at is null and purge_after is null and deleted_by is null)
+  or
+  (deleted_at is not null and purge_after is not null and purge_after >= deleted_at)
+);
+
+create index if not exists cover_letters_trash_purge_idx
+on public.cover_letters (purge_after)
+where deleted_at is not null;
+
+-- Final and Archived letters stay immutable. Moving them into or out of Trash
+-- may only change the three Trash columns (plus updated_at maintained by the
+-- existing timestamp trigger). A Final letter may still become Archived.
+create or replace function public.protect_final_cover_letter()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.status = 'archived' then
+    if new.status <> 'archived' then
+      raise exception 'Archived cover letters are immutable';
+    end if;
+    if (to_jsonb(new) - array['updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
+       (to_jsonb(old) - array['updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
+      raise exception 'Archived cover letters are immutable';
+    end if;
+  end if;
+
+  if old.status = 'final' then
+    if new.status not in ('final', 'archived') then
+      raise exception 'Final cover letters may only be archived';
+    end if;
+    if (to_jsonb(new) - array['status', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) is distinct from
+       (to_jsonb(old) - array['status', 'updated_at', 'deleted_at', 'deleted_by', 'purge_after']) then
+      raise exception 'Final cover letter content is immutable';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Direct deletion is replaced by the authenticated purge RPC below.
+drop policy if exists "admins delete draft cover letters" on public.cover_letters;
+
+create or replace function public.move_admin_item_to_trash(target_type text, target_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_portfolio_admin() then
+    raise exception 'Portfolio admin access is required';
+  end if;
+
+  if target_type = 'project' then
+    update public.projects
+    set deleted_from_status = status,
+        status = 'draft',
+        deleted_at = now(),
+        deleted_by = (select auth.uid()),
+        purge_after = now() + interval '30 days'
+    where id = target_id and deleted_at is null;
+  elsif target_type = 'tool' then
+    update public.automation_tools
+    set deleted_from_status = status,
+        status = 'draft',
+        deleted_at = now(),
+        deleted_by = (select auth.uid()),
+        purge_after = now() + interval '30 days'
+    where id = target_id and deleted_at is null;
+  elsif target_type = 'cover_letter' then
+    update public.cover_letters
+    set deleted_at = now(),
+        deleted_by = (select auth.uid()),
+        purge_after = now() + interval '30 days'
+    where id = target_id::uuid and deleted_at is null;
+  else
+    raise exception 'Unsupported admin item type: %', target_type;
+  end if;
+
+  if not found then
+    raise exception 'Active % was not found', target_type;
+  end if;
+end;
+$$;
+
+create or replace function public.restore_admin_item_from_trash(target_type text, target_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_portfolio_admin() then
+    raise exception 'Portfolio admin access is required';
+  end if;
+
+  if target_type = 'project' then
+    update public.projects
+    set status = 'draft',
+        deleted_at = null,
+        deleted_by = null,
+        purge_after = null,
+        deleted_from_status = null
+    where id = target_id and deleted_at is not null;
+  elsif target_type = 'tool' then
+    update public.automation_tools
+    set status = 'draft',
+        deleted_at = null,
+        deleted_by = null,
+        purge_after = null,
+        deleted_from_status = null
+    where id = target_id and deleted_at is not null;
+  elsif target_type = 'cover_letter' then
+    update public.cover_letters
+    set deleted_at = null,
+        deleted_by = null,
+        purge_after = null
+    where id = target_id::uuid and deleted_at is not null;
+  else
+    raise exception 'Unsupported admin item type: %', target_type;
+  end if;
+
+  if not found then
+    raise exception 'Trashed % was not found', target_type;
+  end if;
+end;
+$$;
+
+create or replace function public.purge_admin_item(target_type text, target_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_portfolio_admin() then
+    raise exception 'Portfolio admin access is required';
+  end if;
+
+  if target_type = 'project' then
+    delete from public.projects where id = target_id and deleted_at is not null;
+  elsif target_type = 'tool' then
+    delete from public.automation_tools where id = target_id and deleted_at is not null;
+  elsif target_type = 'cover_letter' then
+    delete from public.cover_letters where id = target_id::uuid and deleted_at is not null;
+  else
+    raise exception 'Unsupported admin item type: %', target_type;
+  end if;
+
+  if not found then
+    raise exception 'Trashed % was not found', target_type;
+  end if;
+end;
+$$;
+
+revoke all on function public.move_admin_item_to_trash(text, text) from public, anon;
+revoke all on function public.restore_admin_item_from_trash(text, text) from public, anon;
+revoke all on function public.purge_admin_item(text, text) from public, anon;
+grant execute on function public.move_admin_item_to_trash(text, text) to authenticated;
+grant execute on function public.restore_admin_item_from_trash(text, text) to authenticated;
+grant execute on function public.purge_admin_item(text, text) to authenticated;
+
+grant select, delete on table public.cover_letters to service_role;
+
+notify pgrst, 'reload schema';
