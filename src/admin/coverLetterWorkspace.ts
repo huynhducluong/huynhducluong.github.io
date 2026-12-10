@@ -5,12 +5,15 @@ import { coverLetterOverflows, coverLetterPageFitWarnings, measureCoverLetterWor
 import {
   archiveCoverLetter,
   createCoverLetter,
-  deleteCoverLetterDraft,
   duplicateCoverLetter,
   finalizeCoverLetter,
   listCoverLetterEvidence,
   listCoverLetters,
+  listTrashedCoverLetters,
+  moveCoverLetterToTrash,
+  purgeCoverLetter,
   renameCoverLetter,
+  restoreCoverLetterFromTrash,
   updateCoverLetterDraft,
 } from "../services/coverLetterRepository";
 import { escapeHtml } from "../shared/format";
@@ -36,6 +39,7 @@ import {
 import { confirmAdmin } from "./confirmDialog";
 import { readAdminRoute, updateAdminRoute } from "./adminRoute";
 import { requestAdminText } from "./textInputDialog";
+import { activeCoverLetterRecords, coverLetterTrashCount, trashedCoverLetterRecords } from "./coverLetterTrash";
 import {
   bindPreviewZoom,
   createPreviewZoomState,
@@ -54,6 +58,7 @@ interface WorkspaceCallbacks {
 }
 
 let records: CoverLetterRecord[] = [];
+let trashRecords: CoverLetterRecord[] = [];
 let projects: CoverLetterEvidenceOption[] = [];
 let tools: CoverLetterEvidenceOption[] = [];
 let filter: CoverLetterFilter = "all";
@@ -66,6 +71,9 @@ let loaded = false;
 let loading: Promise<void> | null = null;
 let loadError = "";
 let stale = false;
+let trashStale = false;
+let trashLoaded = false;
+let trashLoading: Promise<void> | null = null;
 let editorTab: CoverLetterEditorTab = "content";
 let previewZoom = createPreviewZoomState();
 let previewZoomController: PreviewZoomController | undefined;
@@ -148,16 +156,17 @@ export const ensureCoverLetterWorkspace = async (): Promise<void> => {
   loadError = "";
   loading = (async () => {
     try {
-      const [letterRecords, evidence, professional] = await Promise.all([listCoverLetters(), listCoverLetterEvidence(), loadProfessionalProfile()]);
+      const [letterRecords, deletedRecords, evidence, professional] = await Promise.all([listCoverLetters(), listTrashedCoverLetters(), listCoverLetterEvidence(), loadProfessionalProfile()]);
       projects = evidence.projects;
       tools = evidence.tools;
       const activeProjectIds = new Set(projects.map((item) => item.id));
       const activeToolIds = new Set(tools.map((item) => item.id));
-      records = letterRecords.map((item) => ({
+      records = activeCoverLetterRecords(letterRecords).map((item) => ({
         ...item,
         projectIds: item.projectIds.filter((id) => activeProjectIds.has(id)),
         toolIds: item.toolIds.filter((id) => activeToolIds.has(id)),
       }));
+      trashRecords = trashedCoverLetterRecords(deletedRecords);
       updateCoverLetterSharedProfile(professional);
       const route = readAdminRoute();
       const requestedId = route.item;
@@ -176,6 +185,8 @@ export const ensureCoverLetterWorkspace = async (): Promise<void> => {
       }
       loaded = true;
       stale = false;
+      trashStale = false;
+      trashLoaded = true;
       loadError = "";
     } catch (error) {
       loadError = error instanceof Error ? error.message : "Cover letters could not be loaded.";
@@ -186,12 +197,40 @@ export const ensureCoverLetterWorkspace = async (): Promise<void> => {
   return loading;
 };
 
-export const coverLetterSummary = (): { loaded: boolean; total: number; drafts: number; final: number } => ({
+export const coverLetterSummary = (): { loaded: boolean; total: number; drafts: number; final: number; trash: number } => ({
   loaded,
   total: records.length,
   drafts: records.filter((item) => item.status === "draft").length,
   final: records.filter((item) => item.status === "final").length,
+  trash: coverLetterTrashCount(trashRecords),
 });
+
+export const ensureCoverLetterTrash = async (): Promise<void> => {
+  if (trashLoaded && !trashStale) return;
+  if (trashLoading) return trashLoading;
+  trashLoading = listTrashedCoverLetters()
+    .then((items) => {
+      trashRecords = trashedCoverLetterRecords(items);
+      trashStale = false;
+      trashLoaded = true;
+    })
+    .finally(() => { trashLoading = null; });
+  return trashLoading;
+};
+
+export const coverLetterTrashRecords = (): CoverLetterRecord[] => [...trashRecords];
+
+export const restoreCoverLetterTrashItem = async (id: string): Promise<void> => {
+  await restoreCoverLetterFromTrash(id);
+  stale = true;
+  trashStale = true;
+};
+
+export const purgeCoverLetterTrashItem = async (id: string): Promise<void> => {
+  await purgeCoverLetter(id);
+  trashRecords = trashRecords.filter((item) => item.id !== id);
+  stale = true;
+};
 
 const visibleRecords = (): CoverLetterRecord[] => {
   const query = search.trim().toLowerCase();
@@ -285,7 +324,7 @@ const editorView = (): string => {
         titleContent: `<button class="admin-document-title-switcher" type="button" data-cl-library-open aria-haspopup="dialog" aria-controls="cover-letter-library" aria-expanded="false" aria-label="Switch cover letter. Current letter: ${escapeHtml(letter.internalTitle || "Untitled cover letter")}"><span class="admin-document-title-switcher__label" title="${escapeHtml(letter.internalTitle || "Untitled cover letter")}">${escapeHtml(letter.internalTitle || "Untitled cover letter")}</span><span class="admin-document-title-switcher__icon" aria-hidden="true">${adminChevronIcon}</span></button>`,
         meta: `<span class="status status--${status()}">${status()}</span><span class="admin-document-meta__detail">${record ? `Updated ${formatAdminDate(record.updatedAt)}` : "New application"}</span>`,
         saveState: `<span data-cl-dirty-state data-dirty="${dirty}" aria-live="polite">${dirty ? "Unsaved changes" : isLocked ? "Locked" : "Saved"}</span>`,
-        moreActions: record ? `<details class="admin-document-more"><summary>More</summary><div><button type="button" data-cl-print>Print / PDF</button><button type="button" data-cl-rename>Rename</button>${record.status === "draft" ? '<button class="admin-danger" type="button" data-cl-delete>Delete draft</button>' : record.status === "final" ? '<button type="button" data-cl-archive>Archive</button>' : ""}</div></details>` : "",
+        moreActions: record ? `<details class="admin-document-more"><summary>More</summary><div><button type="button" data-cl-print>Print / PDF</button><button type="button" data-cl-rename>Rename</button>${record.status === "final" ? '<button type="button" data-cl-archive>Archive</button>' : ""}<button class="admin-danger" type="button" data-cl-trash>Move to Trash</button></div></details>` : "",
         saveActions: isLocked ? "" : '<button class="button button--secondary admin-action-save" type="submit" form="admin-cover-letter-form">Save draft</button>',
         primaryActions: isLocked ? '<button class="button admin-action-publish" type="button" data-cl-duplicate>Duplicate as draft</button>' : '<button class="button admin-action-publish" type="button" data-cl-finalize>Finalize</button>',
       })}
@@ -465,6 +504,7 @@ export const discardCoverLetterChanges = (): void => {
 
 export const markCoverLetterWorkspaceStale = (): void => {
   stale = true;
+  trashStale = true;
 };
 
 const openRecord = async (id: string, callbacks: WorkspaceCallbacks): Promise<void> => {
@@ -753,17 +793,19 @@ export const bindCoverLetterWorkspace = (root: HTMLElement, callbacks: Workspace
       callbacks.notify("Cover letter archived.", "success");
     }).catch((error: Error) => callbacks.notify(error.message, "error"));
   });
-  root.querySelector("[data-cl-delete]")?.addEventListener("click", async () => {
-    if (!record || !(await confirmAdmin({ eyebrow: "Permanent deletion", title: "Delete this draft permanently?", message: "This cannot be undone.", confirmLabel: "Delete draft", tone: "danger" }))) return;
+  root.querySelector("[data-cl-trash]")?.addEventListener("click", async () => {
+    if (!record || !(await confirmAdmin({ eyebrow: "Move to Trash", title: `Move ${record.internalTitle} to Trash?`, message: "It will be hidden from the Cover Letter workspace and print preview, and permanently deleted after 30 days.", confirmLabel: "Move to Trash", tone: "danger" }))) return;
     const id = record.id;
-    void deleteCoverLetterDraft(id).then(() => {
+    void moveCoverLetterToTrash(id).then(() => {
       records = records.filter((item) => item.id !== id);
+      stale = true;
+      trashStale = true;
       forgetRecord(id);
       resetEditor();
       callbacks.setDirty(false);
       syncUrl();
       callbacks.rerender();
-      callbacks.notify("Cover letter draft deleted.", "success");
+      callbacks.notify("Cover letter moved to Trash.", "success");
     }).catch((error: Error) => callbacks.notify(error.message, "error"));
   });
   updatePreview(root);

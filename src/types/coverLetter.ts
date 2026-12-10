@@ -43,6 +43,9 @@ export interface CoverLetterRecord extends CoverLetterInput {
   finalizedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  deletedAt: string | null;
+  deletedBy: string | null;
+  purgeAfter: string | null;
 }
 
 export interface CoverLetterEvidenceOption {

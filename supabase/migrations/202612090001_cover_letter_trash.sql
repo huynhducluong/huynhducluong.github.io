@@ -47,6 +47,42 @@ begin
 end;
 $$;
 
+-- A stale browser tab must not be able to edit a Draft after another tab has
+-- moved it to Trash. finalize_cover_letter_draft calls this function first, so
+-- the same guard also blocks finalizing a trashed Draft.
+create or replace function public.save_cover_letter_draft(
+  p_letter_id uuid,
+  p_letter jsonb,
+  p_project_ids text[],
+  p_tool_ids text[]
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_portfolio_admin() then raise exception 'Portfolio admin access is required'; end if;
+  update public.cover_letters set
+    internal_title = p_letter->>'internal_title', company_name = p_letter->>'company_name',
+    position_title = p_letter->>'position_title', recipient_name = p_letter->>'recipient_name',
+    recipient_title = p_letter->>'recipient_title', company_address = p_letter->>'company_address',
+    application_date = coalesce(nullif(p_letter->>'application_date', '')::date, current_date),
+    salutation = p_letter->>'salutation', opening_paragraph = p_letter->>'opening_paragraph',
+    fit_paragraph = p_letter->>'fit_paragraph', company_paragraph = p_letter->>'company_paragraph',
+    closing_paragraph = p_letter->>'closing_paragraph', sign_off = p_letter->>'sign_off',
+    private_notes = p_letter->>'private_notes', theme_id = p_letter->>'theme_id',
+    theme_primary = p_letter->>'theme_primary', theme_accent = p_letter->>'theme_accent'
+  where id = p_letter_id and status = 'draft' and deleted_at is null;
+  if not found then raise exception 'Active Draft cover letter was not found'; end if;
+  perform public.replace_cover_letter_evidence(p_letter_id, p_project_ids, p_tool_ids);
+  return p_letter_id;
+end;
+$$;
+
+revoke all on function public.save_cover_letter_draft(uuid, jsonb, text[], text[]) from public, anon;
+grant execute on function public.save_cover_letter_draft(uuid, jsonb, text[], text[]) to authenticated;
+
 -- Direct deletion is replaced by the authenticated purge RPC below.
 drop policy if exists "admins delete draft cover letters" on public.cover_letters;
 
