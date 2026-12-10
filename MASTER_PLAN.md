@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.132.0 · **Cập nhật:** 2026-12-10 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.133.0 · **Cập nhật:** 2026-12-10 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -78,6 +78,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.133.0 | 2026-12-10 | GD3-59 ĐẠT, người vận hành duyệt, **gộp** và push: CV và Portfolio công khai **khóa nút Download PDF và in** (mặc định Tắt, công tắc "Public PDF" trong Admin, hiệu lực khi Publish; W-114, ADR-076 thay ADR-058); còn GD3-60, GD3-61 |
 | 1.132.0 | 2026-12-10 | ADR-076: người vận hành chốt **không chặn chụp màn hình, chọn chữ, chuột phải** (chỉ khóa nút và in); GD3-59 chỉ còn sửa chữ dòng giải thích công tắc thành một dòng |
 | 1.131.0 | 2026-12-10 | Review GD3-59 (khóa PDF công khai): ĐẠT, chờ người vận hành duyệt gộp; công cụ đo (`storage-cache.mjs`) tự bật `allowPdf` trong bộ nhớ |
 | 1.130.0 | 2026-12-10 | Người vận hành: ô tìm kiếm ngăn kéo thư giữ nguyên (không tự focus); **Trash dùng cùng dòng phụ** → W-116, giao [GD3-61](docs/tasks/GD3-61-trash-hang-thu-dong-phu.md) |

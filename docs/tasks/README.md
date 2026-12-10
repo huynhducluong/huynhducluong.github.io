@@ -178,7 +178,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-56](GD3-56-trang-profile-the-nang-luc-so-nam.md) | Portfolio trang Profile: thẻ năng lực không đánh số, chỉ số "Years of experience" thay "Capabilities" (W-109; ADR-073) | `ĐẠT` (gộp 2026-12-10) |
 | [GD3-57](GD3-57-cover-letter-trash.md) | Cover Letter vào Trash 30 ngày (Draft, Final, Archived), **có migration** và redeploy tác vụ dọn (W-110; ADR-074) | `ĐẠT` (gộp 2026-12-10) |
 | [GD3-58](GD3-58-cover-letter-the-thu-dong-phu.md) | Admin Cover letters: dòng phụ của thẻ thư hiện người nhận · ngày ứng tuyển (W-113; ADR-075) | `ĐẠT` (gộp 2026-12-10) |
-| [GD3-59](GD3-59-khoa-pdf-cong-khai.md) | Khóa PDF công khai của CV và Portfolio, công tắc trong Admin, mặc định Tắt (W-114; ADR-076, thay ADR-058) | `ĐẠT, CHỜ DUYỆT` (review 3 sạch) |
+| [GD3-59](GD3-59-khoa-pdf-cong-khai.md) | Khóa PDF công khai của CV và Portfolio, công tắc trong Admin, mặc định Tắt (W-114; ADR-076, thay ADR-058) | `ĐẠT` (gộp 2026-12-10) |
 | [GD3-60](GD3-60-profile-the-nang-luc-chip.md) | Portfolio trang Profile: mục trong thẻ năng lực là chip (W-115; ADR-077) | `GIAO CODE` (Nhỏ; sau GD3-59; cần người vận hành duyệt gộp) |
 | [GD3-61](GD3-61-trash-hang-thu-dong-phu.md) | Admin Trash: hàng Cover Letter dùng dòng phụ người nhận · ngày ứng tuyển (W-116; ADR-075) | `GIAO CODE` (Nhỏ; Claude gộp được nếu sạch) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |

@@ -1,6 +1,6 @@
 # GD3-59 — Khóa PDF công khai của CV và Portfolio, công tắc trong Admin
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 3 sạch) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-10, người vận hành duyệt) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi hành vi trang công khai → **cần người vận hành duyệt**. Không migration (cờ nằm trong nội dung tài liệu).
 
 ## 1. Mục tiêu
