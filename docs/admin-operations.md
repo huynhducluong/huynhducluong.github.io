@@ -53,6 +53,12 @@ Cho đến khi migration được áp dụng, Admin vẫn lưu Project và Tool:
 
 Cho đến khi migration được áp dụng, Credentials tải mà không có preview và thao tác lưu preview dừng với thông báo "Apply the latest database migration before saving credential previews." Refresh Admin một lần sau khi áp dụng, rồi dùng **Adjust crops** trên một ảnh bằng chứng và bật **Show in Portfolio**. Xóa file bằng chứng hoặc Credential cũng xóa các file crop của nó, trừ khi một Release đã publish vẫn tham chiếu chúng.
 
+## Trash của Cover Letter (ADR-074, GD3-57)
+
+Áp dụng `supabase/migrations/202612090001_cover_letter_trash.sql` (sau `202611010002`; chạy lại an toàn). Migration thêm `deleted_at`, `deleted_by`, `purge_after` cho `cover_letters` (30 ngày), mở rộng ba hàm `move_admin_item_to_trash`, `restore_admin_item_from_trash`, `purge_admin_item` với loại `cover_letter` (thu hồi `anon`), cho trigger khóa thư Final chỉ đổi ba cột Trash và `internal_title`, chặn lưu hoặc Finalize thư nháp đã vào Trash, bỏ quyền xóa trực tiếp thư nháp, và cấp `select, delete` cho `service_role`.
+
+Sau đó **redeploy** `supabase functions deploy purge-admin-trash --use-api` (tác vụ dọn xóa thêm thư hết hạn; giữ nguyên secret và lịch Cron) và kiểm Admin › Overview: System health Healthy, Purge database access Ready, Daily Trash cleanup Active. Cho đến khi migration được áp dụng, danh sách Cover letters báo không tải được vì truy vấn đã lọc theo `deleted_at`.
+
 ## Quyền EXECUTE của RPC
 
 Áp dụng `supabase/migrations/202610270001_revoke_rpc_default_execute.sql` sau `202610150002_professional_credential_order.sql`. Supabase cấp trực tiếp quyền EXECUTE trên hàm public mới cho `anon` và `authenticated`, vì vậy chỉ `revoke ... from public` không thu hồi các quyền đó. Migration xóa quyền truy cập của anon tới mọi RPC Admin và giới hạn helper Cover Letter nội bộ cùng các kiểm tra secret/Cron của trash-purge cho những nơi gọi đáng tin cậy.
