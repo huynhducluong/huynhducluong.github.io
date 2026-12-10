@@ -31,14 +31,28 @@ Sổ #86 (W-115), [ADR-077](../../decisions/ADR-REGISTER.md) (đã **đổi sang
 ## 5. Báo cáo của người code
 
 - Đã xong bước: 1, 2, 3 và 4. Chromium xác nhận các thẻ cao bằng nhau và không lấn vùng an toàn trong ca hai và ba thẻ EN/VI. Test xác nhận Portrait và Capability dùng danh sách mới, Classic giữ tag cũ.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
+- Người code · đã dùng trước / sau: Codex. Phiên này không cung cấp số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/60-profile-chip`, tách từ `main` tại `59c0ff4`. Commit WIP cuối `91c16e5`, tiếp theo là commit báo cáo này.
+- File đã đổi (ghi rõ file dùng chung): `src/portfolio/renderPortfolioV2.ts`, `src/styles/portfolio-screen.css`, `src/portfolio/layouts.test.ts`, snapshot của `editMarkers.test.ts` và mục 5. Renderer và stylesheet Portfolio dùng chung chỉ đổi quy tắc của thẻ Profile. Không migration.
 - `verify:admin`: Đạt TypeScript, 79 file / 662 test, build và ngân sách Admin. JS 95,1 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Không thêm CSS Admin.
 - Công cụ đo (mốc → sau):
+  - Chromium trên route Portfolio thật với dữ liệu giả cục bộ, so `main` với bản sửa. Kiểm Portrait và Capability, EN/VI, 2–3 thẻ với 1–4 mục. Tên dài 121 ký tự EN xuống 6 dòng trong Portrait, không mất chữ. Không tràn thẻ hay tràn trang. `findPortfolioLayoutIssues` trả `[]` ở cả 8 ca và ở chế độ in của 4 ca ba thẻ.
+  - Ca ba thẻ EN: Portrait cao 37,5 mm → 56,7 mm mỗi thẻ, còn 19,1 mm tới footer. Capability cao 19,9 / 19,9 / 23,5 mm → 33,9 mm đều nhau, còn 8,9 mm tới footer. Bản VI còn lần lượt 28,1 mm và 14,0 mm. Đo được chấm 1,6 mm, khoảng cách mục 1,6 mm và khoảng cách tiêu đề tới danh sách 3,5 mm. Đã đối chiếu ảnh demo phương án B.
+  - Mở cả bốn ảnh Poppler của trang Profile A4 ngang xuất từ Chromium, hai layout × hai ngôn ngữ. So chữ trích bằng `pdftotext` sau khi chuẩn hóa khoảng trắng do xuống dòng: mỗi bản khớp đủ 9 mục nguồn.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  1. §9.1 — Đạt `verify:admin`.
+  2. §9.2 — Đạt trong phạm vi. Kiểm trang Portfolio EN và VI ở desktop, 900 và 390 px. Dùng Enter để đổi ngôn ngữ.
+  3. §9.3 — Đạt. Không cuộn ngang ở 360 px trên fixture. Ảnh Profile dùng alt của renderer hiện có. Link đổi ngôn ngữ vẫn hoạt động.
+  4. §9.4 — Đạt trong ma trận đo. Không overflow và mỗi PDF trích đúng một trang Profile. Không tạo thêm trang từ renderer.
+  5. §9.5 — Đã kiểm Personal Blue và Professional Navy. Chấm dùng màu chính, chữ dùng màu văn bản.
+  6. §9.6 — Đạt. Preview nhúng Admin cục bộ nhận đúng 9 mục ở cả hai layout. Đã chuyển Zoom In về Fit bằng Enter.
+  7. §9.7 — Đạt trong ma trận đo Portrait / Capability. Bản in EN/VI giữ nguyên tên nguồn, vùng chrome không bị lấn. Không đo số đếm issue trên Admin production.
+  8. §9.8 — Đạt. Đối chiếu ảnh cho thấy kicker vẫn ở đầu vùng nội dung, header/footer của Capability vẫn nằm trên phần nền trắng. Thay đổi chỉ ở thẻ, giữ lưới và chrome.
+  9. §9.9 — Không áp dụng. Không sửa overlay hay khung ảnh.
+  10. §9.10 — Đạt trong phạm vi. Chữ 8 pt qua `--document-type-xs`. Không thêm chữ in mới. Tất cả mục lấy từ Professional Profile › Skills theo thứ tự nguồn.
+  - `docs/92` §2 — Áp UI-21 và UI-23. Đo chữ trong khung, so chữ in với nguồn và mở ảnh ca tên dài. Đã đối chiếu Portrait với Capability và xác nhận Classic giữ danh sách tag cũ. Không sửa token, theme hay CSS Admin.
+- Chỗ làm khác đề bài và lý do: Không. Làm theo phương án B trên `main` mới nhất. Khoảng trắng của Capability được giảm riêng để ba thẻ đều cao, đủ chỗ và giữ nguyên chữ.
+- Câu hỏi: Không.
 
 ## 6. Review của Claude
 
