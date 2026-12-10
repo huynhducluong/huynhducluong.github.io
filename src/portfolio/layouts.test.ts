@@ -624,12 +624,44 @@ describe("Portfolio content controls (phase 2)", () => {
       data.content.layouts.profile = option.id;
       const page = pageOf(renderPortfolio(data), option.id);
       expect(page, option.id).not.toMatch(/<article><span>0[123]<\/span><strong>/);
+      const skillLists = page.match(/<ul class="portfolio-profile__skills">/g) ?? [];
+      expect(skillLists, option.id).toHaveLength(option.id === "profile.classic" ? 0 : 3);
+      if (option.id === "profile.classic") expect(page).toContain('<ul class="portfolio-tags">');
     });
     data.content.layouts.profile = "profile.portrait";
     data.content.profilePage.skillGroupIds = data.content.skillGroups.slice(0, 2).map((group) => group.id);
     expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain('class="portfolio-profile__cards" style="--pf-columns: 2"');
     data.content.profilePage.skillGroupIds = data.content.skillGroups.slice(0, 3).map((group) => group.id);
     expect(pageOf(renderPortfolio(data), "profile.portrait")).toContain('class="portfolio-profile__cards" style="--pf-columns: 3"');
+  });
+
+  it.each([
+    ["profile.portrait", "en"],
+    ["profile.portrait", "vi"],
+    ["profile.capability", "en"],
+    ["profile.capability", "vi"],
+  ] as const)("prints complete skill labels as separate rows in %s (%s)", (layout, language) => {
+    const data = runtime();
+    data.content.layouts.profile = layout;
+    const longLabel = {
+      en: "Multidisciplinary infrastructure model coordination & automated quality assurance reporting for complex bridge projects",
+      vi: "Điều phối mô hình hạ tầng đa bộ môn & lập báo cáo kiểm tra chất lượng tự động cho các dự án cầu có kết cấu phức tạp",
+    };
+    const labels = [longLabel, { en: "Revit", vi: "Revit" }, { en: "Civil 3D", vi: "Civil 3D" }, { en: "Dynamo", vi: "Dynamo" }];
+    const groups = [[labels[1]], [...labels, { en: "Omitted fifth skill", vi: "Kỹ năng thứ năm không in" }], labels, [labels[2]]];
+    for (const count of [2, 4]) {
+      data.content.skillGroups = groups.slice(0, count).map((items, index) => ({
+        id: `example-group-${index}`,
+        title: { en: `Group ${index}`, vi: `Nhóm ${index}` },
+        items: items.map((label, itemIndex) => ({ id: `skill-${index}-${itemIndex}`, label })),
+      }));
+      data.content.profilePage.skillGroupIds = data.content.skillGroups.map(({ id }) => id).reverse();
+      const page = pageOf(renderPortfolio(data, language), layout);
+      const lists = [...page.matchAll(/<ul class="portfolio-profile__skills">(.*?)<\/ul>/g)].map((match) => match[1]);
+      const oneItem = "<li>Revit</li>";
+      const fourItems = `<li>${longLabel[language].replace("&", "&amp;")}</li><li>Revit</li><li>Civil 3D</li><li>Dynamo</li>`;
+      expect(lists).toEqual(count === 2 ? [oneItem, fourItems] : [oneItem, fourItems, fourItems]);
+    }
   });
 });
 
