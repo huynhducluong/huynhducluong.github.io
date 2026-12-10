@@ -30,7 +30,7 @@ Sổ #86 (W-115), [ADR-077](../../decisions/ADR-REGISTER.md) (đã **đổi sang
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Renderer dùng danh sách dọc theo phương án B.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
