@@ -25,6 +25,7 @@ import {
   renderAdminFieldLabel,
   renderAdminFilePicker,
   renderAdminSectionCard,
+  renderAdminSelectControl,
   renderAdminWorkspaceState,
 } from "./ui";
 import { clearAdminToasts, showAdminToast } from "./toast";
@@ -56,6 +57,7 @@ import { downloadStoredMedia, type PortfolioMediaCropRow } from "../services/por
 import { loadAdminSchemaHealth, parseAdminSchemaHealth, removeUnreferencedStoragePaths, type AdminSchemaHealth } from "../services/adminSystemRepository";
 import { projectFromRow, toolFromRow, type ProjectRow, type ToolRow } from "../services/supabasePortfolioRepository";
 import type { CvProjectDisplay } from "../types/cvContent";
+import type { CoverLetterRecord, CoverLetterStatus } from "../types/coverLetter";
 import type { MediaCropProfile, PublicationStatus } from "../types/portfolio";
 import type { Profile } from "../types/career";
 import { validateProjectReadiness, validateToolReadiness, type ContentValidationResult } from "./contentValidation";
@@ -67,6 +69,7 @@ import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
 import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
+import { coverLetterRestoreLabel, coverLetterStatusLabel } from "./coverLetterTrash";
 
 interface AdminMediaRow {
   id: string;
@@ -157,7 +160,8 @@ interface PendingMedia {
 
 type AdminView = "overview" | "homepage" | "projects" | "tools" | "profile" | "cv" | "portfolio" | "cover-letters" | "trash";
 type AdminItemType = "project" | "tool";
-type ContentFilter = "all" | "project" | "tool";
+type TrashItemType = AdminItemType | "cover_letter";
+type ContentFilter = "all" | TrashItemType;
 type EditorTab = "overview" | "content" | "media";
 type CollectionView = "projects" | "tools" | "trash";
 type ReorderMovement = "up" | "down" | "first" | "last" | { targetId: string };
@@ -181,6 +185,8 @@ let tools: AdminToolRow[] = [];
 let selectedProject: AdminProjectRow | null = null;
 let selectedTool: AdminToolRow | null = null;
 let selectedItemType: AdminItemType = "project";
+let selectedTrashType: TrashItemType = "project";
+let selectedTrashId: string | null = null;
 let activeView: AdminView = "overview";
 let contentFilter: ContentFilter = "all";
 let contentStatusFilter: ContentStatusFilter = "all";
@@ -652,10 +658,10 @@ const loginView = (): void => {
 
 interface AdminContentListItem {
   id: string;
-  type: AdminItemType;
+  type: TrashItemType;
   name: string;
   slug: string;
-  status: PublicationStatus;
+  status: PublicationStatus | CoverLetterStatus;
   deletedAt: string | null;
   purgeAfter: string | null;
   displayOrder: number;
@@ -682,6 +688,16 @@ const contentItems = (): AdminContentListItem[] => [
     purgeAfter: tool.purge_after,
     displayOrder: tool.display_order,
   })),
+  ...(coverLetterWorkspaceModule?.coverLetterTrashRecords() ?? []).map((letter: CoverLetterRecord) => ({
+    id: letter.id,
+    type: "cover_letter" as const,
+    name: letter.internalTitle || "Untitled cover letter",
+    slug: [letter.positionTitle, letter.companyName].filter(Boolean).join(" · ") || "Application details not set",
+    status: letter.status,
+    deletedAt: letter.deletedAt,
+    purgeAfter: letter.purgeAfter,
+    displayOrder: 0,
+  })),
 ];
 
 const visibleContentItems = (): AdminContentListItem[] => {
@@ -703,10 +719,13 @@ const trashDaysRemaining = (purgeAfter: string | null): string => {
 };
 
 const isSelectedItem = (item: AdminContentListItem): boolean =>
-  selectedItemType === item.type
-  && (item.type === "project" ? selectedProject?.id === item.id : selectedTool?.id === item.id);
+  activeView === "trash"
+    ? selectedTrashType === item.type && selectedTrashId === item.id
+    : selectedItemType === item.type
+      && (item.type === "project" ? selectedProject?.id === item.id : selectedTool?.id === item.id);
 
 const itemOrderPosition = (item: AdminContentListItem): { first: boolean; last: boolean; only: boolean } => {
+  if (item.type === "cover_letter") return { first: true, last: true, only: true };
   const orderedIds = sortByMasterContentOrder(
     (item.type === "project" ? projects : tools).filter((entry) => !entry.deleted_at),
     (entry) => entry.display_order,
@@ -715,6 +734,17 @@ const itemOrderPosition = (item: AdminContentListItem): { first: boolean; last: 
   const index = orderedIds.indexOf(item.id);
   return { first: index === 0, last: index === orderedIds.length - 1, only: orderedIds.length <= 1 };
 };
+
+const trashItemTypeLabel = (type: TrashItemType): string =>
+  type === "project" ? "Project" : type === "tool" ? "Tool" : "Cover Letter";
+
+const trashItemStatusLabel = (item: AdminContentListItem): string =>
+  item.type === "cover_letter"
+    ? coverLetterStatusLabel(item.status as CoverLetterStatus)
+    : contentStatusLabel(item.status as PublicationStatus);
+
+const restoreTrashItemLabel = (item: AdminContentListItem): string =>
+  item.type === "cover_letter" ? coverLetterRestoreLabel(item.status as CoverLetterStatus) : "Restore as draft";
 
 const contentList = (): string => {
   const items = visibleContentItems();
@@ -727,15 +757,15 @@ const contentList = (): string => {
     <li class="admin-content-item${activeView === "trash" ? " admin-content-item--trash" : ""} ${isSelectedItem(item) ? "is-selected" : ""}" data-content-item="${escapeHtml(item.id)}">
       ${activeView !== "trash" && !item.deletedAt ? renderReorderControls(item, position) : ""}
       <button class="admin-content-item__select" type="button" data-select-item="${escapeHtml(item.id)}" data-item-type="${item.type}" aria-pressed="${isSelectedItem(item)}">
-        ${activeView === "trash" ? `<span class="admin-content-item__type">${item.type}</span>` : ""}
+        ${activeView === "trash" ? `<span class="admin-content-item__type">${trashItemTypeLabel(item.type)}</span>` : ""}
         <strong title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</strong>
         <small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small>
       </button>
       <div class="admin-content-item__meta">
-        <span class="status status--${item.status}">${contentStatusLabel(item.status)}</span>
+        <span class="status status--${item.status}">${trashItemStatusLabel(item)}</span>
         ${item.deletedAt ? `<small>${trashDaysRemaining(item.purgeAfter)}</small>` : ""}
       </div>
-      ${item.deletedAt ? `<div class="admin-content-item__actions"><button type="button" data-restore-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Restore</button><button class="admin-danger" type="button" data-purge-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Delete permanently</button></div>` : ""}
+      ${item.deletedAt ? `<div class="admin-content-item__actions"><button type="button" data-restore-item="${escapeHtml(item.id)}" data-item-type="${item.type}">${restoreTrashItemLabel(item)}</button><button class="admin-danger" type="button" data-purge-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Delete permanently</button></div>` : ""}
     </li>`;
   }).join("");
 };
@@ -920,15 +950,14 @@ const toolEditor = (tool: AdminToolRow): string => `
   </section>`;
 
 const selectedTrashItem = (): AdminContentListItem | null => {
-  const selectedId = selectedItemType === "project" ? selectedProject?.id : selectedTool?.id;
-  return contentItems().find((item) => item.type === selectedItemType && item.id === selectedId && item.deletedAt) ?? null;
+  return contentItems().find((item) => item.type === selectedTrashType && item.id === selectedTrashId && item.deletedAt) ?? null;
 };
 
 const trashInspector = (item: AdminContentListItem): string => `
   <section class="admin-editor admin-trash-detail">
-    <div class="admin-editor__heading"><div><p class="section-kicker">${item.type} in Trash</p><h2 title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h2><p>This item is hidden from active Website, Portfolio and CV draft data.</p></div><span class="status status--archived">Trash</span></div>
+    <div class="admin-editor__heading"><div><p class="section-kicker">${trashItemTypeLabel(item.type)} in Trash</p><h2 title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h2><p>${item.type === "cover_letter" ? "This letter is hidden from the Cover Letter workspace and print preview." : "This item is hidden from active Website, Portfolio and CV draft data."}</p></div><span class="status status--archived">Trash</span></div>
     <dl><div><dt>Deleted</dt><dd>${item.deletedAt ? formatAdminDateTime(item.deletedAt) : "Unknown"}</dd></div><div><dt>Permanent deletion</dt><dd>${item.purgeAfter ? formatAdminDateTime(item.purgeAfter) : "Pending cleanup"} (${trashDaysRemaining(item.purgeAfter)})</dd></div></dl>
-    <div class="admin-actions"><button class="button" type="button" data-restore-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Restore as draft</button><button class="button admin-button--danger" type="button" data-purge-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Delete permanently</button></div>
+    <div class="admin-actions"><button class="button" type="button" data-restore-item="${escapeHtml(item.id)}" data-item-type="${item.type}">${restoreTrashItemLabel(item)}</button><button class="button admin-button--danger" type="button" data-purge-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Delete permanently</button></div>
   </section>`;
 
 const overviewView = (): string => {
@@ -943,8 +972,8 @@ const overviewView = (): string => {
   const activeItems = [...activeProjects, ...activeTools];
   const ready = activeItems.filter((item) => item.status === "published").length;
   const drafts = activeItems.filter((item) => item.status === "draft").length;
-  const trash = [...projects, ...tools].filter((item) => item.deleted_at).length;
-  const letters = coverLetterWorkspaceModule?.coverLetterSummary() ?? { loaded: false, total: 0, drafts: 0, final: 0 };
+  const letters = coverLetterWorkspaceModule?.coverLetterSummary() ?? { loaded: false, total: 0, drafts: 0, final: 0, trash: 0 };
+  const trash = [...projects, ...tools].filter((item) => item.deleted_at).length + letters.trash;
   const needsAttention = activeItems.filter((item) => item.status !== "published").slice(0, 6);
   const attentionItems: OverviewAttentionItem[] = needsAttention.map((item) => {
     const isTool = typeof item.name === "string";
@@ -1036,7 +1065,7 @@ const selectedContentSummary = (): { type: AdminItemType; name: string; status: 
 const dashboardView = (): void => {
   captureCollectionScroll();
   const renderId = ++dashboardRenderSequence;
-  const trashCount = projects.filter((item) => item.deleted_at).length + tools.filter((item) => item.deleted_at).length;
+  const trashCount = projects.filter((item) => item.deleted_at).length + tools.filter((item) => item.deleted_at).length + (coverLetterWorkspaceModule?.coverLetterSummary().trash ?? 0);
   const showCollection = activeView === "projects" || activeView === "tools" || activeView === "trash";
   const viewTitle: Record<AdminView, string> = { overview: "Overview", homepage: "Homepage", projects: "Projects", tools: "Automation tools", profile: "Professional Profile", cv: "Curriculum Vitae", portfolio: "Portfolio", "cover-letters": "Cover letters", trash: "Trash" };
   const collectionTitle = activeView === "projects" ? "Projects" : activeView === "tools" ? "Tools" : "Deleted items";
@@ -1071,7 +1100,7 @@ const dashboardView = (): void => {
             <div class="admin-collection__heading"><div><small>Content</small><h2>${collectionTitle} <span>${collectionCount}</span></h2></div>${activeView === "projects" ? '<button class="button admin-action-new" type="button" data-new-project>+ New</button>' : activeView === "tools" ? '<button class="button admin-action-new" type="button" data-new-tool>+ New</button>' : ""}</div>
             <div class="admin-list-controls">
               <label class="admin-search"><span class="sr-only">Search content</span><input type="search" placeholder="Search by name or slug..." value="${escapeHtml(contentSearch)}" data-content-search></label>
-              ${activeView === "trash" ? `<div class="admin-filter-row" aria-label="Content type">${(["all", "project", "tool"] as ContentFilter[]).map((filter) => `<button type="button" data-content-filter="${filter}" class="${contentFilter === filter ? "is-active" : ""}" aria-pressed="${contentFilter === filter}">${filter === "all" ? "All" : filter === "project" ? "Projects" : "Tools"}</button>`).join("")}</div>` : `<div class="admin-filter-row" aria-label="Content status">${statusFilters.map((filter) => `<button type="button" data-status-filter="${filter}" class="${contentStatusFilter === filter ? "is-active" : ""}" aria-pressed="${contentStatusFilter === filter}">${filter === "all" ? "All" : contentStatusLabel(filter)}</button>`).join("")}</div>`}
+              ${activeView === "trash" ? `<label><span class="sr-only">Content type</span>${renderAdminSelectControl({ attributes: 'data-content-filter-select aria-label="Content type"', className: "admin-select-control--compact", options: (["all", "project", "tool", "cover_letter"] as ContentFilter[]).map((filter) => `<option value="${filter}"${contentFilter === filter ? " selected" : ""}>${filter === "all" ? "All content" : filter === "project" ? "Projects" : filter === "tool" ? "Tools" : "Cover letters"}</option>`).join("") })}</label>` : `<div class="admin-filter-row" aria-label="Content status">${statusFilters.map((filter) => `<button type="button" data-status-filter="${filter}" class="${contentStatusFilter === filter ? "is-active" : ""}" aria-pressed="${contentStatusFilter === filter}">${filter === "all" ? "All" : contentStatusLabel(filter)}</button>`).join("")}</div>`}
             </div>
             <div class="admin-collection__scroll" data-collection-view="${activeView}"><ul class="admin-content-list" data-content-list>${contentList()}</ul></div>
           </aside>` : ""}
@@ -1288,7 +1317,20 @@ const moveSelectedToTrash = async (): Promise<void> => {
   message(`${selected.type === "project" ? "Project" : "Tool"} moved to Trash. Existing Website, CV and Portfolio releases remain unchanged until you republish them.`, "success");
 };
 
-const restoreTrashItem = async (type: AdminItemType, id: string): Promise<void> => {
+const restoreTrashItem = async (type: TrashItemType, id: string): Promise<void> => {
+  const item = contentItems().find((candidate) => candidate.type === type && candidate.id === id);
+  if (!item?.deletedAt) throw new Error("Trashed item was not found.");
+  if (type === "cover_letter") {
+    const module = await loadCoverLetterWorkspaceModule();
+    await module.restoreCoverLetterTrashItem(id);
+    selectedTrashId = null;
+    activeView = "cover-letters";
+    updateAdminRoute({ view: activeView, item: id, tab: "content" });
+    await module.ensureCoverLetterWorkspace();
+    dashboardView();
+    message(`Cover Letter restored as ${coverLetterStatusLabel(item.status as CoverLetterStatus)}.`, "success");
+    return;
+  }
   const { error } = await supabase.rpc("restore_admin_item_from_trash", { target_type: type, target_id: id });
   if (error) throw error;
   await loadProjects();
@@ -1302,25 +1344,30 @@ const restoreTrashItem = async (type: AdminItemType, id: string): Promise<void> 
     selectedProject = null;
   }
   activeEditorTab = "overview";
+  selectedTrashId = null;
   updateAdminRoute({ view: activeView, item: id, tab: activeEditorTab });
   dashboardView();
   message(`${type === "project" ? "Project" : "Tool"} restored as draft.`, "success");
 };
 
-const permanentlyDeleteTrashItem = async (type: AdminItemType, id: string): Promise<void> => {
+const permanentlyDeleteTrashItem = async (type: TrashItemType, id: string): Promise<void> => {
   const item = contentItems().find((candidate) => candidate.type === type && candidate.id === id);
   if (!item?.deletedAt || !(await confirmAdmin({ eyebrow: "Permanent deletion", title: `Delete ${item.name} permanently?`, message: "This cannot be undone.", confirmLabel: "Delete permanently", tone: "danger" }))) return;
   const media = type === "project"
     ? projects.find((project) => project.id === id)?.project_images ?? []
-    : tools.find((tool) => tool.id === id)?.tool_images ?? [];
+    : type === "tool" ? tools.find((tool) => tool.id === id)?.tool_images ?? [] : [];
   const paths = media.flatMap((entry) => [
     entry.storage_path,
     ...(entry.project_image_crops ?? []).map((crop) => crop.storage_path),
     ...(entry.project_media_crops ?? []).map((crop) => crop.storage_path),
     ...(entry.tool_media_crops ?? []).map((crop) => crop.storage_path),
   ]);
-  const { error } = await supabase.rpc("purge_admin_item", { target_type: type, target_id: id });
-  if (error) throw error;
+  if (type === "cover_letter") {
+    await (await loadCoverLetterWorkspaceModule()).purgeCoverLetterTrashItem(id);
+  } else {
+    const { error } = await supabase.rpc("purge_admin_item", { target_type: type, target_id: id });
+    if (error) throw error;
+  }
   let cleanup = { removed: [] as string[], retained: [] as string[] };
   let cleanupWarning = "";
   try {
@@ -1330,10 +1377,11 @@ const permanentlyDeleteTrashItem = async (type: AdminItemType, id: string): Prom
   }
   if (type === "project" && selectedProject?.id === id) selectedProject = null;
   if (type === "tool" && selectedTool?.id === id) selectedTool = null;
-  await loadProjects();
+  selectedTrashId = null;
+  if (type !== "cover_letter") await loadProjects();
   updateAdminRoute({ view: "trash", item: null, tab: null });
   dashboardView();
-  message(`${type === "project" ? "Project" : "Tool"} permanently deleted.${cleanup.retained.length ? ` ${cleanup.retained.length} media asset${cleanup.retained.length === 1 ? " was" : "s were"} retained because a release still references them.` : ""}${cleanupWarning}`, "success");
+  message(`${trashItemTypeLabel(type)} permanently deleted.${cleanup.retained.length ? ` ${cleanup.retained.length} media asset${cleanup.retained.length === 1 ? " was" : "s were"} retained because a release still references them.` : ""}${cleanupWarning}`, "success");
 };
 
 const changeSelectedStatus = async (type: AdminItemType, next: PublicationStatus): Promise<void> => {
@@ -1793,7 +1841,7 @@ const upsertWithOptionalColumns = async (
 const bindContentItemActions = (root: ParentNode = app): void => {
   root.querySelectorAll<HTMLElement>("[data-select-item]").forEach((button) => button.addEventListener("click", async () => {
     if (isAdminDirty("content") && !(await confirmAdmin({ eyebrow: "Unsaved changes", title: "Leave this editor?", message: "Your unsaved changes will be discarded if you open another item.", confirmLabel: "Discard changes", cancelLabel: "Keep editing", tone: "danger" }))) return;
-    const type = button.dataset.itemType as AdminItemType;
+    const type = button.dataset.itemType as TrashItemType;
     const id = button.dataset.selectItem;
     if (!id) return;
     const selectingTrash = activeView === "trash";
@@ -1804,15 +1852,23 @@ const bindContentItemActions = (root: ParentNode = app): void => {
     }
     resetContentDirtyState();
     activeEditorTab = "overview";
+    if (!selectingTrash && type === "cover_letter") return;
     activeView = selectingTrash ? "trash" : type === "project" ? "projects" : "tools";
     clearPendingMedia();
-    selectedItemType = type;
-    if (type === "project") {
-      selectedProject = projects.find((item) => item.id === id) ?? null;
+    if (selectingTrash) {
+      selectedTrashType = type;
+      selectedTrashId = id;
+      selectedProject = null;
       selectedTool = null;
     } else {
-      selectedTool = tools.find((item) => item.id === id) ?? null;
-      selectedProject = null;
+      selectedItemType = type as AdminItemType;
+      if (type === "project") {
+        selectedProject = projects.find((item) => item.id === id) ?? null;
+        selectedTool = null;
+      } else {
+        selectedTool = tools.find((item) => item.id === id) ?? null;
+        selectedProject = null;
+      }
     }
     pendingCollectionReveal = {
       view: selectingTrash ? "trash" : type === "project" ? "projects" : "tools",
@@ -1824,12 +1880,12 @@ const bindContentItemActions = (root: ParentNode = app): void => {
     dashboardView();
   }));
   root.querySelectorAll<HTMLElement>("[data-restore-item]").forEach((button) => button.addEventListener("click", () => {
-    const type = button.dataset.itemType as AdminItemType;
+    const type = button.dataset.itemType as TrashItemType;
     const id = button.dataset.restoreItem;
     if (id) void restoreTrashItem(type, id).catch((error: Error) => message(error.message, "error"));
   }));
   root.querySelectorAll<HTMLElement>("[data-purge-item]").forEach((button) => button.addEventListener("click", () => {
-    const type = button.dataset.itemType as AdminItemType;
+    const type = button.dataset.itemType as TrashItemType;
     const id = button.dataset.purgeItem;
     if (id) void permanentlyDeleteTrashItem(type, id).catch((error: Error) => message(error.message, "error"));
   }));
@@ -1907,6 +1963,7 @@ const bindDashboard = (): void => {
     if (activeView === "trash") {
       selectedProject = null;
       selectedTool = null;
+      selectedTrashId = null;
     }
     updateAdminRoute({ view: nextView, item: null, tab: activeView === "projects" || activeView === "tools" ? activeEditorTab : null });
 
@@ -1920,6 +1977,7 @@ const bindDashboard = (): void => {
       : nextView === "projects" || nextView === "tools" || nextView === "trash"
         ? Promise.all([
             ensureAdminContent(),
+            nextView === "trash" ? loadCoverLetterWorkspaceModule().then((module) => module.ensureCoverLetterTrash()) : Promise.resolve(),
             nextView === "projects" || nextView === "tools" ? loadProjectCoverCropperModule() : Promise.resolve(),
           ]).then(() => {
             if (nextView === "projects") {
@@ -2091,6 +2149,7 @@ const bindDashboard = (): void => {
   });
   app.querySelector("[data-delete-selected]")?.addEventListener("click", () => { void moveSelectedToTrash().catch((error: Error) => message(error.message, "error")); });
   app.querySelectorAll<HTMLButtonElement>("[data-content-filter]").forEach((button) => button.addEventListener("click", () => { contentFilter = button.dataset.contentFilter as ContentFilter; resetCurrentCollectionScroll(); dashboardView(); }));
+  app.querySelector<HTMLSelectElement>("[data-content-filter-select]")?.addEventListener("change", (event) => { contentFilter = (event.currentTarget as HTMLSelectElement).value as ContentFilter; resetCurrentCollectionScroll(); dashboardView(); });
   app.querySelectorAll<HTMLButtonElement>("[data-status-filter]").forEach((button) => button.addEventListener("click", () => { contentStatusFilter = button.dataset.statusFilter as ContentStatusFilter; resetCurrentCollectionScroll(); dashboardView(); }));
   app.querySelector<HTMLInputElement>("[data-content-search]")?.addEventListener("input", (event) => {
     contentSearch = (event.currentTarget as HTMLInputElement).value;
@@ -2180,6 +2239,7 @@ const initialize = async (): Promise<void> => {
     } else if (activeView === "projects" || activeView === "tools" || activeView === "trash") {
       await Promise.all([
         ensureAdminContent(),
+        activeView === "trash" ? loadCoverLetterWorkspaceModule().then((module) => module.ensureCoverLetterTrash()) : Promise.resolve(),
         activeView === "projects" || activeView === "tools" ? loadProjectCoverCropperModule() : Promise.resolve(),
       ]);
     } else if (activeView === "cover-letters") {
@@ -2210,10 +2270,12 @@ const initialize = async (): Promise<void> => {
     } else if (activeView === "trash") {
       const project = projects.find((item) => item.id === route.item && item.deleted_at);
       const tool = tools.find((item) => item.id === route.item && item.deleted_at);
-      selectedProject = project ?? null;
-      selectedTool = tool ?? null;
-      selectedItemType = project ? "project" : "tool";
-      updateAdminRoute({ view: activeView, item: project?.id ?? tool?.id ?? null, tab: null });
+      const coverLetter = coverLetterWorkspaceModule?.coverLetterTrashRecords().find((item) => item.id === route.item);
+      selectedTrashType = project ? "project" : tool ? "tool" : "cover_letter";
+      selectedTrashId = project?.id ?? tool?.id ?? coverLetter?.id ?? null;
+      selectedProject = null;
+      selectedTool = null;
+      updateAdminRoute({ view: activeView, item: selectedTrashId, tab: null });
     }
     dashboardView();
   } catch (error) {

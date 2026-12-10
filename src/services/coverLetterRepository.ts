@@ -34,6 +34,9 @@ interface CoverLetterRow {
   finalized_at: string | null;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
+  deleted_by: string | null;
+  purge_after: string | null;
   cover_letter_projects?: Array<{ project_id: string; display_order: number }>;
   cover_letter_tools?: Array<{ tool_id: string; display_order: number }>;
 }
@@ -63,6 +66,9 @@ const toRecord = (row: CoverLetterRow): CoverLetterRecord => ({
   finalizedAt: row.finalized_at,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
+  deletedAt: row.deleted_at,
+  deletedBy: row.deleted_by,
+  purgeAfter: row.purge_after,
   projectIds: [...(row.cover_letter_projects ?? [])].sort((a, b) => a.display_order - b.display_order).map((item) => item.project_id),
   toolIds: [...(row.cover_letter_tools ?? [])].sort((a, b) => a.display_order - b.display_order).map((item) => item.tool_id),
 });
@@ -88,13 +94,19 @@ const toRow = (input: CoverLetterInput) => ({
 });
 
 export const listCoverLetters = async (): Promise<CoverLetterRecord[]> => {
-  const { data, error } = await supabase.from("cover_letters").select(selection).order("updated_at", { ascending: false });
+  const { data, error } = await supabase.from("cover_letters").select(selection).is("deleted_at", null).order("updated_at", { ascending: false });
+  if (error) throw error;
+  return (data as CoverLetterRow[]).map(toRecord);
+};
+
+export const listTrashedCoverLetters = async (): Promise<CoverLetterRecord[]> => {
+  const { data, error } = await supabase.from("cover_letters").select(selection).not("deleted_at", "is", null).order("deleted_at", { ascending: false });
   if (error) throw error;
   return (data as CoverLetterRow[]).map(toRecord);
 };
 
 export const getCoverLetter = async (id: string): Promise<CoverLetterRecord | null> => {
-  const { data, error } = await supabase.from("cover_letters").select(selection).eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("cover_letters").select(selection).eq("id", id).is("deleted_at", null).maybeSingle();
   if (error) throw error;
   return data ? toRecord(data as CoverLetterRow) : null;
 };
@@ -131,7 +143,8 @@ export const renameCoverLetter = async (id: string, internalTitle: string): Prom
   const { error } = await supabase
     .from("cover_letters")
     .update({ internal_title: title })
-    .eq("id", id);
+    .eq("id", id)
+    .is("deleted_at", null);
   if (error) throw error;
   const record = await getCoverLetter(id);
   if (!record) throw new Error("The renamed cover letter could not be reloaded.");
@@ -153,12 +166,22 @@ export const finalizeCoverLetter = async (id: string, input: CoverLetterInput, s
 };
 
 export const archiveCoverLetter = async (id: string): Promise<void> => {
-  const { error } = await supabase.from("cover_letters").update({ status: "archived" }).eq("id", id).eq("status", "final");
+  const { error } = await supabase.from("cover_letters").update({ status: "archived" }).eq("id", id).eq("status", "final").is("deleted_at", null);
   if (error) throw error;
 };
 
-export const deleteCoverLetterDraft = async (id: string): Promise<void> => {
-  const { error } = await supabase.from("cover_letters").delete().eq("id", id).eq("status", "draft");
+export const moveCoverLetterToTrash = async (id: string): Promise<void> => {
+  const { error } = await supabase.rpc("move_admin_item_to_trash", { target_type: "cover_letter", target_id: id });
+  if (error) throw error;
+};
+
+export const restoreCoverLetterFromTrash = async (id: string): Promise<void> => {
+  const { error } = await supabase.rpc("restore_admin_item_from_trash", { target_type: "cover_letter", target_id: id });
+  if (error) throw error;
+};
+
+export const purgeCoverLetter = async (id: string): Promise<void> => {
+  const { error } = await supabase.rpc("purge_admin_item", { target_type: "cover_letter", target_id: id });
   if (error) throw error;
 };
 

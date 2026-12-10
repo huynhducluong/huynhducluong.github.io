@@ -36,8 +36,8 @@ const errorMessage = (error: unknown): string => {
 };
 
 const purgeRows = async (
-  table: "projects" | "automation_tools",
-  relation: "project_images" | "tool_images",
+  table: "projects" | "automation_tools" | "cover_letters",
+  relation?: "project_images" | "tool_images",
 ): Promise<{ deleted: number; failures: string[] }> => {
   const { data, error } = await admin
     .from(table)
@@ -56,44 +56,46 @@ const purgeRows = async (
   const failures: string[] = [];
   for (const item of (data ?? []) as unknown as ExpiredItem[]) {
     try {
-      const ownerColumn = relation === "project_images" ? "project_id" : "tool_id";
-      const { data: mediaData, error: mediaError } = await admin
-        .from(relation)
-        .select("id, storage_path")
-        .eq(ownerColumn, item.id);
-      if (mediaError) throw new Error(`Cannot load ${relation}: ${errorMessage(mediaError)}`);
+      if (relation) {
+        const ownerColumn = relation === "project_images" ? "project_id" : "tool_id";
+        const { data: mediaData, error: mediaError } = await admin
+          .from(relation)
+          .select("id, storage_path")
+          .eq(ownerColumn, item.id);
+        if (mediaError) throw new Error(`Cannot load ${relation}: ${errorMessage(mediaError)}`);
 
-      const media = (mediaData ?? []) as StoredMedia[];
-      const paths = media.map((image) => image.storage_path);
-      if (media.length) {
-        const cropSources = relation === "project_images"
-          ? [
-              { table: "project_image_crops", foreignKey: "project_image_id" },
-              { table: "project_media_crops", foreignKey: "project_image_id" },
-            ]
-          : [{ table: "tool_media_crops", foreignKey: "tool_image_id" }];
-        for (const source of cropSources) {
-          const { data: cropData, error: cropError } = await admin
-            .from(source.table)
-            .select("storage_path")
-            .in(source.foreignKey, media.map((image) => image.id));
-          if (cropError) throw new Error(`Cannot load ${source.table}: ${errorMessage(cropError)}`);
-          paths.push(...(cropData ?? []).map((crop) => crop.storage_path));
+        const media = (mediaData ?? []) as StoredMedia[];
+        const paths = media.map((image) => image.storage_path);
+        if (media.length) {
+          const cropSources = relation === "project_images"
+            ? [
+                { table: "project_image_crops", foreignKey: "project_image_id" },
+                { table: "project_media_crops", foreignKey: "project_image_id" },
+              ]
+            : [{ table: "tool_media_crops", foreignKey: "tool_image_id" }];
+          for (const source of cropSources) {
+            const { data: cropData, error: cropError } = await admin
+              .from(source.table)
+              .select("storage_path")
+              .in(source.foreignKey, media.map((image) => image.id));
+            if (cropError) throw new Error(`Cannot load ${source.table}: ${errorMessage(cropError)}`);
+            paths.push(...(cropData ?? []).map((crop) => crop.storage_path));
+          }
         }
-      }
 
-      const uniquePaths = [...new Set(paths.filter(Boolean))];
-      if (uniquePaths.length) {
-        const referenceChecks = await Promise.all(uniquePaths.map(async (path) => {
-          const { data: referenced, error: referenceError } = await admin.rpc("release_references_storage_path", { target_path: path });
-          if (referenceError) throw new Error(`Cannot check release references: ${errorMessage(referenceError)}`);
-          return { path, referenced: Boolean(referenced) };
-        }));
-        const removablePaths = referenceChecks.filter((item) => !item.referenced).map((item) => item.path);
-        const { error: storageError } = removablePaths.length
-          ? await admin.storage.from(storageBucket).remove(removablePaths)
-          : { error: null };
-        if (storageError) throw storageError;
+        const uniquePaths = [...new Set(paths.filter(Boolean))];
+        if (uniquePaths.length) {
+          const referenceChecks = await Promise.all(uniquePaths.map(async (path) => {
+            const { data: referenced, error: referenceError } = await admin.rpc("release_references_storage_path", { target_path: path });
+            if (referenceError) throw new Error(`Cannot check release references: ${errorMessage(referenceError)}`);
+            return { path, referenced: Boolean(referenced) };
+          }));
+          const removablePaths = referenceChecks.filter((entry) => !entry.referenced).map((entry) => entry.path);
+          const { error: storageError } = removablePaths.length
+            ? await admin.storage.from(storageBucket).remove(removablePaths)
+            : { error: null };
+          if (storageError) throw storageError;
+        }
       }
       const { error: deleteError } = await admin.from(table).delete().eq("id", item.id).not("deleted_at", "is", null);
       if (deleteError) throw deleteError;
@@ -127,17 +129,19 @@ Deno.serve(async (request) => {
   }
   if (request.method === "GET") {
     const cutoff = new Date().toISOString();
-    const [projects, tools] = await Promise.all([
+    const [projects, tools, coverLetters] = await Promise.all([
       admin.from("projects").select("id").not("deleted_at", "is", null).lte("purge_after", cutoff).limit(1),
       admin.from("automation_tools").select("id").not("deleted_at", "is", null).lte("purge_after", cutoff).limit(1),
+      admin.from("cover_letters").select("id").not("deleted_at", "is", null).lte("purge_after", cutoff).limit(1),
     ]);
     const checks = {
       projects: projects.error ? errorMessage(projects.error) : "ok",
       tools: tools.error ? errorMessage(tools.error) : "ok",
+      coverLetters: coverLetters.error ? errorMessage(coverLetters.error) : "ok",
     };
     const { data: cron, error: cronError } = await admin.rpc("admin_trash_cron_health");
     return Response.json({
-      ok: !projects.error && !tools.error,
+      ok: !projects.error && !tools.error && !coverLetters.error,
       function: "purge-admin-trash",
       checks,
       cron: cronError ? { scheduled: false, error: errorMessage(cronError) } : cron,
@@ -145,13 +149,14 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const [projects, tools] = await Promise.all([
+    const [projects, tools, coverLetters] = await Promise.all([
       purgeRows("projects", "project_images"),
       purgeRows("automation_tools", "tool_images"),
+      purgeRows("cover_letters"),
     ]);
-    const failures = [...projects.failures, ...tools.failures];
+    const failures = [...projects.failures, ...tools.failures, ...coverLetters.failures];
     return Response.json(
-      { deleted: { projects: projects.deleted, tools: tools.deleted }, failures },
+      { deleted: { projects: projects.deleted, tools: tools.deleted, coverLetters: coverLetters.deleted }, failures },
       { status: failures.length ? 207 : 200 },
     );
   } catch (error) {
