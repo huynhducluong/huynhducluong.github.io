@@ -1,6 +1,6 @@
 # GD3-60 — Portfolio trang Profile: mục trong thẻ năng lực là danh sách dọc (tên file giữ "chip" theo đề bài đầu)
 
-> **Trạng thái:** GIAO CODE (tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/60-profile-chip` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) (tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/60-profile-chip` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi PDF và trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -56,4 +56,11 @@ Sổ #86 (W-115), [ADR-077](../../decisions/ADR-REGISTER.md) (đã **đổi sang
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-10, `2f59014`)
+
+- **`verify:admin` đạt:** 79 file / 662 test, JS 95,1 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đo (dữ liệu publish thật, ép số năm và thêm nhóm trong bộ nhớ, EN và VI, không đăng nhập):** Portrait 2 nhóm, 3 nhóm và 3 nhóm có **tên rất dài** (~90 ký tự); Capability 3 nhóm; Classic. Mọi ca: 0 vấn đề bố cục; **chữ của danh sách bằng đúng chữ nguồn** (so từng mục, thứ tự, tối đa 4 mục mỗi thẻ); không còn dấu chấm giữa; các thẻ **cao bằng nhau** (142 / 171 / 200 px). Tên dài xuống dòng và thụt sau chấm, không bị cắt. Classic không có thẻ (như thiết kế).
+- **Ảnh đã mở xem:** Portrait 3 nhóm có tên dài (chấm tròn thẳng, chữ đọc rõ, ba thẻ đều nhau) và Capability (ba khối xếp dọc, mỗi mục một dòng có chấm). Đúng demo B đã chốt.
+- **Ghi nhận:** layout Capability đổi khoảng cách (cách trên thẻ theo `--pf-kicker-gap`, hàng đều nhau); không lỗi bố cục.
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (đổi PDF và trang công khai).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
