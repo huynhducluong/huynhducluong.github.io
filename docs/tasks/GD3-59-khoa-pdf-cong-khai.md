@@ -1,6 +1,6 @@
 # GD3-59 — Khóa PDF công khai của CV và Portfolio, công tắc trong Admin
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi hành vi trang công khai → **cần người vận hành duyệt**. Không migration (cờ nằm trong nội dung tài liệu).
 
 ## 1. Mục tiêu
@@ -83,4 +83,12 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-10, `a2410e6`)
+
+- **`verify:admin` đạt:** 79 file / 657 test, JS 95,1 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đo trang công khai (bản publish thật, Chromium, EN và VI, CV và Portfolio):** chưa có cờ hoặc `allowPdf=false`: nút Download PDF `disabled` + `aria-disabled`, mờ (opacity 0,52); Ctrl + P bị chặn; chế độ in và `page.pdf()` ra **một trang** chỉ có "Printing is disabled for this page." / "Trang này đã tắt tính năng in.". `allowPdf=true`: nút bình thường, Ctrl + P không bị chặn, in ra **CV 2 trang, Portfolio 27 trang** như trước.
+- **Đo Admin (đăng nhập thật, chỉ đọc, ghi bị chặn):** khối "Public PDF" có ở **CV › tab Profile** và **Portfolio › tab Content**; mặc định bỏ chọn; nhãn "Visitors can download or print this PDF" và dòng giải thích; không cắt chữ, không tràn ở 1440 và 390 px (ảnh 390 px đã mở xem); không lỗi console. Trang in của Admin (`/cv/?mode=print&document=…`) **không bị khóa** (in ra nội dung CV); xem trước nhúng không bị khóa.
+- **Công cụ đo:** `tools/lib/storage-cache.mjs` (Claude sửa) nay đặt `content.allowPdf = true` trong bộ nhớ cho mọi context nên các phép đo bản in vẫn thấy nội dung; `PF_PDF_LOCK=on` để đo chính trang khóa. `cv-close-check --section=pdf` và `public-document-fit-check` All PASS.
+- **Ghi nhận:** nút bị `disabled` nên một số trình duyệt không hiện tooltip của `title`; chữ giải thích vẫn có ở trang in. Với CV, công tắc nằm ở tab **Profile** (CV không có tab Content).
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp. **Lưu ý khi gộp: bản đang publish chưa có cờ nên CV và Portfolio trên web khóa PDF ngay; muốn mở lại thì bật công tắc rồi Publish.**
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
