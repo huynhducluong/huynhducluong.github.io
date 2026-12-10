@@ -27,7 +27,7 @@ Sổ #84 (W-113), [ADR-075](../../decisions/ADR-REGISTER.md): thẻ thư trong d
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1 và 2.
+- Đã xong bước: 1, 2 và 3. Kiểm trong Chromium bằng dữ liệu giả: tìm theo công ty, vị trí và tiêu đề đều trả đúng thẻ ở cả ba chiều rộng. Tìm theo người nhận vẫn không khớp như trước.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
