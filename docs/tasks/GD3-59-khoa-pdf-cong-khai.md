@@ -38,7 +38,7 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1. Cờ thiếu hoặc sai kiểu được đọc là Tắt, chỉ boolean `true` là Bật.
+- Đã xong bước: 1 và 2. Cờ thiếu hoặc sai kiểu được đọc là Tắt. Cả hai tab Content đọc và ghi cờ qua form tài liệu hiện có.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
