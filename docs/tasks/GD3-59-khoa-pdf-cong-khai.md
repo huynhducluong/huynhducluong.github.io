@@ -1,6 +1,6 @@
 # GD3-59 — Khóa PDF công khai của CV và Portfolio, công tắc trong Admin
 
-> **Trạng thái:** SỬA CHỮ (review 2: người vận hành muốn dòng giải thích của công tắc chỉ một dòng) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 3 sạch) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi hành vi trang công khai → **cần người vận hành duyệt**. Không migration (cờ nằm trong nội dung tài liệu).
 
 ## 1. Mục tiêu
@@ -118,3 +118,10 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 
 - Câu của review 2 (65 ký tự) chỉ vừa một dòng ở 1440 px; ở 1180 và 768 px vẫn hai dòng (lỗi ước lượng của Claude, không phải của người code). Người vận hành chọn **B**: đúng câu **`Off: button dimmed, printing blocked.`** (37 ký tự, bỏ vế "Takes effect on Publish"; mọi thay đổi trong Admin vốn chỉ lên web khi Publish).
 - **Sửa:** thay chuỗi ở `publicPdfCard` (`src/admin/profileDocumentWorkspace.ts`) và test đang khẳng định câu cũ; đo lại bằng Chromium ở 1440, 1180, 768 và 390 px: **một dòng ở cả bốn**, ghi số đo vào mục 5. Không CSS, không đổi hành vi.
+
+### Kết quả review 3 (2026-12-10, `8303da1`)
+
+- Diff chỉ đổi đúng một chuỗi (và test của nó) thành `Off: button dimmed, printing blocked.`; không CSS, không đổi hành vi. `verify:admin` đạt, 79 file / 658 test, CSS 27,8 / 28,0 kB.
+- **Một dòng ở 1440, 1180, 768 và 390 px** là số đo của người code (Chromium, CV và Portfolio); Claude không đo lại các độ rộng này, chỉ kiểm diff và test (chuỗi 37 ký tự, ngắn hơn câu 65 ký tự đã vừa ở 1440).
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp (khóa PDF công khai có hiệu lực ngay khi gộp).
+- Kết luận: **ĐẠT, CHỜ DUYỆT**.
