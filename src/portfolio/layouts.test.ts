@@ -624,6 +624,9 @@ describe("Portfolio content controls (phase 2)", () => {
       data.content.layouts.profile = option.id;
       const page = pageOf(renderPortfolio(data), option.id);
       expect(page, option.id).not.toMatch(/<article><span>0[123]<\/span><strong>/);
+      const skillLists = page.match(/<ul class="portfolio-profile__skills">/g) ?? [];
+      expect(skillLists, option.id).toHaveLength(option.id === "profile.classic" ? 0 : 3);
+      if (option.id === "profile.classic") expect(page).toContain('<ul class="portfolio-tags">');
     });
     data.content.layouts.profile = "profile.portrait";
     data.content.profilePage.skillGroupIds = data.content.skillGroups.slice(0, 2).map((group) => group.id);
