@@ -100,6 +100,13 @@
 - **Bài học:** khi không chắc một chữ / ô nhập là in ra hay chỉ để quản lý trong Admin, và có phải chủ ý hay không: **hỏi người vận hành, không tự kết luận lỗi, không tự thêm việc**. Chữ mới trên bản in thuộc ba loại: có ô nhập, nhãn cố định, hoặc giá trị tính ra; loại thứ ba thì hỏi có cần hiện nguồn trong Admin không.
 - **Phòng ngừa:** AGENTS §4 (hỏi trước khi kết luận), §7 và §11 (đề bài đổi chữ in nêu mỗi chữ mới đến từ đâu); công cụ `tools/portfolio-field-matrix.mjs` chỉ **liệt kê**, người vận hành quyết định cái nào là lỗi.
 
+<a id="e-013"></a>
+## E-013 — Migration viết lại hàm bằng bản cũ, làm mất thay đổi của migration sau (2026-12-10)
+- **Hiện tượng:** GD3-57 viết lại `protect_final_cover_letter` (`create or replace`) theo bản đầu tiên, bỏ ngoại lệ `internal_title` của migration `202610090001`; chạy lên production thì không đổi tên được thư Final / Archived. Test của Codex còn khóa đúng lỗi.
+- **Nguyên nhân:** hàm đã bị định nghĩa lại qua nhiều migration; người viết lấy bản gốc thay vì bản mới nhất. `create or replace` thay cả thân hàm.
+- **Bài học:** trước khi `create or replace` một hàm, tìm **mọi** định nghĩa (`git grep "function public.<tên>" supabase/migrations`) và lấy **bản của migration mới nhất** làm gốc, rồi chỉ thêm phần cần thêm.
+- **Phòng ngừa:** đề bài có migration ghi rõ migration nào là bản mới nhất của từng hàm bị sửa; review so từng hàm được viết lại với bản mới nhất, từng dòng.
+
 ## Mẫu
 
 ```markdown
