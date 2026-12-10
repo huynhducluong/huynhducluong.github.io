@@ -1,6 +1,6 @@
 # GD3-59 — Khóa PDF công khai của CV và Portfolio, công tắc trong Admin
 
-> **Trạng thái:** ĐẠT, CHỜ DUYỆT (review 1 sạch) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** SỬA CHỮ (review 2: người vận hành muốn dòng giải thích của công tắc chỉ một dòng) · **Nhánh:** `gd3/59-khoa-pdf` từ `main` · **Ngày giao:** 2026-12-10 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi hành vi trang công khai → **cần người vận hành duyệt**. Không migration (cờ nằm trong nội dung tài liệu).
 
 ## 1. Mục tiêu
@@ -92,3 +92,10 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 - **Ghi nhận:** nút bị `disabled` nên một số trình duyệt không hiện tooltip của `title`; chữ giải thích vẫn có ở trang in. Với CV, công tắc nằm ở tab **Profile** (CV không có tab Content).
 - **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** duyệt gộp. **Lưu ý khi gộp: bản đang publish chưa có cờ nên CV và Portfolio trên web khóa PDF ngay; muốn mở lại thì bật công tắc rồi Publish.**
 - Kết luận: **ĐẠT, CHỜ DUYỆT**.
+
+
+### Review 2 (2026-12-10) — yêu cầu của người vận hành
+
+- Dòng giải thích dưới công tắc "Visitors can download or print this PDF" hiện **hai dòng** ("When off, Download PDF is dimmed and visitors cannot print. Changes take effect when you publish."); người vận hành muốn **một dòng**.
+- **Sửa (không đổi hành vi, không CSS):** thay bằng đúng câu: `Off: button dimmed and printing blocked. Takes effect on Publish.` (65 ký tự, vừa một dòng ở ≥ 768 px; trên điện thoại được phép xuống dòng tự nhiên). Sửa ở hàm dựng khối "Public PDF" (`publicPdfCard` trong `src/admin/profileDocumentWorkspace.ts`) và mọi test đang so chuỗi cũ; thêm khẳng định chuỗi mới. Điền mục 5.
+- Kết luận: phần còn lại của review 1 vẫn **ĐẠT**; chỉ chờ sửa chữ rồi xin duyệt gộp.
