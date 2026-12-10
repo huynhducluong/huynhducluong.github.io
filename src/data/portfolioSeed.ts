@@ -14,6 +14,7 @@ export const DEFAULT_IMAGE_OVERLAY_OPACITY = 0.1;
 const portfolioSeedYear = String(new Date().getFullYear());
 
 export const portfolioContentSeed: PortfolioContent = {
+  allowPdf: false,
   version: "2026-09",
   title: "PORTFOLIO",
   year: portfolioSeedYear,

@@ -357,11 +357,28 @@ html:has(.document-print-toolbar--public) {
   outline-offset: 3px;
 }
 
+.document-print-locked-notice {
+  display: none;
+}
+
 @media print {
   [data-document-language-bar],
   [data-print-toolbar],
   [data-print-status] {
     display: none !important;
+  }
+
+  html.print-locked body {
+    min-height: 0;
+  }
+
+  html.print-locked body > :not(.document-print-locked-notice) {
+    display: none !important;
+  }
+
+  html.print-locked body > .document-print-locked-notice {
+    display: block;
+    padding: var(--space-6);
   }
 }
 

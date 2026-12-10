@@ -38,6 +38,12 @@ describe("Admin stylesheet contract", () => {
     expect(siteWorkspaceSource).not.toContain("../styles/");
   });
 
+  it("uses the approved Public PDF help text for CV and Portfolio", () => {
+    expect(profileDocumentWorkspaceSource).toContain(
+      'id="public-pdf-help">Off: button dimmed, printing blocked.</small>',
+    );
+  });
+
   it("does not use guessed intrinsic heights for interactive Admin content", () => {
     expect(adminSource).not.toContain("content-visibility");
     expect(adminSource).not.toContain("contain-intrinsic-size");

@@ -13,6 +13,8 @@ export interface DocumentPrintToolbarOptions {
   /** Markup placed before the action button; the caller escapes it. */
   controls?: string;
   actionLabel?: string;
+  /** Permanent lock, separate from the button's initial image-loading state. */
+  disabledReason?: string;
   /** The public CV and Portfolio variant (ADR-056). */
   isPublic?: boolean;
 }
@@ -33,7 +35,8 @@ export const renderDocumentPrintToolbar = (options: DocumentPrintToolbarOptions)
     ? `<span class="document-print-toolbar__state" data-state="${escapeHtml(options.state.toLowerCase())}">${escapeHtml(options.state)}</span>`
     : "";
   const meta = options.meta ? `<small>${escapeHtml(options.meta)}</small>` : "";
-  const action = `<button class="document-print-toolbar__action" type="button" data-document-print disabled>${escapeHtml(options.actionLabel ?? "Print / Save PDF")}</button>`;
+  const disabledDetails = options.disabledReason ? ` aria-disabled="true" title="${escapeHtml(options.disabledReason)}"` : "";
+  const action = `<button class="document-print-toolbar__action" type="button" data-document-print disabled${disabledDetails}>${escapeHtml(options.actionLabel ?? "Print / Save PDF")}</button>`;
   // The label is hidden on narrow screens, so the link also carries it as its accessible name.
   return `
   <header class="document-print-toolbar${options.isPublic ? " document-print-toolbar--public" : ""}" data-print-toolbar>
@@ -130,7 +133,7 @@ export const showDocumentImageNotice = (container: HTMLElement): void => {
   notice()?.remove();
   const allowPrint = (loading: boolean, ready: boolean): void => {
     const print = container.querySelector<HTMLButtonElement>("[data-document-print]");
-    if (!print) return;
+    if (!print || print.getAttribute("aria-disabled") === "true") return;
     print.disabled = !ready;
     print.toggleAttribute("aria-busy", loading);
   };

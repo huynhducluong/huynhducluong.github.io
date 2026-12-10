@@ -2,6 +2,7 @@
 import { readWebsiteLanguage, withWebsiteLanguage } from "../site/shell";
 import { bindDocumentPrintButton, renderDocumentPrintToolbar } from "./documentPrintPreview";
 import { escapeHtml, type Language } from "./format";
+import { blockPublicPdfShortcut } from "./publicPdfPolicy";
 
 export { readWebsiteLanguage as readDocumentLanguage };
 
@@ -12,6 +13,11 @@ const copy: Record<Language, { toggle: string; label: string; bar: string; home:
   vi: { toggle: "EN", label: "Switch to English", bar: "Ngôn ngữ", home: "Trang chủ", download: "Tải PDF", cv: "CV", portfolio: "Portfolio" },
 };
 
+const printLockCopy: Record<Language, string> = {
+  en: "Printing is disabled for this page.",
+  vi: "Trang này đã tắt tính năng in.",
+};
+
 export const renderDocumentLanguageSwitch = (language: Language, url: string): string => {
   const text = copy[language];
   const other: Language = language === "en" ? "vi" : "en";
@@ -19,7 +25,7 @@ export const renderDocumentLanguageSwitch = (language: Language, url: string): s
 };
 
 /** Toolbar of the public CV and Portfolio (ADR-056): back to the website, name, EN / VI, Download PDF. Never printed. */
-export const renderPublicDocumentToolbar = (kind: PublicDocumentKind, language: Language, url: string): string => {
+export const renderPublicDocumentToolbar = (kind: PublicDocumentKind, language: Language, url: string, allowPdf: boolean): string => {
   const text = copy[language];
   return renderDocumentPrintToolbar({
     backHref: withWebsiteLanguage(import.meta.env.BASE_URL, language),
@@ -27,14 +33,21 @@ export const renderPublicDocumentToolbar = (kind: PublicDocumentKind, language: 
     title: text[kind],
     controls: renderDocumentLanguageSwitch(language, url),
     actionLabel: text.download,
+    disabledReason: allowPdf ? undefined : printLockCopy[language],
     isPublic: true,
   });
 };
 
 /** Puts the toolbar above a freshly rendered public document; the image notice then enables its button. */
-export const mountPublicDocumentToolbar = (container: HTMLElement, kind: PublicDocumentKind, language: Language): void => {
-  container.insertAdjacentHTML("afterbegin", renderPublicDocumentToolbar(kind, language, window.location.href));
-  bindDocumentPrintButton(container);
+export const mountPublicDocumentToolbar = (container: HTMLElement, kind: PublicDocumentKind, language: Language, allowPdf: boolean): void => {
+  container.insertAdjacentHTML("afterbegin", renderPublicDocumentToolbar(kind, language, window.location.href, allowPdf));
+  if (allowPdf) {
+    bindDocumentPrintButton(container);
+    return;
+  }
+  container.ownerDocument.documentElement.classList.add("print-locked");
+  container.insertAdjacentHTML("afterend", `<p class="document-print-locked-notice">${escapeHtml(printLockCopy[language])}</p>`);
+  window.addEventListener("keydown", blockPublicPdfShortcut, { capture: true });
 };
 
 /** Titles of the Admin's print-preview error page only; the public pages use loadState.ts. */

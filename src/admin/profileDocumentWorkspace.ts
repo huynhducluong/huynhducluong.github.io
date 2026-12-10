@@ -17,6 +17,7 @@ import {
 import { degreeClassificationValue, escapeHtml, type Language } from "../shared/format";
 import { fullYearsOfExperience } from "../shared/experienceYears";
 import { sortByMasterContentOrder } from "../shared/contentOrder";
+import { isPublicPdfAllowed } from "../shared/publicPdfPolicy";
 import { profileDocumentRecommendations, validateProfileDocument } from "../shared/profileDocumentValidation";
 import { bindPreviewSender, type PreviewSender } from "../shared/previewProtocol";
 import { documentImageMessages, reloadDocumentImages, scanDocumentImages, waitForDocumentImages, type DocumentImageIssue } from "../shared/documentImages";
@@ -638,6 +639,12 @@ const latestReleaseMeta = (kind: ProfileDocumentKind): string => {
     : '<span class="admin-document-meta__detail">Not published yet</span>';
 };
 
+const publicPdfCard = (content: CvContent | PortfolioContent): string => renderAdminSectionCard({
+  title: "Public PDF",
+  content: `<label class="admin-switch admin-cv-background__item admin-selection-card admin-selection-card--single"><input type="checkbox" name="allow_pdf" data-selection-primary aria-describedby="public-pdf-help"${isPublicPdfAllowed(content) ? " checked" : ""}><span>Visitors can download or print this PDF</span></label>
+    <small class="admin-field-hint" id="public-pdf-help">Off: button dimmed, printing blocked.</small>`,
+});
+
 const cvContentPanel = (content: CvContent): string => [
   renderAdminSectionCard({
     title: "CV document",
@@ -647,6 +654,7 @@ const cvContentPanel = (content: CvContent): string => [
       <label>Detailed projects on page 1 (recommended 2-3)<input name="page_one_project_count" type="number" min="1" max="3" step="1" value="${Math.min(3, Math.max(1, content.pageOneProjectCount))}"></label>
     </div>`,
   }),
+  publicPdfCard(content),
   renderAdminSectionCard({
     title: "Target profile",
     note: "Tailor the title and summary for this CV and role.",
@@ -805,6 +813,7 @@ const readCvForm = (formElement: HTMLFormElement): CvContent => {
     ? fallback
     : form.getAll(`cv_background_${group}`).map(String);
   return {
+    allowPdf: archived ? isPublicPdfAllowed(current) : form.has("allow_pdf"),
     version: text(form, "cv_version") || current.version,
     themeId: readTheme(form).presetId,
     theme: readTheme(form),
@@ -885,6 +894,7 @@ const portfolioContentPanel = (content: PortfolioContent): string => [
     ${localizedFields("Cover statement", "portfolio_cover_statement", content.coverStatement)}
     ${localizedFields("Footer text", "portfolio_footer_text", content.footerText)}`,
   }),
+  publicPdfCard(content),
   renderAdminSectionCard({
     title: "Cover highlight",
     note: "Up to 3 lines beside the Horizontal cover; empty prints none.",
@@ -1054,6 +1064,7 @@ const readPortfolioForm = (formElement: HTMLFormElement): PortfolioRuntimeData =
   const featureMediaId = text(form, "portfolio_feature_media");
   const content: PortfolioContent = {
     ...current.content,
+    allowPdf: selectedDocument("portfolio")?.status === "archived" ? isPublicPdfAllowed(current.content) : form.has("allow_pdf"),
     coverStatement: form.has("portfolio_cover_statement_en") ? localizedValue("portfolio_cover_statement") : current.content.coverStatement,
     footerText: form.has("portfolio_footer_text_en") ? localizedValue("portfolio_footer_text") : current.content.footerText,
     coverHighlight: form.has("portfolio_highlight_kicker_en")
@@ -2002,6 +2013,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
   });
   root.querySelector<HTMLButtonElement>("[data-document-publish]")?.addEventListener("click", async (event) => {
     if (!activeDocument) return;
+    const publishButton = event.currentTarget as HTMLButtonElement;
     const payload = previewPayload(kind, form);
     const issues = validateProfileDocument(kind, payload);
     if (issues.length) {
@@ -2011,7 +2023,6 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       return;
     }
     if (!(await confirmAdmin({ eyebrow: `${documentLabel(kind)} release`, title: `Publish ${activeDocument.internalTitle}?`, message: `This will become the active public ${documentLabel(kind)} release.`, confirmLabel: `Publish ${documentLabel(kind)}` }))) return;
-    const publishButton = event.currentTarget as HTMLButtonElement;
     setButtonBusy(publishButton, true, "Publishing…");
     void (async () => {
       await saveProfileDocument(activeDocument.id, payload);
