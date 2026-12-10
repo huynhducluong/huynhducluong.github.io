@@ -88,6 +88,13 @@ Mã: `src/shared/documentLanguage.ts` (`renderPublicDocumentToolbar`, `mountPubl
 - Chromium với fixture cục bộ đo cùng kết quả ở CV › Profile và Portfolio › Content: một dòng tại 1440 px, hai dòng tự nhiên tại 1180, 768 và 390 px. Không cắt chữ. Mốc một dòng từ 768 px ghi trong Review 2 chưa đạt với CSS và câu đã chốt.
 - Nhánh `gd3/59-khoa-pdf`. Commit `fix(GD3-59): rút gọn dòng giải thích Public PDF` chứa bản sửa và báo cáo này.
 
+### Bổ sung sau Review 3
+
+- Đã dùng đúng câu `Off: button dimmed, printing blocked.` trong `publicPdfCard` và cập nhật test so chuỗi trong `src/admin/adminStyles.test.ts`. CSS và hành vi của công tắc giữ nguyên.
+- Chromium với fixture cục bộ đo CV › Profile và Portfolio › Content. Cả hai đều có đúng một dòng, không cắt chữ, ở 1440, 1180, 768 và 390 px. Chữ rộng 212 px, bề rộng vùng chứa lần lượt 431, 338, 241 và 280 px. Đã kiểm checkbox vẫn trỏ tới dòng giải thích qua `aria-describedby`.
+- `verify:admin` đạt 79 file / 658 test, build và ngân sách bundle. JS 95,1 / 115,0 kB gzip. CSS giữ nguyên ở 27,8 / 28,0 kB gzip.
+- Nhánh `gd3/59-khoa-pdf`. Commit `fix(GD3-59): giữ giải thích Public PDF trên một dòng` chứa bản sửa và báo cáo này.
+
 ## 6. Review của Claude
 
 ### Review 1 (2026-12-10, `a2410e6`)

@@ -40,7 +40,7 @@ describe("Admin stylesheet contract", () => {
 
   it("uses the approved Public PDF help text for CV and Portfolio", () => {
     expect(profileDocumentWorkspaceSource).toContain(
-      'id="public-pdf-help">Off: button dimmed and printing blocked. Takes effect on Publish.</small>',
+      'id="public-pdf-help">Off: button dimmed, printing blocked.</small>',
     );
   });
 
