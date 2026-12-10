@@ -1,6 +1,6 @@
 # GD3-57 — Cover Letter vào Trash 30 ngày (Draft, Final, Archived)
 
-> **Trạng thái:** ĐẠT, CHỜ MIGRATION (review 2 sạch; người vận hành chạy migration rồi mới gộp) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-10; migration đã chạy trên production, health Healthy) · **Nhánh:** `gd3/57-cover-letter-trash` · **Ngày giao:** 2026-12-09 · **Cỡ:** Vừa (~9 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018, ADR-019):** **có migration** và phải redeploy Edge Function → người vận hành chạy trên Supabase production, Admin Overview báo health tốt, **rồi mới gộp**.
 
 ## 1. Mục tiêu
@@ -87,3 +87,5 @@ W-110, [ADR-074](../../decisions/ADR-REGISTER.md): hiện thư Draft bị **xóa
 - **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** các bước tay bên dưới.
 - **Bước tay của người vận hành:** (1) Supabase › SQL Editor: dán nội dung `supabase/migrations/202612090001_cover_letter_trash.sql` rồi Run (chạy lại an toàn); (2) `supabase functions deploy purge-admin-trash --use-api` (giữ nguyên secret và lịch Cron); (3) Admin › Overview: System health **Healthy**, Purge database access **Ready**, Daily Trash cleanup **Active**.
 - Kết luận: **ĐẠT**, chờ migration.
+
+- **Kiểm trên production 2026-12-10 (sau khi người vận hành chạy migration):** health xanh; một vòng Trash với thư nháp thử tên giả đạt (vào Trash đúng 30 ngày, ẩn khỏi danh sách và trang in, từ chối lưu, khôi phục về Draft, xóa hẳn; thư thật không đổi: 2 thư, Trash trống). Đổi tên thư Final: người vận hành tự thử; tôi không tạo thư Final thử trên production.
