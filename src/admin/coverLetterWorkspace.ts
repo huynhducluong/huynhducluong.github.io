@@ -1,4 +1,5 @@
 import { createCoverLetterDraft, resolveCoverLetterSender } from "../cover-letter/defaults";
+import { coverLetterCardSubtitle } from "./coverLetterCardSubtitle";
 import { openPreviewLinksInNewTab } from "../shared/previewLinks";
 import { renderCoverLetterMarkup } from "../cover-letter/renderCoverLetter";
 import { coverLetterOverflows, coverLetterPageFitWarnings, measureCoverLetterWordsLeft, validateCoverLetter } from "../cover-letter/validation";
@@ -245,15 +246,18 @@ const recordList = (): string => {
   const visible = visibleRecords();
   if (!records.length) return '<li class="admin-empty">No cover letters yet.</li>';
   if (!visible.length) return '<li class="admin-empty">No cover letters match this view.</li>';
-  return visible.map((item) => `
+  return visible.map((item) => {
+    const subtitle = escapeHtml(coverLetterCardSubtitle(item));
+    return `
       <li class="admin-content-item admin-content-item--document ${record?.id === item.id ? "is-selected" : ""}">
         <button class="admin-content-item__select" type="button" data-cl-select="${escapeHtml(item.id)}" aria-pressed="${record?.id === item.id}">
           <strong title="${escapeHtml(item.internalTitle)}">${escapeHtml(item.internalTitle)}</strong>
-        <small title="${escapeHtml(`${item.positionTitle || "Position not set"} · ${item.companyName || "Company not set"}`)}">${escapeHtml(item.positionTitle || "Position not set")} · ${escapeHtml(item.companyName || "Company not set")}</small>
-        <small>Updated ${formatAdminDate(item.updatedAt)}</small>
-      </button>
-      <div class="admin-content-item__meta"><span class="status status--${item.status}">${item.status}</span></div>
-    </li>`).join("");
+          ${subtitle ? `<small title="${subtitle}">${subtitle}</small>` : ""}
+          <small>Updated ${formatAdminDate(item.updatedAt)}</small>
+        </button>
+        <div class="admin-content-item__meta"><span class="status status--${item.status}">${item.status}</span></div>
+      </li>`;
+  }).join("");
 };
 
 const tabButton = (tab: CoverLetterEditorTab, label: string): string =>
