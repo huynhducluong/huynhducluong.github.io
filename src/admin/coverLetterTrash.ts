@@ -1,4 +1,16 @@
 import type { CoverLetterRecord, CoverLetterStatus } from "../types/coverLetter";
+import { coverLetterCardSubtitle } from "./coverLetterCardSubtitle";
+
+export const coverLetterTrashListItem = (letter: CoverLetterRecord) => ({
+  id: letter.id,
+  type: "cover_letter" as const,
+  name: letter.internalTitle || "Untitled cover letter",
+  slug: coverLetterCardSubtitle(letter),
+  status: letter.status,
+  deletedAt: letter.deletedAt,
+  purgeAfter: letter.purgeAfter,
+  displayOrder: 0,
+});
 
 export const activeCoverLetterRecords = (records: readonly CoverLetterRecord[]): CoverLetterRecord[] =>
   records.filter((record) => !record.deletedAt);
