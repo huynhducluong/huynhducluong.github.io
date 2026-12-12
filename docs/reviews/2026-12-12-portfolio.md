@@ -2,7 +2,7 @@
 
 Commit đã review: `d1f2469` (`main`, sau GD3-55, 56, 59, 60). Phép đo công khai không đăng nhập; phép đo Admin có đăng nhập, **chỉ đọc** (ghi bị chặn). Không có dữ liệu riêng tư trong báo cáo.
 
-**Kết luận: ĐẠT, còn một câu hỏi cho người vận hành** (trọng lượng PDF).
+**Kết luận: ĐẠT.** Người vận hành chấp nhận PDF 14,4 MB (phương án A, 2026-12-12) và nâng đích từ 10 MB lên 15 MB.
 
 ## 1. Đã đo
 
@@ -17,7 +17,7 @@ Commit đã review: `d1f2469` (`main`, sau GD3-55, 56, 59, 60). Phép đo công 
 | 8. Riêng tư và ổn định | **Đạt phần đo được** | trang Credentials không lộ số định danh (E-008, `portfolio-credentials-check`); PDF công khai khóa (ADR-076) |
 | Ảnh công khai | **Đạt** | `image-weight-check`: `/portfolio/` 7,67 MB (đích ≤ 8 MB), trang chủ 1,21 MB (đích ≤ 2,5 MB) |
 
-## 2. Một câu hỏi cho người vận hành
+## 2. Câu hỏi về trọng lượng PDF (đã trả lời: chấp nhận)
 
 **PDF Portfolio nặng 14,38 MB** (27 trang), tiêu chí docs/97 §3.2 ghi "không nặng hơn 10 MB". Đã giảm từ 23,5 MB (12-03) nhưng chưa tới 10 MB. Gửi email vẫn được (giới hạn 25 MB). Nguyên nhân đã ghi ở docs/admin-operations: bản crop dạng WebP bị Chrome đổi sang dữ liệu không mất mát; phương án chưa làm: xuất bản crop dạng JPEG. Chờ người vận hành chọn: chấp nhận 14,4 MB (nâng đích lên ≤ 15 MB) hay làm đề bài nén crop.
 
