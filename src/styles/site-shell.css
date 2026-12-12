@@ -4,6 +4,7 @@
   top: 0;
   padding-block: var(--space-2);
   color: var(--color-dark);
+  transition-property: none;
 }
 
 .site-header.is-scrolled {

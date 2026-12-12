@@ -162,7 +162,7 @@ describe("home Blueprint CSS contract", () => {
   const twoColumnRules = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
 
   it("keeps the header on top at every width, clear until scrolled, then frosted (ADR-042, ADR-050)", () => {
-    expect(shellCss).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;/);
+    expect(shellCss).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*transition-property: none;/);
     expect(shellCss).not.toMatch(/\.site-header \{[^}]*(background(-color)?:|box-shadow: \d)/);
     expect(shellCss).toMatch(/\.site-header\.is-scrolled \{[^}]*background-color: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
     expect(shellCss).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);

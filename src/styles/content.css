@@ -4,7 +4,8 @@
 }
 
 body.website-embedded .page-header .language-toggle {
-  display: none;
+  /* The Admin toolbar owns language switching; preserve the public header geometry. */
+  visibility: hidden;
 }
 
 .website-load-state {
