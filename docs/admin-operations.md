@@ -122,7 +122,7 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 
 **Giải pháp lâu dài** (MASTER_PLAN #16 và #17): dựng **bản tĩnh lúc deploy** (nội dung đã publish và ảnh đã duyệt nằm trong bản deploy GitHub Pages; vừa làm SEO và thẻ chia sẻ, vừa khiến người xem không còn chạm Supabase), cùng xuất sao lưu. Khi xong, Supabase chỉ phục vụ Admin và gói Free đủ lâu dài.
 
-## Gói Free khi đóng băng (W-127, MASTER_PLAN #27) `[ĐỀ XUẤT]`
+## Gói Free khi đóng băng (W-127, MASTER_PLAN #27, ADR-086) `[CHỐT]`
 
 **Sự kiện đã xác nhận** (trang chính thức [Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing) và trang giá, người vận hành gửi 2026-12-12):
 
@@ -131,7 +131,7 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 - **Khôi phục:** trong **1 năm** sau khi dừng, vào Dashboard → chọn tổ chức → dự án đã dừng → **Resume project**; dự án trở lại trạng thái trước đó, gồm dữ liệu và cấu hình. Quá 1 năm không khôi phục được trên nền tảng (chỉ còn tải sao lưu).
 - **Gói Free (trang giá):** không có sao lưu tự động; cơ sở dữ liệu 500 MB; Storage 1 GB; egress 5 GB và cached egress 5 GB; Edge Functions 500.000 lượt gọi; nhật ký giữ 1 ngày; tối đa 2 dự án hoạt động. Pro có sao lưu hằng ngày 7 ngày, không bao giờ tạm dừng. Gói Pro có mà Free không có: chống mật khẩu bị lộ, hết phiên, nhật ký đăng nhập 7 ngày (Free 24 giờ). Số liệu dự án hiện tại (0,046 GB Storage, egress dưới 1 GB mỗi kỳ) nằm trong hạn mức Free.
 
-**Kế hoạch bốn lớp (đề xuất, chờ người vận hành chốt):**
+**Kế hoạch bốn lớp (người vận hành chốt 2026-12-12, ADR-086; chi tiết từng lớp còn phải bàn khi làm):**
 
 1. **Bản tĩnh tự đứng được** (#17): nội dung đã publish **và ảnh** đã duyệt nằm trong bản deploy GitHub Pages. Quan trọng: ảnh công khai hiện nằm ở Supabase Storage; nếu chỉ dựng chữ tĩnh thì khi dự án bị dừng, ảnh vẫn hỏng.
 2. **Giữ cho dự án không bị dừng:** tác vụ định kỳ gọi **một yêu cầu đọc thật** tới API của chính dự án mỗi ngày (vài yêu cầu / ngày là đủ theo tài liệu). Cách đề xuất: `pg_cron` + `pg_net` trong Supabase (đã dùng cho dọn Trash lúc 02:15), không phụ thuộc GitHub (GitHub tắt workflow định kỳ sau 60 ngày repo không hoạt động). Cần một migration người vận hành chạy. Cách này chưa được tài liệu xác nhận chắc chắn là "hoạt động của người dùng", nên lớp 4 là dự phòng.
