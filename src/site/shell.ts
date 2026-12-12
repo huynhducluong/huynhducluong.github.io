@@ -23,7 +23,6 @@ const shellCopy = {
     home: "home",
     navigation: "Primary navigation",
     portfolio: "Portfolio PDF",
-    admin: "Admin",
     language: "VI",
     languageLabel: "Chuyển sang tiếng Việt",
   },
@@ -32,7 +31,6 @@ const shellCopy = {
     home: "trang chủ",
     navigation: "Điều hướng chính",
     portfolio: "Portfolio PDF",
-    admin: "Quản trị",
     language: "EN",
     languageLabel: "Switch to English",
   },
@@ -64,9 +62,6 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
         <a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a>
         <a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a>
         <a class="page-nav__language" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
-        <a class="page-nav__admin" href="${rootUrl("admin/")}">
-          <span aria-hidden="true"></span>${text.admin}
-        </a>
       </nav>
     </div>
   </header>
