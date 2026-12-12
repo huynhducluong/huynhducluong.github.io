@@ -1,6 +1,6 @@
 # GD3-64 — Trang con: bỏ nút Admin, đường dẫn về trang chủ, thẻ danh sách Projects và Tools
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/64-trang-con-the-danh-sach` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~5 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/64-trang-con-the-danh-sach` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~5 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -97,3 +97,5 @@ W-119 – W-123 (sổ #87 – #91), [ADR-080](../../decisions/ADR-REGISTER.md) v
 - **Chưa chạy:** phép đo Preview Website trong Admin (1440, 1280, 768, 390) cần `.auth/`; Claude đo lại khi review lần hai, người code không cần chạy.
 
 Checklist: Website §9.1 đạt (theo báo cáo), §9.2 đạt (Tab tới link đường dẫn, thẻ, thanh VIEW TOOL theo báo cáo), §9.3 đạt, §9.6 chờ phép đo preview; `docs/92` §2.2 so cạnh kicker (UI-16) và khoảng cách chữ (UI-14) có hai mục nêu trên.
+
+**Review lần 2 2026-12-12 (commit `b833223`): ĐẠT sạch.** Hai mục Nên sửa đã sửa đúng (HDL thẳng hàng với kicker, cùng x = 16 ở 390 px; khoảng cách tiêu đề với mô tả 16 px ở hai trang danh sách). Preview Website trong Admin (chỉ đọc, chặn mọi ghi) ở Desktop, Laptop, Tablet, Mobile: không còn nút Admin, không cuộn ngang, đường dẫn có ở mọi trang chi tiết và hai danh sách, thẻ khung 2 px bo 0 (19 dự án, 4 công cụ), Mobile cách 16 px. Trang chủ trong preview không đổi.
