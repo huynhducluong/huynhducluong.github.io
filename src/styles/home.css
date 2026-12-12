@@ -703,7 +703,7 @@ body.website-embedded {
 }
 
 .contact .section-kicker {
-  color: color-mix(in srgb, var(--color-surface) 75%, var(--color-dark));
+  color: var(--color-primary-on-dark);
 }
 
 .contact__inner {
