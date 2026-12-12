@@ -74,13 +74,20 @@ export const renderProjectCard = (
     </article>`;
 };
 
-export const renderToolCard = (tool: PortfolioTool, language: Language): string => `
-  <article class="listing-card listing-card--tool">
-    <div class="listing-card__body">
-      <p class="listing-card__eyebrow">${copy[language].automation}</p>
-      <h2><a href="${toolUrl(tool.slug, language)}">${escapeHtml(tool.name)}</a></h2>
-      <p>${localized(tool.solution, language)}</p>
-      <ul class="tag-list">${renderTags(tool.technologies)}</ul>
-      <a class="text-link" href="${toolUrl(tool.slug, language)}">${copy[language].viewTool} →</a>
-    </div>
-  </article>`;
+export const renderToolCard = (tool: PortfolioTool, language: Language, index = 0): string => {
+  const href = toolUrl(tool.slug, language);
+  const eyebrow = `${homeBlueprintLabels(language).automationTool(index)} · ${copy[language].automation}`;
+  return `
+    <article class="listing-card listing-card--tool">
+      <a class="listing-card__media" href="${href}">
+        ${renderMedia(tool.images[0], language, "listing-card__image")}
+      </a>
+      <div class="listing-card__body">
+        <p class="listing-card__eyebrow">${eyebrow}</p>
+        <h2><a href="${href}">${escapeHtml(tool.name)}</a></h2>
+        <p class="listing-card__description">${localized(tool.solution, language)}</p>
+        <ul class="tag-list">${renderTags(tool.technologies)}</ul>
+      </div>
+      <a class="listing-card__action" href="${href}">${copy[language].viewTool} →</a>
+    </article>`;
+};

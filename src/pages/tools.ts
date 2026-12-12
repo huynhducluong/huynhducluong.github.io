@@ -32,7 +32,7 @@ const render = (data: WebsiteRuntimeData, language: Language = "en"): void => {
     .filter((item) => item.status === "published" && item.websiteVisible !== false)
     .sort((left, right) => left.displayOrder - right.displayOrder);
   const cards = tools.length
-    ? `<div class="listing-grid">${tools.map((tool) => renderToolCard(tool, language)).join("")}</div>`
+    ? `<div class="listing-grid">${tools.map((tool, index) => renderToolCard(tool, language, index)).join("")}</div>`
     : `<p class="status-message">${emptyCopy[language]}</p>`;
   const page = data.content.toolsPage;
   document.title = `${localized(page.title, language)} | ${profileName(profile.name, language)}`;
