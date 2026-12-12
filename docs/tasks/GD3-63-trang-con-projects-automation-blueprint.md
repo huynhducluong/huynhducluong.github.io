@@ -1,6 +1,6 @@
 # GD3-63 — Trang con Projects và Automation theo Blueprint (hero giấy kẻ ô)
 
-> **Trạng thái:** GIAO CODE (chờ GD3-62 gộp xong rồi mới giao) · **Nhánh:** `gd3/63-trang-con-blueprint` từ `main` **sau khi GD3-62 đã gộp** · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~2 file CSS, có thể 1 file TS) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/63-trang-con-blueprint` từ `main` **sau khi GD3-62 đã gộp** · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~2 file CSS, có thể 1 file TS) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -79,3 +79,4 @@ W-57, W-58 (sổ #55, #56), [ADR-079](../../decisions/ADR-REGISTER.md). Bốn tr
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12: ĐẠT sạch** (commit `7d188da`). Ảnh bốn trang ở 1440 và 390, EN và VI, khớp demo D (ADR-079); thẻ vuông khung 2 px, hero giấy kẻ ô, ảnh chi tiết có bóng cứng. Không có chữ in mới (E-012); dữ liệu thử của người vận hành giữ nguyên. Số đo 120 tổ hợp và tương phản 5,84:1 lấy từ báo cáo mục 5.
