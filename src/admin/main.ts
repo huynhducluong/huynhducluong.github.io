@@ -57,7 +57,7 @@ import { downloadStoredMedia, type PortfolioMediaCropRow } from "../services/por
 import { loadAdminSchemaHealth, parseAdminSchemaHealth, removeUnreferencedStoragePaths, type AdminSchemaHealth } from "../services/adminSystemRepository";
 import { projectFromRow, toolFromRow, type ProjectRow, type ToolRow } from "../services/supabasePortfolioRepository";
 import type { CvProjectDisplay } from "../types/cvContent";
-import type { CoverLetterRecord, CoverLetterStatus } from "../types/coverLetter";
+import type { CoverLetterStatus } from "../types/coverLetter";
 import type { MediaCropProfile, PublicationStatus } from "../types/portfolio";
 import type { Profile } from "../types/career";
 import { validateProjectReadiness, validateToolReadiness, type ContentValidationResult } from "./contentValidation";

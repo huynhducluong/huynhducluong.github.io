@@ -7,6 +7,7 @@ import {
   coverLetterRestoreLabel,
   coverLetterStatusLabel,
   coverLetterTrashCount,
+  coverLetterTrashListItem,
   trashedCoverLetterRecords,
 } from "./coverLetterTrash";
 
@@ -61,6 +62,23 @@ describe("Cover Letter Trash helpers", () => {
     expect(coverLetterStatusLabel(status)).toBe(label);
     expect(coverLetterRestoreLabel(status)).toBe(restoreLabel);
   });
+
+  it.each([
+    ["Example Recipient", "2026-12-10", "Example Recipient · 10 Dec 2026"],
+    ["", "2026-12-10", "10 Dec 2026"],
+    ["Example Recipient", "", "Example Recipient"],
+    ["", "", ""],
+  ])("maps recipient %j and application date %j to the shared Trash subtitle", (recipientName, applicationDate, expected) => {
+    expect(coverLetterTrashListItem({
+      ...letter("mapped", "draft", "2026-12-10T00:00:00.000Z"),
+      recipientName,
+      applicationDate,
+    })).toMatchObject({
+      type: "cover_letter",
+      name: "mapped application",
+      slug: expected,
+    });
+  });
 });
 
 describe("Cover Letter Trash Admin contract", () => {
@@ -77,5 +95,13 @@ describe("Cover Letter Trash Admin contract", () => {
     expect(adminSource).toContain("renderAdminSelectControl");
     expect(adminSource).toContain("letters.trash");
     expect(adminSource).toContain("coverLetterTrashRecords()");
+  });
+
+  it("uses the shared Cover Letter Trash mapping and hides an empty subtitle", () => {
+    expect(adminSource).toContain(".map(coverLetterTrashListItem)");
+    expect(adminSource).toContain('item.slug ? `<small title="${escapeHtml(item.slug)}">');
+    expect(adminSource).toContain('item.type === "cover_letter" && item.slug');
+    expect(adminSource).toContain('slug: project.slug || "No slug"');
+    expect(adminSource).toContain('slug: tool.slug || "No slug"');
   });
 });
