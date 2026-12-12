@@ -29,16 +29,18 @@ W-131 (sổ #97). Người vận hành thắc mắc ô **Position title** (Admin
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Câu ghi chú đã chọn (và độ rộng đã đo):
-- `verify:admin`:
-- **Chữ in mới đến từ đâu (E-012):** (chữ Admin cố định, không in ra tài liệu)
+- Đã xong bước: 1–4; mỗi bước có commit `wip(GD3-70 bước k)`. Bước 1 thêm hint + đo câu; bước 2 kiểm responsive/disabled và giữ nguyên hành vi; bước 3 test markup/call-site/escape; bước 4 mở ảnh, checklist và `verify:admin`.
+- Người code · đã dùng trước / sau: Codex · giao diện phiên làm việc không cung cấp số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/70-position-title-hint` · code `af0841f`; commit cuối là commit báo cáo bước 4 này.
+- File đã đổi: `src/admin/coverLetterWorkspace.ts`; `src/admin/coverLetterPositionHint.test.ts`; file đề bài này (chỉ mục 5). Không đổi CSS.
+- Câu ghi chú đã chọn (và độ rộng đã đo): **`Used for the PDF file name. Not printed.`** — một dòng tại viewport 1440 / 1180 / 768 / 390 px; bề rộng text 226,3 px, bề rộng ô hint lần lượt 435,3 / 342,1 / 245,3 / 290,4 px. Câu đầy đủ ban đầu xuống hai dòng ở 768 và 390 nên đã rút đúng một bậc. Đã mở ảnh 1440 và 768 bằng dữ liệu giả.
+- `verify:admin`: **Đạt** — typecheck; 86 file / 729 test đạt; build đạt; Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Không thêm CSS; lazy chunk Cover Letter tăng khoảng 0,08 kB gzip (8,11 → 8,19 kB).
+- **Chữ in mới đến từ đâu (E-012):** chữ Admin cố định truyền qua tham số `hint`, escape đúng một lần; chỉ giải thích metadata dùng cho tên tệp PDF, không đi vào renderer/bản in Cover Letter.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - Admin §14: (1) `verify:admin` đạt; (2) dùng lại `.admin-field-hint` như Hero tagline, chỉ nội dung Cover Letter khác có chủ ý; (3) không đổi header, comfortable/compact không bị tác động; (4) đã đo 2560/1440/1180/768/390; (5) không thêm điều khiển, input và hint hiện có vẫn đọc/điều hướng bình thường; (6) không dropdown; (7) không dialog; (8) không đổi preview/output; (9) copy cố định một dòng, không tràn ngang; (10) giữ trường cũ trong form grid, required và disabled không đổi, hint vẫn hiện khi disabled; (11) không di chuyển/focus mới; (12) container thật: ở 2560 grid hai cột, đầu input lệch 0 px; các mốc còn lại xếp một cột theo container query sẵn có; (13) không upload; (14) không danh sách lựa chọn; (15) không option; (16) không disclosure/static field.
+  - `docs/92` §2: (1) đã chạy đủ Admin §14; (2) áp UI-14 (một dòng, không tràn) và UI-16 (so với hint Hero tagline, đo căn input); (3) đã kiểm container thật Draft và mô phỏng đúng thuộc tính `disabled` của trạng thái khóa; (4) không đổi vùng dữ liệu người dùng, ảnh dùng dữ liệu giả; (5) có số đo dòng, bề rộng, đầu input và overflow; (6) không đổi file dùng chung/token/theme/Vite; (7) không tìm thấy lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: dữ liệu cục bộ chỉ có thư Draft, nên trạng thái Final/Archived được kiểm không ghi bằng cách đặt cùng input thành `disabled` trong DOM; hint vẫn hiện một dòng. Ở 1440/1180/768, grid hiện hành đã xếp một cột do container dưới 34rem, nên không có hai ô cùng hàng để đo chênh; mốc 2560 nơi grid thực sự hai cột cho chênh 0 px. Không đổi breakpoint/layout ngoài phạm vi.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 

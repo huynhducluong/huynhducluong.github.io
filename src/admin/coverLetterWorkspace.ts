@@ -91,8 +91,10 @@ const locked = (): boolean => Boolean(record && record.status !== "draft");
 const disabled = (): string => locked() ? " disabled" : "";
 const fieldValue = (name: keyof CoverLetterInput): string => escapeHtml(String(letter[name]));
 
-const input = (label: string, name: keyof CoverLetterInput, type = "text", required = false): string =>
-  `<label>${renderAdminFieldLabel(label, required)}<input name="${name}" type="${type}" value="${fieldValue(name)}"${required ? " required" : ""}${disabled()}></label>`;
+export const renderCoverLetterInput = (label: string, name: keyof CoverLetterInput, type = "text", required = false, hint = ""): string =>
+  `<label>${renderAdminFieldLabel(label, required)}<input name="${name}" type="${type}" value="${fieldValue(name)}"${required ? " required" : ""}${disabled()}>${hint ? `<small class="admin-field-hint">${escapeHtml(hint)}</small>` : ""}</label>`;
+
+const input = renderCoverLetterInput;
 
 const textarea = (label: string, name: keyof CoverLetterInput, rows: number, required = false): string =>
   `<label>${renderAdminFieldLabel(label, required)}<textarea name="${name}" rows="${rows}"${required ? " required" : ""}${disabled()}>${fieldValue(name)}</textarea></label>`;
@@ -341,7 +343,7 @@ const editorView = (): string => {
               ${renderAdminSectionCard({
                 title: "Application details",
                 note: "Identify the role, company and recipient.",
-                content: `<div class="admin-form-grid admin-cl-application-grid">${input("Company name", "companyName", "text", true)}${input("Position title", "positionTitle", "text", true)}${input("Application date", "applicationDate", "date", true)}${input("Recipient name", "recipientName")}${input("Recipient title", "recipientTitle")}${input("Salutation", "salutation", "text", true)}</div>
+                content: `<div class="admin-form-grid admin-cl-application-grid">${input("Company name", "companyName", "text", true)}${input("Position title", "positionTitle", "text", true, "Used for the PDF file name. Not printed.")}${input("Application date", "applicationDate", "date", true)}${input("Recipient name", "recipientName")}${input("Recipient title", "recipientTitle")}${input("Salutation", "salutation", "text", true)}</div>
                   ${textarea("Company address", "companyAddress", 3)}`,
               })}
               ${renderAdminSectionCard({
