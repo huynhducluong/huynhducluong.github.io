@@ -35,15 +35,46 @@ W-57, W-58 (sổ #55, #56), [ADR-079](../../decisions/ADR-REGISTER.md). Bốn tr
 ## 5. Báo cáo của người code
 
 - Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  1. Hero giấy kẻ ô, `ce86e4f`.
+  2. Chia cột hero danh sách, `de18a58`.
+  3. Khung ảnh và đường kẻ trang chi tiết, `3c5ac6c`.
+  4. Khung thẻ Projects và Automation, `0c3f48c`.
+  5. Đối chiếu nội dung với `main`, `2f7336c`.
+  6. Đo Chromium và đối chiếu demo D, `4c80af6`.
+  7. Test tương phản và cổng kiểm, `c9726c4`.
+- Người code · trước / sau — Codex, môi trường không cung cấp số token trước / sau.
+- Nhánh và commit code cuối — `gd3/63-trang-con-blueprint` · `c9726c4`.
+- File đã đổi:
+  - `src/styles/content.css` dùng chung cho bốn tuyến công khai và các tuyến tương ứng trong iframe Admin.
+  - `src/themes/themeContrast.test.ts` cập nhật test dùng chung, kiểm tương phản trên nền lưới sáng và giữ phép kiểm chữ Liên hệ trên nền tối.
+- `verify:admin` đạt typecheck, 80 file / 671 test, build và ngân sách. Admin JS 95,2 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. CSS bốn trang con 1,84 kB gzip.
 - Công cụ đo (mốc → sau):
-- **Chữ in mới đến từ đâu (E-012):** (dự kiến: không có chữ mới)
+  - Mốc `8dcd91f` dùng hero tối, thẻ viền 1 px, bo 20 px và bóng mềm. Sau thay đổi, hero sáng có lưới 32 px và viền dưới 2 px. Thẻ dùng viền 2 px, bo 0 px và bóng `none`. Ảnh hero chi tiết có bóng cứng lệch 12 × 12 px, blur 0 px.
+  - Chromium với dữ liệu mẫu cục bộ đạt **120 tổ hợp**. Bốn tuyến và ca dự án thiếu ảnh được đo bằng EN / VI tại 320, 360, 375, 390, 412, 430, 650, 651, 900, 1440, 1920 và 2560 px. Cuộn ngang toàn trang 0 px, 0 chữ vượt khung, văn bản đoạn từ 16 px. Đo ở giao điểm lưới, mô tả đạt **5,84:1**, kicker đạt **6,16:1** với preset mẫu.
+  - Ở 1440 px, hai thẻ dự án đều cao 747 px (EN) và 720 px (VI). Hai thẻ công cụ đều cao 430 px (EN) và 404 px (VI). Độ lệch cùng hàng lớn nhất trên ma trận là 0 px. Đáy mô tả và tiêu đề lệch tối đa 1 px ở bố cục hai cột.
+  - Đã mở ảnh toàn trang của bốn tuyến ở 390 và 1440 px cho EN / VI, đối chiếu với demo D cùng cỡ. Mở thêm ảnh dự án thiếu ảnh. Placeholder có khung 358 × 240 px ở 390 và 494 × 352 px ở 1440, chữ căn giữa và giữ bản dịch sẵn có. Ảnh đo dùng dữ liệu giả, lưu ngoài Git.
+  - Đối chiếu iframe Admin với tuyến công khai bằng cùng dữ liệu mẫu trong bộ nhớ. Nội dung, viền, kích thước thẻ, ảnh và đường kẻ khớp ở 1440 / 1280 / 768 / 390 cho cả EN / VI, tổng 40 tổ hợp gồm ca thiếu ảnh. Đã bấm Zoom in rồi Fit.
+- **Chữ in mới đến từ đâu (E-012)** — không có chữ mới. So Git xác nhận các renderer và nguồn dữ liệu được giữ nguyên. Trình duyệt với dữ liệu mẫu vẫn hiển thị `Test tool`, ảnh minh họa sắp có và `Delivery impact · None` tại các vị trí tương ứng.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - Website §9.1 **Đạt** — `verify:admin` đạt.
+  - §9.2 **Đạt** — dùng Tab kiểm focus ở bốn tuyến tại 1440 / 900 / 390 cho EN / VI, gồm Skip, CTA trong thẻ và nút video của dự án.
+  - §9.3 **Đạt** — 360 px cuộn ngang toàn trang 0 px, ảnh có alt, link nội bộ của nội dung giữ `?lang=vi`.
+  - §9.4 **Không áp dụng** — Print preview và số trang tài liệu.
+  - §9.5 **Không áp dụng** — preset tài liệu in. Tương phản Website đã được đo và kiểm thêm bằng test preset.
+  - §9.6 **Đạt** — iframe khớp trang công khai ở bốn cỡ và đã thử nút Fit.
+  - §9.7 **Không áp dụng** — kiểm layout Portfolio.
+  - §9.8 **Không áp dụng** — kicker và tiêu đề Portfolio.
+  - §9.9 **Không áp dụng** — overlay ảnh Portfolio.
+  - §9.10 **Không áp dụng** — kiểu chữ và khổ giấy tài liệu in.
+  - `docs/92` §2.1 **Đạt** — đủ mười mục Website ở trên.
+  - §2.2 **Đạt** — áp UI-14 cho chữ dài, UI-16 cho đối chiếu mẫu và UI-19 khi mở ảnh. So với Homepage Blueprint dùng khung 2 px, chữ mono và chip viên, hero trang con dùng ô 32 px, bằng nửa ô lưới Homepage.
+  - §2.3 **Đạt** — đo trong trang và iframe thực, chuyển hai ngôn ngữ và bốn kích cỡ preview.
+  - §2.4 **Đạt** — thử tiêu đề hero và tên mục mẫu dài 120 ký tự ở 320 px trong EN / VI.
+  - §2.5 **Đạt** — ghi số đo độ lệch cùng hàng, tương phản, chữ, khung và trạng thái tràn.
+  - §2.6 **Đạt** — liệt kê CSS và test dùng chung ở trên.
+  - §2.7 **Đạt trong phạm vi đề bài** — không phát hiện lỗi mới ở hero, thẻ và nội dung đo. Header ở 390 px vẫn có vùng cuộn riêng như trên demo, nằm ngoài phạm vi sửa.
+- Chỗ làm khác đề bài và lý do — không có. Mốc 650 px áp cho hero và thẻ trong đề bài. Bố cục header, footer và nội dung chi tiết tiếp tục dùng quy tắc hiện có.
+- Câu hỏi — không có.
 
 ## 6. Review của Claude
 
