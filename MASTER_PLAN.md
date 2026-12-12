@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.151.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.152.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.152.0 | 2026-12-12 | Chốt #93 A và #95 A ([ADR-085](decisions/ADR-REGISTER.md)) và giao [GD3-69](docs/tasks/GD3-69-link-the-cong-cu-trang-chu-nut-quay-lai.md); hoãn W-19, W-22, W-42, W-64, W-65, W-76, W-77, W-82 sau đóng băng; W-61, W-75 làm ở đợt dọn cuối; ghi W-130 (logo / favicon). |
 | 1.151.0 | 2026-12-12 | GD3-67 gộp; tab Homepage **ĐẠT**; chốt hero E ([ADR-084](decisions/ADR-REGISTER.md)) và giao [GD3-68](docs/tasks/GD3-68-hero-trang-danh-sach-can-chieu-cao.md); ghi W-128, W-129; xếp thứ tự giai đoạn đóng băng (#27); #22, #23 bàn sau đóng băng; rà sổ lỗi: cập nhật nhãn W-52, W-84, W-90. |
 | 1.150.0 | 2026-12-12 | Review tab Homepage: người vận hành xác nhận nhóm 6, 7 đạt; Homepage **ĐẠT khi [GD3-67](docs/tasks/GD3-67-go-o-professional-focus.md) gộp** ([ADR-083](decisions/ADR-REGISTER.md): gỡ ô Professional focus); ghi W-126 (căn hero) và đề xuất giai đoạn đóng băng (#27, W-127). |
 | 1.149.0 | 2026-12-12 | GD3-66 ĐẠT, Claude tự gộp và push (ADR-018): nút Publish Website và Duplicate hiện nhãn bận đúng (W-118). Đóng W-117. |
