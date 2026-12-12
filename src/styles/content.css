@@ -30,8 +30,7 @@ body.website-embedded .page-nav__language {
 }
 
 .page-header__inner,
-.page-nav,
-.page-footer__inner {
+.page-nav {
   display: flex;
   align-items: center;
 }
@@ -222,14 +221,10 @@ body.website-embedded .page-nav__language {
 .detail-gallery figcaption { padding: var(--space-4); color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .status-message { padding: var(--space-8); border: 1px dashed var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted); text-align: center; }
 .status-message--error { color: #8b2020; }
-.page-footer { padding-block: var(--space-8); background: var(--color-dark); color: #9eb5bf; }
-.page-footer__inner { justify-content: space-between; gap: var(--space-4); }
-.page-footer a { color: inherit; }
 
 @media (max-width: 760px) {
   .page-header__inner { align-items: flex-start; flex-direction: column; padding-block: var(--space-4); }
   .page-nav { width: 100%; justify-content: space-between; gap: var(--space-2); white-space: nowrap; }
   .page-nav a { font-size: var(--font-size-xs); }
   .detail-body, .detail-gallery { grid-template-columns: 1fr; }
-  .page-footer__inner { align-items: flex-start; flex-direction: column; }
 }

@@ -1,6 +1,7 @@
 import "./styles/reset.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
+import "./styles/site-shell.css";
 import "./styles/home.css";
 
 import { getAdminAccess } from "./admin/auth";
@@ -22,7 +23,7 @@ import { homeBlueprintLabels } from "./site/homeBlueprintLabels";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
 import { renderTags } from "./site/renderers";
-import { applyWebsiteTheme, readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
+import { applyWebsiteTheme, readWebsiteLanguage, siteFooter, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 
 document.body.classList.add("home-page");
@@ -38,7 +39,6 @@ const copy = {
   en: {
     skip: "Skip to content",
     primaryNavigation: "Primary navigation",
-    adminLabel: "Open Career Hub Admin",
     professionalOverview: "Professional overview",
     eyebrow: "BIM · Infrastructure · Automation",
     viewProjects: "View projects",
@@ -68,13 +68,11 @@ const copy = {
     contactTitle: "Have an infrastructure or BIM automation challenge?",
     email: "Send an email",
     phone: "Call me",
-    footer: "BIM coordination · Infrastructure · Automation",
     languageLabel: "Chuyển sang tiếng Việt",
   },
   vi: {
     skip: "Đi đến nội dung chính",
     primaryNavigation: "Điều hướng chính",
-    adminLabel: "Mở trang quản trị Portfolio",
     professionalOverview: "Tổng quan chuyên môn",
     eyebrow: "BIM · Hạ tầng · Tự động hóa",
     viewProjects: "Xem dự án",
@@ -104,7 +102,6 @@ const copy = {
     contactTitle: "Bạn có bài toán về hạ tầng hoặc tự động hóa BIM?",
     email: "Gửi email",
     phone: "Gọi cho tôi",
-    footer: "Điều phối BIM · Hạ tầng · Tự động hóa",
     languageLabel: "Switch to English",
   },
 } as const;
@@ -132,7 +129,6 @@ const renderPage = (language: Language): void => {
     automationTitle: localize(content.automationTitle, language),
     contactKicker: localize(content.contactKicker, language),
     contactTitle: localize(content.contactTitle, language),
-    footer: localize(content.footerText, language),
   };
   const sortedProjects = publicProjects
     .filter((project) => project.featured)
@@ -328,13 +324,7 @@ const renderPage = (language: Language): void => {
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))}</p>
-        <p>${text.footer}</p>
-        <a class="site-footer__admin" href="${import.meta.env.BASE_URL}admin/" aria-label="${text.adminLabel}">Admin</a>
-      </div>
-    </footer>
+    ${siteFooter(profile, content, language, { showAdmin: true })}
   `;
 
   bindProjectFilter(app, language);

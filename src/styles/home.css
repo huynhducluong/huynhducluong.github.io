@@ -754,28 +754,6 @@ body.website-embedded {
   color: var(--color-surface);
 }
 
-.site-footer {
-  padding-block: var(--space-6);
-  border-top: 1px solid rgb(255 255 255 / 15%);
-  background: var(--color-dark);
-  color: #9eb5bf;
-  font-size: var(--font-size-sm);
-}
-
-.site-footer__inner {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.site-footer__admin {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: inherit;
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 900px) {
   .hero__actions {
     display: grid;
@@ -941,9 +919,5 @@ body.website-embedded {
     gap: var(--space-3);
   }
 
-  .site-footer__inner {
-    flex-direction: column;
-    gap: var(--space-1);
-  }
 }
 

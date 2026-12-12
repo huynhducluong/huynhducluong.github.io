@@ -26,6 +26,7 @@ const shellCopy = {
     portfolio: "Portfolio PDF",
     language: "VI",
     languageLabel: "Chuyển sang tiếng Việt",
+    adminLabel: "Open Career Hub Admin",
   },
   vi: {
     skip: "Đi đến nội dung chính",
@@ -35,6 +36,7 @@ const shellCopy = {
     portfolio: "Portfolio PDF",
     language: "EN",
     languageLabel: "Switch to English",
+    adminLabel: "Mở trang quản trị Portfolio",
   },
 } as const;
 
@@ -96,11 +98,18 @@ export const siteBreadcrumb = (
     </nav>`;
 };
 
-export const siteFooter = (profile: Profile, content: WebsiteContent, language: Language = "en"): string => `
-  <footer class="page-footer">
-    <div class="container page-footer__inner">
-      <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))} · ${localized(content.footerText, language)}</p>
+export const siteFooter = (
+  profile: Profile,
+  content: WebsiteContent,
+  language: Language = "en",
+  { showAdmin = false }: { showAdmin?: boolean } = {},
+): string => `
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))}</p>
+      <p>${localized(content.footerText, language)}</p>
       <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>
+      ${showAdmin ? `<a class="site-footer__admin" href="${rootUrl("admin/")}" aria-label="${shellCopy[language].adminLabel}">Admin</a>` : ""}
     </div>
   </footer>
 `;

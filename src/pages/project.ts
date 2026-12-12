@@ -1,6 +1,7 @@
 import "../styles/reset.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import "../styles/site-shell.css";
 import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import contentCss from "../styles/content.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
-import { siteBreadcrumb, siteHeader } from "./shell";
+import { siteBreadcrumb, siteFooter, siteHeader } from "./shell";
 
 const profile: Profile = {
   name: { en: "HDL", vi: "HDL" },
@@ -15,6 +15,31 @@ const profile: Profile = {
 };
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("siteFooter", () => {
+  const content = { footerText: { en: "BIM & automation", vi: "BIM & tự động hóa" } } as WebsiteContent;
+
+  it("renders three separate items and adds Admin only after the email when requested", () => {
+    const subpage = siteFooter(profile, content);
+    expect(subpage).toMatch(/<p>© \d{4} HDL<\/p>\s*<p>BIM &amp; automation<\/p>\s*<a href="mailto:example@example.com">example@example.com<\/a>/);
+    expect(subpage).not.toContain("/admin/");
+
+    const home = siteFooter(profile, content, "vi", { showAdmin: true });
+    expect(home).toContain("<p>BIM &amp; tự động hóa</p>");
+    expect(home).toMatch(/example\.com<\/a>\s*<a class="site-footer__admin" href="\/admin\/" aria-label="Mở trang quản trị Portfolio">Admin<\/a>/);
+  });
+
+  it("escapes profile fields exactly once and falls back to English footer text", () => {
+    const html = siteFooter(
+      { ...profile, name: { en: "A", vi: "A & <B>" }, email: 'a"&b@example.com' },
+      { ...content, footerText: { en: "BIM & automation", vi: "" } },
+      "vi",
+    );
+    expect(html).toContain("A &amp; &lt;B&gt;</p>");
+    expect(html).toContain("<p>BIM &amp; automation</p>");
+    expect(html).toContain('href="mailto:a&quot;&amp;b@example.com">a&quot;&amp;b@example.com</a>');
+  });
+});
 
 describe("siteHeader", () => {
   it("keeps the public subpage navigation free of an Admin action", () => {

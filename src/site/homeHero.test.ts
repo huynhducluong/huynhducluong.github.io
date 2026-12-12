@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import homeCss from "../styles/home.css?raw";
+import shellCss from "../styles/site-shell.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { websiteContentSeed } from "../data/websiteSeed";
 import type { Profile } from "../types/career";
@@ -222,7 +223,7 @@ describe("home Blueprint CSS contract", () => {
   it("gives phone targets a 44px minimum and avoids !important", () => {
     expect(homeCss).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px/);
     expect(homeCss).toMatch(/\.section-more \{[^}]*min-height: 44px/);
-    expect(homeCss).toMatch(/\.site-footer__admin \{[^}]*min-height: 44px/);
+    expect(shellCss).toMatch(/\.site-footer a \{[^}]*min-height: 44px/);
     expect(homeCss).not.toContain("!important");
   });
 });
