@@ -51,6 +51,7 @@
 | GD3-68 Hero trang danh sách căn theo chiều cao | Nhỏ | **~5 % (3 – 9 %)** | +2 % | một khối CSS, đo ở ba cỡ và mô tả 1 / 5 dòng |
 | GD3-69 Link thẻ công cụ trang chủ, nút quay lại | Vừa | **~9 % (5 – 15 %)** | +3 % | trang chủ, CV, Portfolio, nhãn EN / VI, kiểm referrer |
 | GD3-70 Cover Letter: ghi chú Position title | Nhỏ | **~3 % (2 – 6 %)** | +1 % | một ghi chú dưới ô, vài test, đo hàng không lệch |
+| GD3-71 Trang in: thẻ trạng thái thẳng hàng | Nhỏ | **~5 % (3 – 9 %)** | +2 % | một khối CSS dùng chung, đo ba tài liệu có / không thanh cuộn |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |

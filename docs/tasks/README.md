@@ -190,5 +190,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-68](GD3-68-hero-trang-danh-sach-can-chieu-cao.md) | Hero trang danh sách: vạch dọc cao bằng tiêu đề, mô tả căn giữa, đều nhịp khoảng cách (W-126; ADR-084) | `GIAO CODE` (Nhỏ; cần người vận hành duyệt gộp) |
 | [GD3-69](GD3-69-link-the-cong-cu-trang-chu-nut-quay-lai.md) | Link vào công cụ chi tiết ở thẻ trang chủ; nút quay lại ở CV và Portfolio PDF (W-128, W-129; ADR-085) | `ĐẠT` (gộp 2026-12-12) |
 | [GD3-70](GD3-70-cover-letter-ghi-chu-position-title.md) | Cover Letter: ghi chú vai trò dưới ô Position title (W-131) | `GIAO CODE` (Nhỏ; Claude tự gộp nếu review sạch) |
+| [GD3-71](GD3-71-trang-in-the-trang-thai-thang-hang.md) | Trang in CV / Cover Letter / Portfolio: thẻ trạng thái thẳng hàng với tờ giấy, hai khoảng cách bằng nhau (W-132) | `GIAO CODE` (Nhỏ; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |
