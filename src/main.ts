@@ -20,6 +20,7 @@ import {
 } from "./shared/format";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
+import { renderTags } from "./site/renderers";
 import { applyWebsiteTheme, readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 
@@ -59,6 +60,7 @@ const copy = {
     projectsTitle: "Infrastructure projects developed around clear BIM outcomes.",
     project: "Project",
     automationKicker: "Automation",
+    automationTool: "TOOL",
     automationTitle: "Tools built to remove repetitive work from project delivery.",
     problem: "Problem",
     solution: "Solution",
@@ -96,6 +98,7 @@ const copy = {
     projectsTitle: "Các dự án hạ tầng hướng đến kết quả BIM rõ ràng.",
     project: "Dự án",
     automationKicker: "Tự động hóa",
+    automationTool: "CÔNG CỤ",
     automationTitle: "Công cụ giúp loại bỏ công việc lặp lại trong quá trình triển khai dự án.",
     problem: "Vấn đề",
     solution: "Giải pháp",
@@ -112,9 +115,6 @@ const copy = {
 let websiteData: WebsiteRuntimeData | null = null;
 let currentLanguage: Language = "en";
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
-
-const renderTags = (items: string[]): string =>
-  items.map((item) => `<li class="tag">${escapeHtml(item)}</li>`).join("");
 
 const renderPage = (language: Language): void => {
   if (!websiteData) {
@@ -288,20 +288,23 @@ const renderPage = (language: Language): void => {
           <div class="tool-grid">
             ${sortedTools
               .map(
-                (tool) => `
+                (tool, index) => `
                   <article class="tool-card">
-                    <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
-                    <div class="tool-card__copy">
-                      <span class="tool-card__label">${text.problem}</span>
-                      <p>${localize(tool.problem, language)}</p>
+                    <span class="tool-card__number">${text.automationTool} ${String(index + 1).padStart(2, "0")}</span>
+                    <div class="tool-card__body">
+                      <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
+                      <div class="tool-card__copy">
+                        <span class="tool-card__label">${text.problem}</span>
+                        <p>${localize(tool.problem, language)}</p>
+                      </div>
+                      <div class="tool-card__copy">
+                        <span class="tool-card__label">${text.solution}</span>
+                        <p>${localize(tool.solution, language)}</p>
+                      </div>
+                      <ul class="tag-list" aria-label="${text.technologies}">
+                        ${renderTags(tool.technologies)}
+                      </ul>
                     </div>
-                    <div class="tool-card__copy">
-                      <span class="tool-card__label">${text.solution}</span>
-                      <p>${localize(tool.solution, language)}</p>
-                    </div>
-                    <ul class="tag-list" aria-label="${text.technologies}">
-                      ${renderTags(tool.technologies)}
-                    </ul>
                   </article>
                 `,
               )
