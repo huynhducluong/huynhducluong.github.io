@@ -1,6 +1,6 @@
 # GD3-69 — Link vào công cụ chi tiết ở thẻ trang chủ; nút quay lại ở CV và Portfolio PDF
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/69-link-cong-cu-nut-quay-lai` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~6 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/69-link-cong-cu-nut-quay-lai` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~6 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -70,3 +70,4 @@ W-128, W-129 (sổ #93 – #95), [ADR-085](../../decisions/ADR-REGISTER.md).
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `2740603`): ĐẠT sạch.** Bản chạy thật, EN và VI, 390 px: thẻ công cụ trang chủ có link tiêu đề và thanh `VIEW TOOL →` / `XEM CÔNG CỤ →` (thanh cao 60 px, giữ `?lang=`); từ `/projects/` (cuộn 500 px) vào CV, nút "Back" / "Quay lại" về đúng `/projects/` và đúng vị trí cuộn; vào thẳng `/cv/` nút "Home" / "Trang chủ". Preview Website trong Admin (chỉ đọc, chặn mọi ghi) ở Desktop, Laptop, Tablet, Mobile: khối Automation có hai link, không cuộn ngang; CV và Portfolio nhúng không có nút quay lại. Codex báo `verify:admin` 85 file / 724 test đạt (Claude chưa chạy lại).
