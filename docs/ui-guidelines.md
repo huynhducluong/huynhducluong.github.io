@@ -41,6 +41,8 @@ Khi một thay đổi buộc phải phá vỡ quy tắc, hãy cập nhật file 
 
 Đã chốt (ADR-079, 2026-12-12): trang con Projects, Automation và hai trang chi tiết dùng **hero giấy kẻ ô** sáng (lưới 32 px màu chính ~10 %, viền dưới 2 px); trang danh sách chia tiêu đề trái, mô tả phải ngăn bằng đường kẻ dọc 2 px; thẻ và ảnh vuông góc khung 2 px, ảnh trang chi tiết có bóng cứng lệch như nét vẽ. Không thêm chữ mới. Đề bài: [GD3-63](tasks/GD3-63-trang-con-projects-automation-blueprint.md).
 
+Đã chốt (ADR-080, ADR-081, 2026-12-12): trang con không có nút Admin (chỉ trang chủ), có **đường dẫn** `HDL / PROJECTS / <tên>` chữ mono phía trên kicker hero; thẻ danh sách Projects theo thẻ Blueprint của trang chủ bản rộng hai cột (nhãn `SHEET nn · địa danh`, góc thước), thẻ Tools có ảnh, thước góc, nhãn `TOOL nn` và thanh `VIEW TOOL →` ở đáy. Đề bài: [GD3-64](tasks/GD3-64-trang-con-nut-admin-duong-dan-the-danh-sach.md).
+
 `[ĐỀ XUẤT] quy tắc mới` (đi kèm đề bài GD3-12, chờ người vận hành xác nhận): token `--font-mono` (`ui-monospace, "Cascadia Code", Consolas, monospace`) cho nhãn kiểu bản vẽ; token `--grid-size`, `--grid-alpha`; thang khoảng cách thêm một bước lớn (khoảng 6 – 7,5 rem) cho khoảng thở giữa các section (hiện `--space-20` = 5 rem).
 
 **Truy cập (đã tính, chưa đo trên trang thật):** lưới chỉ là nền trang trí. Chữ chính (`--color-text`, `--color-dark`) vẫn trên 4,5:1 so với đường lưới. Chữ xám `--color-text-muted` đúng chỗ cắt đường lưới ở 27 % chỉ còn khoảng 3,9:1 (tính từ màu), nên **đoạn văn dài đặt trên nền đặc** (thẻ trắng, khung bản vẽ); tiêu đề lớn đặt thẳng trên lưới được chấp nhận (chữ lớn cần 3:1). Nếu thấy rối chữ trên trang thật, hạ `--grid-alpha` (token duy nhất).

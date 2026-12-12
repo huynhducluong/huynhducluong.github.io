@@ -44,6 +44,7 @@
 | GD3-62 Trang chủ Blueprint bốn khối | Vừa | **~16 % (10 – 28 %)** | +5 % | một file CSS lớn, bốn khối × điện thoại và ba màn hình máy tính, đo ma trận cỡ điện thoại |
 | GD3-63 Trang con Projects / Automation Blueprint | Nhỏ | **~9 % (5 – 16 %)** | +3 % | hai file CSS, bốn trang × điện thoại và máy tính, EN / VI |
 | GD3-14 Ô Hero tagline + migration | Vừa | **~14 % (8 – 24 %)** | +5 % | migration, repository, Admin, hero, test |
+| GD3-64 Trang con: Admin, đường dẫn, thẻ danh sách | Vừa | **~13 % (8 – 22 %)** | +4 % | bốn trang × điện thoại và máy tính, hàm đường dẫn có test |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |

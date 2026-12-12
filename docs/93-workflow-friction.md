@@ -147,11 +147,11 @@
 | W-116 | 2026-12-10 | Admin › Trash, hàng Cover Letter (chat, hỏi sau GD3-58) | Dòng phụ của hàng thư trong Trash vẫn lặp tiêu đề (vị trí · công ty); muốn dùng cùng dòng "người nhận · ngày ứng tuyển" như danh sách thư | Cải thiện | Mở rộng ADR-075; người vận hành chọn "có" | `ĐÃ XỬ LÝ` (ADR-075 mở rộng; GD3-61 gộp 2026-12-12) |
 | W-117 | 2026-12-12 | Trang chủ › Hero (phát hiện khi review GD3-62) | Địa danh tiếng Việt dài | Ghi nhận | Với địa danh VI dài, ô địa điểm trong bảng tên Hero vượt hai dòng ở ba cỡ desktop (có sẵn trên `main`, không do GD3-62). Chưa rõ có phải lỗi hay chủ ý | `GHI NHẬN` (chờ hỏi người vận hành) |
 | W-118 | 2026-12-12 | Admin › nút Publish (phát hiện khi review GD3-14) | Console báo lỗi sau khi publish | Ghi nhận | Sau khi publish xong, console báo `publishButton.isConnected` đọc trên `null`: handler lấy `event.currentTarget` sau khi chờ hộp xác nhận (có sẵn trên `main`, Publish vẫn thành công). Chưa rõ người dùng có thấy hậu quả gì | `GHI NHẬN` (gộp vào một đề bài dọn lỗi nhỏ sau) |
-| W-119 | 2026-12-12 | Website › Projects, Tools (danh sách và chi tiết) (Sổ #87) | Nút Admin ở trang con | Cải thiện | Người xem vào sâu không cần nút Admin; chủ web thì bấm Admin từ ngoài trang chủ | `ĐÃ CHỐT` (A, ADR-080; làm cùng đề bài trang con) |
-| W-120 | 2026-12-12 | Website › Projects, Tools (Sổ #88) | Không biết quay lại trang chủ | Cải thiện | Người xem không biết bấm đâu để về trang chủ | `ĐÃ CHỐT` (A, ADR-080; làm cùng đề bài trang con) |
-| W-121 | 2026-12-12 | Website › Projects danh sách (Sổ #89) | Thẻ danh sách chưa đẹp | Cải thiện | Muốn gần ngôn ngữ thẻ trang chủ nhưng không giống y hệt để không lặp, có cảm giác mới | `ĐANG BÀN` (demo P1 hàng so le, P2 lưới số lớn tại `D:\wt\demo-lists\`) |
-| W-122 | 2026-12-12 | Website › Tools danh sách (Sổ #90) | Thẻ công cụ chưa đồng bộ trang chủ | Cải thiện | Cách trình bày ổn nhưng chưa đồng bộ với khối Automation ở trang chủ | `ĐANG BÀN` (demo T1 / T2) |
-| W-123 | 2026-12-12 | Website › Tools danh sách (Sổ #91) | Thẻ công cụ chưa có hình | Cải thiện | Nên dùng kiểu có hình ảnh như Projects | `ĐANG BÀN` (demo T1 / T2, thẻ có ảnh) |
+| W-119 | 2026-12-12 | Website › Projects, Tools (danh sách và chi tiết) (Sổ #87) | Nút Admin ở trang con | Cải thiện | Người xem vào sâu không cần nút Admin; chủ web thì bấm Admin từ ngoài trang chủ | `GIAO CODE` (GD3-64; ADR-080, ADR-081) |
+| W-120 | 2026-12-12 | Website › Projects, Tools (Sổ #88) | Không biết quay lại trang chủ | Cải thiện | Người xem không biết bấm đâu để về trang chủ | `GIAO CODE` (GD3-64; ADR-080, ADR-081) |
+| W-121 | 2026-12-12 | Website › Projects danh sách (Sổ #89) | Thẻ danh sách chưa đẹp | Cải thiện | Muốn gần ngôn ngữ thẻ trang chủ nhưng không giống y hệt để không lặp, có cảm giác mới | `GIAO CODE` (GD3-64; ADR-080, ADR-081) |
+| W-122 | 2026-12-12 | Website › Tools danh sách (Sổ #90) | Thẻ công cụ chưa đồng bộ trang chủ | Cải thiện | Cách trình bày ổn nhưng chưa đồng bộ với khối Automation ở trang chủ | `GIAO CODE` (GD3-64; ADR-080, ADR-081) |
+| W-123 | 2026-12-12 | Website › Tools danh sách (Sổ #91) | Thẻ công cụ chưa có hình | Cải thiện | Nên dùng kiểu có hình ảnh như Projects | `GIAO CODE` (GD3-64; ADR-080, ADR-081) |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
