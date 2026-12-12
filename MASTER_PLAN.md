@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.159.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.160.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.160.0 | 2026-12-12 | Gộp [GD3-68](docs/tasks/GD3-68-hero-trang-danh-sach-can-chieu-cao.md) (W-126, ADR-084) đã deploy. |
 | 1.159.0 | 2026-12-12 | Chốt bản tĩnh D1 – D5 phương án A ([ADR-087](decisions/ADR-REGISTER.md)); giao [GD3-72](docs/tasks/GD3-72-ban-chup-du-lieu-va-anh.md) (bước 1: bản chụp dữ liệu và ảnh). |
 | 1.158.0 | 2026-12-12 | Bắt đầu thiết kế bản tĩnh (#17): [docs/static-build.md](docs/static-build.md) với hiện trạng, năm điểm cần chốt (D1 – D5), kiến trúc và sáu bước đề xuất (đề xuất, chưa chốt). |
 | 1.157.0 | 2026-12-12 | Chốt W-132 phương án A và giao [GD3-71](docs/tasks/GD3-71-trang-in-the-trang-thai-thang-hang.md) (thẻ trạng thái trang in thẳng hàng với tờ giấy). |

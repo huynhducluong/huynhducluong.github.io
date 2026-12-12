@@ -1,6 +1,6 @@
 # GD3-68 — Hero trang danh sách: cân tiêu đề và mô tả theo chiều cao, đều nhịp khoảng cách
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/68-hero-can-chieu-cao` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 file CSS, có thể 1 test, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/68-hero-can-chieu-cao` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 file CSS, có thể 1 test, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -62,3 +62,6 @@ Người vận hành chốt phương án **E** (2026-12-12):
 - **Nên sửa 1 (UI-16, so cạnh tiêu đề và vạch):** vạch dọc và khối mô tả đang cao theo **hàng** chứ chưa theo **khối tiêu đề**: `h1` còn `margin-top: var(--space-4)` (`.page-hero h1`, dòng ~75) nằm trong hàng, nên hàng bắt đầu ở y = 227,8 trong khi hộp tiêu đề bắt đầu ở y = 243,8 (và đáy cùng 361,4). Hệ quả đo được ở 1440 / 1920 / 2560 px, cả hai trang: vạch dài hơn hộp tiêu đề 16 px ở phía trên (đầu vạch gần chạm dòng kicker), tâm mô tả cao hơn tâm hộp tiêu đề **8 px** (số "0 / 0 px" trong báo cáo đo theo hàng, không phải theo tiêu đề). Sửa: trong bố cục hai cột này đặt `margin-top: 0` cho `h1` và chuyển khoảng 16 px đó thành lề dưới của kicker (hoặc `gap` của lưới) để khoảng kicker → tiêu đề giữ nguyên; sau đó vạch = hộp tiêu đề, tâm mô tả trùng tâm hộp tiêu đề (≤ 1 px), kiểm lại mô tả giả 1 và 5 dòng và nhịp khoảng cách ở các cỡ.
 
 Checklist: Website §9.1, §9.3 đạt (theo báo cáo và đo); §9.6 chờ đo preview; `docs/92` §2.2 so cạnh có mục nêu trên (UI-16).
+
+
+**Review lần 2 2026-12-12 (commit `09af046`): ĐẠT sạch.** Đo bản chạy thật EN và VI, 1440 / 2560 / 390 px, Projects và Tools: hộp mô tả trùng hộp tiêu đề (đầu và đáy chênh 0 px), tâm mô tả trùng tâm tiêu đề (0 px), kicker → tiêu đề 16 px, không cuộn ngang; mô tả giả 1 và 5 dòng không vỡ (vòng 1). Ảnh Tools ở 1440 px: vạch cao bằng tiêu đề. Preview Website trong Admin chưa đo (cùng CSS). Codex báo `verify:admin` 726 test đạt.
