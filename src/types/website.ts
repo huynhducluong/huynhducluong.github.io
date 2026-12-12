@@ -22,6 +22,7 @@ export interface WebsiteContent {
   seoTitle: LocalizedText;
   seoDescription: LocalizedText;
   heroEyebrow: LocalizedText;
+  heroTagline: LocalizedText;
   focus: LocalizedText;
   specialization: LocalizedText;
   expertiseTitle: LocalizedText;

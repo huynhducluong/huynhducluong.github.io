@@ -22,6 +22,7 @@ interface WebsiteContentRow {
   seo_description: WebsiteContent["seoDescription"];
   navigation: WebsiteNavigationLabels;
   hero_eyebrow: WebsiteContent["heroEyebrow"];
+  hero_tagline: WebsiteContent["heroTagline"] | null;
   focus: WebsiteContent["focus"];
   specialization: WebsiteContent["specialization"];
   expertise_title: WebsiteContent["expertiseTitle"];
@@ -43,6 +44,7 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
   seoTitle: row.seo_title,
   seoDescription: row.seo_description,
   heroEyebrow: row.hero_eyebrow,
+  heroTagline: row.hero_tagline ?? structuredClone(websiteContentSeed.heroTagline),
   focus: row.focus,
   specialization: row.specialization,
   expertiseTitle: row.expertise_title,
@@ -64,6 +66,7 @@ const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => 
   return {
     ...structuredClone(websiteContentSeed),
     ...supportedContent,
+    heroTagline: supportedContent.heroTagline ?? structuredClone(websiteContentSeed.heroTagline),
     projectsPage: supportedContent.projectsPage ?? structuredClone(websiteContentSeed.projectsPage),
     toolsPage: supportedContent.toolsPage ?? structuredClone(websiteContentSeed.toolsPage),
     contentSelection: {
@@ -183,6 +186,7 @@ export const saveWebsiteContent = async (content: WebsiteContent): Promise<void>
     seo_description: content.seoDescription,
     navigation: websiteNavigationLabels,
     hero_eyebrow: content.heroEyebrow,
+    hero_tagline: content.heroTagline,
     focus: content.focus,
     specialization: content.specialization,
     expertise_title: content.expertiseTitle,
