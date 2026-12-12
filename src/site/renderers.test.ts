@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import contentCss from "../styles/content.css?raw";
+import homeCss from "../styles/home.css?raw";
 import type { PortfolioProject, PortfolioTool } from "../types/portfolio";
-import { renderProjectCard, renderToolCard } from "./renderers";
+import { renderHomeToolCard, renderProjectCard, renderToolCard } from "./renderers";
 
 beforeAll(() => {
   Object.defineProperty(globalThis, "window", {
@@ -93,5 +94,36 @@ describe("tool listing card CSS", () => {
   it("uses a full-width ruled action with a phone-sized target", () => {
     expect(contentCss).toMatch(/\.listing-card__action \{[^}]*min-height: calc\(var\(--space-12\) \+ var\(--space-3\)\);[^}]*border-top: 2px solid var\(--color-primary\)/);
     expect(contentCss).toMatch(/\.listing-card__action \{[^}]*font-family: var\(--font-mono\);[^}]*text-transform: uppercase/);
+  });
+});
+
+describe("renderHomeToolCard", () => {
+  const labels = { problem: "Problem", solution: "Solution", technologies: "Technologies" };
+
+  it("links the escaped title and bottom action to the tool detail", () => {
+    const html = renderHomeToolCard(tool(), "en", 1, labels);
+
+    expect(html).toContain('class="tool-card__title"><a href="/tool/?id=sample-tool">Bridge &lt;Deck&gt; &amp; Generator</a>');
+    expect(html).toContain('class="tool-card__action" href="/tool/?id=sample-tool">View tool →</a>');
+    expect(html).not.toContain("&amp;lt;");
+    expect(html.match(/href="\/tool\/\?id=sample-tool"/g)).toHaveLength(2);
+  });
+
+  it("keeps Vietnamese in both the visible label and URL", () => {
+    const html = renderHomeToolCard(tool(), "vi", 0, {
+      problem: "Vấn đề",
+      solution: "Giải pháp",
+      technologies: "Công nghệ",
+    });
+
+    expect(html).toContain("CÔNG CỤ 01");
+    expect(html).toContain("Xem công cụ →");
+    expect(html.match(/href="\/tool\/\?id=sample-tool&amp;lang=vi"/g)).toHaveLength(2);
+  });
+
+  it("uses a ruled bottom action with a phone-sized target and visible title link", () => {
+    expect(homeCss).toMatch(/\.tool-card__title a \{[^}]*display: inline-block;[^}]*text-decoration: none/);
+    expect(homeCss).toMatch(/\.tool-card__action \{[^}]*min-height: calc\(var\(--space-12\) \+ var\(--space-3\)\);[^}]*border-top: 2px solid var\(--color-primary\)/);
+    expect(homeCss).toMatch(/\.tool-card__action \{[^}]*font-family: var\(--font-mono\);[^}]*text-transform: uppercase/);
   });
 });

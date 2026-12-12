@@ -23,6 +23,9 @@ const copy = {
 const localized = (value: Parameters<typeof localize>[0], language: Language): string =>
   localize(value, language) || localize(value, "en");
 
+const renderToolAction = (href: string, language: Language, className: string): string =>
+  `<a class="${className}" href="${href}">${copy[language].viewTool} →</a>`;
+
 export const renderTags = (items: string[]): string =>
   items.map((item) => `<li class="tag">${escapeHtml(item)}</li>`).join("");
 
@@ -75,7 +78,7 @@ export const renderProjectCard = (
 };
 
 export const renderToolCard = (tool: PortfolioTool, language: Language, index = 0): string => {
-  const href = toolUrl(tool.slug, language);
+  const href = escapeHtml(toolUrl(tool.slug, language));
   const eyebrow = `${homeBlueprintLabels(language).automationTool(index)} · ${copy[language].automation}`;
   return `
     <article class="listing-card listing-card--tool">
@@ -88,6 +91,40 @@ export const renderToolCard = (tool: PortfolioTool, language: Language, index = 
         <p class="listing-card__description">${localized(tool.solution, language)}</p>
         <ul class="tag-list">${renderTags(tool.technologies)}</ul>
       </div>
-      <a class="listing-card__action" href="${href}">${copy[language].viewTool} →</a>
+      ${renderToolAction(href, language, "listing-card__action")}
+    </article>`;
+};
+
+interface HomeToolCardLabels {
+  problem: string;
+  solution: string;
+  technologies: string;
+}
+
+export const renderHomeToolCard = (
+  tool: PortfolioTool,
+  language: Language,
+  index: number,
+  labels: HomeToolCardLabels,
+): string => {
+  const href = escapeHtml(toolUrl(tool.slug, language));
+  return `
+    <article class="tool-card">
+      <span class="tool-card__number">${homeBlueprintLabels(language).automationTool(index)}</span>
+      <div class="tool-card__body">
+        <h3 class="tool-card__title"><a href="${href}">${escapeHtml(tool.name)}</a></h3>
+        <div class="tool-card__copy">
+          <span class="tool-card__label">${escapeHtml(labels.problem)}</span>
+          <p>${localized(tool.problem, language)}</p>
+        </div>
+        <div class="tool-card__copy">
+          <span class="tool-card__label">${escapeHtml(labels.solution)}</span>
+          <p>${localized(tool.solution, language)}</p>
+        </div>
+        <ul class="tag-list" aria-label="${escapeHtml(labels.technologies)}">
+          ${renderTags(tool.technologies)}
+        </ul>
+      </div>
+      ${renderToolAction(href, language, "tool-card__action")}
     </article>`;
 };
