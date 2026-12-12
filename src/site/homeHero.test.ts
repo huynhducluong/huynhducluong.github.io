@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import homeCss from "../styles/home.css?raw";
 import shellCss from "../styles/site-shell.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
@@ -111,7 +111,13 @@ describe("watchHeaderScroll (ADR-042)", () => {
     const root = { querySelector: (selector: string) => (selector === ".site-header" ? header : null) } as unknown as ParentNode;
     let listener = (): void => {};
     let options: unknown;
-    const view = { scrollY: 0, addEventListener: (_: string, fn: () => void, value: unknown) => { listener = fn; options = value; } };
+    const view = {
+      history: { state: null, replaceState: vi.fn() },
+      scrollX: 0,
+      scrollY: 0,
+      scrollTo: vi.fn(),
+      addEventListener: (_: string, fn: () => void, value: unknown) => { listener = fn; options = value; },
+    };
     const sync = watchHeaderScroll(root, view as unknown as Window);
     expect(options).toEqual({ passive: true });
     expect(classes.has("is-scrolled")).toBe(false);
