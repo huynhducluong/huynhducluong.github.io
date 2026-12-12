@@ -18,6 +18,7 @@ import {
   profileName,
   type Language,
 } from "./shared/format";
+import { homeBlueprintLabels } from "./site/homeBlueprintLabels";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
 import { renderTags } from "./site/renderers";
@@ -51,7 +52,6 @@ const copy = {
     specialization: "Specialization",
     specializationValue: "Infrastructure BIM",
     expertiseKicker: "Core expertise",
-    expertiseItem: "ITEM",
     expertiseTitle: "A practical combination of BIM coordination and automation.",
     experienceKicker: "Experience",
     experienceTitle: "Coordinating models, information and delivery workflows.",
@@ -60,13 +60,11 @@ const copy = {
     projectsTitle: "Infrastructure projects developed around clear BIM outcomes.",
     project: "Project",
     automationKicker: "Automation",
-    automationTool: "TOOL",
     automationTitle: "Tools built to remove repetitive work from project delivery.",
     problem: "Problem",
     solution: "Solution",
     technologies: "Technologies",
     contactKicker: "Let’s work together",
-    contactFrame: "CONTACT",
     contactTitle: "Have an infrastructure or BIM automation challenge?",
     email: "Send an email",
     phone: "Call me",
@@ -90,7 +88,6 @@ const copy = {
     specialization: "Chuyên ngành",
     specializationValue: "BIM hạ tầng",
     expertiseKicker: "Năng lực cốt lõi",
-    expertiseItem: "MỤC",
     expertiseTitle: "Kết hợp thực tiễn giữa điều phối BIM và tự động hóa.",
     experienceKicker: "Kinh nghiệm",
     experienceTitle: "Điều phối mô hình, thông tin và quy trình bàn giao.",
@@ -99,13 +96,11 @@ const copy = {
     projectsTitle: "Các dự án hạ tầng hướng đến kết quả BIM rõ ràng.",
     project: "Dự án",
     automationKicker: "Tự động hóa",
-    automationTool: "CÔNG CỤ",
     automationTitle: "Công cụ giúp loại bỏ công việc lặp lại trong quá trình triển khai dự án.",
     problem: "Vấn đề",
     solution: "Giải pháp",
     technologies: "Công nghệ",
     contactKicker: "Cùng hợp tác",
-    contactFrame: "LIÊN HỆ",
     contactTitle: "Bạn có bài toán về hạ tầng hoặc tự động hóa BIM?",
     email: "Gửi email",
     phone: "Gọi cho tôi",
@@ -126,6 +121,7 @@ const renderPage = (language: Language): void => {
   const { content, professional, projects: publicProjects, tools: publicTools } = websiteData;
   const { profile, experiences, skillGroups } = professional;
   const baseText = copy[language];
+  const blueprint = homeBlueprintLabels(language);
   const text = {
     ...baseText,
     eyebrow: localize(content.heroEyebrow, language),
@@ -216,7 +212,7 @@ const renderPage = (language: Language): void => {
               .map(
                 (skill, index) => `
                   <article class="expertise-card">
-                    <span class="expertise-card__number">${text.expertiseItem} ${String(index + 1).padStart(2, "0")}</span>
+                    <span class="expertise-card__number">${blueprint.expertiseItem(index)}</span>
                     <h3 class="expertise-card__title">${localize(skill.label, language)}</h3>
                   </article>
                 `,
@@ -292,7 +288,7 @@ const renderPage = (language: Language): void => {
               .map(
                 (tool, index) => `
                   <article class="tool-card">
-                    <span class="tool-card__number">${text.automationTool} ${String(index + 1).padStart(2, "0")}</span>
+                    <span class="tool-card__number">${blueprint.automationTool(index)}</span>
                     <div class="tool-card__body">
                       <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
                       <div class="tool-card__copy">
@@ -318,7 +314,7 @@ const renderPage = (language: Language): void => {
 
       <section id="contact" class="section contact"${content.sections.contact ? "" : " hidden"}>
         <div class="container contact__inner">
-          <span class="contact__label">${text.contactFrame}</span>
+          <span class="contact__label">${blueprint.contactFrame}</span>
           <div>
             <p class="section-kicker">${text.contactKicker}</p>
             <h2 class="contact__title">${text.contactTitle}</h2>
