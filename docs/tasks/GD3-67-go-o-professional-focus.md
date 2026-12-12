@@ -32,13 +32,34 @@ Cột `website_content.focus` khai báo `jsonb not null` và hàm `publish_websi
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1–5. Mỗi bước có commit `wip`: bước 1 `2bee80f`, bước 2 `aacaa71`, bước 3 `40756e6`, bước 4 `b337497`, bước 5 ở commit báo cáo kế tiếp.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không hiện bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/67-go-professional-focus` · code và test ở `b337497`, báo cáo bước 5 ở commit kế tiếp.
+- File đã đổi: `src/types/website.ts`, `src/data/websiteSeed.ts`, `src/services/websiteRepository.ts`, `src/services/websiteRepository.test.ts`, `src/admin/siteWorkspace.ts`, `src/admin/contentValidation.ts`, `src/admin/contentValidation.test.ts`.
+- Kết quả: `WebsiteContent` và seed không còn `focus`; form Homepage không render / đọc `focus_en`, `focus_vi`; validation không còn lỗi Professional focus. Hàng nháp và payload `publish_website` luôn nhận `LEGACY_WEBSITE_FOCUS`; dữ liệu draft / release cũ có `focus` được đọc mà không đưa trường này trở lại `WebsiteContent`. Không còn chuỗi `content.focus`, `focus_en` hay `focus_vi` trong `src/`.
+- Test theo bước: bước 1 và 2 mỗi lượt 9 test repository đạt; bước 3 có 8 test validation / handler Publish đạt; bước 4 có 18 test hợp đồng đạt. Test hồi quy dùng giá trị `focus` cũ bị sửa / để trống để chứng minh repository luôn ghi hằng, validation không chặn và release cũ không làm đổi nội dung công khai.
+- `verify:admin`: chạy đúng một lần, đạt typecheck, 84 file / 706 test, build và ngân sách bundle. Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
+- `website-field-matrix`: chạy chỉ đọc sau khi làm mới phiên `.auth/`; form Homepage từ 92 còn 90 ô, giảm đúng hai dòng `focus_en` / `focus_vi`. 36 ô chữ còn lại vẫn đều `IN` đúng trang / ngôn ngữ; năm toggle section và các toggle dự án / công cụ không đổi; ba ô theme vẫn là dữ liệu quản lý cố ý không in. Không có ô chữ nào khác đổi kết quả so với `docs/reviews/2026-12-12-homepage.md`.
+- Checklist Admin §14:
+  1. Đạt — `verify:admin` như trên.
+  2. Đạt — chỉ Homepage chủ ý bỏ một cặp ô; cấu trúc `renderAdminSectionCard` / `admin-site-bilingual` giống các form anh em và Professional Profile, CV, Portfolio, Cover Letter không đổi.
+  3. Đạt — đo comfortable và compact; hình học các ô không đổi giữa hai mật độ.
+  4. Đạt — đã mở ảnh Homepage ở ba màn hình mục tiêu; đo thêm 1440, 1180 và 768 px. Không tràn ngang ở cả ba (`scrollWidth - innerWidth = 0`).
+  5. Không áp dụng — không thêm hay đổi điều khiển; bàn phím và tên truy cập hiện có không đổi.
+  6. Không áp dụng — không thêm / đổi dropdown hay chevron.
+  7. Không áp dụng — không thêm / đổi dialog.
+  8. Không áp dụng — không đổi luồng tạo preview / file; test release cũ và ma trận xác nhận nội dung công khai không đổi.
+  9. Đạt trong phạm vi — không thêm nơi hiển thị dữ liệu người dùng. `shots` không báo overflow / NO TOOLTIP; cảnh báo duy nhất là slug bị cắt **có tooltip**, đúng quy tắc có sẵn.
+  10. Không áp dụng — không thêm trường / card; trường Specialization còn lại vẫn nằm trong lưới song ngữ dùng chung.
+  11. Đạt — đã bỏ cả validation và đích `focus`; không còn hành vi nhảy tới ô đã gỡ, không thêm hành vi nhảy mới.
+  12. Đạt — kiểm trong container thật: ô Hero, SEO và Listings cùng cao 41 px; bề rộng tương ứng 435 / 342 / 245 px tại 1440 / 1180 / 768 px; `shots` không báo *uneven field row*.
+  13. Không áp dụng — không chạm danh sách upload / pending.
+  14. Không áp dụng — không chạm danh sách lựa chọn hay số đếm.
+  15. Không áp dụng — không thêm lựa chọn option.
+  16. Không áp dụng — không chạm disclosure group / `.admin-field-static`.
+- Checklist `docs/92` §2 và so màn anh em: UI-01 / UI-07 đạt trong container thật (không chồng, các ô cao 41 px); UI-02 giữ label một dòng; UI-04 giữ EN trước VI; UI-14 / UI-18 không có tràn ngang hay dữ liệu mới cần cắt; UI-16 đã so Website Hero cạnh Website SEO và Website Listings (cùng chiều cao / bề rộng ô ở từng cỡ); UI-19 đã mở ảnh chụp; UI-20 đạt tại 768 px. UI-03, UI-05, UI-06, UI-08–UI-13, UI-15, UI-17 và UI-21–UI-23 không thuộc thành phần bị đổi.
+- Chỗ làm khác đề bài và lý do: không có. Không migration, không đổi hàm `publish_website`, không đổi giao diện / chữ trang công khai và không bỏ ô Specialization.
+- Câu hỏi: không có.
 
 ## 6. Review của Claude
 
