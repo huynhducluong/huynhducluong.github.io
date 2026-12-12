@@ -1,6 +1,6 @@
 # GD3-71 — Trang in: thẻ trạng thái thẳng hàng với tờ giấy, hai khoảng cách bằng nhau
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/71-the-trang-thai-trang-in` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 – 3 file CSS, có thể 1 test, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/71-the-trang-thai-trang-in` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 – 3 file CSS, có thể 1 test, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang in công khai (CV, Cover Letter, Portfolio) → **cần người vận hành duyệt**. Không migration, không đổi PDF.
 
 ## 1. Mục tiêu
@@ -57,3 +57,4 @@ Làm: (1) **thẻ rộng đúng bằng tờ giấy, hai mép trái và phải th
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `427002a`): ĐẠT sạch.** Đo bản chạy thật với thanh cuộn (10 px) ở 1440 / 1180 / 768 / 390 px trên trang in CV, Portfolio và Cover Letter (chỉ đọc): CV và Cover Letter ở 1440 và 1180 px: thẻ 794 px trùng tờ giấy (mép trái và phải 0 px); khoảng thanh đầu → thẻ = thẻ → tờ giấy = 24 px ở cả ba; Portfolio: thẻ 800 px căn giữa đối xứng, hai khoảng 24 px; 768 và 390 px: thẻ không rộng hơn khung nhìn, không cuộn ngang trang. Đã xem ảnh trang in thư ở 1440 px. Codex báo `verify:admin` 732 test đạt (Claude chưa chạy lại). Đo bù GD3-70: ghi chú Position title một dòng ở 1440 / 1180 / 768 px.

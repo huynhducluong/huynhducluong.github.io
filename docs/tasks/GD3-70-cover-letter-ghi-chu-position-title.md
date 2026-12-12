@@ -46,3 +46,5 @@ W-131 (sổ #97). Người vận hành thắc mắc ô **Position title** (Admin
 
 (chưa review)
 **Review 2026-12-12 (commit `4ef18a6`): ĐẠT, có một việc đo bù.** Diff: hàm `renderCoverLetterInput` nhận `hint` tùy chọn (escape một lần, chỉ ô Position title truyền hint "Used for the PDF file name. Not printed."), 3 test (hint có, escape một lần, không lan sang ô khác), không thêm CSS. Claude chạy lại `verify:admin`: 86 file / 729 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. **Chưa đo lại bố cục trong Admin** (một dòng và hàng không lệch ở 1440, 1180, 768 px, thư khóa): cần phiên đăng nhập; Claude đo bù ở phiên đăng nhập kế tiếp (review GD3-71); số đo của Codex trong mục 5 là nguồn tạm thời.
+
+**Đo bù 2026-12-12 (commit `427002a` của GD3-71, cùng mã Admin):** ghi chú "Used for the PDF file name. Not printed." đúng **một dòng** ở 1440, 1180, 768 px; hai ô Company name và Position title xếp dọc một cột nên không có chuyện lệch hàng. Việc đo bù đã xong.
