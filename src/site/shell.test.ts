@@ -32,7 +32,10 @@ describe("siteBreadcrumb", () => {
     vi.stubGlobal("window", { location: { href: "https://example.com/project/?id=test", origin: "https://example.com" } });
 
     const list = siteBreadcrumb("projects", "en");
-    const detail = siteBreadcrumb("projects", "en", "Long <Project> & Coordination");
+    const detail = siteBreadcrumb("projects", "en", {
+      en: "Long <Project> & Coordination",
+      vi: "Dự án <dài> & phối hợp",
+    });
 
     expect(list).toContain('aria-label="Breadcrumb"');
     expect(list).toContain('<span aria-current="page">Projects</span>');

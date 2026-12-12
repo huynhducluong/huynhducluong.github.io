@@ -1,6 +1,6 @@
 import { escapeHtml, localize, profileName, type Language } from "../shared/format";
 import { websiteNavigationLabels } from "../data/websiteNavigation";
-import type { Profile } from "../types/career";
+import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 
@@ -73,7 +73,7 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
 export const siteBreadcrumb = (
   section: "projects" | "tools",
   language: Language,
-  current?: string,
+  current?: string | LocalizedText,
 ): string => {
   const text = shellCopy[language];
   const sectionLabel = localized(
@@ -81,14 +81,17 @@ export const siteBreadcrumb = (
     language,
   );
   const sectionUrl = withWebsiteLanguage(rootUrl(section === "projects" ? "projects/" : "tools/"), language);
+  const currentLabel = current === undefined
+    ? ""
+    : typeof current === "string" ? escapeHtml(current) : localized(current, language);
   return `
     <nav class="site-breadcrumb" aria-label="${text.breadcrumb}">
       <ol>
         <li><a href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${text.home}">HDL</a></li>
         <li>${current === undefined
-          ? `<span aria-current="page">${escapeHtml(sectionLabel)}</span>`
-          : `<a href="${sectionUrl}">${escapeHtml(sectionLabel)}</a>`}</li>
-        ${current === undefined ? "" : `<li><span aria-current="page">${escapeHtml(current)}</span></li>`}
+          ? `<span aria-current="page">${sectionLabel}</span>`
+          : `<a href="${sectionUrl}">${sectionLabel}</a>`}</li>
+        ${current === undefined ? "" : `<li><span aria-current="page">${currentLabel}</span></li>`}
       </ol>
     </nav>`;
 };
