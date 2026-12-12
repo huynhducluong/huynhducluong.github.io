@@ -74,6 +74,7 @@ describe("public CV and Portfolio language (ADR-054)", () => {
     expect(english).toContain('href="/cv/?lang=vi"');
     expect(english).toContain("data-document-print disabled>Download PDF</button>");
     expect(english).toContain("document-print-toolbar--public");
+    expect(english).not.toContain("data-document-history-back");
     expect(english).not.toContain("document-print-toolbar__state");
     expect(english).not.toContain("<small>");
     const vietnamese = renderPublicDocumentToolbar("portfolio", "vi", "https://example.test/portfolio/?lang=vi", true);

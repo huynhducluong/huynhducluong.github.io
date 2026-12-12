@@ -81,6 +81,7 @@ describe("renderToolCard", () => {
 
     expect(html).toContain("CÔNG CỤ 01 · Tự động hóa BIM");
     expect(html).toContain("Xem công cụ →");
+    expect(html.match(/href="\/tool\/\?id=sample-tool&amp;lang=vi"/g)).toHaveLength(3);
   });
 });
 

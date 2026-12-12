@@ -14,6 +14,7 @@ describe("document print preview chrome", () => {
     expect(markup).toContain("CVs");
     expect(markup).toContain("Print / Save PDF");
     expect(markup).toContain("data-document-print disabled");
+    expect(markup).not.toContain("data-document-history-back");
     expect(markup).not.toContain("Edit draft");
   });
 
