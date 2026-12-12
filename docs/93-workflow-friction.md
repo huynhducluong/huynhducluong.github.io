@@ -152,7 +152,7 @@
 | W-121 | 2026-12-12 | Website › Projects danh sách (Sổ #89) | Thẻ danh sách chưa đẹp | Cải thiện | Muốn gần ngôn ngữ thẻ trang chủ nhưng không giống y hệt để không lặp, có cảm giác mới | `ĐÃ XỬ LÝ` (GD3-64 gộp 2026-12-12) |
 | W-122 | 2026-12-12 | Website › Tools danh sách (Sổ #90) | Thẻ công cụ chưa đồng bộ trang chủ | Cải thiện | Cách trình bày ổn nhưng chưa đồng bộ với khối Automation ở trang chủ | `ĐÃ XỬ LÝ` (GD3-64 gộp 2026-12-12) |
 | W-123 | 2026-12-12 | Website › Tools danh sách (Sổ #91) | Thẻ công cụ chưa có hình | Cải thiện | Nên dùng kiểu có hình ảnh như Projects | `ĐÃ XỬ LÝ` (GD3-64 gộp 2026-12-12) |
-| W-124 | 2026-12-12 | Website › trang con trên điện thoại (Sổ #92) | Header và chân trang trên điện thoại | Cải thiện | Khi code và kiểm phải bảo đảm mọi thiết bị, vì ưu tiên đồng bộ. Ảnh khoanh header (thanh menu cuộn ngang, nút Admin bị cắt mép phải) và chân trang; chưa rõ chỗ nào ở chân trang cần đổi | `GIAO CODE` (GD3-65; người vận hành làm rõ: đầu trang và chân trang chưa đồng bộ giữa trang chủ và trang con; chọn demo A, ADR-082) |
+| W-124 | 2026-12-12 | Website › trang con trên điện thoại (Sổ #92) | Header và chân trang trên điện thoại | Cải thiện | Khi code và kiểm phải bảo đảm mọi thiết bị, vì ưu tiên đồng bộ. Ảnh khoanh header (thanh menu cuộn ngang, nút Admin bị cắt mép phải) và chân trang; chưa rõ chỗ nào ở chân trang cần đổi | `ĐÃ XỬ LÝ` (GD3-65 gộp 2026-12-12) |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 

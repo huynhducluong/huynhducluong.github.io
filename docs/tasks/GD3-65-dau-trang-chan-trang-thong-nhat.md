@@ -1,6 +1,6 @@
 # GD3-65 — Đầu trang và chân trang thống nhất ở trang chủ và trang con
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/65-dau-chan-trang` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~5 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/65-dau-chan-trang` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~5 file, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -78,3 +78,4 @@ Làm cho **cùng kiểu** ở mọi cỡ màn hình, theo demo A:
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `d3a3cc6`): ĐẠT sạch.** Bản chạy thật, EN và VI, 1440 / 390 / 320 px, bốn loại trang: đầu trang trang chủ và trang con cùng chiều cao, `HDL` và nút `VI` tròn cùng vị trí và kích thước (44×44); chân trang cùng ba mục, link Admin chỉ ở trang chủ; không cuộn ngang; khi cuộn 600 px đầu trang mờ nhẹ và chữ vẫn đọc được. Preview Website trong Admin (chỉ đọc, chặn mọi ghi) ở Desktop, Laptop, Tablet, Mobile khớp trang công khai.
