@@ -1,5 +1,6 @@
 import { professionalProfileSeed, websiteContentSeed } from "../data/websiteSeed";
 import { websiteNavigationLabels, type WebsiteNavigationLabels } from "../data/websiteNavigation";
+import type { LocalizedText } from "../types/career";
 import type { DocumentReleaseSummary } from "../types/portfolio";
 import type { ProfessionalProfileContent, WebsiteContent, WebsiteContentSelection, WebsiteRuntimeData } from "../types/website";
 import { supabase } from "./supabaseClient";
@@ -16,6 +17,12 @@ import {
 } from "./supabasePortfolioRepository";
 import { limitReleaseHistory, RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "./releaseHistory";
 
+// The database column remains NOT NULL and publish_website still reads content->'focus'.
+export const LEGACY_WEBSITE_FOCUS: LocalizedText = {
+  en: "BIM · Revit · Civil 3D",
+  vi: "BIM · Revit · Civil 3D",
+};
+
 interface WebsiteContentRow {
   version: string;
   seo_title: WebsiteContent["seoTitle"];
@@ -23,7 +30,6 @@ interface WebsiteContentRow {
   navigation: WebsiteNavigationLabels;
   hero_eyebrow: WebsiteContent["heroEyebrow"];
   hero_tagline: WebsiteContent["heroTagline"] | null;
-  focus: WebsiteContent["focus"];
   specialization: WebsiteContent["specialization"];
   expertise_title: WebsiteContent["expertiseTitle"];
   experience_title: WebsiteContent["experienceTitle"];
@@ -45,7 +51,6 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
   seoDescription: row.seo_description,
   heroEyebrow: row.hero_eyebrow,
   heroTagline: row.hero_tagline ?? structuredClone(websiteContentSeed.heroTagline),
-  focus: row.focus,
   specialization: row.specialization,
   expertiseTitle: row.expertise_title,
   experienceTitle: row.experience_title,
@@ -62,7 +67,11 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
 });
 
 const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => {
-  const { navigation: _legacyNavigation, ...supportedContent } = content as WebsiteContent & { navigation?: unknown };
+  const {
+    navigation: _legacyNavigation,
+    focus: _legacyFocus,
+    ...supportedContent
+  } = content as WebsiteContent & { navigation?: unknown; focus?: unknown };
   return {
     ...structuredClone(websiteContentSeed),
     ...supportedContent,
@@ -187,7 +196,7 @@ export const saveWebsiteContent = async (content: WebsiteContent): Promise<void>
     navigation: websiteNavigationLabels,
     hero_eyebrow: content.heroEyebrow,
     hero_tagline: content.heroTagline,
-    focus: content.focus,
+    focus: LEGACY_WEBSITE_FOCUS,
     specialization: content.specialization,
     expertise_title: content.expertiseTitle,
     experience_title: content.experienceTitle,
@@ -223,7 +232,13 @@ export const publishWebsiteRelease = async (draft: WebsiteRuntimeData): Promise<
   const payload = websiteReleasePayload(draft);
   const { error } = await supabase.rpc("publish_website", {
     p_version: payload.content.version,
-    p_payload: payload,
+    p_payload: {
+      ...payload,
+      content: {
+        ...payload.content,
+        focus: LEGACY_WEBSITE_FOCUS,
+      },
+    },
   });
   if (error) throw error;
 };

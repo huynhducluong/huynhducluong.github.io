@@ -3,6 +3,7 @@ import type { PortfolioProject } from "../types/portfolio";
 import { portfolioProjectSeed, portfolioToolSeed } from "../data/portfolioSeed";
 import { professionalProfileSeed, websiteContentSeed } from "../data/websiteSeed";
 import { validateProjectReadiness, validateToolReadiness, validateWebsitePublish } from "./contentValidation";
+import siteWorkspaceSource from "./siteWorkspace.ts?raw";
 
 const readyProject = (): PortfolioProject => ({
   id: "project-1",
@@ -81,5 +82,27 @@ describe("Website Hero tagline validation", () => {
     const result = validate(language === "en" ? long : "Short", language === "vi" ? long : "Ngắn");
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([`Hero tagline (${language.toUpperCase()}) is longer than 110 characters.`]);
+  });
+});
+
+describe("Homepage Professional focus removal", () => {
+  it("does not render or read the legacy Homepage fields", () => {
+    expect(siteWorkspaceSource).not.toContain('bilingual("Professional focus", "focus"');
+    expect(siteWorkspaceSource).not.toContain('readLocalized(form, "focus")');
+  });
+
+  it("does not report Professional focus as a publish error", () => {
+    const content = Object.assign(structuredClone(websiteContentSeed), {
+      focus: { en: "", vi: "" },
+    });
+    const result = validateWebsitePublish({
+      content,
+      professional: structuredClone(professionalProfileSeed),
+      projects: [],
+      tools: [],
+    });
+
+    expect(result.errors).not.toContain("Professional focus (EN) is required.");
+    expect(result.errors).not.toContain("Professional focus (VI) is required.");
   });
 });
