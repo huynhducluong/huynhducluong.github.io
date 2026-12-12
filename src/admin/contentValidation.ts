@@ -102,7 +102,6 @@ export const validateWebsitePublish = (runtime: WebsiteRuntimeData): ContentVali
       warnings.push(`Hero tagline (${language.toUpperCase()}) is longer than 110 characters.`);
     }
   }
-  requireLocalized(content.focus, "Professional focus", errors);
   requireLocalized(content.specialization, "Specialization", errors);
   if (!hasText(professional.profile.name.en) || !hasText(professional.profile.name.vi)) errors.push("Professional Profile name is required.");
   if (!hasText(professional.profile.email)) errors.push("Professional Profile email is required.");
