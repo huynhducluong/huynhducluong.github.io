@@ -97,6 +97,11 @@ export const validateWebsitePublish = (runtime: WebsiteRuntimeData): ContentVali
   requireLocalized(content.seoTitle, "SEO title", errors);
   requireLocalized(content.seoDescription, "SEO description", errors);
   requireLocalized(content.heroEyebrow, "Hero eyebrow", errors);
+  for (const language of ["en", "vi"] as const) {
+    if (Array.from(content.heroTagline[language].trim()).length > 110) {
+      warnings.push(`Hero tagline (${language.toUpperCase()}) is longer than 110 characters.`);
+    }
+  }
   requireLocalized(content.focus, "Professional focus", errors);
   requireLocalized(content.specialization, "Specialization", errors);
   if (!hasText(professional.profile.name.en) || !hasText(professional.profile.name.vi)) errors.push("Professional Profile name is required.");

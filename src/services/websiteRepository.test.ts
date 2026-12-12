@@ -13,7 +13,9 @@ vi.mock("./supabaseClient", () => ({
   supabase: { from: mocks.from, rpc: mocks.rpc },
 }));
 
-import { publishWebsiteRelease, saveProfessionalProfile, saveWebsiteContent } from "./websiteRepository";
+import { loadPublishedWebsiteRelease, loadWebsiteDraftData, publishWebsiteRelease, saveProfessionalProfile, saveWebsiteContent } from "./websiteRepository";
+
+const tagline = { en: "Example tagline", vi: "Câu giới thiệu mẫu" };
 
 const project = (id: string, displayOrder: number, status: PortfolioProject["status"], websiteVisible = true): WebsiteRuntimeData["projects"][number] => ({
   id,
@@ -63,21 +65,25 @@ describe("Website save and publish contracts", () => {
   });
 
   it("saves the editable Website content to the primary draft", async () => {
-    await saveWebsiteContent(websiteContentSeed);
+    await saveWebsiteContent({ ...websiteContentSeed, heroTagline: tagline });
     expect(mocks.from).toHaveBeenCalledWith("website_content");
     expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
       id: "primary",
       version: websiteContentSeed.version,
+      hero_tagline: tagline,
       content_selection: websiteContentSeed.contentSelection,
     }));
   });
 
   it("publishes one filtered, ordered snapshot through the transactional RPC", async () => {
-    await publishWebsiteRelease(runtime());
+    const draft = runtime();
+    draft.content.heroTagline = tagline;
+    await publishWebsiteRelease(draft);
     expect(mocks.rpc).toHaveBeenCalledOnce();
     const [name, args] = mocks.rpc.mock.calls[0] as [string, { p_version: string; p_payload: WebsiteRuntimeData }];
     expect(name).toBe("publish_website");
     expect(args.p_version).toBe(websiteContentSeed.version);
+    expect(args.p_payload.content.heroTagline).toEqual(tagline);
     expect(args.p_payload.projects.map((item) => item.id)).toEqual(["first", "later"]);
   });
 
@@ -90,5 +96,42 @@ describe("Website save and publish contracts", () => {
       p_skill_groups: professionalProfileSeed.skillGroups,
       p_languages: professionalProfileSeed.languages,
     });
+  });
+});
+
+describe("Website Hero tagline reads", () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  it.each([
+    ["custom", tagline, tagline],
+    ["null", null, websiteContentSeed.heroTagline],
+    ["empty", { en: "", vi: "" }, { en: "", vi: "" }],
+  ] as const)("reads the %s tagline from the draft row", async (_case, hero_tagline, expected) => {
+    mocks.from.mockImplementation((table: string) => {
+      if (table === "website_content" || table === "professional_profile") {
+        const data = table === "website_content" ? { hero_tagline, content_selection: websiteContentSeed.contentSelection } : null;
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }) };
+      }
+      return { select: () => ({ is: () => ({ order: () => ({ order: async () => ({ data: [], error: null }) }) }) }) };
+    });
+
+    const { content } = await loadWebsiteDraftData();
+    expect(content.heroTagline).toEqual(expected);
+    if (hero_tagline === null) expect(content.heroTagline).not.toBe(websiteContentSeed.heroTagline);
+  });
+
+  it.each([
+    ["old", undefined, websiteContentSeed.heroTagline],
+    ["custom", tagline, tagline],
+    ["empty", { en: "", vi: "" }, { en: "", vi: "" }],
+  ] as const)("reads the %s tagline from the release payload", async (_case, heroTagline, expected) => {
+    const { heroTagline: _original, ...fields } = websiteContentSeed;
+    const content = heroTagline === undefined ? fields : { ...fields, heroTagline };
+    const payload = { ...runtime(), content };
+    mocks.from.mockReturnValue({
+      select: () => ({ order: () => ({ limit: () => ({ maybeSingle: async () => ({ data: { payload }, error: null }) }) }) }),
+    });
+
+    expect((await loadPublishedWebsiteRelease()).content.heroTagline).toEqual(expected);
   });
 });

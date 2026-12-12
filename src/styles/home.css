@@ -199,6 +199,7 @@ body.website-embedded {
   font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .hero__actions {

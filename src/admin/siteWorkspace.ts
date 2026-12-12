@@ -312,6 +312,8 @@ const websiteGeneral = (content: WebsiteContent): string => [
     title: "Website hero",
     note: "Homepage introduction shown above the main content.",
     content: `${bilingual("Hero eyebrow", "hero_eyebrow", content.heroEyebrow, true)}
+      ${bilingual("Hero tagline", "hero_tagline", content.heroTagline)}
+      <p class="admin-field-hint">Shown under your name on the homepage</p>
       ${bilingual("Professional focus", "focus", content.focus, true)}
       ${bilingual("Specialization", "specialization", content.specialization, true)}`,
   }),
@@ -418,6 +420,7 @@ const readWebsiteForm = (formElement: HTMLFormElement): WebsiteRuntimeData => {
     seoTitle: readLocalized(form, "seo_title"),
     seoDescription: readLocalized(form, "seo_description"),
     heroEyebrow: readLocalized(form, "hero_eyebrow"),
+    heroTagline: readLocalized(form, "hero_tagline"),
     focus: readLocalized(form, "focus"),
     specialization: readLocalized(form, "specialization"),
     expertiseTitle: readLocalized(form, "expertise_title"),

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { PortfolioProject } from "../types/portfolio";
 import { portfolioProjectSeed, portfolioToolSeed } from "../data/portfolioSeed";
-import { validateProjectReadiness, validateToolReadiness } from "./contentValidation";
+import { professionalProfileSeed, websiteContentSeed } from "../data/websiteSeed";
+import { validateProjectReadiness, validateToolReadiness, validateWebsitePublish } from "./contentValidation";
 
 const readyProject = (): PortfolioProject => ({
   id: "project-1",
@@ -59,5 +60,26 @@ describe("Key facts and workflow steps readiness", () => {
     expect(projectResult.warnings).toContain("Key fact 2 is missing Vietnamese content.");
     const tool = { ...structuredClone(portfolioToolSeed[0]), workflowSteps: [{ id: "s", label: { en: "Input", vi: "" }, text: { en: "", vi: "" } }] };
     expect(validateToolReadiness(tool).errors).toContain("Workflow step 1 needs an English label and text.");
+  });
+});
+
+describe("Website Hero tagline validation", () => {
+  const validate = (en: string, vi: string) => validateWebsitePublish({
+    content: { ...websiteContentSeed, heroTagline: { en, vi } },
+    professional: professionalProfileSeed,
+    projects: [],
+    tools: [],
+  });
+
+  it("accepts blank or 110-character taglines", () => {
+    expect(validate("", "")).toEqual({ errors: [], warnings: [] });
+    expect(validate("a".repeat(110), "ă".repeat(110))).toEqual({ errors: [], warnings: [] });
+  });
+
+  it.each(["en", "vi"] as const)("warns for %s over 110 characters without blocking publish", (language) => {
+    const long = "a".repeat(111);
+    const result = validate(language === "en" ? long : "Short", language === "vi" ? long : "Ngắn");
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([`Hero tagline (${language.toUpperCase()}) is longer than 110 characters.`]);
   });
 });

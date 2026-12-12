@@ -1,9 +1,8 @@
 import { assetUrl, escapeHtml, localize, profileName, type Language } from "../shared/format";
-import type { Profile } from "../types/career";
+import type { LocalizedText, Profile } from "../types/career";
 
 export const heroCopy = {
   en: {
-    tagline: "I coordinate BIM models so infrastructure gets built right, starting from the drawing.",
     sheetName: "Name",
     sheetRole: "Role",
     sheetBasedIn: "Based in",
@@ -12,7 +11,6 @@ export const heroCopy = {
     sheetValue: "01 / 01",
   },
   vi: {
-    tagline: "Tôi điều phối mô hình BIM để công trình hạ tầng được xây đúng ngay từ bản vẽ.",
     sheetName: "Tên",
     sheetRole: "Vai trò",
     sheetBasedIn: "Địa điểm",
@@ -46,6 +44,7 @@ export interface HeroInput {
   language: Language;
   profile: Profile;
   eyebrow: string;
+  tagline: LocalizedText;
   overviewLabel: string;
   stack: string[];
   actions: { projects: string; cv: string; portfolio: string; contact: string };
@@ -60,6 +59,7 @@ const sheetCell = (label: string, value: string): string =>
 export const renderHero = (input: HeroInput): string => {
   const { language, profile, eyebrow, overviewLabel, stack, actions, actionLabels } = input;
   const labels = heroCopy[language];
+  const tagline = localize(input.tagline, language).trim() || localize(input.tagline, "en").trim();
   const name = profileName(profile.name, language);
   const photo = assetUrl(profile.photoPath ?? "");
   const media = photo
@@ -78,7 +78,7 @@ export const renderHero = (input: HeroInput): string => {
           <div class="hero__copy">
             <p class="hero__eyebrow">${eyebrow}</p>
             <h1 class="hero__name">${escapeHtml(name)}</h1>
-            <p class="hero__tagline">${escapeHtml(labels.tagline)}</p>
+            ${tagline ? `<p class="hero__tagline">${tagline}</p>` : ""}
             <div class="hero__actions">
               <a class="button" href="${actions.projects}">${actionLabels.projects}</a>
               <a class="button button--secondary" href="${actions.cv}">${actionLabels.cv}</a>

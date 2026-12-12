@@ -27,6 +27,10 @@ export const websiteContentSeed: WebsiteContent = {
     en: "BIM · Infrastructure · Automation",
     vi: "BIM · Hạ tầng · Tự động hóa",
   },
+  heroTagline: {
+    en: "I coordinate BIM models so infrastructure gets built right, starting from the drawing.",
+    vi: "Tôi điều phối mô hình BIM để công trình hạ tầng được xây đúng ngay từ bản vẽ.",
+  },
   focus: {
     en: "BIM · Revit · Civil 3D",
     vi: "BIM · Revit · Civil 3D",
