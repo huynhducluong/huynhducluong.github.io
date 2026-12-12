@@ -18,8 +18,10 @@ import {
   profileName,
   type Language,
 } from "./shared/format";
+import { homeBlueprintLabels } from "./site/homeBlueprintLabels";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
+import { renderTags } from "./site/renderers";
 import { applyWebsiteTheme, readWebsiteLanguage, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 
@@ -111,9 +113,6 @@ let websiteData: WebsiteRuntimeData | null = null;
 let currentLanguage: Language = "en";
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
-const renderTags = (items: string[]): string =>
-  items.map((item) => `<li class="tag">${escapeHtml(item)}</li>`).join("");
-
 const renderPage = (language: Language): void => {
   if (!websiteData) {
     app.innerHTML = '<main class="website-load-state"><h1>Loading website…</h1></main>';
@@ -122,6 +121,7 @@ const renderPage = (language: Language): void => {
   const { content, professional, projects: publicProjects, tools: publicTools } = websiteData;
   const { profile, experiences, skillGroups } = professional;
   const baseText = copy[language];
+  const blueprint = homeBlueprintLabels(language);
   const text = {
     ...baseText,
     eyebrow: localize(content.heroEyebrow, language),
@@ -212,7 +212,7 @@ const renderPage = (language: Language): void => {
               .map(
                 (skill, index) => `
                   <article class="expertise-card">
-                    <span class="expertise-card__number">${String(index + 1).padStart(2, "0")}</span>
+                    <span class="expertise-card__number">${blueprint.expertiseItem(index)}</span>
                     <h3 class="expertise-card__title">${localize(skill.label, language)}</h3>
                   </article>
                 `,
@@ -286,20 +286,23 @@ const renderPage = (language: Language): void => {
           <div class="tool-grid">
             ${sortedTools
               .map(
-                (tool) => `
+                (tool, index) => `
                   <article class="tool-card">
-                    <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
-                    <div class="tool-card__copy">
-                      <span class="tool-card__label">${text.problem}</span>
-                      <p>${localize(tool.problem, language)}</p>
+                    <span class="tool-card__number">${blueprint.automationTool(index)}</span>
+                    <div class="tool-card__body">
+                      <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
+                      <div class="tool-card__copy">
+                        <span class="tool-card__label">${text.problem}</span>
+                        <p>${localize(tool.problem, language)}</p>
+                      </div>
+                      <div class="tool-card__copy">
+                        <span class="tool-card__label">${text.solution}</span>
+                        <p>${localize(tool.solution, language)}</p>
+                      </div>
+                      <ul class="tag-list" aria-label="${text.technologies}">
+                        ${renderTags(tool.technologies)}
+                      </ul>
                     </div>
-                    <div class="tool-card__copy">
-                      <span class="tool-card__label">${text.solution}</span>
-                      <p>${localize(tool.solution, language)}</p>
-                    </div>
-                    <ul class="tag-list" aria-label="${text.technologies}">
-                      ${renderTags(tool.technologies)}
-                    </ul>
                   </article>
                 `,
               )
@@ -311,6 +314,7 @@ const renderPage = (language: Language): void => {
 
       <section id="contact" class="section contact"${content.sections.contact ? "" : " hidden"}>
         <div class="container contact__inner">
+          <span class="contact__label">${blueprint.contactFrame}</span>
           <div>
             <p class="section-kicker">${text.contactKicker}</p>
             <h2 class="contact__title">${text.contactTitle}</h2>

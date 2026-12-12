@@ -1,0 +1,18 @@
+import type { Language } from "../shared/format";
+
+const copy = {
+  en: { item: "ITEM", tool: "TOOL", contact: "CONTACT" },
+  vi: { item: "MỤC", tool: "CÔNG CỤ", contact: "LIÊN HỆ" },
+} as const;
+
+const numbered = (label: string, index: number): string =>
+  `${label} ${String(index + 1).padStart(2, "0")}`;
+
+export const homeBlueprintLabels = (language: Language) => {
+  const text = copy[language];
+  return {
+    expertiseItem: (index: number) => numbered(text.item, index),
+    automationTool: (index: number) => numbered(text.tool, index),
+    contactFrame: text.contact,
+  };
+};
