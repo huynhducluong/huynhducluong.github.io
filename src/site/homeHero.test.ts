@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import homeCss from "../styles/home.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
+import { websiteContentSeed } from "../data/websiteSeed";
 import type { Profile } from "../types/career";
 import { heroStack, renderHero, type HeroInput } from "./homeHero";
 import { watchHeaderScroll } from "./stickyHeader";
@@ -19,6 +20,7 @@ const input = (overrides: Partial<HeroInput> = {}): HeroInput => ({
   language: "en",
   profile,
   eyebrow: "BIM",
+  tagline: websiteContentSeed.heroTagline,
   overviewLabel: "Overview",
   stack: ["Revit", "Dynamo"],
   actions: { projects: "#projects", cv: "/cv/", portfolio: "/portfolio/", contact: "mailto:a@b.c" },
@@ -69,6 +71,21 @@ describe("renderHero", () => {
     expect(vi).toContain("<dt>Địa điểm</dt>");
     expect(vi).toContain("ngay từ bản vẽ.");
     expect(vi).not.toContain("<dt>Stack</dt>");
+  });
+
+  it("renders the edited tagline as escaped text exactly once", () => {
+    const html = renderHero(input({ language: "vi", tagline: { en: "Updated", vi: "Mẫu <BIM> & hạ tầng" } }));
+    expect(html).toContain('<p class="hero__tagline">Mẫu &lt;BIM&gt; &amp; hạ tầng</p>');
+    expect(html).not.toContain("&amp;lt;BIM");
+  });
+
+  it("uses English when the Vietnamese tagline is blank", () => {
+    const html = renderHero(input({ language: "vi", tagline: { en: "Example tagline", vi: "  " } }));
+    expect(html).toContain('<p class="hero__tagline">Example tagline</p>');
+  });
+
+  it.each(["en", "vi"] as const)("omits the tagline when both languages are blank (%s)", (language) => {
+    expect(renderHero(input({ language, tagline: { en: "", vi: "" } }))).not.toContain('class="hero__tagline"');
   });
 
   it("joins the stack with a middle dot and keeps the SHEET cell", () => {
