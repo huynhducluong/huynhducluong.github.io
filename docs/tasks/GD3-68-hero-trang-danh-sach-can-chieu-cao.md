@@ -54,4 +54,10 @@ Người vận hành chốt phương án **E** (2026-12-12):
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-12 (commit `df418ba`): chưa có "Phải sửa"; còn 1 "Nên sửa". Preview Website trong Admin chưa đo lần này (cùng CSS, cần phiên đăng nhập); Claude đo ở vòng review hai nếu cần.**
+
+Đã kiểm trên bản chạy thật (EN và VI, 1440 / 1920 / 2560 / 390 px, hai trang): không cuộn ngang; vạch dọc cao bằng hàng và co giãn theo mô tả (thử mô tả giả 1 dòng và 5 dòng: không vỡ); điện thoại một cột, khoảng 17 px giữa tiêu đề và mô tả.
+
+- **Nên sửa 1 (UI-16, so cạnh tiêu đề và vạch):** vạch dọc và khối mô tả đang cao theo **hàng** chứ chưa theo **khối tiêu đề**: `h1` còn `margin-top: var(--space-4)` (`.page-hero h1`, dòng ~75) nằm trong hàng, nên hàng bắt đầu ở y = 227,8 trong khi hộp tiêu đề bắt đầu ở y = 243,8 (và đáy cùng 361,4). Hệ quả đo được ở 1440 / 1920 / 2560 px, cả hai trang: vạch dài hơn hộp tiêu đề 16 px ở phía trên (đầu vạch gần chạm dòng kicker), tâm mô tả cao hơn tâm hộp tiêu đề **8 px** (số "0 / 0 px" trong báo cáo đo theo hàng, không phải theo tiêu đề). Sửa: trong bố cục hai cột này đặt `margin-top: 0` cho `h1` và chuyển khoảng 16 px đó thành lề dưới của kicker (hoặc `gap` của lưới) để khoảng kicker → tiêu đề giữ nguyên; sau đó vạch = hộp tiêu đề, tâm mô tả trùng tâm hộp tiêu đề (≤ 1 px), kiểm lại mô tả giả 1 và 5 dòng và nhịp khoảng cách ở các cỡ.
+
+Checklist: Website §9.1, §9.3 đạt (theo báo cáo và đo); §9.6 chờ đo preview; `docs/92` §2.2 so cạnh có mục nêu trên (UI-16).
