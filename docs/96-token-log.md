@@ -46,6 +46,7 @@
 | GD3-14 Ô Hero tagline + migration | Vừa | **~14 % (8 – 24 %)** | +5 % | migration, repository, Admin, hero, test |
 | GD3-64 Trang con: Admin, đường dẫn, thẻ danh sách | Vừa | **~13 % (8 – 22 %)** | +4 % | bốn trang × điện thoại và máy tính, hàm đường dẫn có test |
 | GD3-65 Đầu trang và chân trang thống nhất | Vừa | **~12 % (7 – 20 %)** | +4 % | trang chủ và trang con, hai cỡ chính và 320 px, cơ chế cuộn dùng chung |
+| GD3-66 Admin: nút đọc sau await | Nhỏ | **~5 % (3 – 10 %)** | +2 % | hai chỗ sửa, vài test, rà soát `src/admin` |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
