@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.149.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.150.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -52,6 +52,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 | 24 | Dọn dẹp nhỏ | `[MỞ]` — làm khi tiện | Cập nhật `vite` 8.3.1 → 8.3.8, `vitest` 5.0.3 → 5.1.0, `@supabase/supabase-js` 2.117.2 → 2.119.0, `cropperjs` 2.2.0 → 2.3.1, `playwright` 1.64.1 → 1.65.1 (`npm audit`: 0 lỗ hổng, không gấp); `tools/ui-feedback-seen.txt` và snapshot test dễ bị đổi kiểu xuống dòng (LF / CRLF) sau khi chạy test: cân nhắc `.gitattributes` |
 | 25 | **Việc chưa kiểm được** trong rà soát toàn dự án 2026-11-15 | `[MỞ]` — ghi để lần sau kiểm | Cấu hình thật trên dashboard Supabase (gói, đăng ký, MFA, RLS đang chạy; Admin Overview là nguồn health); gửi email qua SMTP; in PDF trên máy in và trình duyệt khác; điện thoại thật; tốc độ tải (Lighthouse; đo thô 2 – 3 giây trên mạng của Claude); tài liệu `archived` trong preview bút chì (GD3-09) |
 | 26 | **Homepage trải nghiệm động ("Digital Professional Experience")** (Sổ #80, W-106) | `[MỞ]` — **bàn sau review Homepage**, khi gần xong code | Người vận hành: hướng ROI cao; CV / Portfolio / Cover Letter / Admin đã đủ dùng thì **đóng băng**, không update thêm. Tham khảo: GSAP, Lenis, Motion, three.js, react-three-fiber, View Transitions. Cần ADR về: ngưỡng chuyển động (hiện ≤ 180 ms, AGENTS §5.6), không framework, ngân sách trang và băng thông, `prefers-reduced-motion`, điện thoại / máy yếu |
+| 27 | **Giai đoạn đóng băng và vận hành dài hạn** (người vận hành đề nghị 2026-12-12: dọn sạch thứ thừa, cập nhật thứ cần cho vận hành lâu, rồi tạm dừng code và giao diện 6 tháng – 1 năm) | `[ĐỀ XUẤT]` — chưa chốt phạm vi | Gom các mục mở: #16 sao lưu ra file, #17 bản tĩnh + SEO (để trang công khai không phụ thuộc Supabase khi tạm dừng), #19 – #20 màu cứng và mục tiêu bấm nhỏ, #24 cập nhật gói, #25 việc chưa kiểm; thêm: bỏ cột `focus` bằng migration, dọn dữ liệu thừa, quyết định gói Supabase (Pro hay Free), tài liệu vận hành (runbook). Xem [W-127](docs/93-workflow-friction.md) |
 | 4 | Danh sách việc của GĐ 4 | `[MỞ]` | Chốt cuối GĐ 3 |
 | 5 | ~~Sổ lỗi UI/UX dùng chung~~ | Xong | ADR-023 |
 | 6 | Ảnh minh chứng có số định danh, ngày sinh | `[GIỮ]` | [E-008](docs/91-error-bank.md#e-008): người vận hành tự quản việc công khai (2026-11-15, không cắt lại); lời nhắc trong hộp crop làm ở GD3-03; công cụ che vùng (redact) chỉ xét nếu người vận hành muốn |
@@ -78,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.150.0 | 2026-12-12 | Review tab Homepage: người vận hành xác nhận nhóm 6, 7 đạt; Homepage **ĐẠT khi [GD3-67](docs/tasks/GD3-67-go-o-professional-focus.md) gộp** ([ADR-083](decisions/ADR-REGISTER.md): gỡ ô Professional focus); ghi W-126 (căn hero) và đề xuất giai đoạn đóng băng (#27, W-127). |
 | 1.149.0 | 2026-12-12 | GD3-66 ĐẠT, Claude tự gộp và push (ADR-018): nút Publish Website và Duplicate hiện nhãn bận đúng (W-118). Đóng W-117. |
 | 1.148.0 | 2026-12-12 | Giao [GD3-66](docs/tasks/GD3-66-admin-nut-doc-event-sau-await.md) (W-118: nút Publish Website và Duplicate đọc nút sau `await`). |
 | 1.147.0 | 2026-12-12 | Gộp [GD3-65](docs/tasks/GD3-65-dau-trang-chan-trang-thong-nhat.md): đầu trang và chân trang thống nhất ở trang chủ và trang con (ADR-082) đã deploy. Website công khai đã đồng bộ Blueprint. |
