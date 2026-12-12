@@ -96,7 +96,7 @@ body.website-embedded .page-header .language-toggle {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-12);
-    align-items: end;
+    align-items: stretch;
   }
 
   .page-hero:has(+ .section) .section-kicker {
@@ -108,6 +108,8 @@ body.website-embedded .page-header .language-toggle {
   }
 
   .page-hero:has(+ .section) p:not(.section-kicker) {
+    display: flex;
+    align-items: center;
     margin-top: 0;
     padding-inline-start: var(--space-6);
     border-inline-start: 2px solid var(--color-primary);

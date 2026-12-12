@@ -97,4 +97,11 @@ describe("subpage navigation CSS", () => {
     expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before,\s*\.page-hero,\s*\.detail-hero \{[^}]*background-size: calc\(var\(--grid-size\) \/ 2\)/);
     expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before \{[^}]*background-position: left bottom/);
   });
+
+  it("stretches listing hero dividers and centers their descriptions on desktop", () => {
+    const desktop = contentCss.slice(contentCss.indexOf("@media (min-width: 651px)"));
+
+    expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) > \.container \{[^}]*align-items: stretch;/);
+    expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) p:not\(\.section-kicker\) \{[^}]*display: flex;[^}]*align-items: center;[^}]*margin-top: 0;[^}]*border-inline-start: 2px solid var\(--color-primary\);/);
+  });
 });
