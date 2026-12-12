@@ -1,11 +1,11 @@
 import { escapeHtml, localize, type Language } from "../shared/format";
 import type { PortfolioProject } from "../types/portfolio";
+import { homeBlueprintLabels } from "./homeBlueprintLabels";
 import { renderMedia, renderTags } from "./renderers";
 import { projectUrl } from "./shell";
 
 export const projectsCopy = {
   en: {
-    sheet: "SHEET",
     filterLabel: "Filter projects by technology",
     all: "All",
     technologies: "Technologies",
@@ -14,7 +14,6 @@ export const projectsCopy = {
       shown === total ? `Showing all ${total} projects` : `Showing ${shown} of ${total} projects`,
   },
   vi: {
-    sheet: "SHEET",
     filterLabel: "Lọc dự án theo công nghệ",
     all: "Tất cả",
     technologies: "Công nghệ",
@@ -53,12 +52,10 @@ export const projectChips = (technologyLists: string[][], limit = 7): ProjectChi
     .slice(0, limit);
 };
 
-const sheetNumber = (index: number): string => String(index + 1).padStart(2, "0");
-
 export const renderProjectSheet = (project: PortfolioProject, index: number, language: Language): string => {
   const text = projectsCopy[language];
   const href = projectUrl(project.slug, language);
-  const number = `${text.sheet} ${sheetNumber(index)}`;
+  const number = homeBlueprintLabels(language).projectSheet(index);
   const location = localize(project.location, language);
   const role = project.role ? localize(project.role, language) : "";
   const hasImage = Boolean(project.images[0]);
