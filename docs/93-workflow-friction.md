@@ -146,6 +146,7 @@
 | W-115 | 2026-12-10 | Portfolio › trang Profile, thẻ năng lực (Sổ #86) | Tên phần mềm trong thẻ viết sát nhau, cách nhau bằng dấu chấm giữa, đọc khó; muốn cách trình bày khác đẹp, dễ đọc hơn | Cải thiện | Phương án: xem tin nhắn 2026-12-10 | `ĐÃ XỬ LÝ` (ADR-077, danh sách dọc; GD3-60 gộp 2026-12-10) |
 | W-116 | 2026-12-10 | Admin › Trash, hàng Cover Letter (chat, hỏi sau GD3-58) | Dòng phụ của hàng thư trong Trash vẫn lặp tiêu đề (vị trí · công ty); muốn dùng cùng dòng "người nhận · ngày ứng tuyển" như danh sách thư | Cải thiện | Mở rộng ADR-075; người vận hành chọn "có" | `ĐÃ XỬ LÝ` (ADR-075 mở rộng; GD3-61 gộp 2026-12-12) |
 | W-117 | 2026-12-12 | Trang chủ › Hero (phát hiện khi review GD3-62) | Địa danh tiếng Việt dài | Ghi nhận | Với địa danh VI dài, ô địa điểm trong bảng tên Hero vượt hai dòng ở ba cỡ desktop (có sẵn trên `main`, không do GD3-62). Chưa rõ có phải lỗi hay chủ ý | `GHI NHẬN` (chờ hỏi người vận hành) |
+| W-118 | 2026-12-12 | Admin › nút Publish (phát hiện khi review GD3-14) | Console báo lỗi sau khi publish | Ghi nhận | Sau khi publish xong, console báo `publishButton.isConnected` đọc trên `null`: handler lấy `event.currentTarget` sau khi chờ hộp xác nhận (có sẵn trên `main`, Publish vẫn thành công). Chưa rõ người dùng có thấy hậu quả gì | `GHI NHẬN` (gộp vào một đề bài dọn lỗi nhỏ sau) |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 

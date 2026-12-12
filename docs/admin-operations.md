@@ -53,6 +53,10 @@ Cho đến khi migration được áp dụng, Admin vẫn lưu Project và Tool:
 
 Cho đến khi migration được áp dụng, Credentials tải mà không có preview và thao tác lưu preview dừng với thông báo "Apply the latest database migration before saving credential previews." Refresh Admin một lần sau khi áp dụng, rồi dùng **Adjust crops** trên một ảnh bằng chứng và bật **Show in Portfolio**. Xóa file bằng chứng hoặc Credential cũng xóa các file crop của nó, trừ khi một Release đã publish vẫn tham chiếu chúng.
 
+## Ô Hero tagline của Homepage (GD3-14)
+
+Áp dụng `supabase/migrations/202612130001_website_hero_tagline.sql` trong Supabase → **SQL Editor** (chạy lại an toàn; thêm cột `hero_tagline` cho `website_content` và cập nhật `publish_website`, thân hàm giữ nguyên chỉ thêm cột này, vẫn thu hồi EXECUTE của `anon`). Sau đó refresh **Admin › Overview** và xác nhận **System health = Healthy**. Trước khi chạy migration, lưu nháp và Publish Website có thể lỗi vì cột mới chưa có: **không gộp nhánh trước khi chạy migration** (ADR-019).
+
 ## Trash của Cover Letter (ADR-074, GD3-57)
 
 Áp dụng `supabase/migrations/202612090001_cover_letter_trash.sql` (sau `202611010002`; chạy lại an toàn). Migration thêm `deleted_at`, `deleted_by`, `purge_after` cho `cover_letters` (30 ngày), mở rộng ba hàm `move_admin_item_to_trash`, `restore_admin_item_from_trash`, `purge_admin_item` với loại `cover_letter` (thu hồi `anon`), cho trigger khóa thư Final chỉ đổi ba cột Trash và `internal_title`, chặn lưu hoặc Finalize thư nháp đã vào Trash, bỏ quyền xóa trực tiếp thư nháp, và cấp `select, delete` cho `service_role`.
