@@ -328,7 +328,7 @@ body.website-embedded {
 }
 
 .expertise-card {
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-4);
   overflow-wrap: anywhere;
 }
 
@@ -684,10 +684,6 @@ body.website-embedded {
 .project-card__link:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
-}
-
-.tool-card {
-  border-top: 4px solid var(--color-primary);
 }
 
 .tool-card__label {
