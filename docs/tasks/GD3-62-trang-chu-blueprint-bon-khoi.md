@@ -1,6 +1,6 @@
 # GD3-62 — Trang chủ Blueprint: Expertise, Experience, Automation, Liên hệ
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/62-trang-chu-bon-khoi` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, người vận hành duyệt) · **Nhánh:** `gd3/62-trang-chu-bon-khoi` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~6 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện trang công khai → **cần người vận hành duyệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -84,3 +84,6 @@ W-53 – W-56 (sổ #51 – #54), [ADR-078](../../decisions/ADR-REGISTER.md). He
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12: ĐẠT sạch** (commit `76a236f`). `home-viewport-check` trên dữ liệu thật: All PASS (điện thoại và ba màn hình máy tính). Ảnh bốn khối ở 1440 và 390, EN và VI, khớp demo ADR-078; nhãn ITEM/TOOL/CONTACT có bản VI; không có chữ in mới ngoài nhãn cố định và số thứ tự tính ra (E-012). Checklist Website §9 và `docs/92` §2 do Codex ghi ở mục 5, Claude đối chiếu bằng ảnh.
+
+Ghi nhận ngoài phạm vi: địa danh VI dài làm ô địa điểm Hero vượt hai dòng (có sẵn trên `main`) → W-117; lề trong khung Liên hệ trên điện thoại ~36 px, chấp nhận.

@@ -181,7 +181,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-59](GD3-59-khoa-pdf-cong-khai.md) | Khóa PDF công khai của CV và Portfolio, công tắc trong Admin, mặc định Tắt (W-114; ADR-076, thay ADR-058) | `ĐẠT` (gộp 2026-12-10) |
 | [GD3-60](GD3-60-profile-the-nang-luc-chip.md) | Portfolio trang Profile: mục trong thẻ năng lực là danh sách dọc (W-115; ADR-077) | `ĐẠT` (gộp 2026-12-10) |
 | [GD3-61](GD3-61-trash-hang-thu-dong-phu.md) | Admin Trash: hàng Cover Letter dùng dòng phụ người nhận · ngày ứng tuyển (W-116; ADR-075) | `ĐẠT` (gộp 2026-12-12) |
-| [GD3-62](GD3-62-trang-chu-blueprint-bon-khoi.md) | Trang chủ Blueprint: Expertise, Experience, Automation, Liên hệ (W-53 – W-56; ADR-078) | `GIAO CODE` (Vừa; cần người vận hành duyệt gộp) |
+| [GD3-62](GD3-62-trang-chu-blueprint-bon-khoi.md) | Trang chủ Blueprint: Expertise, Experience, Automation, Liên hệ (W-53 – W-56; ADR-078) | `ĐẠT` (gộp 2026-12-12) |
 | [GD3-63](GD3-63-trang-con-projects-automation-blueprint.md) | Trang con Projects và Automation theo Blueprint, hero giấy kẻ ô (W-57, W-58; ADR-079) | `GIAO CODE` (Nhỏ; giao sau khi GD3-62 gộp; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |
