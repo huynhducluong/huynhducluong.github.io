@@ -1,6 +1,6 @@
 # GD3-70 — Cover Letter: ghi rõ vai trò của ô "Position title"
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/70-position-title-hint` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 file chính + test, chỉ đổi chữ Admin, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/70-position-title-hint` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (1 file chính + test, chỉ đổi chữ Admin, không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF (chỉ chữ trong Admin).
 
 ## 1. Mục tiêu
@@ -45,3 +45,4 @@ W-131 (sổ #97). Người vận hành thắc mắc ô **Position title** (Admin
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `4ef18a6`): ĐẠT, có một việc đo bù.** Diff: hàm `renderCoverLetterInput` nhận `hint` tùy chọn (escape một lần, chỉ ô Position title truyền hint "Used for the PDF file name. Not printed."), 3 test (hint có, escape một lần, không lan sang ô khác), không thêm CSS. Claude chạy lại `verify:admin`: 86 file / 729 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. **Chưa đo lại bố cục trong Admin** (một dòng và hàng không lệch ở 1440, 1180, 768 px, thư khóa): cần phiên đăng nhập; Claude đo bù ở phiên đăng nhập kế tiếp (review GD3-71); số đo của Codex trong mục 5 là nguồn tạm thời.
