@@ -1,11 +1,13 @@
 body.document-print-preview {
   --document-print-content-width: 210mm;
+  --document-print-status-width: var(--document-print-content-width);
   min-width: 0;
   background: #dce5e8;
 }
 
 body.document-print-preview--landscape {
   --document-print-content-width: 297mm;
+  --document-print-status-width: 50rem;
 }
 
 .document-print-toolbar {
@@ -139,7 +141,12 @@ body.document-print-preview--landscape {
 }
 
 .document-print-status-wrap {
-  padding: 1.5rem max(1rem, calc((100vw - var(--document-print-content-width, 210mm)) / 2)) 0;
+  padding-top: 1.5rem;
+}
+
+.document-print-status-wrap:not(.document-print-status-wrap--floating) {
+  width: min(calc(100% - 2rem), var(--document-print-status-width, 210mm));
+  margin-inline: auto;
 }
 
 .document-print-status {
@@ -227,6 +234,16 @@ body.document-print-preview--landscape {
   display: none;
 }
 
+/* The paper and its status use the same visible gutter when the fixed page is wider than the viewport. */
+body.document-print-preview:not(.document-embedded) :is(.cv-preview-shell, .portfolio-preview-shell) {
+  padding-inline: max(1rem, min(2rem, calc((100% - var(--document-print-content-width, 210mm)) / 2)));
+}
+
+.document-print-status-wrap:not(.document-print-status-wrap--floating)
+  ~ :is(.cv-preview-shell, .portfolio-preview-shell, .cover-letter-screen) {
+  padding-top: 1.5rem;
+}
+
 /* Public document pages: the notice floats so the pages never shift. */
 .document-print-status-wrap--floating {
   position: fixed;
@@ -254,6 +271,8 @@ body.document-print-preview--landscape {
   .document-print-toolbar__action { grid-column: 2; grid-row: 1; }
   .document-print-status-wrap { padding-top: 1rem; }
   .document-print-status-wrap--floating { padding-top: 0; }
+  .document-print-status-wrap:not(.document-print-status-wrap--floating)
+    ~ :is(.cv-preview-shell, .portfolio-preview-shell, .cover-letter-screen) { padding-top: 1rem; }
   .document-print-status { grid-template-columns: auto minmax(0, 1fr); }
   .document-print-status__retry { grid-column: 2; justify-self: start; }
 }
