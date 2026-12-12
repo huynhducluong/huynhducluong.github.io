@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.138.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.139.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -78,6 +78,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.139.0 | 2026-12-12 | Chốt demo Homepage ([ADR-078](decisions/ADR-REGISTER.md)): Expertise bảng đặc tả, Experience trục dọc, Automation thẻ dải TOOL, Liên hệ nền tối có khung; giao [GD3-62](docs/tasks/GD3-62-trang-chu-blueprint-bon-khoi.md) (W-53 – W-56) |
 | 1.138.0 | 2026-12-12 | **Tab Portfolio ĐẠT** (người vận hành chấp nhận PDF 14,4 MB, nâng đích lên ≤ 15 MB); đã nghiệm thu CV, Cover Letter, Portfolio; còn Homepage |
 | 1.137.0 | 2026-12-12 | Review Portfolio lần cuối: mọi phép đo All PASS; chờ người vận hành trả lời một câu hỏi (PDF 14,4 MB so với đích 10 MB) để đóng tab; báo cáo [reviews/2026-12-12-portfolio.md](docs/reviews/2026-12-12-portfolio.md) |
 | 1.136.0 | 2026-12-12 | GD3-61 ĐẠT, Claude tự gộp và push: hàng thư trong Trash dùng dòng phụ người nhận · ngày ứng tuyển (W-116, ADR-075 mở rộng). **Hết hàng đợi đề bài code theo sổ lỗi**; việc tiếp theo: đóng tab Portfolio, Homepage, bản tĩnh và SEO, sao lưu |
