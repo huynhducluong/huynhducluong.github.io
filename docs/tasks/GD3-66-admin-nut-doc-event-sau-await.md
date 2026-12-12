@@ -1,6 +1,6 @@
 # GD3-66 — Admin: nút bị đọc sau `await` (Publish Website, Duplicate)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/66-nut-sau-await` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~3 file, không migration, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/66-nut-sau-await` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~3 file, không migration, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF. (Admin có đổi trạng thái nút "Publishing…", Claude vẫn báo người vận hành sau khi gộp.)
 
 ## 1. Mục tiêu
@@ -52,3 +52,4 @@ Hậu quả: `setButtonBusy(null, true, …)` không làm gì (nút **không** h
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `7c379aa`): ĐẠT sạch.** Diff mã chỉ dời hai dòng đọc nút lên trước `await` (`siteWorkspace.ts`, `profileDocumentWorkspace.ts`); thêm `workspaceButtonBusy.test.ts` (2 test hồi quy, thất bại với mã cũ). Claude chạy lại `verify:admin`: 84 file / 703 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. Danh sách rà 28 lượt đọc `event.currentTarget` không còn chỗ nào sau `await`. Không migration, không đổi giao diện công khai.

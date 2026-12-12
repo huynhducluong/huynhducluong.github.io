@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.148.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.149.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -78,6 +78,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.149.0 | 2026-12-12 | GD3-66 ĐẠT, Claude tự gộp và push (ADR-018): nút Publish Website và Duplicate hiện nhãn bận đúng (W-118). Đóng W-117. |
 | 1.148.0 | 2026-12-12 | Giao [GD3-66](docs/tasks/GD3-66-admin-nut-doc-event-sau-await.md) (W-118: nút Publish Website và Duplicate đọc nút sau `await`). |
 | 1.147.0 | 2026-12-12 | Gộp [GD3-65](docs/tasks/GD3-65-dau-trang-chan-trang-thong-nhat.md): đầu trang và chân trang thống nhất ở trang chủ và trang con (ADR-082) đã deploy. Website công khai đã đồng bộ Blueprint. |
 | 1.146.0 | 2026-12-12 | Gộp [GD3-64](docs/tasks/GD3-64-trang-con-nut-admin-duong-dan-the-danh-sach.md) (đã deploy); chốt demo đầu / chân trang ([ADR-082](decisions/ADR-REGISTER.md)) và giao [GD3-65](docs/tasks/GD3-65-dau-trang-chan-trang-thong-nhat.md) (W-124). |
