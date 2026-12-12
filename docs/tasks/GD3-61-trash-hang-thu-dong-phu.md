@@ -1,6 +1,6 @@
 # GD3-61 — Admin Trash: hàng Cover Letter dùng dòng phụ người nhận · ngày ứng tuyển
 
-> **Trạng thái:** GIAO CODE (làm **sau** GD3-60; tạo nhánh từ `main` mới nhất) · **Nhánh:** `gd3/61-trash-dong-phu` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, review sạch) · **Nhánh:** `gd3/61-trash-dong-phu` · **Ngày giao:** 2026-12-10 · **Cỡ:** Nhỏ (~3 file) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** chỉ Admin, không migration, không đổi giao diện công khai → Claude tự gộp được nếu review sạch.
 
 ## 1. Mục tiêu
@@ -71,4 +71,10 @@ W-116, mở rộng [ADR-075](../../decisions/ADR-REGISTER.md). Sau GD3-58 danh s
 
 ## 6. Review của Claude
 
-(chưa review)
+### Review 1 (2026-12-12, `ff07602`)
+
+- **`verify:admin` đạt:** 79 file / 667 test, JS 95,2 / 115,0 kB, CSS 27,8 / 28,0 kB (không tăng).
+- **Đọc diff:** hàng thư trong Trash dùng đúng hàm `coverLetterCardSubtitle` của GD3-58 qua `coverLetterTrashListItem` (không bản sao); thiếu cả hai thì ẩn dòng phụ ở danh sách và khung chi tiết; Project và Tool không đổi (vẫn `slug`). Test ánh xạ: đủ, thiếu người nhận, thiếu ngày, rỗng.
+- **Giao diện:** người code đã đo và mở ảnh ở 1440, 1180, 768 bằng dữ liệu giả trong bộ nhớ (cắt "…" có tooltip, không tràn). Claude **không đo lại** giao diện (thay đổi chỉ là đổi chuỗi dòng phụ, dùng chung hàm đã đo ở GD3-58).
+- **Phải sửa:** không. **Nên sửa:** không. **Cần người vận hành chốt:** không (chỉ Admin, không migration).
+- Kết luận: **ĐẠT**, Claude tự gộp (ADR-018).
