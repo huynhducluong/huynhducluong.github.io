@@ -17,6 +17,8 @@ export interface DocumentPrintToolbarOptions {
   disabledReason?: string;
   /** The public CV and Portfolio variant (ADR-056). */
   isPublic?: boolean;
+  /** Public document fallback link that uses browser history when JavaScript is available. */
+  useHistoryBack?: boolean;
 }
 
 export interface DocumentPrintStatus {
@@ -41,7 +43,7 @@ export const renderDocumentPrintToolbar = (options: DocumentPrintToolbarOptions)
   return `
   <header class="document-print-toolbar${options.isPublic ? " document-print-toolbar--public" : ""}" data-print-toolbar>
     <div class="document-print-toolbar__inner">
-      <a class="document-print-toolbar__back" href="${escapeHtml(options.backHref)}" aria-label="${escapeHtml(options.backLabel)}">${backIcon}<span>${escapeHtml(options.backLabel)}</span></a>
+      <a class="document-print-toolbar__back" href="${escapeHtml(options.backHref)}" aria-label="${escapeHtml(options.backLabel)}"${options.useHistoryBack ? " data-document-history-back" : ""}>${backIcon}<span>${escapeHtml(options.backLabel)}</span></a>
       <div class="document-print-toolbar__identity">
         <div>${state}<strong title="${escapeHtml(options.title)}">${escapeHtml(options.title)}</strong></div>
         ${meta}
