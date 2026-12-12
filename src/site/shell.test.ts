@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import contentCss from "../styles/content.css?raw";
+import shellCss from "../styles/site-shell.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { siteBreadcrumb, siteFooter, siteHeader } from "./shell";
@@ -49,7 +50,8 @@ describe("siteHeader", () => {
 
     expect(html).not.toContain("page-nav__admin");
     expect(html).not.toContain("/admin/");
-    expect(html).toContain('class="page-nav__language"');
+    expect(html).toContain('class="language-toggle"');
+    expect(html.match(/<li><a /g)).toHaveLength(4);
   });
 });
 
@@ -90,11 +92,9 @@ describe("siteBreadcrumb", () => {
 });
 
 describe("subpage navigation CSS", () => {
-  it("fits the existing links into the 320 px header without horizontal scrolling", () => {
-    const phone = contentCss.slice(contentCss.indexOf("@media (max-width: 760px)"));
-
-    expect(phone).toMatch(/\.page-nav \{[^}]*justify-content: space-between;[^}]*gap: var\(--space-2\)/);
-    expect(phone).not.toContain("overflow-x: auto");
-    expect(phone).toMatch(/\.page-nav a \{ font-size: var\(--font-size-xs\); \}/);
+  it("uses the shared 44 px language control and aligns the subpage grid at the hero seam", () => {
+    expect(shellCss).toMatch(/\.language-toggle \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: 50%/);
+    expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before,\s*\.page-hero,\s*\.detail-hero \{[^}]*background-size: calc\(var\(--grid-size\) \/ 2\)/);
+    expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before \{[^}]*background-position: left bottom/);
   });
 });

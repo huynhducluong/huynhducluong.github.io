@@ -172,7 +172,7 @@ describe("home Blueprint CSS contract", () => {
   it("clears anchors and keyboard focus below the header, without a rule under the menu (ADR-040)", () => {
     expect(base).toMatch(/\.home-page \.section \{\s*scroll-margin-top: var\(--home-header-h\)/);
     expect(base).toMatch(/\.home-page main a,\s*\.home-page main button,\s*\.home-page \.site-footer a \{\s*scroll-margin-top: var\(--home-header-h\)/);
-    const menu = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
+    const menu = shellCss.slice(shellCss.indexOf(".site-nav__links {"), shellCss.indexOf(".site-footer {"));
     expect(menu).not.toContain("border-bottom");
   });
 
@@ -195,14 +195,14 @@ describe("home Blueprint CSS contract", () => {
   });
 
   it("lays the menu out as one flat row up to 900 px, then back to the desktop row (ADR-039)", () => {
-    const base = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
+    const base = shellCss.slice(shellCss.indexOf(".site-nav__links {"), shellCss.indexOf(".site-footer {"));
     expect(base).toMatch(/\.site-nav__links \{[^}]*flex-wrap: nowrap;[^}]*justify-content: space-between/);
     expect(base).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px;[^}]*font-size: clamp\(var\(--font-size-xs\), 3\.6vw, var\(--font-size-sm\)\)/);
     expect(base).not.toMatch(/\.site-nav__links a \{[^}]*border:/);
     expect(base).not.toContain("grid-template-columns");
     expect(homeCss).not.toMatch(/margin: 0 -1px -1px 0/);
     // From 901 px: left-aligned row, no rule under it, the original padding and size.
-    const desktop = homeCss.slice(homeCss.indexOf("@media (min-width: 901px)"), homeCss.indexOf("@media (max-width: 650px)"));
+    const desktop = shellCss.slice(shellCss.indexOf("@media (min-width: 901px)"), shellCss.indexOf("@media (max-width: 650px)"));
     expect(desktop).toMatch(/\.site-nav__links \{[^}]*justify-content: flex-start/);
     expect(desktop).toMatch(/\.site-nav__links a \{[^}]*padding-inline: var\(--space-3\);[^}]*font-size: var\(--font-size-sm\)/);
     expect(base + desktop).not.toContain("!important");
@@ -223,7 +223,7 @@ describe("home Blueprint CSS contract", () => {
   });
 
   it("gives phone targets a 44px minimum and avoids !important", () => {
-    expect(homeCss).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px/);
+    expect(shellCss).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px/);
     expect(homeCss).toMatch(/\.section-more \{[^}]*min-height: 44px/);
     expect(shellCss).toMatch(/\.site-footer a \{[^}]*min-height: 44px/);
     expect(homeCss).not.toContain("!important");

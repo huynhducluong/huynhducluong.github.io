@@ -3,13 +3,8 @@
   overflow: hidden;
 }
 
-body.website-embedded .page-nav__language {
+body.website-embedded .page-header .language-toggle {
   display: none;
-}
-
-.page-header:not(.is-scrolled) {
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
 }
 
 .website-load-state {
@@ -24,19 +19,6 @@ body.website-embedded .page-nav__language {
 .website-load-state p {
   color: var(--color-text-muted);
 }
-
-.page-header__inner,
-.page-nav {
-  display: flex;
-  align-items: center;
-}
-
-.page-header__inner { min-height: 4.75rem; justify-content: space-between; gap: var(--space-5); }
-.site-logo { color: var(--color-dark); font-family: var(--font-heading); font-size: var(--font-size-lg); font-weight: 800; letter-spacing: .08em; text-decoration: none; }
-.page-nav { gap: var(--space-5); }
-.page-nav a { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-text-muted); font-size: var(--font-size-sm); font-weight: 750; text-decoration: none; }
-.page-nav a:hover, .page-nav a[aria-current="page"] { color: var(--color-primary); }
-.page-nav .page-nav__language { color: var(--color-primary-dark); font-weight: 850; }
 
 .site-breadcrumb {
   min-width: 0;
@@ -62,16 +44,30 @@ body.website-embedded .page-nav__language {
 .site-breadcrumb a:hover { color: var(--color-primary); }
 .site-breadcrumb [aria-current="page"] { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.page-header:not(.is-scrolled)::before,
 .page-hero,
 .detail-hero {
   --content-hero-grid-ink: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  padding-block: clamp(var(--space-12), 6.25vw, calc(var(--space-20) + var(--space-2)));
-  border-bottom: 2px solid var(--color-primary);
   background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
   background-image:
     linear-gradient(to right, var(--content-hero-grid-ink) 1px, transparent 1px),
     linear-gradient(to bottom, var(--content-hero-grid-ink) 1px, transparent 1px);
   background-size: calc(var(--grid-size) / 2) calc(var(--grid-size) / 2);
+}
+
+/* End a grid tile at the seam, regardless of the header's row count or height. */
+.page-header:not(.is-scrolled)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-position: left bottom;
+  content: "";
+}
+
+.page-hero,
+.detail-hero {
+  padding-block: clamp(var(--space-12), 6.25vw, calc(var(--space-20) + var(--space-2)));
+  border-bottom: 2px solid var(--color-primary);
   color: var(--color-dark);
   overflow-wrap: anywhere;
 }
@@ -219,8 +215,5 @@ body.website-embedded .page-nav__language {
 .status-message--error { color: #8b2020; }
 
 @media (max-width: 760px) {
-  .page-header__inner { align-items: flex-start; flex-direction: column; padding-block: var(--space-4); }
-  .page-nav { width: 100%; justify-content: space-between; gap: var(--space-2); white-space: nowrap; }
-  .page-nav a { font-size: var(--font-size-xs); }
   .detail-body, .detail-gallery { grid-template-columns: 1fr; }
 }
