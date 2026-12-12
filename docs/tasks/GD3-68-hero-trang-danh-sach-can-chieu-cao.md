@@ -35,16 +35,22 @@ Người vận hành chốt phương án **E** (2026-12-12):
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
+- Đã xong bước: 1–5; mỗi bước có commit `wip(GD3-68 bước k)` riêng. Bước 1–2: CSS desktop + test hồi quy mobile; bước 3: đo nhịp; bước 4: đo, thử 1/5 dòng, mở ảnh và kiểm Preview; bước 5: checklist + `verify:admin`.
+- Người code · đã dùng trước / sau: Codex · giao diện phiên làm việc không cung cấp số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/68-hero-can-chieu-cao` · code/đo `56bee8e`; commit cuối là commit báo cáo bước 5 này.
+- File đã đổi: `src/styles/content.css`; `src/site/shell.test.ts`; file đề bài này (chỉ mục 5).
+- `verify:admin`: **Đạt** — typecheck; 85 file / 726 test đạt; build đạt; Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
 - Công cụ đo (mốc → sau):
-- **Chữ in mới đến từ đâu (E-012):** (dự kiến: không có)
+  - Trình duyệt thật có `cacheStorage`: desktop 1440 / 1920 / 2560, EN + VI. Sai lệch chiều cao vạch so với hàng từ **18,6–110,4 px → 0 px**; sai lệch tâm mô tả từ **9,3–55,2 px → 0 px**. Projects và Tools cùng kết quả sau sửa; không cuộn ngang.
+  - Nhịp đường dẫn → kicker / kicker → tiêu đề: desktop **18 / 16,8 px** (chênh 1,2 px), mobile 390 **18 / 17,8 px** (chênh 0,2 px), trước → sau không đổi vì đã đạt ngưỡng; vùng bấm đường dẫn giữ **44 × 44 px**.
+  - Mô tả giả 1 dòng: sai lệch vạch / tâm **84,6 / 42,3 px → 0 / 0 px**; 5 dòng: **0 / 0 px → 0 / 0 px**; cả hai trang không tràn ngang.
+  - Đã mở ảnh Projects và Tools ở 1440 / 2560: vạch và khối chữ cân giống nhau giữa hai màn anh em. Preview Website 1440 / 1280 / 768: sai lệch vạch và tâm 0 px; 390 giữ một cột, không vạch; cả bốn mốc không cuộn ngang.
+- **Chữ in mới đến từ đâu (E-012):** không có; chỉ đổi CSS bố cục và test.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `ui-guidelines` §9: (1) đạt `verify:admin`; (2) đạt EN/VI ở desktop, 900 và ≤650, đi Tab bằng bàn phím thấy focus 3 px; (3) đạt — 360 px không cuộn ngang, không ảnh thiếu `alt`, link VI giữ `lang=vi` (nút EN bỏ tham số đúng chức năng đổi ngôn ngữ); (4)–(5) không áp dụng, không đổi tài liệu in/theme; (6) đạt — Preview Website ở 1440/1280/768/390 đồng bộ và Fit render đúng độ rộng; (7)–(10) không áp dụng, không đổi Portfolio/tài liệu.
+  - `docs/92` §2: (1) đã chạy đủ Website §9; (2) đã đọc và áp UI-14 (mọi cỡ không tràn) + UI-16 (so cạnh Projects/Tools, số đo và ảnh); (3) đã kiểm trang công khai và iframe Preview thật, không có toggle mới; (4) đã thử nội dung thật EN/VI và mô tả giả 1/5 dòng; (5) có số đo vạch, tâm, nhịp và overflow ở trên; (6) file dùng chung đổi là `content.css`, không đổi token/theme/Vite; (7) không tìm thấy lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: bước 3 không thêm lề âm/padding vì số đo mốc đã chênh 1,2 px desktop và 0,2 px mobile, đạt sẵn yêu cầu ≤2 px; thêm hiệu chỉnh sẽ là thay đổi dư thừa. Không có khác biệt khác.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
