@@ -122,6 +122,24 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 
 **Giải pháp lâu dài** (MASTER_PLAN #16 và #17): dựng **bản tĩnh lúc deploy** (nội dung đã publish và ảnh đã duyệt nằm trong bản deploy GitHub Pages; vừa làm SEO và thẻ chia sẻ, vừa khiến người xem không còn chạm Supabase), cùng xuất sao lưu. Khi xong, Supabase chỉ phục vụ Admin và gói Free đủ lâu dài.
 
+## Gói Free khi đóng băng (W-127, MASTER_PLAN #27) `[ĐỀ XUẤT]`
+
+**Sự kiện đã xác nhận** (trang chính thức [Project Pausing](https://supabase.com/docs/guides/platform/free-project-pausing) và trang giá, người vận hành gửi 2026-12-12):
+
+- Dự án **Free** bị tạm dừng khi có **quá ít hoạt động cơ sở dữ liệu của người dùng trong 7 ngày**. "Thường vài yêu cầu tới cơ sở dữ liệu mỗi ngày trong tuần trước là đủ để không bị dừng." Gói trả phí không bao giờ bị tạm dừng.
+- Hai email gửi chủ dự án: **cảnh báo khoảng một tuần trước** khi dừng, và **xác nhận** khi đã dừng. Tránh bị dừng: mở dashboard, hoặc gọi API / gửi yêu cầu từ ứng dụng.
+- **Khôi phục:** trong **1 năm** sau khi dừng, vào Dashboard → chọn tổ chức → dự án đã dừng → **Resume project**; dự án trở lại trạng thái trước đó, gồm dữ liệu và cấu hình. Quá 1 năm không khôi phục được trên nền tảng (chỉ còn tải sao lưu).
+- **Gói Free (trang giá):** không có sao lưu tự động; cơ sở dữ liệu 500 MB; Storage 1 GB; egress 5 GB và cached egress 5 GB; Edge Functions 500.000 lượt gọi; nhật ký giữ 1 ngày; tối đa 2 dự án hoạt động. Pro có sao lưu hằng ngày 7 ngày, không bao giờ tạm dừng. Gói Pro có mà Free không có: chống mật khẩu bị lộ, hết phiên, nhật ký đăng nhập 7 ngày (Free 24 giờ). Số liệu dự án hiện tại (0,046 GB Storage, egress dưới 1 GB mỗi kỳ) nằm trong hạn mức Free.
+
+**Kế hoạch bốn lớp (đề xuất, chờ người vận hành chốt):**
+
+1. **Bản tĩnh tự đứng được** (#17): nội dung đã publish **và ảnh** đã duyệt nằm trong bản deploy GitHub Pages. Quan trọng: ảnh công khai hiện nằm ở Supabase Storage; nếu chỉ dựng chữ tĩnh thì khi dự án bị dừng, ảnh vẫn hỏng.
+2. **Giữ cho dự án không bị dừng:** tác vụ định kỳ gọi **một yêu cầu đọc thật** tới API của chính dự án mỗi ngày (vài yêu cầu / ngày là đủ theo tài liệu). Cách đề xuất: `pg_cron` + `pg_net` trong Supabase (đã dùng cho dọn Trash lúc 02:15), không phụ thuộc GitHub (GitHub tắt workflow định kỳ sau 60 ngày repo không hoạt động). Cần một migration người vận hành chạy. Cách này chưa được tài liệu xác nhận chắc chắn là "hoạt động của người dùng", nên lớp 4 là dự phòng.
+3. **Sao lưu ra file** (#16): gói Free không có sao lưu tự động. Trước khi hủy Pro: xuất đầy đủ một lần (dữ liệu, metadata, ảnh trong Storage) và lưu ngoài máy; bản tĩnh lưu kèm JSON dữ liệu công khai mỗi lần deploy.
+4. **Quay lại sau khi dừng:** (a) mở Dashboard, nếu dự án đã dừng thì **Resume project** (trong 1 năm); (b) Admin › Overview báo health tốt; (c) kiểm bản publish và ảnh; (d) `npm ci`, `npm run verify:admin`, cập nhật gói phụ thuộc; (e) nếu quá 1 năm: dựng dự án mới từ `supabase/migrations/` và nhập lại từ file sao lưu (cần công cụ nhập của #16).
+
+**Hủy Pro về Free:** chỉ sau khi lớp 1 – 3 chạy tốt và đã xuất sao lưu đầy đủ một lần; kỳ tính hiện tại 27 → 27 hằng tháng. Mất sao lưu hằng ngày của Pro ngay khi hạ gói.
+
 ## Nén ảnh (ADR-059, GD3-42)
 
 - **Ảnh mới** tải lên (dự án, công cụ, ảnh hồ sơ, ảnh xoay) tự nén: cạnh dài ≤ 2400 px, JPEG chất lượng 0,85 (WebP làm PDF Portfolio phình, xem `src/shared/imageOptimize.ts`); ảnh đã nhẹ giữ nguyên; mọi file công khai đặt `cache-control` 1 năm.
