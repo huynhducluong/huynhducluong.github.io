@@ -239,6 +239,11 @@ body.document-print-preview :is(.cv-preview-shell, .portfolio-preview-shell) {
   padding-inline: max(1rem, min(2rem, calc((100% - var(--document-print-content-width, 210mm)) / 2)));
 }
 
+.document-print-status-wrap:not(.document-print-status-wrap--floating)
+  ~ :is(.cv-preview-shell, .portfolio-preview-shell, .cover-letter-screen) {
+  padding-top: 1.5rem;
+}
+
 /* Public document pages: the notice floats so the pages never shift. */
 .document-print-status-wrap--floating {
   position: fixed;
@@ -266,6 +271,8 @@ body.document-print-preview :is(.cv-preview-shell, .portfolio-preview-shell) {
   .document-print-toolbar__action { grid-column: 2; grid-row: 1; }
   .document-print-status-wrap { padding-top: 1rem; }
   .document-print-status-wrap--floating { padding-top: 0; }
+  .document-print-status-wrap:not(.document-print-status-wrap--floating)
+    ~ :is(.cv-preview-shell, .portfolio-preview-shell, .cover-letter-screen) { padding-top: 1rem; }
   .document-print-status { grid-template-columns: auto minmax(0, 1fr); }
   .document-print-status__retry { grid-column: 2; justify-self: start; }
 }

@@ -40,4 +40,10 @@ describe("document print preview chrome", () => {
     expect(coverLetterViewCss).toContain("padding: 0 max(var(--space-4), calc((100% - 210mm) / 2))");
     expect(coverLetterViewCss).not.toContain("100vw");
   });
+
+  it("uses matching vertical gaps around the status card", () => {
+    expect(previewCss).toMatch(/\.document-print-status-wrap \{\s*padding-top: 1\.5rem;/);
+    expect(previewCss).toMatch(/\.document-print-status-wrap:not\(\.document-print-status-wrap--floating\)\s*~ :is\(\.cv-preview-shell, \.portfolio-preview-shell, \.cover-letter-screen\) \{\s*padding-top: 1\.5rem;/);
+    expect(previewCss).toMatch(/@media \(max-width: 720px\)[\s\S]*\.document-print-status-wrap \{ padding-top: 1rem; \}[\s\S]*~ :is\(\.cv-preview-shell, \.portfolio-preview-shell, \.cover-letter-screen\) \{ padding-top: 1rem; \}/);
+  });
 });
