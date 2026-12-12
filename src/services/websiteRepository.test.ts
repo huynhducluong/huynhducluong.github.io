@@ -13,7 +13,7 @@ vi.mock("./supabaseClient", () => ({
   supabase: { from: mocks.from, rpc: mocks.rpc },
 }));
 
-import { loadPublishedWebsiteRelease, loadWebsiteDraftData, publishWebsiteRelease, saveProfessionalProfile, saveWebsiteContent } from "./websiteRepository";
+import { LEGACY_WEBSITE_FOCUS, loadPublishedWebsiteRelease, loadWebsiteDraftData, publishWebsiteRelease, saveProfessionalProfile, saveWebsiteContent } from "./websiteRepository";
 
 const tagline = { en: "Example tagline", vi: "Câu giới thiệu mẫu" };
 
@@ -65,12 +65,16 @@ describe("Website save and publish contracts", () => {
   });
 
   it("saves the editable Website content to the primary draft", async () => {
-    await saveWebsiteContent({ ...websiteContentSeed, heroTagline: tagline });
+    const content = Object.assign({ ...websiteContentSeed, heroTagline: tagline }, {
+      focus: { en: "Changed legacy focus", vi: "Thay đổi dữ liệu cũ" },
+    });
+    await saveWebsiteContent(content);
     expect(mocks.from).toHaveBeenCalledWith("website_content");
     expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
       id: "primary",
       version: websiteContentSeed.version,
       hero_tagline: tagline,
+      focus: LEGACY_WEBSITE_FOCUS,
       content_selection: websiteContentSeed.contentSelection,
     }));
   });
@@ -78,12 +82,19 @@ describe("Website save and publish contracts", () => {
   it("publishes one filtered, ordered snapshot through the transactional RPC", async () => {
     const draft = runtime();
     draft.content.heroTagline = tagline;
+    Object.assign(draft.content, { focus: { en: "Changed legacy focus", vi: "Thay đổi dữ liệu cũ" } });
     await publishWebsiteRelease(draft);
     expect(mocks.rpc).toHaveBeenCalledOnce();
-    const [name, args] = mocks.rpc.mock.calls[0] as [string, { p_version: string; p_payload: WebsiteRuntimeData }];
+    const [name, args] = mocks.rpc.mock.calls[0] as [string, {
+      p_version: string;
+      p_payload: WebsiteRuntimeData & {
+        content: WebsiteRuntimeData["content"] & { focus: typeof LEGACY_WEBSITE_FOCUS };
+      };
+    }];
     expect(name).toBe("publish_website");
     expect(args.p_version).toBe(websiteContentSeed.version);
     expect(args.p_payload.content.heroTagline).toEqual(tagline);
+    expect(args.p_payload.content["focus"]).toEqual(LEGACY_WEBSITE_FOCUS);
     expect(args.p_payload.projects.map((item) => item.id)).toEqual(["first", "later"]);
   });
 
@@ -133,5 +144,19 @@ describe("Website Hero tagline reads", () => {
     });
 
     expect((await loadPublishedWebsiteRelease()).content.heroTagline).toEqual(expected);
+  });
+
+  it("ignores focus stored in a legacy release payload", async () => {
+    const expected = runtime();
+    const payload = structuredClone(expected);
+    Object.assign(payload.content, { focus: { en: "Legacy focus", vi: "Dữ liệu cũ" } });
+    mocks.from.mockReturnValue({
+      select: () => ({ order: () => ({ limit: () => ({ maybeSingle: async () => ({ data: { payload }, error: null }) }) }) }),
+    });
+
+    const release = await loadPublishedWebsiteRelease();
+
+    expect(release.content).toEqual(expected.content);
+    expect(release.content).not.toHaveProperty("focus");
   });
 });
