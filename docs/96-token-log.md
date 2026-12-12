@@ -54,6 +54,7 @@
 | GD3-71 Trang in: thẻ trạng thái thẳng hàng | Nhỏ | **~5 % (3 – 9 %)** | +2 % | một khối CSS dùng chung, đo ba tài liệu có / không thanh cuộn |
 | GD3-72 Bản tĩnh bước 1: chụp dữ liệu và ảnh | Vừa | **~12 % (7 – 20 %)** | +4 % | kịch bản mới, tải ảnh, viết lại URL, test hàm thuần, sửa CI |
 | GD3-73 Bản tĩnh bước 2: đọc bản chụp trước | Vừa | **~14 % (8 – 24 %)** | +5 % | tầng đọc dùng chung, bảy trang, nhiều nhánh test, chạy thật với chặn mạng |
+| GD3-74 Hero STACK ba phần mềm + một công nghệ | Nhỏ | **~3 % (2 – 6 %)** | +1 % | một hàm thuần, test nhánh thiếu dữ liệu |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
