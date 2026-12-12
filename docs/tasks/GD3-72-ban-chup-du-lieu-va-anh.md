@@ -1,0 +1,59 @@
+# GD3-72 — Bản tĩnh, bước 1: bản chụp dữ liệu và ảnh đã publish vào bản deploy
+
+> **Trạng thái:** GIAO CODE (xếp sau GD3-68, GD3-70, GD3-71) · **Nhánh:** `gd3/72-ban-chup-du-lieu-anh` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~4 file mới, sửa `deploy.yml` và `package.json`; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Gộp (ADR-018):** sửa **quy trình deploy** (CI), có thể làm hỏng deploy nếu sai → **cần người vận hành duyệt**; Claude thử toàn bộ trong thư mục tạm trước (chạy `npm run snapshot` thật, kiểm `dist/`). Không có bước thủ công trên Supabase.
+
+## 1. Mục tiêu
+
+[docs/static-build.md](../static-build.md), [ADR-087](../../decisions/ADR-REGISTER.md) (D1 A), MASTER_PLAN #17, #27. Bước đầu: lúc deploy, **chụp bản đã publish** của Website, CV và Portfolio từ Supabase và **chép mọi ảnh công khai mà bản publish dùng** vào bản deploy, để các bước sau cho phép trang sống khi Supabase tạm dừng. **Bước này chưa đổi cách trang đọc dữ liệu** (trình duyệt vẫn đọc Supabase; bước 2 mới đọc bản chụp trước).
+
+Sản phẩm của bước này, ghi vào `dist/` sau `vite build`:
+
+```text
+dist/data/website.json     bản phát hành Website mới nhất (đã viết lại đường dẫn ảnh)
+dist/data/cv.json          bản phát hành CV đang hoạt động
+dist/data/portfolio.json   bản phát hành Portfolio đang hoạt động
+dist/data/manifest.json    thời điểm chụp, version / published_at của từng bản, số ảnh, tổng dung lượng
+dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trên dùng (tên theo mã băm nội dung, loại trùng)
+```
+
+## 2. Căn cứ
+
+`docs/static-build.md` §3 – §6, [AGENTS §5](../../AGENTS.md) mục 3 (không đưa bí mật vào frontend), §6 (không đưa dữ liệu riêng tư vào Git; `dist/` không vào Git). Mã: `src/config/supabase.ts` (URL, khóa **publishable** công khai, `storageBucket: "portfolio-public"`; **không** dùng khóa `service_role`), các hàm đọc bản phát hành hiện có: `loadPublishedWebsiteRelease` (`src/services/websiteRepository.ts`), `loadCvData({ preferRelease: true })` (`src/services/cvRepository.ts`), `loadPublishedPortfolioRelease` (`src/services/documentRepository.ts`), `loadActiveProfileDocumentRelease`; `.github/workflows/deploy.yml`; `vite.config.ts`; `docs/admin-operations.md` (mục "Gói Free khi đóng băng").
+
+## 3. Phạm vi và bước
+
+1. **Kịch bản chụp** `scripts/snapshot.mjs` (Node, chạy bằng `npm run snapshot`; **không** gắn vào `npm run build` hay `verify:admin`, vì kiểm thử và build phải chạy được khi không có mạng): dùng **chính các hàm đọc ở trên** để lấy ba bản phát hành (tái dùng bằng `vite` ở chế độ `ssrLoadModule`, hoặc cách khác không thêm phụ thuộc chạy thật; nếu cần phụ thuộc dev mới thì nêu lý do ở mục 5). Ghi JSON vào `dist/data/`. Không có bản phát hành nào (`NoPublishedReleaseError`) hoặc lỗi mạng ở **bất kỳ** bản nào → **thoát mã khác 0** (không deploy trang rỗng).
+2. **Ảnh:** quét đệ quy ba bản JSON, gom mọi chuỗi là URL Storage công khai (`…/storage/v1/object/public/portfolio-public/…`); tải về `dist/assets/media/`, tên `<16 ký tự đầu mã băm SHA-256>.<đuôi theo Content-Type>`; **viết lại** URL trong JSON thành `/assets/media/<tên>` (dùng `base` của Vite, hiện là `/`). Loại trùng theo mã băm. **An toàn:** chỉ chấp nhận bucket `portfolio-public`; gặp URL của bucket riêng (`portfolio-private-documents`) hoặc bất kỳ miền Storage nào khác → **dừng với lỗi** (không bao giờ chép tài liệu riêng). Tải lỗi một ảnh → dừng với lỗi và nêu URL.
+3. **Kiểm sau chụp** (cuối kịch bản): quét lại `dist/data/*.json`, **không còn** chuỗi `supabase.co/storage`; mọi `/assets/media/…` được tham chiếu **đều có file**; tổng dung lượng media ≤ **150 MB** (hằng đặt ở một nơi; vượt thì dừng với lỗi, người vận hành quyết định). In tóm tắt: số ảnh, MB, version từng bản.
+4. **`manifest.json`:** `generatedAt`, và cho từng bản `version`, `publishedAt` (nếu có), số ảnh dùng; không có khóa hay URL riêng tư.
+5. **CI:** thêm bước `npm run snapshot` vào `.github/workflows/deploy.yml` **sau** "Verify Admin quality gate" (đã build `dist`) và **trước** "Upload Pages artifact"; không thêm bí mật (khóa publishable đã công khai trong mã). Bước thất bại thì job thất bại và **bản đang chạy giữ nguyên**.
+6. **Test (không cần mạng):** các hàm thuần tách ra (ví dụ `scripts/lib/snapshot.mjs` hoặc module có test): gom URL từ JSON lồng nhau; viết lại URL; tên file theo mã băm và loại trùng; từ chối URL bucket riêng / miền lạ; phát hiện còn sót URL Storage; kiểm trần dung lượng. Thêm test đó vào cổng `npm run test` (nhớ chạy từ thư mục `D:\…`, E-006).
+7. **Tự chạy thật một lần** trong thư mục làm việc: `npm run build` rồi `npm run snapshot`; liệt kê `dist/data` và kích thước `dist/assets/media`, mở thử một ảnh và đối chiếu bằng mắt; ghi số liệu ở mục 5. Mở `dist/data/website.json` kiểm không còn URL Storage.
+8. `verify:admin`.
+
+**Không làm:** đổi cách trang đọc dữ liệu (bước 2), dựng HTML trước (bước 3), robots / sitemap / 404 (bước 4), logo và ảnh chia sẻ (bước 5); chụp Cover Letter, Credential riêng, bản nháp, bảng Admin; thêm migration; commit `dist/` hay ảnh vào Git; đổi giao diện.
+
+## 4. Tiêu chí nghiệm thu
+
+- [ ] `npm run snapshot` sau `npm run build` tạo đủ `dist/data/{website,cv,portfolio,manifest}.json` và `dist/assets/media/*`.
+- [ ] Không còn chuỗi `supabase.co/storage` trong ba JSON; mọi đường dẫn media đều có file; không chép bucket riêng (có test).
+- [ ] Supabase không trả lời hoặc thiếu bản phát hành → kịch bản thoát mã khác 0 (có test hoặc chứng minh bằng chạy thử với URL sai).
+- [ ] `deploy.yml` có bước snapshot sau build, trước upload; `verify:admin` vẫn chạy được **không cần mạng** (không gọi snapshot).
+- [ ] `npm run verify:admin` đạt, trong ngân sách bundle.
+
+## 5. Báo cáo của người code
+
+- Đã xong bước:
+- Người code · đã dùng trước / sau:
+- Nhánh, commit cuối:
+- File đã đổi:
+- Số liệu chạy thật (số ảnh, MB, version):
+- Phụ thuộc mới (nếu có) và lý do:
+- `verify:admin`:
+- Chỗ làm khác đề bài và lý do:
+- Câu hỏi:
+
+## 6. Review của Claude
+
+(chưa review)

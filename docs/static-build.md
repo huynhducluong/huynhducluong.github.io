@@ -1,6 +1,6 @@
-# Bản tĩnh, SEO và thẻ chia sẻ (MASTER_PLAN #17, W-127, ADR-086) `[ĐỀ XUẤT]`
+# Bản tĩnh, SEO và thẻ chia sẻ (MASTER_PLAN #17, W-127, ADR-086, ADR-087) `[CHỐT]`
 
-> Tài liệu thiết kế, soạn 2026-12-12, **chưa chốt**: các điểm D1 – D5 chờ người vận hành. Mục đích kép: (1) trang công khai tìm thấy được và chia sẻ đẹp; (2) khi dự án Supabase Free bị tạm dừng khi đóng băng, trang công khai **vẫn hiện đủ chữ và ảnh**.
+> Tài liệu thiết kế, soạn 2026-12-12. **Người vận hành chốt D1 – D5 phương án A ngày 2026-12-12 (ADR-087)**; các bước thực hiện ở mục 6 giao theo từng đề bài (bước 1 = GD3-72). Mục đích kép: (1) trang công khai tìm thấy được và chia sẻ đẹp; (2) khi dự án Supabase Free bị tạm dừng khi đóng băng, trang công khai **vẫn hiện đủ chữ và ảnh**.
 
 ## 1. Hiện trạng (đọc từ mã, 2026-12-12)
 
