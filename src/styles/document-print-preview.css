@@ -235,7 +235,7 @@ body.document-print-preview--landscape {
 }
 
 /* The paper and its status use the same visible gutter when the fixed page is wider than the viewport. */
-body.document-print-preview :is(.cv-preview-shell, .portfolio-preview-shell) {
+body.document-print-preview:not(.document-embedded) :is(.cv-preview-shell, .portfolio-preview-shell) {
   padding-inline: max(1rem, min(2rem, calc((100% - var(--document-print-content-width, 210mm)) / 2)));
 }
 

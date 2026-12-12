@@ -38,7 +38,7 @@ describe("document print preview chrome", () => {
     expect(previewCss).toMatch(/body\.document-print-preview \{[^}]*--document-print-status-width: var\(--document-print-content-width\);/);
     expect(previewCss).toMatch(/body\.document-print-preview--landscape \{[^}]*--document-print-status-width: 50rem;/);
     expect(previewCss).toMatch(/\.document-print-status-wrap:not\(\.document-print-status-wrap--floating\) \{[^}]*width: min\(calc\(100% - 2rem\), var\(--document-print-status-width, 210mm\)\);[^}]*margin-inline: auto;/);
-    expect(previewCss).toMatch(/body\.document-print-preview :is\(\.cv-preview-shell, \.portfolio-preview-shell\) \{[^}]*padding-inline: max\(1rem, min\(2rem, calc\(\(100% - var\(--document-print-content-width, 210mm\)\) \/ 2\)\)\);/);
+    expect(previewCss).toMatch(/body\.document-print-preview:not\(\.document-embedded\) :is\(\.cv-preview-shell, \.portfolio-preview-shell\) \{[^}]*padding-inline: max\(1rem, min\(2rem, calc\(\(100% - var\(--document-print-content-width, 210mm\)\) \/ 2\)\)\);/);
     expect(coverLetterViewCss).toContain("padding: 0 max(var(--space-4), calc((100% - 210mm) / 2))");
     expect(coverLetterViewCss).not.toContain("100vw");
   });
