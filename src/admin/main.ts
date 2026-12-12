@@ -57,7 +57,7 @@ import { downloadStoredMedia, type PortfolioMediaCropRow } from "../services/por
 import { loadAdminSchemaHealth, parseAdminSchemaHealth, removeUnreferencedStoragePaths, type AdminSchemaHealth } from "../services/adminSystemRepository";
 import { projectFromRow, toolFromRow, type ProjectRow, type ToolRow } from "../services/supabasePortfolioRepository";
 import type { CvProjectDisplay } from "../types/cvContent";
-import type { CoverLetterRecord, CoverLetterStatus } from "../types/coverLetter";
+import type { CoverLetterStatus } from "../types/coverLetter";
 import type { MediaCropProfile, PublicationStatus } from "../types/portfolio";
 import type { Profile } from "../types/career";
 import { validateProjectReadiness, validateToolReadiness, type ContentValidationResult } from "./contentValidation";
@@ -69,7 +69,7 @@ import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
 import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
-import { coverLetterRestoreLabel, coverLetterStatusLabel } from "./coverLetterTrash";
+import { coverLetterRestoreLabel, coverLetterStatusLabel, coverLetterTrashListItem } from "./coverLetterTrash";
 
 interface AdminMediaRow {
   id: string;
@@ -688,16 +688,7 @@ const contentItems = (): AdminContentListItem[] => [
     purgeAfter: tool.purge_after,
     displayOrder: tool.display_order,
   })),
-  ...(coverLetterWorkspaceModule?.coverLetterTrashRecords() ?? []).map((letter: CoverLetterRecord) => ({
-    id: letter.id,
-    type: "cover_letter" as const,
-    name: letter.internalTitle || "Untitled cover letter",
-    slug: [letter.positionTitle, letter.companyName].filter(Boolean).join(" · ") || "Application details not set",
-    status: letter.status,
-    deletedAt: letter.deletedAt,
-    purgeAfter: letter.purgeAfter,
-    displayOrder: 0,
-  })),
+  ...(coverLetterWorkspaceModule?.coverLetterTrashRecords() ?? []).map(coverLetterTrashListItem),
 ];
 
 const visibleContentItems = (): AdminContentListItem[] => {
@@ -759,7 +750,7 @@ const contentList = (): string => {
       <button class="admin-content-item__select" type="button" data-select-item="${escapeHtml(item.id)}" data-item-type="${item.type}" aria-pressed="${isSelectedItem(item)}">
         ${activeView === "trash" ? `<span class="admin-content-item__type">${trashItemTypeLabel(item.type)}</span>` : ""}
         <strong title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</strong>
-        <small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small>
+        ${item.slug ? `<small title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</small>` : ""}
       </button>
       <div class="admin-content-item__meta">
         <span class="status status--${item.status}">${trashItemStatusLabel(item)}</span>
@@ -955,7 +946,7 @@ const selectedTrashItem = (): AdminContentListItem | null => {
 
 const trashInspector = (item: AdminContentListItem): string => `
   <section class="admin-editor admin-trash-detail">
-    <div class="admin-editor__heading"><div><p class="section-kicker">${trashItemTypeLabel(item.type)} in Trash</p><h2 title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h2><p>${item.type === "cover_letter" ? "This letter is hidden from the Cover Letter workspace and print preview." : "This item is hidden from active Website, Portfolio and CV draft data."}</p></div><span class="status status--archived">Trash</span></div>
+    <div class="admin-editor__heading"><div><p class="section-kicker">${trashItemTypeLabel(item.type)} in Trash</p><h2 title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h2>${item.type === "cover_letter" && item.slug ? `<p title="${escapeHtml(item.slug)}">${escapeHtml(item.slug)}</p>` : ""}<p>${item.type === "cover_letter" ? "This letter is hidden from the Cover Letter workspace and print preview." : "This item is hidden from active Website, Portfolio and CV draft data."}</p></div><span class="status status--archived">Trash</span></div>
     <dl><div><dt>Deleted</dt><dd>${item.deletedAt ? formatAdminDateTime(item.deletedAt) : "Unknown"}</dd></div><div><dt>Permanent deletion</dt><dd>${item.purgeAfter ? formatAdminDateTime(item.purgeAfter) : "Pending cleanup"} (${trashDaysRemaining(item.purgeAfter)})</dd></div></dl>
     <div class="admin-actions"><button class="button" type="button" data-restore-item="${escapeHtml(item.id)}" data-item-type="${item.type}">${restoreTrashItemLabel(item)}</button><button class="button admin-button--danger" type="button" data-purge-item="${escapeHtml(item.id)}" data-item-type="${item.type}">Delete permanently</button></div>
   </section>`;
