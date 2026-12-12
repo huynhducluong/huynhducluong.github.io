@@ -66,6 +66,7 @@ const copy = {
     solution: "Solution",
     technologies: "Technologies",
     contactKicker: "Let’s work together",
+    contactFrame: "CONTACT",
     contactTitle: "Have an infrastructure or BIM automation challenge?",
     email: "Send an email",
     phone: "Call me",
@@ -104,6 +105,7 @@ const copy = {
     solution: "Giải pháp",
     technologies: "Công nghệ",
     contactKicker: "Cùng hợp tác",
+    contactFrame: "LIÊN HỆ",
     contactTitle: "Bạn có bài toán về hạ tầng hoặc tự động hóa BIM?",
     email: "Gửi email",
     phone: "Gọi cho tôi",
@@ -316,6 +318,7 @@ const renderPage = (language: Language): void => {
 
       <section id="contact" class="section contact"${content.sections.contact ? "" : " hidden"}>
         <div class="container contact__inner">
+          <span class="contact__label">${text.contactFrame}</span>
           <div>
             <p class="section-kicker">${text.contactKicker}</p>
             <h2 class="contact__title">${text.contactTitle}</h2>

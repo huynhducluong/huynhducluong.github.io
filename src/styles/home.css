@@ -703,18 +703,35 @@ body.website-embedded {
 
 .contact {
   background: var(--color-dark);
-  color: #ffffff;
+  color: var(--color-surface);
 }
 
 .contact .section-kicker {
-  color: var(--color-primary-on-dark);
+  color: color-mix(in srgb, var(--color-surface) 75%, var(--color-dark));
 }
 
 .contact__inner {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   align-items: end;
+  padding: calc(var(--space-8) + var(--space-1));
+  border: 1px solid color-mix(in srgb, var(--color-surface) 40%, var(--color-dark));
+  overflow-wrap: anywhere;
+}
+
+.contact__label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--space-5);
+  padding-inline: var(--space-2);
+  transform: translateY(-50%);
+  background: var(--color-dark);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 .contact__title {
@@ -729,9 +746,15 @@ body.website-embedded {
   gap: var(--space-3);
 }
 
+.contact .button {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
 .contact .button--secondary {
-  border-color: #ffffff;
-  color: #ffffff;
+  border-color: var(--color-surface);
+  color: var(--color-surface);
 }
 
 .site-footer {
@@ -757,10 +780,6 @@ body.website-embedded {
 }
 
 @media (max-width: 900px) {
-  .contact__inner {
-    grid-template-columns: 1fr;
-  }
-
   .hero__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -858,6 +877,10 @@ body.website-embedded {
 }
 
 @media (min-width: 901px) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   .home-page {
     --home-header-h: 4.5rem;
   }
