@@ -79,4 +79,12 @@ W-119 – W-123 (sổ #87 – #91), [ADR-080](../../decisions/ADR-REGISTER.md) v
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-12 (commit `708a916`): chưa có "Phải sửa"; còn 2 "Nên sửa" và 1 phép đo chưa chạy.**
+
+Đã kiểm trên bản chạy thật (dữ liệu thật, EN và VI, 1440 / 390 / 320 px, bốn trang): không cuộn ngang trang, thanh menu không cuộn ngang ở 320 px, không còn nút Admin, đường dẫn có ở cả bốn trang và tên dài bị rút bằng dấu "…". Ảnh bốn trang khớp demo P5 / P6 / T5; mỗi link đường dẫn cao 44 px.
+
+- **Nên sửa 1 (UI-16, so cạnh kicker):** chữ `HDL` của đường dẫn lệch phải ~10 px so với kicker và tiêu đề bên dưới (HDL ở x = 130, kicker ở x = 120 ở 1440; ở 390 là 26 so với 16), vì vùng bấm 44 px căn chữ giữa. Giữ vùng bấm 44 px nhưng căn chữ về mép trái (hoặc bù `margin-left`) để chữ thẳng hàng; khoảng cách quanh dấu "/" cũng đều hai bên.
+- **Nên sửa 2 (UI-14):** ở điện thoại, tiêu đề hero của hai trang danh sách chạm thẳng vào đoạn mô tả bên dưới (khoảng cách 0 px, đo ở 390 px, `/tools/` và `/projects/`). Thêm khoảng cách (~`var(--space-4)`) giữa tiêu đề và mô tả khi hero một cột. Lỗi này có từ GD3-63 (hero) mà review trước chưa mở ảnh danh sách ở 390 px.
+- **Chưa chạy:** phép đo Preview Website trong Admin (1440, 1280, 768, 390) cần `.auth/`; Claude đo lại khi review lần hai, người code không cần chạy.
+
+Checklist: Website §9.1 đạt (theo báo cáo), §9.2 đạt (Tab tới link đường dẫn, thẻ, thanh VIEW TOOL theo báo cáo), §9.3 đạt, §9.6 chờ phép đo preview; `docs/92` §2.2 so cạnh kicker (UI-16) và khoảng cách chữ (UI-14) có hai mục nêu trên.
