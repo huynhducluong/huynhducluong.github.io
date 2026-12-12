@@ -2,7 +2,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import cvMain from "../cv/dynamicMain.ts?raw";
 import portfolioMain from "../portfolio/main.ts?raw";
 import previewCss from "../styles/document-print-preview.css?raw";
-import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch, renderPublicDocumentToolbar } from "./documentLanguage";
+import { cameFromSitePage, documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch, renderPublicDocumentToolbar } from "./documentLanguage";
+
+describe("public document back-navigation decision", () => {
+  const currentUrl = "https://example.test/portfolio/cv/?lang=vi";
+  const baseUrl = "/portfolio/";
+
+  it("accepts a different page from the same site root with browser history", () => {
+    expect(cameFromSitePage({
+      currentUrl,
+      referrer: "https://example.test/portfolio/projects/?lang=vi",
+      baseUrl,
+      historyLength: 2,
+    })).toBe(true);
+  });
+
+  it.each([
+    ["empty referrer", "", 2],
+    ["different origin", "https://outside.test/portfolio/projects/", 2],
+    ["outside the project root", "https://example.test/projects/", 2],
+    ["the current page", "https://example.test/portfolio/cv/?lang=en", 2],
+    ["a new tab without usable history", "https://example.test/portfolio/projects/", 1],
+  ] as const)("rejects %s", (_case, referrer, historyLength) => {
+    expect(cameFromSitePage({ currentUrl, referrer, baseUrl, historyLength })).toBe(false);
+  });
+});
 
 describe("public CV and Portfolio language (ADR-054)", () => {
   const setLocation = (search: string): void => {

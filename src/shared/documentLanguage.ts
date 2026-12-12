@@ -8,6 +8,32 @@ export { readWebsiteLanguage as readDocumentLanguage };
 
 export type PublicDocumentKind = "cv" | "portfolio";
 
+interface SiteReferrerContext {
+  currentUrl?: string;
+  referrer?: string;
+  baseUrl?: string;
+  historyLength?: number;
+}
+
+export const cameFromSitePage = ({
+  currentUrl = window.location.href,
+  referrer = document.referrer,
+  baseUrl = import.meta.env.BASE_URL,
+  historyLength = window.history.length,
+}: SiteReferrerContext = {}): boolean => {
+  if (!referrer || historyLength <= 1) return false;
+  try {
+    const current = new URL(currentUrl);
+    const previous = new URL(referrer, current);
+    const basePath = new URL(baseUrl, current).pathname.replace(/\/?$/, "/");
+    const isInsideBase = basePath === "/" || previous.pathname.startsWith(basePath);
+    const isCurrentPage = previous.pathname === current.pathname;
+    return previous.origin === current.origin && isInsideBase && !isCurrentPage;
+  } catch {
+    return false;
+  }
+};
+
 const copy: Record<Language, { toggle: string; label: string; bar: string; home: string; download: string; cv: string; portfolio: string }> = {
   en: { toggle: "VI", label: "Chuyển sang tiếng Việt", bar: "Language", home: "Home", download: "Download PDF", cv: "CV", portfolio: "Portfolio" },
   vi: { toggle: "EN", label: "Switch to English", bar: "Ngôn ngữ", home: "Trang chủ", download: "Tải PDF", cv: "CV", portfolio: "Portfolio" },
