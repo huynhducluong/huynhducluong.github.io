@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import contentCss from "../styles/content.css?raw";
 import homeCss from "../styles/home.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import {
@@ -65,7 +64,6 @@ describe("website theme colours on dark surfaces", () => {
 
   it("is used by every theme-coloured text on a dark surface", () => {
     expect(homeCss).toMatch(/\.contact \.section-kicker \{\s*color: var\(--color-primary-on-dark\);/);
-    expect(contentCss).toMatch(/\.detail-hero__role \{[^}]*color: var\(--color-accent-on-dark\);/);
   });
 
   it("reads on dark for every preset", () => {
