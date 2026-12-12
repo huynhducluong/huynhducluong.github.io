@@ -1,6 +1,6 @@
 # GD3-67 — Gỡ ô "Professional focus" khỏi Admin › Homepage
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/67-go-professional-focus` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~6 file, không migration, không đổi giao diện công khai) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/67-go-professional-focus` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (~6 file, không migration, không đổi giao diện công khai) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF.
 
 ## 1. Mục tiêu
@@ -64,3 +64,4 @@ Cột `website_content.focus` khai báo `jsonb not null` và hàm `publish_websi
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `7347f65`): ĐẠT sạch.** Diff: bỏ `focus` khỏi `WebsiteContent`, seed, form Homepage và kiểm tra bắt buộc; thêm hằng `LEGACY_WEBSITE_FOCUS` ở `websiteRepository.ts` cho cột `not null` (bản nháp và payload Publish); đọc bản phát hành cũ bỏ qua `focus`. Claude chạy lại `verify:admin`: 84 file / 706 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. `grep` không còn `content.focus` trong `src/` ngoài hằng. Không migration, không đổi giao diện công khai.
