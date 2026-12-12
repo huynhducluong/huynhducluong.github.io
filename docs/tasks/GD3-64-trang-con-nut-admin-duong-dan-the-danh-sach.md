@@ -77,6 +77,15 @@ W-119 – W-123 (sổ #87 – #91), [ADR-080](../../decisions/ADR-REGISTER.md) v
 - Chỗ làm khác đề bài và lý do: không làm khác thiết kế. Riêng phép đo Preview Admin chưa thực hiện được do phiên `.auth` hết hạn; đây là điều kiện vận hành, không phải thay đổi phạm vi.
 - Câu hỏi: Ví dụ hiện tại `http://localhost:5199/admin/` chỉ hiện form `PRIVATE CMS`, nên chưa thể đo Preview ở 1440 / 1280 / 768 / 390 px và công tắc EN / VI. Có hai phương án: (A) người vận hành chạy `npm run shots:login`, rồi giao lại để Codex đo nốt; (B) để Claude đo khi review và chấp nhận mục 6 còn bỏ ngỏ trong báo cáo code. **Khuyến nghị A** vì đề bài yêu cầu người code đo Preview và cách này khép đủ tiêu chí trước review; cái giá là cần đăng nhập lại một lần, còn B chuyển phần thiếu sang vòng review. Mẫu trả lời ngắn: `Đã chạy shots:login, tiếp tục GD3-64.`
 
+### Sau review lần 1
+
+- Đã sửa cả hai mục “Nên sửa” trên nhánh `gd3/64-trang-con-the-danh-sach` trong `src/styles/content.css` dùng chung. Chữ HDL căn mép trái, giữ vùng bấm 44 × 44 px. Hero danh sách một cột dùng `--space-4` giữa tiêu đề và mô tả, còn hero hai cột có `margin-top: 0` như trước.
+- Đo bằng Playwright trên bốn trang công khai, EN / VI, tại 320, 360, 390, 900 và 1440 px. So cạnh kicker của Projects, Tools và hai trang chi tiết, độ lệch ngang của HDL từ khoảng 10 px về 0 px, cùng ở x = 16 tại 390 px và x = 120 tại 1440 px. Khoảng hở quanh dấu `/` ngay sau HDL là khoảng 8 px mỗi bên. Khoảng cách tiêu đề–mô tả tại 390 px từ 0 lên 16 px ở cả hai trang danh sách.
+- `npx vitest run src/site/shell.test.ts src/themes/themeContrast.test.ts` đạt 13 test. `verify:admin` chạy một lần và đạt 83 file / 699 test, typecheck và build đạt. Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
+- Website §9.1 đạt theo `verify:admin`. §9.2 đạt với EN / VI ở năm độ rộng, Tab tới link HDL có focus nhìn thấy. §9.3 đạt tại 360 px, không cuộn ngang, ảnh có thuộc tính `alt`, link chi tiết giữ `?lang=vi`. §9.4–§9.5 và §9.7–§9.10 không áp dụng. §9.6 chờ Claude đo Preview Admin trong review lần hai theo mục 6.
+- `docs/92` §2.1 theo kết quả Website ở trên. §2.2 đạt qua đối chiếu HDL với kicker (UI-16) và đo khoảng cách hero một cột (UI-14). §2.3 đạt trên bốn trang chạy thật với EN / VI, Preview Admin theo §9.6. §2.4 tên chi tiết giả 120 ký tự không gây cuộn ngang. §2.5 có số đo trước / sau ở trên. §2.6 file dùng chung là `src/styles/content.css`. §2.7 không phát hiện lỗi mới khi đo lại.
+- Hai chỉnh sửa chỉ đổi CSS bố cục, không thêm chữ in. Phép đo Preview Admin trong câu hỏi ban đầu đã được giao cho Claude theo mục 6.
+
 ## 6. Review của Claude
 
 **Review 2026-12-12 (commit `708a916`): chưa có "Phải sửa"; còn 2 "Nên sửa" và 1 phép đo chưa chạy.**
