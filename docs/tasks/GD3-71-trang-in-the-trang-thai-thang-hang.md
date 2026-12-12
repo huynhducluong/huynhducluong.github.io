@@ -36,16 +36,23 @@ Làm: (1) **thẻ rộng đúng bằng tờ giấy, hai mép trái và phải th
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+- Đã xong bước: 1–5; mỗi bước có commit `wip(GD3-71 bước k)` riêng. Bước 1 dùng chung một khung ngang; bước 2 cân hai khoảng dọc; bước 3 khóa hồi quy màn hình hẹp / bản in; bước 4 đo ba trang và loại preview nhúng Admin khỏi gutter công khai; bước 5 checklist + `verify:admin`.
+- Người code · đã dùng trước / sau: Codex · giao diện phiên làm việc không cung cấp số đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/71-the-trang-thai-trang-in` · code, test và phép đo ở `7079618`; commit cuối là commit báo cáo bước 5 này.
+- File đã đổi (ghi rõ file dùng chung): file dùng chung ba trang `src/styles/document-print-preview.css`; `src/styles/cover-letter-view.css`; test dùng chung `src/shared/documentPrintPreview.test.ts`; file đề bài này (chỉ mục 5).
+- `verify:admin`: **Đạt**, chạy đúng một lần — typecheck; 86 file / 732 test đạt; build đạt; Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
 - Công cụ đo (mốc → sau):
-- **Chữ in mới đến từ đâu (E-012):** (dự kiến: không có chữ mới)
+  - Playwright có `cacheStorage`, chỉ đọc, CV / Cover Letter / Portfolio ở 1440 / 1180 / 768 / 390 px, ép `overflow-y: hidden` và `scroll`. Chromium headless dùng scrollbar overlay nên cả hai trạng thái báo rộng 0 px; tuy vậy mã sau sửa không còn căn gutter bằng `100vw`, và hai lượt cho cùng số đo.
+  - 1440 / 1180: CV và Cover Letter có chênh mép trái / phải **0 / 0 px** sau sửa; Portfolio giữ thẻ rộng **800 px**, căn giữa, hai phía cách tờ giấy bằng nhau **161,3 px** như thiết kế.
+  - 768: mép trái thẻ → giấy của CV **16 → 0 px**, Cover Letter **4 → 0 px**, Portfolio **16 → 0 px**; 390: Cover Letter **4 → 0 px**, CV / Portfolio giữ 0 px. Ở hai mốc hẹp, giấy cố định rộng hơn viewport và cuộn trong canvas theo thiết kế; thẻ rộng đúng khung nhìn trừ gutter 16 px mỗi bên.
+  - Khoảng thanh đầu → thẻ / thẻ → giấy: trước **24 / 32 px** (chênh 8 px) ở 1440 / 1180 / 768 → sau **24 / 24 px**; 390 giữ **16 / 16 px**. Cả 12 tổ hợp có `horizontalOverflow = 0`; trạng thái checking và error (có nút Reload images) có `statusOverflow = 0`.
+  - Đã mở ảnh CV, Cover Letter và Portfolio ở 1440 / 390 px; so cạnh ba màn anh em thấy cùng nhịp dọc, A4 đứng cùng mép, Portfolio giữ thẻ hẹp. Preview Admin: CV / Portfolio vẫn không có thẻ và padding shell **0 / 0 px**; Cover Letter không có thẻ và giữ rộng **793,688 px**.
+- **Chữ in mới đến từ đâu (E-012):** không có; chỉ đổi CSS bố cục và test, không đổi chữ thẻ, renderer hay nội dung PDF.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `ui-guidelines` §9: (1) đạt `verify:admin`; (2)–(3) không áp dụng, không đổi Website; (4) đạt trong phạm vi — ba trang Chrome render bình thường, thẻ không tràn, quy tắc `@media print` vẫn ẩn toolbar / status và không đổi tờ giấy; (5) không áp dụng, không đổi preset theme hay màu tài liệu; (6) đạt — preview nhúng Admin đo như trên, quy tắc gutter loại `.document-embedded`, zoom Fit không bị đổi; (7)–(9) không áp dụng, không đổi family layout / rail / overlay Portfolio; (10) đạt trong phạm vi — không đổi typography, renderer, số trang hay quy tắc layout tài liệu.
+  - `docs/92` §2: (1) đã chạy đủ 10 mục Website / tài liệu §9; (2) áp UI-01 (checking / error), UI-14 (không tràn) và UI-16 (so cạnh CV / Cover Letter / Portfolio); (3) đo container công khai thật, hai trạng thái overflow dọc, checking / error và preview nhúng Admin; (4) dùng dữ liệu thật chỉ đọc, không Finalize, trạng thái dài nhất có nút Reload images không vỡ; (5) có số đo mép, khoảng, chiều rộng và overflow ở trên; (6) đã liệt kê file dùng chung, không đổi token / theme / Vite / CSS Admin; (7) tự phát hiện gutter công khai có thể lấn preview nhúng Admin và đã sửa bằng ngoại lệ `.document-embedded`, không phát sinh quy tắc giao diện mới cần UI-xx.
+- Chỗ làm khác đề bài và lý do: không. Giới hạn phép đo là Chromium headless dùng scrollbar overlay nên không tạo được thanh cuộn rộng khoảng 15 px; đã đo cả hai trạng thái cưỡng bức và loại tận nguồn phép căn `100vw`.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
