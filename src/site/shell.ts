@@ -26,6 +26,7 @@ const shellCopy = {
     portfolio: "Portfolio PDF",
     language: "VI",
     languageLabel: "Chuyển sang tiếng Việt",
+    adminLabel: "Open Career Hub Admin",
   },
   vi: {
     skip: "Đi đến nội dung chính",
@@ -35,6 +36,7 @@ const shellCopy = {
     portfolio: "Portfolio PDF",
     language: "EN",
     languageLabel: "Switch to English",
+    adminLabel: "Mở trang quản trị Portfolio",
   },
 } as const;
 
@@ -55,15 +57,17 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
   const text = shellCopy[language];
   return `
   <a class="skip-link" href="#main-content">${text.skip}</a>
-  <header class="page-header">
-    <div class="container page-header__inner">
+  <header class="site-header page-header">
+    <div class="container site-header__inner">
       <a class="site-logo" href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">HDL</a>
-      <nav class="page-nav" aria-label="${text.navigation}">
-        <a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/"), language)}">${localized(websiteNavigationLabels.projects, language)}</a>
-        <a ${active === "tools" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("tools/"), language)}">${localized(websiteNavigationLabels.automation, language)}</a>
-        <a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a>
-        <a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a>
-        <a class="page-nav__language" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
+      <nav class="site-nav" aria-label="${text.navigation}">
+        <ul class="site-nav__links">
+          <li><a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/"), language)}">${localized(websiteNavigationLabels.projects, language)}</a></li>
+          <li><a ${active === "tools" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("tools/"), language)}">${localized(websiteNavigationLabels.automation, language)}</a></li>
+          <li><a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a></li>
+          <li><a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a></li>
+        </ul>
+        <a class="language-toggle" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
       </nav>
     </div>
   </header>
@@ -96,11 +100,18 @@ export const siteBreadcrumb = (
     </nav>`;
 };
 
-export const siteFooter = (profile: Profile, content: WebsiteContent, language: Language = "en"): string => `
-  <footer class="page-footer">
-    <div class="container page-footer__inner">
-      <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))} · ${localized(content.footerText, language)}</p>
+export const siteFooter = (
+  profile: Profile,
+  content: WebsiteContent,
+  language: Language = "en",
+  { showAdmin = false }: { showAdmin?: boolean } = {},
+): string => `
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))}</p>
+      <p>${localized(content.footerText, language)}</p>
       <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>
+      ${showAdmin ? `<a class="site-footer__admin" href="${rootUrl("admin/")}" aria-label="${shellCopy[language].adminLabel}">Admin</a>` : ""}
     </div>
   </footer>
 `;

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import contentCss from "../styles/content.css?raw";
+import shellCss from "../styles/site-shell.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
-import { siteBreadcrumb, siteHeader } from "./shell";
+import { siteBreadcrumb, siteFooter, siteHeader } from "./shell";
 
 const profile: Profile = {
   name: { en: "HDL", vi: "HDL" },
@@ -16,6 +17,31 @@ const profile: Profile = {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("siteFooter", () => {
+  const content = { footerText: { en: "BIM & automation", vi: "BIM & tự động hóa" } } as WebsiteContent;
+
+  it("renders three separate items and adds Admin only after the email when requested", () => {
+    const subpage = siteFooter(profile, content);
+    expect(subpage).toMatch(/<p>© \d{4} HDL<\/p>\s*<p>BIM &amp; automation<\/p>\s*<a href="mailto:example@example.com">example@example.com<\/a>/);
+    expect(subpage).not.toContain("/admin/");
+
+    const home = siteFooter(profile, content, "vi", { showAdmin: true });
+    expect(home).toContain("<p>BIM &amp; tự động hóa</p>");
+    expect(home).toMatch(/example\.com<\/a>\s*<a class="site-footer__admin" href="\/admin\/" aria-label="Mở trang quản trị Portfolio">Admin<\/a>/);
+  });
+
+  it("escapes profile fields exactly once and falls back to English footer text", () => {
+    const html = siteFooter(
+      { ...profile, name: { en: "A", vi: "A & <B>" }, email: 'a"&b@example.com' },
+      { ...content, footerText: { en: "BIM & automation", vi: "" } },
+      "vi",
+    );
+    expect(html).toContain("A &amp; &lt;B&gt;</p>");
+    expect(html).toContain("<p>BIM &amp; automation</p>");
+    expect(html).toContain('href="mailto:a&quot;&amp;b@example.com">a&quot;&amp;b@example.com</a>');
+  });
+});
+
 describe("siteHeader", () => {
   it("keeps the public subpage navigation free of an Admin action", () => {
     vi.stubGlobal("window", { location: { href: "https://example.com/projects/", origin: "https://example.com" } });
@@ -24,7 +50,8 @@ describe("siteHeader", () => {
 
     expect(html).not.toContain("page-nav__admin");
     expect(html).not.toContain("/admin/");
-    expect(html).toContain('class="page-nav__language"');
+    expect(html).toContain('class="language-toggle"');
+    expect(html.match(/<li><a /g)).toHaveLength(4);
   });
 });
 
@@ -65,11 +92,9 @@ describe("siteBreadcrumb", () => {
 });
 
 describe("subpage navigation CSS", () => {
-  it("fits the existing links into the 320 px header without horizontal scrolling", () => {
-    const phone = contentCss.slice(contentCss.indexOf("@media (max-width: 760px)"));
-
-    expect(phone).toMatch(/\.page-nav \{[^}]*justify-content: space-between;[^}]*gap: var\(--space-2\)/);
-    expect(phone).not.toContain("overflow-x: auto");
-    expect(phone).toMatch(/\.page-nav a \{ font-size: var\(--font-size-xs\); \}/);
+  it("uses the shared 44 px language control and aligns the subpage grid at the hero seam", () => {
+    expect(shellCss).toMatch(/\.language-toggle \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: 50%/);
+    expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before,\s*\.page-hero,\s*\.detail-hero \{[^}]*background-size: calc\(var\(--grid-size\) \/ 2\)/);
+    expect(contentCss).toMatch(/\.page-header:not\(\.is-scrolled\)::before \{[^}]*background-position: left bottom/);
   });
 });

@@ -1,6 +1,7 @@
 import "../styles/reset.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import "../styles/site-shell.css";
 import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
@@ -9,10 +10,12 @@ import { createPreviewReceiver } from "../shared/previewProtocol";
 import { localize, profileName, type Language } from "../shared/format";
 import { renderProjectCard } from "../site/renderers";
 import { applyWebsiteTheme, readWebsiteLanguage, siteBreadcrumb, siteFooter, siteHeader } from "../site/shell";
+import { watchHeaderScroll } from "../site/stickyHeader";
 import type { WebsiteRuntimeData } from "../types/website";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App container was not found.");
+const syncHeader = watchHeaderScroll(app, window);
 
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
@@ -37,6 +40,7 @@ const render = (data: WebsiteRuntimeData, language: Language = "en"): void => {
   const page = data.content.projectsPage;
   document.title = `${localized(page.title, language)} | ${profileName(profile.name, language)}`;
   app.innerHTML = `${siteHeader(profile, data.content, "projects", language)}<main id="main-content"><section class="page-hero"><div class="container">${siteBreadcrumb("projects", language)}<p class="section-kicker">${localized(page.kicker, language)}</p><h1>${localized(page.title, language)}</h1><p>${localized(page.description, language)}</p></div></section><section class="section"><div class="container">${cards}</div></section></main>${siteFooter(profile, data.content, language)}`;
+  syncHeader();
 };
 
 const initialize = async (): Promise<void> => {

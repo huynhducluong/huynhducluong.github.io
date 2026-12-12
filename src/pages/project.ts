@@ -1,11 +1,13 @@
 import "../styles/reset.css";
 import "../styles/tokens.css";
 import "../styles/global.css";
+import "../styles/site-shell.css";
 import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
 import { renderMedia, renderMediaFigure, renderTags } from "../site/renderers";
 import { applyWebsiteTheme, readSlug, readWebsiteLanguage, siteBreadcrumb, siteFooter, siteHeader, withWebsiteLanguage } from "../site/shell";
+import { watchHeaderScroll } from "../site/stickyHeader";
 import { escapeHtml, localize, profileName, type Language } from "../shared/format";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
@@ -13,6 +15,7 @@ import type { WebsiteRuntimeData } from "../types/website";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App container was not found.");
+const syncHeader = watchHeaderScroll(app, window);
 
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
@@ -31,6 +34,7 @@ const render = (release: WebsiteRuntimeData, language: Language): void => {
   const project = release.projects.find((item) => item.slug === readSlug()) ?? null;
   const text = copy[language];
   app.innerHTML = `${siteHeader(profile, release.content, "projects", language)}<main id="main-content"></main>${siteFooter(profile, release.content, language)}`;
+  syncHeader();
   if (!project) {
     document.title = `${text.unavailable} | ${profileName(profile.name, language)}`;
     app.querySelector("main")!.innerHTML = `<section class="page-hero"><div class="container"><p class="section-kicker">404</p><h1>${text.unavailable}</h1><p>${text.unavailableNote}</p><a class="button" href="${withWebsiteLanguage(`${import.meta.env.BASE_URL}projects/`, language)}">${text.back}</a></div></section>`;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import homeCss from "../styles/home.css?raw";
+import shellCss from "../styles/site-shell.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import { websiteContentSeed } from "../data/websiteSeed";
 import type { Profile } from "../types/career";
@@ -114,7 +115,10 @@ describe("watchHeaderScroll (ADR-042)", () => {
     const sync = watchHeaderScroll(root, view as unknown as Window);
     expect(options).toEqual({ passive: true });
     expect(classes.has("is-scrolled")).toBe(false);
-    view.scrollY = 700;
+    view.scrollY = 8;
+    listener();
+    expect(classes.has("is-scrolled")).toBe(false);
+    view.scrollY = 9;
     listener();
     expect(classes.has("is-scrolled")).toBe(true);
     // A re-render (language switch) re-applies the state without a new scroll event.
@@ -158,18 +162,17 @@ describe("home Blueprint CSS contract", () => {
   const twoColumnRules = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
 
   it("keeps the header on top at every width, clear until scrolled, then frosted (ADR-042, ADR-050)", () => {
-    expect(base).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*transition: background-color 0\.18s ease, box-shadow 0\.18s ease;/);
-    expect(base).not.toMatch(/\.site-header \{[^}]*(background:|box-shadow: \d)/);
-    expect(base).toMatch(/\.site-header\.is-scrolled \{[^}]*background: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
-    expect(base).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
-    expect(homeCss.split(".site-header.is-scrolled")).toHaveLength(3);
-    expect(homeCss).not.toMatch(/\.site-header \{\s*position: relative;/);
+    expect(shellCss).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*transition-property: none;/);
+    expect(shellCss).not.toMatch(/\.site-header \{[^}]*(background(-color)?:|box-shadow: \d)/);
+    expect(shellCss).toMatch(/\.site-header\.is-scrolled \{[^}]*background-color: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
+    expect(shellCss).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
+    expect(shellCss).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.site-header \{\s*transition: background-color var\(--transition-fast\), box-shadow var\(--transition-fast\);/);
   });
 
   it("clears anchors and keyboard focus below the header, without a rule under the menu (ADR-040)", () => {
     expect(base).toMatch(/\.home-page \.section \{\s*scroll-margin-top: var\(--home-header-h\)/);
     expect(base).toMatch(/\.home-page main a,\s*\.home-page main button,\s*\.home-page \.site-footer a \{\s*scroll-margin-top: var\(--home-header-h\)/);
-    const menu = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
+    const menu = shellCss.slice(shellCss.indexOf(".site-nav__links {"), shellCss.indexOf(".site-footer {"));
     expect(menu).not.toContain("border-bottom");
   });
 
@@ -192,14 +195,14 @@ describe("home Blueprint CSS contract", () => {
   });
 
   it("lays the menu out as one flat row up to 900 px, then back to the desktop row (ADR-039)", () => {
-    const base = homeCss.slice(homeCss.indexOf(".site-nav__links {"), homeCss.indexOf(".hero {"));
+    const base = shellCss.slice(shellCss.indexOf(".site-nav__links {"), shellCss.indexOf(".site-footer {"));
     expect(base).toMatch(/\.site-nav__links \{[^}]*flex-wrap: nowrap;[^}]*justify-content: space-between/);
     expect(base).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px;[^}]*font-size: clamp\(var\(--font-size-xs\), 3\.6vw, var\(--font-size-sm\)\)/);
     expect(base).not.toMatch(/\.site-nav__links a \{[^}]*border:/);
     expect(base).not.toContain("grid-template-columns");
     expect(homeCss).not.toMatch(/margin: 0 -1px -1px 0/);
     // From 901 px: left-aligned row, no rule under it, the original padding and size.
-    const desktop = homeCss.slice(homeCss.indexOf("@media (min-width: 901px)"), homeCss.indexOf("@media (max-width: 650px)"));
+    const desktop = shellCss.slice(shellCss.indexOf("@media (min-width: 901px)"), shellCss.indexOf("@media (max-width: 650px)"));
     expect(desktop).toMatch(/\.site-nav__links \{[^}]*justify-content: flex-start/);
     expect(desktop).toMatch(/\.site-nav__links a \{[^}]*padding-inline: var\(--space-3\);[^}]*font-size: var\(--font-size-sm\)/);
     expect(base + desktop).not.toContain("!important");
@@ -220,9 +223,9 @@ describe("home Blueprint CSS contract", () => {
   });
 
   it("gives phone targets a 44px minimum and avoids !important", () => {
-    expect(homeCss).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px/);
+    expect(shellCss).toMatch(/\.site-nav__links a \{[^}]*min-height: 44px/);
     expect(homeCss).toMatch(/\.section-more \{[^}]*min-height: 44px/);
-    expect(homeCss).toMatch(/\.site-footer__admin \{[^}]*min-height: 44px/);
+    expect(shellCss).toMatch(/\.site-footer a \{[^}]*min-height: 44px/);
     expect(homeCss).not.toContain("!important");
   });
 });
