@@ -1,5 +1,6 @@
 import { professionalProfileSeed, websiteContentSeed } from "../data/websiteSeed";
 import { websiteNavigationLabels, type WebsiteNavigationLabels } from "../data/websiteNavigation";
+import type { LocalizedText } from "../types/career";
 import type { DocumentReleaseSummary } from "../types/portfolio";
 import type { ProfessionalProfileContent, WebsiteContent, WebsiteContentSelection, WebsiteRuntimeData } from "../types/website";
 import { supabase } from "./supabaseClient";
@@ -16,6 +17,12 @@ import {
 } from "./supabasePortfolioRepository";
 import { limitReleaseHistory, RELEASE_HISTORY_LIMIT, type ReleaseHistory } from "./releaseHistory";
 
+// The database column remains NOT NULL and publish_website still reads content->'focus'.
+export const LEGACY_WEBSITE_FOCUS: LocalizedText = {
+  en: "BIM · Revit · Civil 3D",
+  vi: "BIM · Revit · Civil 3D",
+};
+
 interface WebsiteContentRow {
   version: string;
   seo_title: WebsiteContent["seoTitle"];
@@ -23,7 +30,7 @@ interface WebsiteContentRow {
   navigation: WebsiteNavigationLabels;
   hero_eyebrow: WebsiteContent["heroEyebrow"];
   hero_tagline: WebsiteContent["heroTagline"] | null;
-  focus: WebsiteContent["focus"];
+  focus: LocalizedText;
   specialization: WebsiteContent["specialization"];
   expertise_title: WebsiteContent["expertiseTitle"];
   experience_title: WebsiteContent["experienceTitle"];
