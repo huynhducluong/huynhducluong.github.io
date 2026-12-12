@@ -30,7 +30,6 @@ interface WebsiteContentRow {
   navigation: WebsiteNavigationLabels;
   hero_eyebrow: WebsiteContent["heroEyebrow"];
   hero_tagline: WebsiteContent["heroTagline"] | null;
-  focus: LocalizedText;
   specialization: WebsiteContent["specialization"];
   expertise_title: WebsiteContent["expertiseTitle"];
   experience_title: WebsiteContent["experienceTitle"];
@@ -52,7 +51,6 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
   seoDescription: row.seo_description,
   heroEyebrow: row.hero_eyebrow,
   heroTagline: row.hero_tagline ?? structuredClone(websiteContentSeed.heroTagline),
-  focus: row.focus,
   specialization: row.specialization,
   expertiseTitle: row.expertise_title,
   experienceTitle: row.experience_title,
@@ -69,7 +67,11 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
 });
 
 const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => {
-  const { navigation: _legacyNavigation, ...supportedContent } = content as WebsiteContent & { navigation?: unknown };
+  const {
+    navigation: _legacyNavigation,
+    focus: _legacyFocus,
+    ...supportedContent
+  } = content as WebsiteContent & { navigation?: unknown; focus?: unknown };
   return {
     ...structuredClone(websiteContentSeed),
     ...supportedContent,
@@ -194,7 +196,7 @@ export const saveWebsiteContent = async (content: WebsiteContent): Promise<void>
     navigation: websiteNavigationLabels,
     hero_eyebrow: content.heroEyebrow,
     hero_tagline: content.heroTagline,
-    focus: content.focus,
+    focus: LEGACY_WEBSITE_FOCUS,
     specialization: content.specialization,
     expertise_title: content.expertiseTitle,
     experience_title: content.experienceTitle,
@@ -230,7 +232,13 @@ export const publishWebsiteRelease = async (draft: WebsiteRuntimeData): Promise<
   const payload = websiteReleasePayload(draft);
   const { error } = await supabase.rpc("publish_website", {
     p_version: payload.content.version,
-    p_payload: payload,
+    p_payload: {
+      ...payload,
+      content: {
+        ...payload.content,
+        focus: LEGACY_WEBSITE_FOCUS,
+      },
+    },
   });
   if (error) throw error;
 };
