@@ -1,6 +1,6 @@
 # GD3-14 — Ô "Hero tagline" (EN / VI) trong Admin › Homepage (nhóm N12)
 
-> **Trạng thái:** GIAO CODE (GD3-12 đã gộp; cập nhật lại đề bài 2026-12-12) · **Nhánh:** `gd3/14-trang-chu-hero-tagline` (`git fetch; git switch -c gd3/14-trang-chu-hero-tagline origin/main`) · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~7 file, **có migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-12; migration đã chạy, health Healthy) · **Nhánh:** `gd3/14-trang-chu-hero-tagline` (`git fetch; git switch -c gd3/14-trang-chu-hero-tagline origin/main`) · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~7 file, **có migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018, ADR-019):** **có migration và bước thủ công**: gộp **chỉ sau khi người vận hành chạy migration trên Supabase production** và Admin Overview báo health tốt ([docs/admin-operations.md](../admin-operations.md)); cần người vận hành duyệt.
 
 ## 1. Mục tiêu
@@ -105,8 +105,9 @@ ADR-033 (b): câu giới thiệu dưới tên ở hero trang chủ do người v
 
 ## 6. Review của Claude
 
-- Ngày, commit đã review:
+- Ngày, commit đã review: 2026-12-12, `f28fdbb`
 - **Phải sửa:**
 - **Nên sửa:**
 - **Cần người vận hành chốt:**
 - Kết luận:
+- Kết luận: **ĐẠT sạch.** `verify:admin` chạy lại: 686/686 test, bundle Admin JS 95,4 / CSS 27,8 kB. Thân `publish_website` so từng dòng với `202610050003`: chỉ thêm `hero_tagline` và nhắc lại thu hồi EXECUTE của `anon`. Người vận hành chạy migration, Overview báo Healthy; phép thử Save draft trên production do người vận hành làm sau khi gộp. Ghi nhận ngoài phạm vi: W-118.
