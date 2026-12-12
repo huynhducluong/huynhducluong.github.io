@@ -5,7 +5,7 @@ import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
 import { renderMedia, renderMediaFigure, renderTags } from "../site/renderers";
-import { applyWebsiteTheme, readSlug, readWebsiteLanguage, siteFooter, siteHeader, withWebsiteLanguage } from "../site/shell";
+import { applyWebsiteTheme, readSlug, readWebsiteLanguage, siteBreadcrumb, siteFooter, siteHeader, withWebsiteLanguage } from "../site/shell";
 import { escapeHtml, localize, profileName, type Language } from "../shared/format";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
@@ -39,7 +39,7 @@ const render = (release: WebsiteRuntimeData, language: Language): void => {
   document.title = `${localized(project.name, language)} | ${profileName(profile.name, language)}`;
   app.querySelector("main")!.innerHTML = `
     <article>
-      <header class="detail-hero"><div class="container detail-hero__grid"><div><p class="section-kicker">${localized(project.location, language)}</p><h1>${localized(project.name, language)}</h1>${project.role ? `<p class="detail-hero__role">${localized(project.role, language)}</p>` : ""}${project.summary ? `<p class="detail-hero__summary">${localized(project.summary, language)}</p>` : ""}<ul class="tag-list">${renderTags(project.technologies)}</ul>${project.youtubeUrl ? `<div class="detail-hero__actions"><a class="button" href="${escapeHtml(project.youtubeUrl)}" target="_blank" rel="noopener noreferrer">${text.watch}</a></div>` : ""}</div>${renderMedia(project.images[0], language, "detail-hero__image")}</div></header>
+      <header class="detail-hero"><div class="container detail-hero__grid"><div>${siteBreadcrumb("projects", language, localized(project.name, language))}<p class="section-kicker">${localized(project.location, language)}</p><h1>${localized(project.name, language)}</h1>${project.role ? `<p class="detail-hero__role">${localized(project.role, language)}</p>` : ""}${project.summary ? `<p class="detail-hero__summary">${localized(project.summary, language)}</p>` : ""}<ul class="tag-list">${renderTags(project.technologies)}</ul>${project.youtubeUrl ? `<div class="detail-hero__actions"><a class="button" href="${escapeHtml(project.youtubeUrl)}" target="_blank" rel="noopener noreferrer">${text.watch}</a></div>` : ""}</div>${renderMedia(project.images[0], language, "detail-hero__image")}</div></header>
       <div class="container detail-body">
         <section><p class="section-kicker">${text.contribution}</p><h2>${text.responsibilities}</h2>${project.responsibilities.length ? `<ul class="detail-list">${project.responsibilities.map((point) => `<li>${localized(point.text, language)}</li>`).join("")}</ul>` : `<p>${text.responsibilityFallback}</p>`}</section>
         ${project.challenge ? `<section><p class="section-kicker">${text.challenge}</p><h2>${text.challengeTitle}</h2><p>${localized(project.challenge, language)}</p></section>` : ""}

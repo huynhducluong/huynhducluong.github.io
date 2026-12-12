@@ -22,6 +22,7 @@ const shellCopy = {
     skip: "Skip to content",
     home: "home",
     navigation: "Primary navigation",
+    breadcrumb: "Breadcrumb",
     portfolio: "Portfolio PDF",
     language: "VI",
     languageLabel: "Chuyển sang tiếng Việt",
@@ -30,6 +31,7 @@ const shellCopy = {
     skip: "Đi đến nội dung chính",
     home: "trang chủ",
     navigation: "Điều hướng chính",
+    breadcrumb: "Đường dẫn",
     portfolio: "Portfolio PDF",
     language: "EN",
     languageLabel: "Switch to English",
@@ -66,6 +68,29 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
     </div>
   </header>
 `;
+};
+
+export const siteBreadcrumb = (
+  section: "projects" | "tools",
+  language: Language,
+  current?: string,
+): string => {
+  const text = shellCopy[language];
+  const sectionLabel = localized(
+    section === "projects" ? websiteNavigationLabels.projects : websiteNavigationLabels.automation,
+    language,
+  );
+  const sectionUrl = withWebsiteLanguage(rootUrl(section === "projects" ? "projects/" : "tools/"), language);
+  return `
+    <nav class="site-breadcrumb" aria-label="${text.breadcrumb}">
+      <ol>
+        <li><a href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${text.home}">HDL</a></li>
+        <li>${current === undefined
+          ? `<span aria-current="page">${escapeHtml(sectionLabel)}</span>`
+          : `<a href="${sectionUrl}">${escapeHtml(sectionLabel)}</a>`}</li>
+        ${current === undefined ? "" : `<li><span aria-current="page">${escapeHtml(current)}</span></li>`}
+      </ol>
+    </nav>`;
 };
 
 export const siteFooter = (profile: Profile, content: WebsiteContent, language: Language = "en"): string => `
