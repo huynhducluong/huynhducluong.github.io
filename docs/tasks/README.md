@@ -192,5 +192,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-70](GD3-70-cover-letter-ghi-chu-position-title.md) | Cover Letter: ghi chú vai trò dưới ô Position title (W-131) | `ĐẠT` (gộp 2026-12-12, tự gộp; đo bố cục Admin bù ở phiên đăng nhập kế) |
 | [GD3-71](GD3-71-trang-in-the-trang-thai-thang-hang.md) | Trang in CV / Cover Letter / Portfolio: thẻ trạng thái thẳng hàng với tờ giấy, hai khoảng cách bằng nhau (W-132) | `GIAO CODE` (Nhỏ; cần người vận hành duyệt gộp) |
 | [GD3-72](GD3-72-ban-chup-du-lieu-va-anh.md) | Bản tĩnh bước 1: bản chụp dữ liệu và ảnh đã publish vào bản deploy (ADR-087) | `GIAO CODE` (Vừa, sửa CI; xếp sau GD3-68, 70, 71; cần người vận hành duyệt gộp) |
+| [GD3-73](GD3-73-doc-ban-chup-truoc-lam-tuoi-sau.md) | Bản tĩnh bước 2: Website đọc bản chụp trước rồi làm tươi; CV và Portfolio dùng bản chụp khi Supabase không trả lời (ADR-087) | `GIAO CODE` (Vừa; chỉ giao sau khi GD3-72 gộp; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

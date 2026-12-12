@@ -65,7 +65,7 @@ Lúc xem (trình duyệt):
 ## 6. Các bước thực hiện đề xuất (mỗi bước một đề bài)
 
 1. **Bản chụp dữ liệu và ảnh** (Vừa): `scripts/snapshot`, `dist/data/*.json`, chép ảnh, viết lại đường dẫn, bước CI; trang vẫn dựng ở trình duyệt. **Đã giúp trang sống khi Supabase dừng.**
-2. **Tải bản chụp trước, làm tươi sau** (Vừa): `loadPublicData` đọc bản chụp trước (website, CV, Portfolio).
+2. **Tải bản chụp trước, làm tươi sau** (Vừa; [GD3-73](tasks/GD3-73-doc-ban-chup-truoc-lam-tuoi-sau.md)): trang Website đọc bản chụp rồi làm tươi; **CV và Portfolio** (bộ dàn trang nặng) hỏi Supabase trước và chỉ dùng bản chụp khi không trả lời (tinh chỉnh D4).
 3. **Dựng trước HTML** (Lớn): tách phụ thuộc trình duyệt, `scripts/prerender`, thẻ SEO, địa chỉ `/project/<slug>/`, chuyển hướng `?id=`.
 4. **robots, sitemap, 404, noindex** (Nhỏ).
 5. **Logo, biểu tượng tab và ảnh chia sẻ** (Nhỏ đến Vừa; **đã chốt [ADR-088](../decisions/ADR-REGISTER.md)**: logo V1, đầu trang ②, biểu tượng tab sinh theo theme lúc build và đổi theo theme lúc xem, Admin cố định): W-130.

@@ -13,7 +13,7 @@ Sản phẩm của bước này, ghi vào `dist/` sau `vite build`:
 dist/data/website.json     bản phát hành Website mới nhất (đã viết lại đường dẫn ảnh)
 dist/data/cv.json          bản phát hành CV đang hoạt động
 dist/data/portfolio.json   bản phát hành Portfolio đang hoạt động
-dist/data/manifest.json    thời điểm chụp, version / published_at của từng bản, số ảnh, tổng dung lượng
+dist/data/manifest.json    thời điểm chụp, version / published_at của từng bản, số ảnh, tổng dung lượng, và bảng ánh xạ ảnh `media` (URL Supabase → /assets/media/<tên>) để bước 2 so sánh nội dung
 dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trên dùng (tên theo mã băm nội dung, loại trùng)
 ```
 
@@ -26,7 +26,7 @@ dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trê
 1. **Kịch bản chụp** `scripts/snapshot.mjs` (Node, chạy bằng `npm run snapshot`; **không** gắn vào `npm run build` hay `verify:admin`, vì kiểm thử và build phải chạy được khi không có mạng): dùng **chính các hàm đọc ở trên** để lấy ba bản phát hành (tái dùng bằng `vite` ở chế độ `ssrLoadModule`, hoặc cách khác không thêm phụ thuộc chạy thật; nếu cần phụ thuộc dev mới thì nêu lý do ở mục 5). Ghi JSON vào `dist/data/`. Không có bản phát hành nào (`NoPublishedReleaseError`) hoặc lỗi mạng ở **bất kỳ** bản nào → **thoát mã khác 0** (không deploy trang rỗng).
 2. **Ảnh:** quét đệ quy ba bản JSON, gom mọi chuỗi là URL Storage công khai (`…/storage/v1/object/public/portfolio-public/…`); tải về `dist/assets/media/`, tên `<16 ký tự đầu mã băm SHA-256>.<đuôi theo Content-Type>`; **viết lại** URL trong JSON thành `/assets/media/<tên>` (dùng `base` của Vite, hiện là `/`). Loại trùng theo mã băm. **An toàn:** chỉ chấp nhận bucket `portfolio-public`; gặp URL của bucket riêng (`portfolio-private-documents`) hoặc bất kỳ miền Storage nào khác → **dừng với lỗi** (không bao giờ chép tài liệu riêng). Tải lỗi một ảnh → dừng với lỗi và nêu URL.
 3. **Kiểm sau chụp** (cuối kịch bản): quét lại `dist/data/*.json`, **không còn** chuỗi `supabase.co/storage`; mọi `/assets/media/…` được tham chiếu **đều có file**; tổng dung lượng media ≤ **150 MB** (hằng đặt ở một nơi; vượt thì dừng với lỗi, người vận hành quyết định). In tóm tắt: số ảnh, MB, version từng bản.
-4. **`manifest.json`:** `generatedAt`, và cho từng bản `version`, `publishedAt` (nếu có), số ảnh dùng; không có khóa hay URL riêng tư.
+4. **`manifest.json`:** `generatedAt`, cho từng bản `version`, `publishedAt` (nếu có), số ảnh dùng, và **`media`: đối tượng ánh xạ từng URL Storage công khai đã chép sang đường dẫn cục bộ `/assets/media/<tên>`** (bước 2, GD3-73, cần bảng này để biết hai bản chỉ khác nhau ở đường dẫn ảnh). Không có khóa hay URL riêng tư (chỉ URL bucket công khai đã chép).
 5. **CI:** thêm bước `npm run snapshot` vào `.github/workflows/deploy.yml` **sau** "Verify Admin quality gate" (đã build `dist`) và **trước** "Upload Pages artifact"; không thêm bí mật (khóa publishable đã công khai trong mã). Bước thất bại thì job thất bại và **bản đang chạy giữ nguyên**.
 6. **Test (không cần mạng):** các hàm thuần tách ra (ví dụ `scripts/lib/snapshot.mjs` hoặc module có test): gom URL từ JSON lồng nhau; viết lại URL; tên file theo mã băm và loại trùng; từ chối URL bucket riêng / miền lạ; phát hiện còn sót URL Storage; kiểm trần dung lượng. Thêm test đó vào cổng `npm run test` (nhớ chạy từ thư mục `D:\…`, E-006).
 7. **Tự chạy thật một lần** trong thư mục làm việc: `npm run build` rồi `npm run snapshot`; liệt kê `dist/data` và kích thước `dist/assets/media`, mở thử một ảnh và đối chiếu bằng mắt; ghi số liệu ở mục 5. Mở `dist/data/website.json` kiểm không còn URL Storage.
@@ -36,7 +36,7 @@ dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trê
 
 ## 4. Tiêu chí nghiệm thu
 
-- [ ] `npm run snapshot` sau `npm run build` tạo đủ `dist/data/{website,cv,portfolio,manifest}.json` và `dist/assets/media/*`.
+- [ ] `npm run snapshot` sau `npm run build` tạo đủ `dist/data/{website,cv,portfolio,manifest}.json` và `dist/assets/media/*`; `manifest.json` có bảng `media` đủ mọi ảnh đã chép.
 - [ ] Không còn chuỗi `supabase.co/storage` trong ba JSON; mọi đường dẫn media đều có file; không chép bucket riêng (có test).
 - [ ] Supabase không trả lời hoặc thiếu bản phát hành → kịch bản thoát mã khác 0 (có test hoặc chứng minh bằng chạy thử với URL sai).
 - [ ] `deploy.yml` có bước snapshot sau build, trước upload; `verify:admin` vẫn chạy được **không cần mạng** (không gọi snapshot).
