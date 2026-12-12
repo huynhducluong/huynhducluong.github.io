@@ -8,7 +8,7 @@ import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
 import { localize, profileName, type Language } from "../shared/format";
 import { renderToolCard } from "../site/renderers";
-import { applyWebsiteTheme, readWebsiteLanguage, siteFooter, siteHeader } from "../site/shell";
+import { applyWebsiteTheme, readWebsiteLanguage, siteBreadcrumb, siteFooter, siteHeader } from "../site/shell";
 import type { WebsiteRuntimeData } from "../types/website";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -32,11 +32,11 @@ const render = (data: WebsiteRuntimeData, language: Language = "en"): void => {
     .filter((item) => item.status === "published" && item.websiteVisible !== false)
     .sort((left, right) => left.displayOrder - right.displayOrder);
   const cards = tools.length
-    ? `<div class="listing-grid">${tools.map((tool) => renderToolCard(tool, language)).join("")}</div>`
+    ? `<div class="listing-grid">${tools.map((tool, index) => renderToolCard(tool, language, index)).join("")}</div>`
     : `<p class="status-message">${emptyCopy[language]}</p>`;
   const page = data.content.toolsPage;
   document.title = `${localized(page.title, language)} | ${profileName(profile.name, language)}`;
-  app.innerHTML = `${siteHeader(profile, data.content, "tools", language)}<main id="main-content"><section class="page-hero"><div class="container"><p class="section-kicker">${localized(page.kicker, language)}</p><h1>${localized(page.title, language)}</h1><p>${localized(page.description, language)}</p></div></section><section class="section"><div class="container">${cards}</div></section></main>${siteFooter(profile, data.content, language)}`;
+  app.innerHTML = `${siteHeader(profile, data.content, "tools", language)}<main id="main-content"><section class="page-hero"><div class="container">${siteBreadcrumb("tools", language)}<p class="section-kicker">${localized(page.kicker, language)}</p><h1>${localized(page.title, language)}</h1><p>${localized(page.description, language)}</p></div></section><section class="section"><div class="container">${cards}</div></section></main>${siteFooter(profile, data.content, language)}`;
 };
 
 const initialize = async (): Promise<void> => {

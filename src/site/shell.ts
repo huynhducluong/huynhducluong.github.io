@@ -1,6 +1,6 @@
 import { escapeHtml, localize, profileName, type Language } from "../shared/format";
 import { websiteNavigationLabels } from "../data/websiteNavigation";
-import type { Profile } from "../types/career";
+import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 
@@ -22,8 +22,8 @@ const shellCopy = {
     skip: "Skip to content",
     home: "home",
     navigation: "Primary navigation",
+    breadcrumb: "Breadcrumb",
     portfolio: "Portfolio PDF",
-    admin: "Admin",
     language: "VI",
     languageLabel: "Chuyển sang tiếng Việt",
   },
@@ -31,8 +31,8 @@ const shellCopy = {
     skip: "Đi đến nội dung chính",
     home: "trang chủ",
     navigation: "Điều hướng chính",
+    breadcrumb: "Đường dẫn",
     portfolio: "Portfolio PDF",
-    admin: "Quản trị",
     language: "EN",
     languageLabel: "Switch to English",
   },
@@ -64,13 +64,36 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
         <a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a>
         <a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a>
         <a class="page-nav__language" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
-        <a class="page-nav__admin" href="${rootUrl("admin/")}">
-          <span aria-hidden="true"></span>${text.admin}
-        </a>
       </nav>
     </div>
   </header>
 `;
+};
+
+export const siteBreadcrumb = (
+  section: "projects" | "tools",
+  language: Language,
+  current?: string | LocalizedText,
+): string => {
+  const text = shellCopy[language];
+  const sectionLabel = localized(
+    section === "projects" ? websiteNavigationLabels.projects : websiteNavigationLabels.automation,
+    language,
+  );
+  const sectionUrl = withWebsiteLanguage(rootUrl(section === "projects" ? "projects/" : "tools/"), language);
+  const currentLabel = current === undefined
+    ? ""
+    : typeof current === "string" ? escapeHtml(current) : localized(current, language);
+  return `
+    <nav class="site-breadcrumb" aria-label="${text.breadcrumb}">
+      <ol>
+        <li><a href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${text.home}">HDL</a></li>
+        <li>${current === undefined
+          ? `<span aria-current="page">${sectionLabel}</span>`
+          : `<a href="${sectionUrl}">${sectionLabel}</a>`}</li>
+        ${current === undefined ? "" : `<li><span aria-current="page">${currentLabel}</span></li>`}
+      </ol>
+    </nav>`;
 };
 
 export const siteFooter = (profile: Profile, content: WebsiteContent, language: Language = "en"): string => `

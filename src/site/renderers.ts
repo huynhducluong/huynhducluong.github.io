@@ -1,5 +1,6 @@
 import { assetUrl, escapeHtml, localize, type Language } from "../shared/format";
 import type { PortfolioMedia, PortfolioProject, PortfolioTool } from "../types/portfolio";
+import { homeBlueprintLabels } from "./homeBlueprintLabels";
 import { projectUrl, toolUrl } from "./shell";
 
 const copy = {
@@ -53,27 +54,40 @@ export const renderMediaFigure = (
 export const renderProjectCard = (
   project: PortfolioProject,
   language: Language,
-): string => `
-  <article class="listing-card">
-    <a class="listing-card__media" href="${projectUrl(project.slug, language)}">
-      ${renderMedia(project.images[0], language, "listing-card__image")}
-    </a>
-    <div class="listing-card__body">
-      ${localized(project.location, language) ? `<p class="listing-card__eyebrow">${localized(project.location, language)}</p>` : ""}
-      <h2><a href="${projectUrl(project.slug, language)}">${localized(project.name, language)}</a></h2>
-      ${project.summary ? `<p>${localized(project.summary, language)}</p>` : ""}
-      <ul class="tag-list">${renderTags(project.technologies)}</ul>
-      <a class="text-link" href="${projectUrl(project.slug, language)}">${copy[language].viewProject} →</a>
-    </div>
-  </article>`;
+  index = 0,
+): string => {
+  const href = projectUrl(project.slug, language);
+  const location = localized(project.location, language);
+  const eyebrow = [homeBlueprintLabels(language).projectSheet(index), location].filter(Boolean).join(" · ");
+  return `
+    <article class="listing-card listing-card--project">
+      <a class="listing-card__media" href="${href}">
+        ${renderMedia(project.images[0], language, "listing-card__image")}
+      </a>
+      <div class="listing-card__body">
+        <p class="listing-card__eyebrow">${eyebrow}</p>
+        <h2><a href="${href}">${localized(project.name, language)}</a></h2>
+        ${project.summary ? `<p class="listing-card__summary">${localized(project.summary, language)}</p>` : ""}
+        <ul class="tag-list">${renderTags(project.technologies)}</ul>
+        <a class="text-link" href="${href}">${copy[language].viewProject} →</a>
+      </div>
+    </article>`;
+};
 
-export const renderToolCard = (tool: PortfolioTool, language: Language): string => `
-  <article class="listing-card listing-card--tool">
-    <div class="listing-card__body">
-      <p class="listing-card__eyebrow">${copy[language].automation}</p>
-      <h2><a href="${toolUrl(tool.slug, language)}">${escapeHtml(tool.name)}</a></h2>
-      <p>${localized(tool.solution, language)}</p>
-      <ul class="tag-list">${renderTags(tool.technologies)}</ul>
-      <a class="text-link" href="${toolUrl(tool.slug, language)}">${copy[language].viewTool} →</a>
-    </div>
-  </article>`;
+export const renderToolCard = (tool: PortfolioTool, language: Language, index = 0): string => {
+  const href = toolUrl(tool.slug, language);
+  const eyebrow = `${homeBlueprintLabels(language).automationTool(index)} · ${copy[language].automation}`;
+  return `
+    <article class="listing-card listing-card--tool">
+      <a class="listing-card__media" href="${href}">
+        ${renderMedia(tool.images[0], language, "listing-card__image")}
+      </a>
+      <div class="listing-card__body">
+        <p class="listing-card__eyebrow">${eyebrow}</p>
+        <h2><a href="${href}">${escapeHtml(tool.name)}</a></h2>
+        <p class="listing-card__description">${localized(tool.solution, language)}</p>
+        <ul class="tag-list">${renderTags(tool.technologies)}</ul>
+      </div>
+      <a class="listing-card__action" href="${href}">${copy[language].viewTool} →</a>
+    </article>`;
+};
