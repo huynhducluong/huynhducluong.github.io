@@ -159,6 +159,7 @@
 | W-128 | 2026-12-12 | Website › trang chủ › Automation (Sổ #93, #94) | Thẻ công cụ ở trang chủ không có link vào công cụ chi tiết | Cải thiện | Thẻ dự án có "View project →", thẻ công cụ "TOOL 01" không có link (tiêu đề không bấm được, đáy thẻ trống) | `ĐÃ XỬ LÝ` (GD3-69 gộp 2026-12-12) |
 | W-129 | 2026-12-12 | Website › nút "Home" trên trang CV / Portfolio PDF (Sổ #95) | Quay lại luôn về trang chủ | Cải thiện | Từ Projects / Tools bấm CV hoặc Portfolio PDF, rồi "← Home" về trang chủ, bất tiện; đúng nếu đi từ trang chủ | `ĐÃ XỬ LÝ` (GD3-69 gộp 2026-12-12) |
 | W-130 | 2026-12-12 | Website và Admin › biểu tượng tab trình duyệt (Sổ #96) | Cần thiết kế logo thay biểu tượng mặc định | Cải thiện | Tab của trang công khai và Admin đang hiện biểu tượng tia chớp mặc định của công cụ dựng; người vận hành muốn một logo phù hợp | `ĐANG BÀN` (người vận hành đồng ý hướng demo ba kiểu logo, gom vào #17 bản tĩnh và thẻ chia sẻ) |
+| W-131 | 2026-12-12 | Admin › Cover letters › Application details › ô Position title (Sổ #97) | Ô bắt buộc nhưng không in trong thư | Cải thiện | Người vận hành thấy "Position title" hình như không dùng trong Cover Letter. Mã: không in ra thân thư; dùng cho tên tệp PDF và tiêu đề tab (GD3-45), tìm kiếm và thẻ trong danh sách, kiểm tra chữ giữ chỗ; bắt buộc nhập | `ĐANG BÀN` (đề xuất A: giữ, ghi rõ vai trò ngay dưới ô) |
 
 ## Nhóm nâng cấp GĐ 3 `[CHỐT]` thứ tự 2026-11-15 (ADR-024)
 
