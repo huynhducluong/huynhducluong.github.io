@@ -1541,6 +1541,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
   });
   root.querySelector<HTMLButtonElement>("[data-profile-document-duplicate]")?.addEventListener("click", async (event) => {
     if (!activeDocument?.draftPayload) return;
+    const button = event.currentTarget as HTMLButtonElement;
     const payload = form && state.dirty[kind] ? previewPayload(kind, form) : activeDocument.draftPayload;
     const title = await requestAdminText({
       eyebrow: `Duplicate ${documentLabel(kind)}`,
@@ -1551,7 +1552,6 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       submitLabel: "Duplicate",
     });
     if (!title) return;
-    const button = event.currentTarget as HTMLButtonElement;
     setButtonBusy(button, true, "Duplicating…");
     void createProfileDocument(kind, title, structuredClone(payload))
       .then(async (created) => {

@@ -1720,6 +1720,7 @@ export const bindSiteWorkspace = (root: ParentNode, _kind: SiteWorkspaceKind, ca
   });
   root.querySelector<HTMLButtonElement>("[data-publish-website]")?.addEventListener("click", async (event) => {
     if (!websiteForm) return;
+    const publishButton = event.currentTarget as HTMLButtonElement;
     const draft = readWebsiteForm(websiteForm);
     const runtime: WebsiteRuntimeData = {
       ...draft,
@@ -1733,7 +1734,6 @@ export const bindSiteWorkspace = (root: ParentNode, _kind: SiteWorkspaceKind, ca
       return;
     }
     if (!(await confirmAdmin({ eyebrow: "Website release", title: "Publish this Website draft?", message: validation.warnings.length ? `Required checks pass. ${validation.warnings.length} recommendation${validation.warnings.length === 1 ? " remains" : "s remain"}. A new public release will be created.` : "A new public release will be created with an automatically generated version.", confirmLabel: "Publish Website" }))) return;
-    const publishButton = event.currentTarget as HTMLButtonElement;
     setButtonBusy(publishButton, true, "Publishing…");
     void (async () => {
       await publishWebsiteRelease(runtime);
