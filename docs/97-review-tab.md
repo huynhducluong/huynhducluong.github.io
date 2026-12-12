@@ -72,6 +72,7 @@ Bổ sung khi tới lượt (giữ tiêu chí chung; thêm mục riêng của ta
 | Ngày | Tab | Commit | Nhóm không đạt | Kết luận |
 |---|---|---|---|---|
 | 2026-12-06 | Cover Letter | `f435b73` | 1 (W-91), 2 nhẹ (W-92, W-93, W-94) | CHƯA ĐẠT — [báo cáo và bài test](reviews/2026-12-06-cover-letter.md) |
+| 2026-12-12 | Homepage | `ddc3f8d` | không có mục đo được thất bại; chờ 3 câu hỏi E-012 (Professional focus không in, nhãn "Portfolio PDF" ở menu VI, địa điểm "Vietnam" ở Experience VI); nhóm 4 chưa chạy trọn §14; nhóm 6, 7 chờ người vận hành | CHƯA KẾT LUẬN — [báo cáo](reviews/2026-12-12-homepage.md) |
 | 2026-12-12 | Portfolio | `d1f2469` | không (nhóm 1 – 5, 8 đạt; nhóm 4 chưa chạy trọn 16 mục §14) | **ĐẠT** — người vận hành chấp nhận PDF 14,4 MB (A) và xác nhận P1 – P11 đạt; [báo cáo](reviews/2026-12-12-portfolio.md) |
 | 2026-12-10 | Cover Letter | `GD3-53` gộp | 1 (W-91 đã sửa, GD3-45), 2, 3, 7, 8 đo 2026-12-06 và lại ở review GD3-45; nhóm 4 đo phần đo được (chưa chạy lại trọn 16 mục §14) | **ĐẠT** — người vận hành xác nhận bài test **C1 – C11 đạt** (2026-12-10); Trash cho thư (GD3-57) là tính năng thêm, không chặn nghiệm thu |
 | 2026-12-09 | Portfolio | `858cdf4` | còn W-108 (đang code GD3-55), W-109; ma trận trường đã đo 2026-12-10 ([báo cáo](reviews/2026-12-10-portfolio-field-matrix.md)): chữ không mất, còn W-111; Claude chưa đo lại nhóm 4 | CHƯA ĐẠT — người vận hành xác nhận bài test **P1 – P11 đạt** |
