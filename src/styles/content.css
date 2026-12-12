@@ -7,13 +7,9 @@ body.website-embedded .page-nav__language {
   display: none;
 }
 
-.page-header {
-  position: sticky;
-  z-index: 20;
-  top: 0;
+.page-header:not(.is-scrolled) {
   border-bottom: 1px solid var(--color-border);
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(14px);
+  background: var(--color-surface);
 }
 
 .website-load-state {

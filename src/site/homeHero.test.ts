@@ -115,7 +115,10 @@ describe("watchHeaderScroll (ADR-042)", () => {
     const sync = watchHeaderScroll(root, view as unknown as Window);
     expect(options).toEqual({ passive: true });
     expect(classes.has("is-scrolled")).toBe(false);
-    view.scrollY = 700;
+    view.scrollY = 8;
+    listener();
+    expect(classes.has("is-scrolled")).toBe(false);
+    view.scrollY = 9;
     listener();
     expect(classes.has("is-scrolled")).toBe(true);
     // A re-render (language switch) re-applies the state without a new scroll event.
@@ -159,12 +162,11 @@ describe("home Blueprint CSS contract", () => {
   const twoColumnRules = homeCss.slice(homeCss.indexOf("@media (min-width: 651px)"), homeCss.indexOf("@media (min-width: 901px)"));
 
   it("keeps the header on top at every width, clear until scrolled, then frosted (ADR-042, ADR-050)", () => {
-    expect(base).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;[^}]*transition: background-color 0\.18s ease, box-shadow 0\.18s ease;/);
-    expect(base).not.toMatch(/\.site-header \{[^}]*(background:|box-shadow: \d)/);
-    expect(base).toMatch(/\.site-header\.is-scrolled \{[^}]*background: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
-    expect(base).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
-    expect(homeCss.split(".site-header.is-scrolled")).toHaveLength(3);
-    expect(homeCss).not.toMatch(/\.site-header \{\s*position: relative;/);
+    expect(shellCss).toMatch(/\.site-header \{[^}]*position: sticky;[^}]*top: 0;/);
+    expect(shellCss).not.toMatch(/\.site-header \{[^}]*(background(-color)?:|box-shadow: \d)/);
+    expect(shellCss).toMatch(/\.site-header\.is-scrolled \{[^}]*background-color: color-mix\(in srgb, var\(--color-surface\) 88%, transparent\);[^}]*box-shadow: [^;]*var\(--color-dark\)[^}]*-webkit-backdrop-filter: blur\(10px\);\s*backdrop-filter: blur\(10px\);/);
+    expect(shellCss).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.site-header\.is-scrolled \{[^}]*var\(--color-surface\) 96%/);
+    expect(shellCss).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.site-header \{\s*transition: background-color var\(--transition-fast\), box-shadow var\(--transition-fast\);/);
   });
 
   it("clears anchors and keyboard focus below the header, without a rule under the menu (ADR-040)", () => {

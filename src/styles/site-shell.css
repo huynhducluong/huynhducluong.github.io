@@ -1,3 +1,30 @@
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  padding-block: var(--space-2);
+  color: var(--color-dark);
+}
+
+.site-header.is-scrolled {
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--color-dark) 10%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-scrolled {
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+}
+
 .site-footer {
   padding-block: var(--space-6);
   border-top: 1px solid color-mix(in srgb, var(--color-surface) 15%, transparent);

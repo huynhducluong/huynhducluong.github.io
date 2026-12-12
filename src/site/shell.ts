@@ -57,7 +57,7 @@ export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: 
   const text = shellCopy[language];
   return `
   <a class="skip-link" href="#main-content">${text.skip}</a>
-  <header class="page-header">
+  <header class="site-header page-header">
     <div class="container page-header__inner">
       <a class="site-logo" href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">HDL</a>
       <nav class="page-nav" aria-label="${text.navigation}">
