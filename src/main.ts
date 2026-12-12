@@ -50,6 +50,7 @@ const copy = {
     specialization: "Specialization",
     specializationValue: "Infrastructure BIM",
     expertiseKicker: "Core expertise",
+    expertiseItem: "ITEM",
     expertiseTitle: "A practical combination of BIM coordination and automation.",
     experienceKicker: "Experience",
     experienceTitle: "Coordinating models, information and delivery workflows.",
@@ -86,6 +87,7 @@ const copy = {
     specialization: "Chuyên ngành",
     specializationValue: "BIM hạ tầng",
     expertiseKicker: "Năng lực cốt lõi",
+    expertiseItem: "MỤC",
     expertiseTitle: "Kết hợp thực tiễn giữa điều phối BIM và tự động hóa.",
     experienceKicker: "Kinh nghiệm",
     experienceTitle: "Điều phối mô hình, thông tin và quy trình bàn giao.",
@@ -212,7 +214,7 @@ const renderPage = (language: Language): void => {
               .map(
                 (skill, index) => `
                   <article class="expertise-card">
-                    <span class="expertise-card__number">${String(index + 1).padStart(2, "0")}</span>
+                    <span class="expertise-card__number">${text.expertiseItem} ${String(index + 1).padStart(2, "0")}</span>
                     <h3 class="expertise-card__title">${localize(skill.label, language)}</h3>
                   </article>
                 `,
