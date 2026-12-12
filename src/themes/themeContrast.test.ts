@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import contentCss from "../styles/content.css?raw";
 import homeCss from "../styles/home.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import {
@@ -13,6 +14,14 @@ import {
 // ADR-047: every theme pair, including colours taken from a logo, keeps text at 4.5 : 1 or better.
 const STEPS = Array.from({ length: 18 }, (_, index) => (index * 15).toString(16).padStart(2, "0"));
 const GRID = STEPS.flatMap((red) => STEPS.flatMap((green) => STEPS.map((blue) => `#${red}${green}${blue}`)));
+const token = (name: string): string => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(tokensCss)?.[1] ?? "";
+
+const blend = (ink: string, surface: string, weight: number): string =>
+  "#" + [1, 3, 5].map((index) => {
+    const foreground = parseInt(ink.slice(index, index + 2), 16);
+    const background = parseInt(surface.slice(index, index + 2), 16);
+    return Math.round(foreground * weight + background * (1 - weight)).toString(16).padStart(2, "0");
+  }).join("");
 
 describe("contrast of every colour (step 15 per channel)", () => {
   it("keeps each text pair at 4.5 : 1 for all 5832 colours, as primary and as accent", () => {
@@ -52,8 +61,6 @@ describe("contrast of every colour (step 15 per channel)", () => {
 });
 
 describe("website theme colours on dark surfaces", () => {
-  const token = (name: string): string => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(tokensCss)?.[1] ?? "";
-
   it("matches the dark surface token and has readable defaults", () => {
     expect(token("--color-dark")).toBe(WEBSITE_DARK_SURFACE);
     for (const name of ["--color-primary", "--color-accent"]) {
@@ -71,6 +78,34 @@ describe("website theme colours on dark surfaces", () => {
       for (const color of [tokens.primary, tokens.accent]) {
         expect(getContrastRatio(readableOnDarkSurface(color), WEBSITE_DARK_SURFACE), id).toBeGreaterThanOrEqual(DOCUMENT_TEXT_CONTRAST);
       }
+    }
+  });
+});
+
+describe("website Blueprint hero contrast", () => {
+  it("uses dark primary ink for kickers and roles on the light grid", () => {
+    expect(contentCss).toMatch(/\.page-hero \.section-kicker,\s*\.detail-hero \.section-kicker \{\s*color: var\(--color-primary-dark\);/);
+    expect(contentCss).toMatch(/\.detail-hero__role \{[^}]*color: var\(--color-primary-dark\);/);
+  });
+
+  it("keeps description and theme ink readable where the two grid lines intersect", () => {
+    const percentage = (rule: RegExp): number => {
+      const match = contentCss.match(rule);
+      expect(match).not.toBeNull();
+      return Number(match![1]) / 100;
+    };
+    const paperTint = percentage(/background-color: color-mix\(in srgb, var\(--color-primary\) (\d+)%, var\(--color-surface\)\)/);
+    const gridInk = percentage(/--content-hero-grid-ink: color-mix\(in srgb, var\(--color-primary\) (\d+)%, transparent\)/);
+    const mutedWeight = percentage(/color: color-mix\(in srgb, var\(--color-text-muted\) (\d+)%, var\(--color-dark\)\)/);
+    const muted = blend(token("--color-text-muted"), token("--color-dark"), mutedWeight);
+    for (const { primary, primaryStrong } of [
+      ...documentThemes.map(({ tokens }) => tokens),
+      buildDocumentThemeTokens("#000000", "#000000"),
+    ]) {
+      const paper = blend(primary, token("--color-surface"), paperTint);
+      const crossing = blend(primary, paper, 1 - (1 - gridInk) ** 2);
+      expect(getContrastRatio(muted, crossing), primary).toBeGreaterThanOrEqual(DOCUMENT_TEXT_CONTRAST);
+      expect(getContrastRatio(primaryStrong, crossing), primary).toBeGreaterThanOrEqual(DOCUMENT_TEXT_CONTRAST);
     }
   });
 });
