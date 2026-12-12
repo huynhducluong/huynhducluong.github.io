@@ -351,18 +351,45 @@ body.website-embedded {
 }
 
 .timeline {
+  position: relative;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  padding-inline-start: calc(var(--space-8) + var(--space-1));
+}
+
+.timeline:has(> .timeline-card)::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--space-2) - 1px);
+  width: 2px;
+  background: var(--color-primary);
+  content: "";
 }
 
 .timeline-card {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(10rem, 0.3fr) 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
-  padding: var(--space-8);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  border: 2px solid var(--color-primary);
   background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.timeline-card::before {
+  position: absolute;
+  inset-block-start: calc(var(--space-8) - 2px);
+  inset-inline-start: calc(-1 * (var(--space-8) + var(--space-1)));
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+  background: var(--color-primary);
+  content: "";
+}
+
+.timeline-card__period,
+.timeline-card__company {
+  font-family: var(--font-mono);
 }
 
 .timeline-card__period {
@@ -731,6 +758,11 @@ body.website-embedded {
 }
 
 @media (min-width: 651px) {
+  .timeline-card {
+    grid-template-columns: minmax(10rem, 0.3fr) minmax(0, 1fr);
+    padding: var(--space-8);
+  }
+
   .expertise-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -860,12 +892,10 @@ body.website-embedded {
     gap: var(--space-3);
   }
 
-  .timeline-card,
   .tool-grid {
     grid-template-columns: 1fr;
   }
 
-  .timeline-card,
   .tool-card {
     padding: var(--space-6);
   }
