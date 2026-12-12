@@ -102,6 +102,8 @@ describe("subpage navigation CSS", () => {
     const desktop = contentCss.slice(contentCss.indexOf("@media (min-width: 651px)"));
 
     expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) > \.container \{[^}]*align-items: stretch;/);
+    expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) \.section-kicker \{[^}]*margin-bottom: var\(--space-4\);/);
+    expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) h1 \{[^}]*margin-top: 0;/);
     expect(desktop).toMatch(/\.page-hero:has\(\+ \.section\) p:not\(\.section-kicker\) \{[^}]*display: flex;[^}]*align-items: center;[^}]*margin-top: 0;[^}]*border-inline-start: 2px solid var\(--color-primary\);/);
   });
 
