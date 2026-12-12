@@ -2,7 +2,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import cvMain from "../cv/dynamicMain.ts?raw";
 import portfolioMain from "../portfolio/main.ts?raw";
 import previewCss from "../styles/document-print-preview.css?raw";
-import { documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch, renderPublicDocumentToolbar } from "./documentLanguage";
+import { bindDocumentHistoryBack, cameFromSitePage, documentLoadErrors, readDocumentLanguage, renderDocumentLanguageSwitch, renderPublicDocumentToolbar } from "./documentLanguage";
+
+describe("public document back-navigation decision", () => {
+  const currentUrl = "https://example.test/portfolio/cv/?lang=vi";
+  const baseUrl = "/portfolio/";
+
+  it("accepts a different page from the same site root with browser history", () => {
+    expect(cameFromSitePage({
+      currentUrl,
+      referrer: "https://example.test/portfolio/projects/?lang=vi",
+      baseUrl,
+      historyLength: 2,
+    })).toBe(true);
+  });
+
+  it.each([
+    ["empty referrer", "", 2],
+    ["different origin", "https://outside.test/portfolio/projects/", 2],
+    ["outside the project root", "https://example.test/projects/", 2],
+    ["the current page", "https://example.test/portfolio/cv/?lang=en", 2],
+    ["a new tab without usable history", "https://example.test/portfolio/projects/", 1],
+  ] as const)("rejects %s", (_case, referrer, historyLength) => {
+    expect(cameFromSitePage({ currentUrl, referrer, baseUrl, historyLength })).toBe(false);
+  });
+});
 
 describe("public CV and Portfolio language (ADR-054)", () => {
   const setLocation = (search: string): void => {
@@ -50,6 +74,7 @@ describe("public CV and Portfolio language (ADR-054)", () => {
     expect(english).toContain('href="/cv/?lang=vi"');
     expect(english).toContain("data-document-print disabled>Download PDF</button>");
     expect(english).toContain("document-print-toolbar--public");
+    expect(english).not.toContain("data-document-history-back");
     expect(english).not.toContain("document-print-toolbar__state");
     expect(english).not.toContain("<small>");
     const vietnamese = renderPublicDocumentToolbar("portfolio", "vi", "https://example.test/portfolio/?lang=vi", true);
@@ -57,6 +82,29 @@ describe("public CV and Portfolio language (ADR-054)", () => {
     expect(vietnamese).toContain('href="/portfolio/"');
     expect(vietnamese).toContain(">Tải PDF</button>");
     expect(previewCss).toContain("[data-print-toolbar],");
+  });
+
+  it.each([
+    ["en", "Back", "/"],
+    ["vi", "Quay lại", "/?lang=vi"],
+  ] as const)("renders a history-backed %s label with a localized Home fallback", (language, label, homeHref) => {
+    const toolbar = renderPublicDocumentToolbar("cv", language, `https://example.test/cv/${language === "vi" ? "?lang=vi" : ""}`, true, true);
+
+    expect(toolbar).toContain(`href="${homeHref}" aria-label="${label}" data-document-history-back`);
+    expect(toolbar).toContain(`<span>${label}</span>`);
+  });
+
+  it("prevents fallback navigation and goes back when the history link is clicked", () => {
+    const link = new EventTarget();
+    const root = { querySelector: () => link } as unknown as ParentNode;
+    const back = vi.fn();
+    bindDocumentHistoryBack(root, { back });
+
+    const click = new Event("click", { cancelable: true });
+    link.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(back).toHaveBeenCalledOnce();
   });
 
   it.each([

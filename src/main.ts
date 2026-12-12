@@ -22,7 +22,7 @@ import {
 import { homeBlueprintLabels } from "./site/homeBlueprintLabels";
 import { heroStack, renderHero } from "./site/homeHero";
 import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
-import { renderTags } from "./site/renderers";
+import { renderHomeToolCard, renderTags } from "./site/renderers";
 import { applyWebsiteTheme, readWebsiteLanguage, siteFooter, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 
@@ -282,27 +282,7 @@ const renderPage = (language: Language): void => {
 
           <div class="tool-grid">
             ${sortedTools
-              .map(
-                (tool, index) => `
-                  <article class="tool-card">
-                    <span class="tool-card__number">${blueprint.automationTool(index)}</span>
-                    <div class="tool-card__body">
-                      <h3 class="tool-card__title">${escapeHtml(tool.name)}</h3>
-                      <div class="tool-card__copy">
-                        <span class="tool-card__label">${text.problem}</span>
-                        <p>${localize(tool.problem, language)}</p>
-                      </div>
-                      <div class="tool-card__copy">
-                        <span class="tool-card__label">${text.solution}</span>
-                        <p>${localize(tool.solution, language)}</p>
-                      </div>
-                      <ul class="tag-list" aria-label="${text.technologies}">
-                        ${renderTags(tool.technologies)}
-                      </ul>
-                    </div>
-                  </article>
-                `,
-              )
+              .map((tool, index) => renderHomeToolCard(tool, language, index, text))
               .join("")}
           </div>
           <a class="section-more" href="${withWebsiteLanguage(`${import.meta.env.BASE_URL}tools/`, language)}">${text.allTools} →</a>

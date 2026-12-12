@@ -8,9 +8,35 @@ export { readWebsiteLanguage as readDocumentLanguage };
 
 export type PublicDocumentKind = "cv" | "portfolio";
 
-const copy: Record<Language, { toggle: string; label: string; bar: string; home: string; download: string; cv: string; portfolio: string }> = {
-  en: { toggle: "VI", label: "Chuyển sang tiếng Việt", bar: "Language", home: "Home", download: "Download PDF", cv: "CV", portfolio: "Portfolio" },
-  vi: { toggle: "EN", label: "Switch to English", bar: "Ngôn ngữ", home: "Trang chủ", download: "Tải PDF", cv: "CV", portfolio: "Portfolio" },
+interface SiteReferrerContext {
+  currentUrl?: string;
+  referrer?: string;
+  baseUrl?: string;
+  historyLength?: number;
+}
+
+export const cameFromSitePage = ({
+  currentUrl = window.location.href,
+  referrer = document.referrer,
+  baseUrl = import.meta.env.BASE_URL,
+  historyLength = window.history.length,
+}: SiteReferrerContext = {}): boolean => {
+  if (!referrer || historyLength <= 1) return false;
+  try {
+    const current = new URL(currentUrl);
+    const previous = new URL(referrer, current);
+    const basePath = new URL(baseUrl, current).pathname.replace(/\/?$/, "/");
+    const isInsideBase = basePath === "/" || previous.pathname.startsWith(basePath);
+    const isCurrentPage = previous.pathname === current.pathname;
+    return previous.origin === current.origin && isInsideBase && !isCurrentPage;
+  } catch {
+    return false;
+  }
+};
+
+const copy: Record<Language, { toggle: string; label: string; bar: string; home: string; back: string; download: string; cv: string; portfolio: string }> = {
+  en: { toggle: "VI", label: "Chuyển sang tiếng Việt", bar: "Language", home: "Home", back: "Back", download: "Download PDF", cv: "CV", portfolio: "Portfolio" },
+  vi: { toggle: "EN", label: "Switch to English", bar: "Ngôn ngữ", home: "Trang chủ", back: "Quay lại", download: "Tải PDF", cv: "CV", portfolio: "Portfolio" },
 };
 
 const printLockCopy: Record<Language, string> = {
@@ -25,22 +51,41 @@ export const renderDocumentLanguageSwitch = (language: Language, url: string): s
 };
 
 /** Toolbar of the public CV and Portfolio (ADR-056): back to the website, name, EN / VI, Download PDF. Never printed. */
-export const renderPublicDocumentToolbar = (kind: PublicDocumentKind, language: Language, url: string, allowPdf: boolean): string => {
+export const renderPublicDocumentToolbar = (
+  kind: PublicDocumentKind,
+  language: Language,
+  url: string,
+  allowPdf: boolean,
+  useHistoryBack = false,
+): string => {
   const text = copy[language];
   return renderDocumentPrintToolbar({
     backHref: withWebsiteLanguage(import.meta.env.BASE_URL, language),
-    backLabel: text.home,
+    backLabel: useHistoryBack ? text.back : text.home,
     title: text[kind],
     controls: renderDocumentLanguageSwitch(language, url),
     actionLabel: text.download,
     disabledReason: allowPdf ? undefined : printLockCopy[language],
     isPublic: true,
+    useHistoryBack,
+  });
+};
+
+export const bindDocumentHistoryBack = (
+  root: ParentNode,
+  browserHistory: Pick<History, "back"> = window.history,
+): void => {
+  root.querySelector<HTMLElement>("[data-document-history-back]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    browserHistory.back();
   });
 };
 
 /** Puts the toolbar above a freshly rendered public document; the image notice then enables its button. */
 export const mountPublicDocumentToolbar = (container: HTMLElement, kind: PublicDocumentKind, language: Language, allowPdf: boolean): void => {
-  container.insertAdjacentHTML("afterbegin", renderPublicDocumentToolbar(kind, language, window.location.href, allowPdf));
+  const useHistoryBack = cameFromSitePage();
+  container.insertAdjacentHTML("afterbegin", renderPublicDocumentToolbar(kind, language, window.location.href, allowPdf, useHistoryBack));
+  bindDocumentHistoryBack(container);
   if (allowPdf) {
     bindDocumentPrintButton(container);
     return;
