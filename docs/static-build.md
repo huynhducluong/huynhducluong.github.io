@@ -68,7 +68,7 @@ Lúc xem (trình duyệt):
 2. **Tải bản chụp trước, làm tươi sau** (Vừa): `loadPublicData` đọc bản chụp trước (website, CV, Portfolio).
 3. **Dựng trước HTML** (Lớn): tách phụ thuộc trình duyệt, `scripts/prerender`, thẻ SEO, địa chỉ `/project/<slug>/`, chuyển hướng `?id=`.
 4. **robots, sitemap, 404, noindex** (Nhỏ).
-5. **Logo, biểu tượng tab và ảnh chia sẻ** (Nhỏ đến Vừa, có demo ba kiểu): W-130.
+5. **Logo, biểu tượng tab và ảnh chia sẻ** (Nhỏ đến Vừa; **đã chốt [ADR-088](../decisions/ADR-REGISTER.md)**: logo V1, đầu trang ②, biểu tượng tab sinh theo theme lúc build và đổi theo theme lúc xem, Admin cố định): W-130.
 6. **Kiểm toàn bộ và sổ tay** (Nhỏ): tắt mạng tới Supabase giả lập, đo Lighthouse, kiểm thẻ chia sẻ bằng công cụ gỡ lỗi của Facebook / LinkedIn (cần người vận hành).
 
 Mỗi bước độc lập gộp được; sau bước 1 và 2 đã đạt mục tiêu giữ trang khi Supabase dừng; bước 3 – 5 là SEO và chia sẻ.
