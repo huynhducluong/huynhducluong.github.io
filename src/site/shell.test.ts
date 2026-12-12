@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import contentCss from "../styles/content.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { siteBreadcrumb, siteHeader } from "./shell";
@@ -54,5 +55,21 @@ describe("siteBreadcrumb", () => {
     expect(html).toContain('href="/?lang=vi" aria-label="trang chủ"');
     expect(html).toContain('<a href="/tools/?lang=vi">Tự động hóa</a>');
     expect(html).toContain('<span aria-current="page">Công cụ mẫu</span>');
+  });
+
+  it("keeps fixed path items on one line and gives breadcrumb links a 44 px target", () => {
+    expect(contentCss).toMatch(/\.site-breadcrumb li:not\(:last-child\) \{ flex: 0 0 auto; \}/);
+    expect(contentCss).toMatch(/\.site-breadcrumb li:last-child \{ flex: 1 1 auto; \}/);
+    expect(contentCss).toMatch(/\.site-breadcrumb a \{[^}]*min-width: 44px;[^}]*min-height: 44px;[^}]*white-space: nowrap/);
+  });
+});
+
+describe("subpage navigation CSS", () => {
+  it("fits the existing links into the 320 px header without horizontal scrolling", () => {
+    const phone = contentCss.slice(contentCss.indexOf("@media (max-width: 760px)"));
+
+    expect(phone).toMatch(/\.page-nav \{[^}]*justify-content: space-between;[^}]*gap: var\(--space-2\)/);
+    expect(phone).not.toContain("overflow-x: auto");
+    expect(phone).toMatch(/\.page-nav a \{ font-size: var\(--font-size-xs\); \}/);
   });
 });
