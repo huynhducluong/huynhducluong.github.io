@@ -40,16 +40,42 @@ W-119 – W-123 (sổ #87 – #91), [ADR-080](../../decisions/ADR-REGISTER.md) v
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
+- Đã xong bước: bước 1–5; bước 6 đối với bốn trang công khai; bước 7. Chưa thể khép toàn bộ bước 6 vì Preview Website trong Admin yêu cầu đăng nhập lại.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không cung cấp bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/64-trang-con-the-danh-sach` · commit code cuối `4c3cee1`; báo cáo mục 5 nằm trong commit kế tiếp.
 - File đã đổi (ghi rõ file dùng chung):
-- `verify:admin`:
+  - Dùng chung: `src/site/shell.ts`, `src/site/renderers.ts`, `src/site/homeBlueprintLabels.ts`, `src/site/homeProjects.ts`, `src/styles/content.css`.
+  - Trang: `src/pages/projects.ts`, `src/pages/project.ts`, `src/pages/tools.ts`, `src/pages/tool.ts`.
+  - Test: `src/site/shell.test.ts`, `src/site/renderers.test.ts`, `src/site/homeBlueprintLabels.test.ts`.
+- `verify:admin`: đạt; 83 file test / 699 test đạt, build đạt; Admin initial JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip.
 - Công cụ đo (mốc → sau):
+  - Đối chiếu ảnh mẫu P5 / P6 / T5 → bốn trang dùng đúng ngôn ngữ hình học của mẫu: thẻ vuông, không bóng, ảnh có bo góc, nhãn monospace, hành động cuối thẻ; trang chi tiết giữ nguyên nội dung và thêm breadcrumb.
+  - Lần đo đầu ở 320 px: điều hướng đầu trang tràn ngang và mục `HDL` chỉ cao 19–24 px → sau sửa: không tràn ngang, mọi liên kết điều hướng / breadcrumb / hành động đạt tối thiểu 44 × 44 px.
+  - Stress breadcrumb tên 120 ký tự: nhãn section từng bị co xuống hai dòng → sau sửa: section luôn một dòng, phần tử cuối ellipsis, không tràn ngang.
+  - Playwright có `cacheStorage(await chromium.launch())`: bốn trang × EN / VI đạt tại 320×568, 360×640, 375×667, 390×844, 412×915, 430×932, 900×800, 1440×731, 1920×940, 2560×1300; không ảnh hỏng, có `alt`, không cuộn ngang, chữ phụ nhỏ nhất 14 px, tương phản chữ phụ thấp nhất 6,23:1, chênh chiều cao các thẻ cùng hàng 0 px; summary Project clamp 4 dòng trên điện thoại và hiện đủ trên desktop; focus-visible có outline 3 px.
+  - Đã xem trực tiếp 16 ảnh tạm (bốn trang × EN / VI tại 390 px và 1440 px); ảnh nằm ngoài Git.
+  - `node tools/website-preview-height-check.mjs` → chưa đo được Preview Website trong Admin: chờ `.admin-shell` hết 60 giây; kiểm tra cho thấy trang đang ở form `PRIVATE CMS`, `.auth/admin.json` đã hết hạn.
 - **Chữ in mới đến từ đâu (E-012):**
+  - Breadcrumb `HDL`: nhãn cố định đã có của logo; `Projects` / `Automation`: lấy từ `websiteNavigationLabels`; tên cuối: `Project.name` / `AutomationTool.name`, qua `localize`; `Breadcrumb` / `Đường dẫn`: nhãn truy cập cố định trong `shellCopy`, không in ra màn hình.
+  - `SHEET`: nhãn cố định dùng chung từ `homeBlueprintLabels`; số thứ tự tính từ vị trí item đang hiển thị; địa điểm lấy từ `Project.location`.
+  - `TOOL` / `CÔNG CỤ`: nhãn cố định song ngữ từ `homeBlueprintLabels`; số thứ tự tính từ vị trí item đang hiển thị; `BIM AUTOMATION`: nhãn cố định đã có trong renderer.
+  - `View case study` / `VIEW TOOL`: nhãn cố định đã có trong `rendererCopy`; chỉ đổi kiểu hiển thị bằng CSS. Không thêm ô nhập hay nội dung Profile mới.
 - **Checklist giao diện từng mục:**
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+  - `docs/ui-guidelines.md` §9.1: đạt — `verify:admin` đạt.
+  - §9.2: đạt với trang công khai — kiểm EN / VI, chuột / bàn phím tại 390 px và 1440 px; ma trận kích thước nêu trên đạt.
+  - §9.3: đạt — kiểm riêng 360 px, không cuộn ngang; nội dung dài / thiếu an toàn, ảnh có `alt`.
+  - §9.4–§9.5: không áp dụng — không đổi tài liệu in.
+  - §9.6: chưa kiểm được — Preview Website trong Admin bị chặn bởi phiên đăng nhập hết hạn; không ghi nhận là đạt.
+  - §9.7–§9.10: không áp dụng — không đổi màn hình Admin, Supabase, tài liệu in hay quy tắc responsive mới.
+  - `docs/92-ui-rules.md` §2.1: chưa thể khép vì §9.6 còn bị chặn; các mục công khai đã đạt.
+  - §2.2: đạt — đã áp dụng UI-14 cho dữ liệu dài và các quy tắc mục tiêu chạm / focus hiện có.
+  - §2.3: đạt với trang công khai bằng container / renderer thật; Preview Admin chưa đo vì hết phiên.
+  - §2.4: đạt — thử tên 120 ký tự, nội dung thật và toàn bộ item đang xuất bản.
+  - §2.5: đạt — số đo nêu ở mục công cụ đo, gồm chênh chiều cao 0 px và tương phản thấp nhất 6,23:1.
+  - §2.6: đạt — phần dùng chung được liệt kê rõ; không tạo bản sao thứ ba.
+  - §2.7: đạt — hai lỗi đo được đã sửa; không phát sinh mẫu lỗi mới ngoài UI-14 và quy tắc mục tiêu chạm hiện có.
+- Chỗ làm khác đề bài và lý do: không làm khác thiết kế. Riêng phép đo Preview Admin chưa thực hiện được do phiên `.auth` hết hạn; đây là điều kiện vận hành, không phải thay đổi phạm vi.
+- Câu hỏi: Ví dụ hiện tại `http://localhost:5199/admin/` chỉ hiện form `PRIVATE CMS`, nên chưa thể đo Preview ở 1440 / 1280 / 768 / 390 px và công tắc EN / VI. Có hai phương án: (A) người vận hành chạy `npm run shots:login`, rồi giao lại để Codex đo nốt; (B) để Claude đo khi review và chấp nhận mục 6 còn bỏ ngỏ trong báo cáo code. **Khuyến nghị A** vì đề bài yêu cầu người code đo Preview và cách này khép đủ tiêu chí trước review; cái giá là cần đăng nhập lại một lần, còn B chuyển phần thiếu sang vòng review. Mẫu trả lời ngắn: `Đã chạy shots:login, tiếp tục GD3-64.`
 
 ## 6. Review của Claude
 
