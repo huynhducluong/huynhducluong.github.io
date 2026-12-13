@@ -1,6 +1,6 @@
 # GD3-81 — Giữ cho dự án Supabase không bị tạm dừng (keep-alive bằng pg_cron)
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/81-keepalive-pg-cron` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Nhỏ (1 migration + 1 test, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành đã chạy migration; chờ xác nhận lượt chạy tự động đầu tiên) · **Nhánh:** `gd3/81-keepalive-pg-cron` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Nhỏ (1 migration + 1 test, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018, ADR-019):** **có migration**, nên **không tự gộp**: chỉ gộp sau khi người vận hành đã chạy migration trên Supabase production và đã kiểm theo bước thủ công ở mục 4.
 
 ## 1. Mục tiêu
@@ -48,4 +48,4 @@ Làm, trong **một** migration `supabase/migrations/202612140001_schedule_keepa
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `50942db`): ĐẠT sạch.** Migration idempotent, chỉ ba `net.http_get` với publishable key công khai, không secret, không ghi dữ liệu; khối kiểm cuối chặn job sai; test 3/3 và `verify:admin` 854/854 (Codex, `VITEST_MAX_WORKERS=1`). **Người vận hành chạy migration trên production (2026-12-13):** SQL Editor báo thành công, job mã 2; `select … from cron.job` ra đúng một dòng `keepalive-daily` / `40 19 * * *` / `active`; bắn thử một GET thì `net._http_response` trả `200` (người vận hành xác nhận bằng lời, quên chụp). **Còn lại:** sau 02:40 sáng 2026-12-14 (giờ Việt Nam) kiểm `cron.job_run_details` có `succeeded`.
