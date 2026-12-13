@@ -30,14 +30,15 @@ Một bước (mục 1), rồi `verify:admin` một lần.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1. Test liên quan đạt và đã kiểm hai favicon trên bản dựng như CI.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `dist/` đã kiểm:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1. Đạt 12/12 test liên quan và cổng kiểm cuối.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/82-bieu-tuong-tab-admin-xanh` từ `3438b31`. WIP `3859b0b`, ngay trước commit báo cáo.
+- File đã đổi: `scripts/brand-assets.mjs`, `public/favicon-admin.svg`, `src/site/logo.test.ts` và mục 5 này. Giữ nguyên `WEBSITE_DARK_SURFACE`, đường dẫn favicon của Admin và `theme-color`.
+- Đã chạy `build → snapshot → prerender → site-files → brand-assets`. `dist/favicon-admin.svg` khớp tệp dự phòng từng byte, cùng hình V1 với bản dựng lại bằng `--defaults`, nền `#0772a4` và nét trắng. Tương phản trắng/nền **5,314:1**. `dist/admin/index.html` vẫn trỏ `/favicon-admin.svg`. Favicon công khai khớp màu theme bản chụp `2026.12.13-114749` là `#4403eb`.
+- Vite preview trả HTTP 200 cho favicon Admin, kiểm trang Admin không đăng nhập. Đã chụp và mở ảnh SVG render 64 × 64 px. Đây là ảnh biểu tượng từ bản dựng, không phải ảnh thanh tab của trình duyệt. Các mục checklist bố cục trong trang ngoài phạm vi vì thay đổi chỉ ở favicon.
+- `npm run verify:admin` đạt sau một lần chạy với `VITEST_MAX_WORKERS=1` trên Windows. 99 file, 851 test. Bundle Admin giữ 95,7/115,0 kB JS gzip và 27,8/28,0 kB CSS gzip.
+- Chỗ làm khác đề bài và lý do: không có sai khác triển khai.
+- Câu hỏi: không có.
 
 ## 6. Review của Claude
 
