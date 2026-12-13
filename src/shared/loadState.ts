@@ -7,6 +7,12 @@ import "../styles/load-state.css";
 import { withWebsiteLanguage } from "../site/shell";
 import { escapeHtml, type Language } from "./format";
 import { NoPublishedReleaseError } from "./noPublishedRelease";
+import {
+  loadSnapshot,
+  loadSnapshotManifest,
+  samePublishedContent,
+  type SnapshotKind,
+} from "./snapshot";
 
 export { NoPublishedReleaseError };
 
@@ -15,6 +21,7 @@ export type LoadStateKind = "loading" | "failed" | "none";
 
 /** A page that has not loaded within this long says so (the loading state is on screen all along); under ten seconds. */
 export const LOAD_TIMEOUT_MS = 9_000;
+export const DOCUMENT_LIVE_TIMEOUT_MS = 4_000;
 
 interface LoadCopy {
   loading: string;
@@ -51,7 +58,41 @@ export const renderLoadState = (app: HTMLElement, subject: LoadSubject, language
   app.innerHTML = `<main class="load-state" data-load-state="${kind}" ${role}${busy}><span class="load-state__mark" aria-hidden="true"></span><h1>${escapeHtml(title)}</h1>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}${actions}</main>`;
 };
 
-const timeout = (ms: number): Promise<never> => new Promise((_, reject) => { window.setTimeout(() => reject(new Error("The request timed out.")), ms); });
+interface LoadAttempt<T> {
+  data?: T;
+  error?: unknown;
+}
+
+interface SnapshotSource<T> {
+  kind: SnapshotKind;
+  normalize?: (data: T) => T;
+}
+
+export interface LoadPublicDataOptions<T> {
+  homeLink?: boolean;
+  timeoutMs?: number;
+  snapshot?: SnapshotSource<T> & { onRefresh: (data: T) => void };
+  fallbackSnapshot?: SnapshotSource<T>;
+}
+
+const attemptLoad = async <T>(load: () => Promise<T>, timeoutMs: number): Promise<LoadAttempt<T>> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = globalThis.setTimeout(() => reject(new Error("The request timed out.")), timeoutMs);
+  });
+  try {
+    return { data: await Promise.race([load(), timeout]) };
+  } catch (error) {
+    return { error };
+  } finally {
+    if (timer !== undefined) globalThis.clearTimeout(timer);
+  }
+};
+
+const waitForRetry = async (app: HTMLElement): Promise<void> => {
+  const retry = app.querySelector<HTMLButtonElement>("[data-load-retry]");
+  await new Promise<void>((resolve) => { retry?.addEventListener("click", () => resolve(), { once: true }); });
+};
 
 /**
  * Loads a public page's data. The loading state is on screen at once; a failure (including no answer within ten
@@ -63,21 +104,64 @@ export const loadPublicData = async <T>(
   subject: LoadSubject,
   language: Language,
   load: () => Promise<T>,
-  options: { homeLink?: boolean; timeoutMs?: number } = {},
+  options: LoadPublicDataOptions<T> = {},
 ): Promise<T | null> => {
-  for (;;) {
+  let firstAttempt: Promise<LoadAttempt<T>> | null = null;
+  let loadingDrawn = false;
+
+  if (options.snapshot) {
     renderLoadState(app, subject, language, "loading");
-    try {
-      return await Promise.race([load(), timeout(options.timeoutMs ?? LOAD_TIMEOUT_MS)]);
-    } catch (error) {
-      if (error instanceof NoPublishedReleaseError) {
-        renderLoadState(app, subject, language, "none", options.homeLink);
-        return null;
-      }
-      console.warn("A public page could not load its data.", error);
-      renderLoadState(app, subject, language, "failed", options.homeLink);
-      const retry = app.querySelector<HTMLButtonElement>("[data-load-retry]");
-      await new Promise<void>((resolve) => { retry?.addEventListener("click", () => resolve(), { once: true }); });
+    loadingDrawn = true;
+    firstAttempt = attemptLoad(load, options.timeoutMs ?? LOAD_TIMEOUT_MS);
+    const rawSnapshot = await loadSnapshot<T>(options.snapshot.kind);
+    if (rawSnapshot) {
+      const normalize = options.snapshot.normalize ?? ((data: T): T => data);
+      const snapshot = normalize(rawSnapshot);
+      void (async () => {
+        const [liveAttempt, manifest] = await Promise.all([firstAttempt, loadSnapshotManifest()]);
+        if (liveAttempt?.data !== undefined) {
+          const live = normalize(liveAttempt.data);
+          if (!samePublishedContent(snapshot, live, manifest?.media ?? {})) {
+            globalThis.setTimeout(() => options.snapshot?.onRefresh(live), 0);
+          }
+        } else if (liveAttempt?.error !== undefined) {
+          console.warn("Live public data could not refresh the snapshot.", liveAttempt.error);
+        }
+      })();
+      return snapshot;
     }
   }
+
+  const liveTimeoutMs = options.fallbackSnapshot
+    ? options.timeoutMs ?? DOCUMENT_LIVE_TIMEOUT_MS
+    : options.timeoutMs ?? LOAD_TIMEOUT_MS;
+  for (;;) {
+    if (!loadingDrawn) renderLoadState(app, subject, language, "loading");
+    loadingDrawn = false;
+    const attempt = firstAttempt ? await firstAttempt : await attemptLoad(load, liveTimeoutMs);
+    firstAttempt = null;
+    if (attempt.data !== undefined) return attempt.data;
+    const error = attempt.error;
+    if (error instanceof NoPublishedReleaseError) {
+      renderLoadState(app, subject, language, "none", options.homeLink);
+      return null;
+    }
+    if (options.fallbackSnapshot) {
+      const rawSnapshot = await loadSnapshot<T>(options.fallbackSnapshot.kind);
+      if (rawSnapshot) {
+        console.warn("Live public document data could not load; using the snapshot.", error);
+        const normalize = options.fallbackSnapshot.normalize ?? ((data: T): T => data);
+        return normalize(rawSnapshot);
+      }
+    }
+    console.warn("A public page could not load its data.", error);
+    renderLoadState(app, subject, language, "failed", options.homeLink);
+    await waitForRetry(app);
+  }
+};
+
+export const renderPreservingScroll = (render: () => void): void => {
+  const { scrollX, scrollY } = window;
+  render();
+  window.scrollTo(scrollX, scrollY);
 };

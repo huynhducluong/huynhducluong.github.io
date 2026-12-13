@@ -66,7 +66,7 @@ const websiteContentFromRow = (row: WebsiteContentRow): WebsiteContent => ({
   sections: row.sections ?? structuredClone(websiteContentSeed.sections),
 });
 
-const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => {
+export const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => {
   const {
     navigation: _legacyNavigation,
     focus: _legacyFocus,
@@ -88,6 +88,15 @@ const websiteContentWithDefaults = (content: WebsiteContent): WebsiteContent => 
     },
   };
 };
+
+export const normalizeWebsiteRuntimeData = (payload: WebsiteRuntimeData): WebsiteRuntimeData => ({
+  ...payload,
+  content: websiteContentWithDefaults(payload.content),
+  professional: {
+    ...payload.professional,
+    profile: normalizeProfile(payload.professional.profile),
+  },
+});
 
 const professionalProfileCache = new MemoryRequestCache<ProfessionalProfileContent>(30_000);
 
@@ -252,15 +261,7 @@ export const loadPublishedWebsiteRelease = async (): Promise<WebsiteRuntimeData>
     .maybeSingle();
   if (error) throw error;
   if (!data?.payload) throw new NoPublishedReleaseError("Website");
-  const payload = data.payload as WebsiteRuntimeData;
-  return {
-    ...payload,
-    content: websiteContentWithDefaults(payload.content),
-    professional: {
-      ...payload.professional,
-      profile: normalizeProfile(payload.professional.profile),
-    },
-  };
+  return normalizeWebsiteRuntimeData(data.payload as WebsiteRuntimeData);
 };
 
 export const listWebsiteReleases = async (): Promise<ReleaseHistory<DocumentReleaseSummary>> => {

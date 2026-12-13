@@ -167,6 +167,16 @@ const loadLiveCvData = async (adminPreview: boolean): Promise<CvRuntimeData> => 
   };
 };
 
+export const normalizePublishedCvRuntimeData = (runtime: CvRuntimeData): CvRuntimeData => ({
+  ...runtime,
+  content: {
+    ...runtime.content,
+    allowPdf: isPublicPdfAllowed(runtime.content),
+    theme: runtime.content.theme ?? { presetId: runtime.content.themeId },
+    profile: normalizeProfile(runtime.content.profile),
+  },
+});
+
 export const loadCvData = async (options: { adminPreview?: boolean; preferRelease?: boolean } = {}): Promise<CvRuntimeData> => {
   const adminPreview = options.adminPreview ?? false;
   const preferRelease = options.preferRelease ?? !adminPreview;
@@ -176,11 +186,7 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
       let activeError: unknown;
       try {
         const activeRelease = await loadActiveProfileDocumentRelease<CvRuntimeData>("cv");
-        if (activeRelease) {
-          activeRelease.content.theme ??= { presetId: activeRelease.content.themeId };
-          activeRelease.content.profile = normalizeProfile(activeRelease.content.profile);
-          return activeRelease;
-        }
+        if (activeRelease) return normalizePublishedCvRuntimeData(activeRelease);
       } catch (error) {
         // Fall through to the legacy release table until the library migration is applied.
         activeError = error;
@@ -192,13 +198,7 @@ export const loadCvData = async (options: { adminPreview?: boolean; preferReleas
         .limit(1)
         .maybeSingle();
       if (error) throw error;
-      if (data?.payload) {
-        const runtime = data.payload as CvRuntimeData;
-        runtime.content.allowPdf = isPublicPdfAllowed(runtime.content);
-        runtime.content.theme ??= { presetId: runtime.content.themeId };
-        runtime.content.profile = normalizeProfile(runtime.content.profile);
-        return runtime;
-      }
+      if (data?.payload) return normalizePublishedCvRuntimeData(data.payload as CvRuntimeData);
       // If the first query failed, an empty answer from the second proves nothing: it is a failure to load.
       if (activeError) throw activeError;
       throw new NoPublishedReleaseError("CV");

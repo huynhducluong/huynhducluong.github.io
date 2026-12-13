@@ -25,6 +25,7 @@ import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectShee
 import { renderHomeToolCard, renderTags } from "./site/renderers";
 import { applyWebsiteTheme, readWebsiteLanguage, siteFooter, withWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
+import { websiteSnapshot } from "./site/websiteSnapshot";
 
 document.body.classList.add("home-page");
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -326,6 +327,18 @@ const renderPage = (language: Language): void => {
   );
 };
 
+const refreshWebsiteData = (next: WebsiteRuntimeData): void => {
+  const selectedFilter = [...app.querySelectorAll<HTMLButtonElement>(".chip[data-filter]")]
+    .find((chip) => chip.getAttribute("aria-pressed") === "true")?.dataset.filter ?? "";
+  websiteData = next;
+  renderPage(currentLanguage);
+  if (selectedFilter) {
+    [...app.querySelectorAll<HTMLButtonElement>(".chip[data-filter]")]
+      .find((chip) => chip.dataset.filter === selectedFilter)
+      ?.click();
+  }
+};
+
 const initialize = async (): Promise<void> => {
   const params = new URLSearchParams(window.location.search);
   const wantsPreview = params.get("preview") === "1";
@@ -342,7 +355,10 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  websiteData = await loadPublicData(app, "website", currentLanguage, () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), { homeLink: false });
+  websiteData = await loadPublicData(app, "website", currentLanguage, () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), {
+    homeLink: false,
+    snapshot: adminPreview ? undefined : websiteSnapshot(refreshWebsiteData),
+  });
   if (!websiteData) return;
   renderPage(currentLanguage);
   if (adminPreview) {
