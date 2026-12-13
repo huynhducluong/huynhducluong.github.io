@@ -1,6 +1,6 @@
 # GD3-75 — Đăng nhập Admin: ô Email trống, không khóa cứng email của chủ web
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/75-dang-nhap-email-trong` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Nhỏ (~4 file + test, không migration, không đổi giao diện công khai) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/75-dang-nhap-email-trong` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Nhỏ (~4 file + test, không migration, không đổi giao diện công khai) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF (chỉ màn đăng nhập Admin). Vì liên quan đăng nhập, Claude thử bằng trình duyệt thật trước khi gộp.
 
 ## 1. Mục tiêu
@@ -53,3 +53,4 @@ Xem mục 1: sáu bước đánh số 1 – 6 và phần "Không làm".
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-13 (commit `ff795d9`): ĐẠT sạch.** Claude chạy lại `verify:admin`: 91 file / 795 test đạt, Admin JS 95,7 / 115,0 kB, CSS 27,8 / 28,0 kB; `grep adminEmail` trong `src/` và `scripts/`: 0. Thử trên trình duyệt thật (chưa đăng nhập): `/admin/` hiện ô Email **trống**, không `readonly`, `required`, `autocomplete=username`, đang có focus; không còn email của chủ web trong HTML; Tab từ Email tới Password; email rỗng không gọi Supabase; email gõ tay được gửi đúng trong yêu cầu đăng nhập; đổi sang Magic Link giữ nguyên email; Magic Link lỗi 422 hiện thông báo trung tính "If this email can sign in, a Magic Link has been sent.". **Chưa tự kiểm:** Chrome tự điền thật (người vận hành kiểm bằng trình duyệt của mình) và nhánh 429 bằng trình duyệt (có test đơn vị).

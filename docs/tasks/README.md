@@ -194,7 +194,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-72](GD3-72-ban-chup-du-lieu-va-anh.md) | Bản tĩnh bước 1: bản chụp dữ liệu và ảnh đã publish vào bản deploy (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-73](GD3-73-doc-ban-chup-truoc-lam-tuoi-sau.md) | Bản tĩnh bước 2: Website đọc bản chụp trước rồi làm tươi; CV và Portfolio dùng bản chụp khi Supabase không trả lời (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-74](GD3-74-hero-stack-ba-phan-mem-mot-cong-nghe.md) | Hero trang chủ: ô STACK = ba công nghệ của dự án nổi bật + một của công cụ nổi bật (W-133; ADR-089) | `ĐẠT` (gộp 2026-12-13) |
-| [GD3-75](GD3-75-dang-nhap-admin-email-trong.md) | Đăng nhập Admin: ô Email trống, bỏ `adminEmail` khỏi cấu hình, Magic Link báo trung tính (W-134; ADR-090) | `GIAO CODE` (Nhỏ; Claude tự gộp nếu review sạch) |
+| [GD3-75](GD3-75-dang-nhap-admin-email-trong.md) | Đăng nhập Admin: ô Email trống, bỏ `adminEmail` khỏi cấu hình, Magic Link báo trung tính (W-134; ADR-090) | `ĐẠT` (gộp 2026-12-13, tự gộp) |
 | [GD3-76](GD3-76-mo-hinh-trang-thuan.md) | Bản tĩnh bước 3a: tách mô hình trang thuần của năm trang Website, không đổi hiển thị (ADR-087) | `GIAO CODE` (Vừa; Claude tự gộp nếu so sánh trước / sau giống hệt) |
 | [GD3-77](GD3-77-dung-truoc-html-seo.md) | Bản tĩnh bước 3b: dựng trước HTML, thẻ SEO, địa chỉ `/project/<slug>/`, tiếp quản không nháy (ADR-087) | `GIAO CODE` (Lớn; chỉ giao sau khi GD3-76 gộp; cần người vận hành duyệt gộp) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |

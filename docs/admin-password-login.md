@@ -24,4 +24,4 @@ Nếu không còn session đã xác thực, dùng lệnh thiết lập cục b�
 4. Dán Secret key, sau đó nhập và xác nhận password mới. Cả ba prompt đều được ẩn.
 5. Sau thông báo thành công, đóng terminal và kiểm tra đăng nhập Password tại `/admin/`.
 
-Utility thiết lập đọc URL project và email Admin từ cấu hình project dùng chung. Nó không lưu hoặc in Secret key hay password. Không bao giờ làm lộ Secret key trong code trình duyệt, commit nó hoặc gửi cho người khác. Không sửa trực tiếp `auth.users` và không xóa/tạo lại người dùng hiện có, vì ID của họ liên kết với allowlist Admin và có thể sở hữu object Storage đã upload.
+Utility thiết lập đọc URL project từ cấu hình dùng chung và **hỏi email Admin khi chạy** (từ GD3-75, email không còn nằm trong cấu hình phía trình duyệt). Nó không lưu hoặc in Secret key hay password. Không bao giờ làm lộ Secret key trong code trình duyệt, commit nó hoặc gửi cho người khác. Không sửa trực tiếp `auth.users` và không xóa/tạo lại người dùng hiện có, vì ID của họ liên kết với allowlist Admin và có thể sở hữu object Storage đã upload.
