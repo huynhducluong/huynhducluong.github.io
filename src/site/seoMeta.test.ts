@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import seoSource from "./seoMeta.ts?raw";
+import { renderSeoMeta, seoDescription, SITE_ORIGIN } from "./seoMeta";
+
+const model = { title: 'BIM & "Delivery" <Case>', description: "From models to drawings & delivery" };
+const options = { path: "/project/sample/", baseUrl: "/", siteName: "Example & Co", type: "article" } as const;
+const readJsonLd = (html: string) => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "");
+
+describe("Website SEO metadata", () => {
+  it("shortens at word boundaries, accounts for the ellipsis, and never cuts a grapheme", () => {
+    const words = "BIM ".repeat(39).trimEnd();
+    expect(seoDescription(`${words} delivery`)).toBe(`${words}…`);
+    expect(seoDescription("a".repeat(160))).toHaveLength(160);
+    expect(seoDescription("  BIM\n  design  ")).toBe("BIM design");
+    expect(seoDescription("x".repeat(158) + "😀xxx")).toBe("x".repeat(158) + "…");
+    expect(seoDescription("c".repeat(158) + "e\u0301more")).toBe("c".repeat(158) + "…");
+    expect(seoDescription(`${words}… next`)).toBe(`${words}…`);
+  });
+
+  it("uses the same absolute canonical and Open Graph URL and escapes text once", () => {
+    expect(SITE_ORIGIN).toBe("https://huynhducluong.github.io");
+    const html = renderSeoMeta(model, { ...options, imagePath: "/assets/media/a file.jpg" });
+    expect(html).toContain(`<link rel="canonical" href="${SITE_ORIGIN}/project/sample/">`);
+    expect(html).toContain(`<meta property="og:url" content="${SITE_ORIGIN}/project/sample/">`);
+    expect(html).toContain('<meta property="og:type" content="article">');
+    expect(html).toContain('<meta property="og:title" content="BIM &amp; &quot;Delivery&quot; &lt;Case&gt;">');
+    expect(html).toContain('<meta property="og:site_name" content="Example &amp; Co">');
+    expect(html).toContain('<meta name="description" content="From models to drawings &amp; delivery">');
+    expect(html).toContain(`<meta name="twitter:image" content="${SITE_ORIGIN}/assets/media/a%20file.jpg">`);
+    expect(html).not.toContain("&amp;amp;");
+  });
+
+  it("uses the local profile image on a page without public snapshot media", () => {
+    const html = renderSeoMeta(model, {
+      ...options, path: "/", type: "website", imagePath: "https://external.example/cover.jpg",
+    });
+    expect(html).toContain(`<meta property="og:image" content="${SITE_ORIGIN}/assets/profile/profile.jpg">`);
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(html).toContain('<meta property="og:locale" content="en_US">');
+    expect(html).not.toContain("application/ld+json");
+  });
+
+  it("renders one valid JSON-LD Person block and prevents an embedded closing tag", () => {
+    const person = { name: "Example </script> & Co", jobTitle: "Coordinator" };
+    const html = renderSeoMeta(model, { ...options, path: "/", type: "website", structuredData: { person } });
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(readJsonLd(html)).toEqual({ "@context": "https://schema.org", "@type": "Person", ...person, url: `${SITE_ORIGIN}/` });
+  });
+
+  it("renders detail breadcrumb JSON-LD with absolute links in order and needs no DOM", () => {
+    const breadcrumbs = [
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects/" },
+      { name: "Example & Co", path: options.path },
+    ];
+    const schema = readJsonLd(renderSeoMeta(model, { ...options, structuredData: { breadcrumbs } }));
+    expect(schema["@type"]).toBe("BreadcrumbList");
+    expect(schema.itemListElement).toEqual(breadcrumbs.map(({ name, path }, index) => ({
+      "@type": "ListItem", position: index + 1, name, item: `${SITE_ORIGIN}${path}`,
+    })));
+    expect(seoSource).toContain("export const renderSeoMeta");
+    expect(seoSource).not.toMatch(/\b(?:window|document|location)\b/);
+  });
+});

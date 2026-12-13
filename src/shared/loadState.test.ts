@@ -5,6 +5,7 @@ import portfolioMain from "../portfolio/main.ts?raw";
 import cvRepository from "../services/cvRepository.ts?raw";
 import documentRepository from "../services/documentRepository.ts?raw";
 import websiteRepository from "../services/websiteRepository.ts?raw";
+import { PRERENDER_LANGUAGE_CLASS, takePrerenderedPage } from "../site/prerenderedPage";
 
 const snapshotMocks = vi.hoisted(() => ({
   loadSnapshot: vi.fn(),
@@ -26,10 +27,11 @@ import {
 } from "./loadState";
 
 /** A stand-in for #app that records what is drawn and lets a test press "Try again". */
-const fakeApp = () => {
+const fakeApp = (dataset: DOMStringMap = {}) => {
   const history: string[] = [];
   let retry: (() => void) | null = null;
   const app = {
+    dataset,
     set innerHTML(html: string) {
       history.push(html);
       retry = null;
@@ -48,7 +50,7 @@ describe("public load states (ADR-060)", () => {
     vi.useFakeTimers();
     snapshotMocks.loadSnapshot.mockReset().mockResolvedValue(null);
     snapshotMocks.loadSnapshotManifest.mockReset().mockResolvedValue({ media: {} });
-    vi.stubGlobal("document", { documentElement: { lang: "" } });
+    vi.stubGlobal("document", { documentElement: { lang: "", classList: { remove: vi.fn() } } });
     vi.stubGlobal("window", { location: { origin: "https://example.test" }, setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args) });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
@@ -119,6 +121,47 @@ describe("public load states (ADR-060)", () => {
     })).resolves.toBe(snapshot);
     await vi.advanceTimersByTimeAsync(0);
     expect(states(history)).toEqual(["loading"]);
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("keeps the English DOM visible and offers it for one takeover when the snapshot matches", async () => {
+    const snapshot = { version: "current" };
+    const { app, history } = fakeApp({ prerendered: "home", prerenderedVersion: "current" });
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    await expect(loadPublicData(app, "website", "en", async () => snapshot, {
+      snapshot: { kind: "website", onRefresh: vi.fn(), version: (data) => data.version },
+    })).resolves.toBe(snapshot);
+    expect(history).toEqual([]);
+    expect(takePrerenderedPage(app)).toBe(true);
+    expect(takePrerenderedPage(app)).toBe(false);
+  });
+
+  it("returns a mismatched snapshot for normal rendering and never adopts Vietnamese content", async () => {
+    const snapshot = { version: "new" };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const source = { kind: "website", onRefresh: vi.fn(), version: (data: typeof snapshot) => data.version } as const;
+    const en = fakeApp({ prerendered: "home", prerenderedVersion: "old" });
+    await expect(loadPublicData(en.app, "website", "en", async () => snapshot, { snapshot: source })).resolves.toBe(snapshot);
+    expect(takePrerenderedPage(en.app)).toBe(false);
+    const viPage = fakeApp({ prerendered: "home", prerenderedVersion: "new" });
+    await expect(loadPublicData(viPage.app, "website", "vi", async () => snapshot, { snapshot: source })).resolves.toBe(snapshot);
+    expect(viPage.history[0]).toContain("Đang tải trang");
+    expect(takePrerenderedPage(viPage.app)).toBe(false);
+    expect(document.documentElement.classList.remove).toHaveBeenCalledWith(PRERENDER_LANGUAGE_CLASS);
+  });
+
+  it("runs the legacy redirect against snapshot data and skips rendering and refresh", async () => {
+    const snapshot = { version: "old" };
+    const live = { version: "new" };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const { app } = fakeApp();
+    const redirect = vi.fn(() => true);
+    const onRefresh = vi.fn();
+    await expect(loadPublicData(app, "website", "en", async () => live, {
+      snapshot: { kind: "website", onRefresh, redirect },
+    })).resolves.toBeNull();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(redirect).toHaveBeenCalledWith(snapshot);
     expect(onRefresh).not.toHaveBeenCalled();
   });
 

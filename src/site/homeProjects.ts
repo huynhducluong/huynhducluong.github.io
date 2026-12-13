@@ -60,7 +60,7 @@ export const renderProjectSheet = (
   context?: PageContext,
 ): string => {
   const text = projectsCopy[language];
-  const href = projectUrl(project.slug, language, context);
+  const href = escapeHtml(projectUrl(project.slug, language, context));
   const number = homeBlueprintLabels(language).projectSheet(index);
   const location = localize(project.location, language);
   const role = project.role ? localize(project.role, language) : "";

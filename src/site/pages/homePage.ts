@@ -216,8 +216,8 @@ export const buildHomePage = (
 
   return {
     html,
-    title: localize(content.seoTitle, language),
-    description: localize(content.seoDescription, language),
+    title: content.seoTitle[language] || content.seoTitle.en,
+    description: content.seoDescription[language] || content.seoDescription.en,
     lang: language,
     themeVars: websiteThemeVars(content),
     status: "ok",

@@ -4,6 +4,17 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "/",
+  plugins: [{
+    name: "public-detail-dev-routes",
+    configureServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const { pathname, search } = new URL(request.url ?? "/", "http://localhost");
+        const detail = /^\/(project|tool)\/[a-zA-Z0-9_-]+\/?$/.exec(pathname);
+        if (request.method === "GET" && detail) request.url = `/${detail[1]}/index.html${search}`;
+        next();
+      });
+    },
+  }],
   // Stylesheet contract tests import CSS with ?raw; without this Vitest replaces CSS with an empty string.
   test: { css: true },
   build: {

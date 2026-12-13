@@ -5,7 +5,8 @@ import "../styles/site-shell.css";
 import "../styles/content.css";
 import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
-import { readSlug, readWebsiteLanguage } from "../site/shell";
+import { readWebsiteLanguage } from "../site/shell";
+import { legacyDetailRedirect, requestedDetailSlug } from "../site/publicDetails";
 import { watchHeaderScroll } from "../site/stickyHeader";
 import { type Language } from "../shared/format";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
@@ -21,12 +22,19 @@ const syncHeader = watchHeaderScroll(app, window);
 
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
+const pageContext = () => ({ currentUrl: window.location.href, baseUrl: import.meta.env.BASE_URL });
+
 const render = (release: WebsiteRuntimeData, language: Language): void => {
-  applyPageModel(app, buildToolPage(release, language, {
-    currentUrl: window.location.href,
-    baseUrl: import.meta.env.BASE_URL,
-  }, readSlug()));
+  const context = pageContext();
+  applyPageModel(app, buildToolPage(release, language, context, requestedDetailSlug(context, "tool", release.tools)));
   syncHeader();
+};
+
+const redirectLegacy = (snapshot: WebsiteRuntimeData): boolean => {
+  const target = legacyDetailRedirect(pageContext(), "tool", snapshot.tools);
+  if (!target) return false;
+  window.location.replace(target);
+  return true;
 };
 
 const initialize = async (): Promise<void> => {
@@ -41,7 +49,7 @@ const initialize = async (): Promise<void> => {
     return;
   }
   const data = await loadPublicData(app, "website", readWebsiteLanguage(), () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), {
-    snapshot: adminPreview ? undefined : websiteSnapshot((next) => render(next, readWebsiteLanguage())),
+    snapshot: adminPreview ? undefined : websiteSnapshot((next) => render(next, readWebsiteLanguage()), redirectLegacy),
   });
   if (!data) return;
   render(data, readWebsiteLanguage());
