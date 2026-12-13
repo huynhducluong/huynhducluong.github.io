@@ -142,3 +142,5 @@ CRUD là SELECT, INSERT, UPDATE và DELETE. Cột `anon` ghi quyền đọc kế
 **2. [Nên sửa] Thông báo lỗi kèm mã lỗi.** `checked()` và `uploadFile` đang bỏ hết lỗi SDK. Thêm **mã lỗi / mã HTTP** (ví dụ `42501`, `23505`, `413`) vào thông báo, **không** in `message` / `details` (có thể chứa dữ liệu riêng) và không in khóa. Test: mã lỗi có trong thông báo, chuỗi dữ liệu và secret không có.
 
 **Gộp (cập nhật):** có migration → cần người vận hành chạy `202612150001` trên production (ADR-019) **và** diễn tập khôi phục đạt.
+
+**Review vòng 2 (2026-12-13, commit `66fc5b0`): code ĐẠT.** Migration chỉ một lệnh `grant select, insert, update, delete … to service_role` trên 23 bảng. Claude đối chiếu độc lập mọi `grant` / `revoke` trong migrations: cả 23 bảng có đủ cho `service_role` và `authenticated` (ba bảng release chỉ select + insert, đúng như cũ); `anon` chỉ đọc các bảng công khai, không đổi. Thông báo lỗi kèm mã, không kèm dữ liệu. `verify:admin` 104 file / 903 test. **Chờ:** người vận hành chạy `202612150001` trên production, rồi diễn tập khôi phục.
