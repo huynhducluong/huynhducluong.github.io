@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "verify:admin": "npm run check && npm run test && npm run build && npm run check:admin-bundle",
     "check:admin-bundle": "node scripts/check-admin-bundle.mjs",
+    "snapshot": "node scripts/snapshot.mjs",
     "shots": "node scripts/admin-screenshots.mjs",
     "shots:login": "node scripts/admin-screenshots.mjs --login",
     "build": "tsc && vite build",
