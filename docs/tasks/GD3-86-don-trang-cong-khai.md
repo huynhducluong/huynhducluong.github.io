@@ -71,4 +71,9 @@
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `976d2c7`): 1 vòng sửa (người vận hành chọn A).** `verify:admin` 104 file / 907 test; chuỗi dựng đạt. So ảnh ở 390 px, DPR 3: bản 512 px mềm thấy rõ ở mặt và gọng kính. Làm trên cùng nhánh, commit `wip(GD3-86 sửa): …`, bổ sung mục 5.
+
+1. **Ảnh hero điện thoại rộng 768 px** (`MOBILE_HERO_WIDTH`), khoảng 129 KB; giữ quy tắc "không nhỏ hơn ảnh gốc thì dùng ảnh gốc". Cập nhật test; đo lại LCP mobile (mục tiêu < 2,5 s) và dung lượng, ghi mục 5.
+2. **Mô tả bị `.…`:** khi `seoDescription` cắt ngắn và phần giữ lại đã kết thúc bằng dấu câu kết (`.` `!` `?`) thì không thêm `…`. Thêm test. Kiểm chuỗi CV và Portfolio thật vẫn ≥ 100 ký tự.
+
+Theme Website xanh `#0772a4` ở lần triển khai tới là người vận hành cố ý đổi (2026-12-13), không cần làm gì.
