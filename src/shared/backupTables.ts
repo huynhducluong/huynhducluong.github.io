@@ -1,0 +1,27 @@
+// Insertion order for restore. Delete in reverse order.
+// portfolio_admins is tied to Auth users and is recreated by bootstrap-admin.sql.
+export const backupTables = {
+  professional_profile: ["id"],
+  professional_credentials: ["id"],
+  credential_assets: ["id"],
+  credential_media_crops: ["id"],
+  projects: ["id"],
+  project_images: ["id"],
+  project_image_crops: ["id"],
+  project_media_crops: ["id"],
+  automation_tools: ["id"],
+  tool_images: ["id"],
+  tool_media_crops: ["id"],
+  cover_letters: ["id"],
+  cover_letter_projects: ["cover_letter_id", "project_id"],
+  cover_letter_tools: ["cover_letter_id", "tool_id"],
+  cv_content: ["id"],
+  cv_releases: ["id"],
+  portfolio_content: ["id"],
+  portfolio_releases: ["id"],
+  profile_documents: ["id"],
+  profile_document_releases: ["id"],
+  profile_photos: ["id"],
+  website_content: ["id"],
+  website_releases: ["id"],
+} as const;

@@ -64,7 +64,7 @@ Mỗi bước commit `wip(GD3-84 bước k): …`.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước 1. Bộ đọc kiểm định dạng ZIP v1, CRC, số dòng, kích thước và SHA-256. Test bộ đọc và bộ xuất đạt 15/15. Bộ đọc kiểm thành công ZIP thật ngoài repo với 23 bảng, 211 dòng và 145 tệp.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:

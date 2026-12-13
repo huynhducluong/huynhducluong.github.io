@@ -1,33 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
 import { supabaseConfig } from "../config/supabase";
-
-// portfolio_admins is tied to Auth users. Recreate it with bootstrap-admin.sql.
-export const backupTables = {
-  automation_tools: ["id"],
-  cover_letter_projects: ["cover_letter_id", "project_id"],
-  cover_letter_tools: ["cover_letter_id", "tool_id"],
-  cover_letters: ["id"],
-  credential_assets: ["id"],
-  credential_media_crops: ["id"],
-  cv_content: ["id"],
-  cv_releases: ["id"],
-  portfolio_content: ["id"],
-  portfolio_releases: ["id"],
-  professional_credentials: ["id"],
-  professional_profile: ["id"],
-  profile_document_releases: ["id"],
-  profile_documents: ["id"],
-  profile_photos: ["id"],
-  project_image_crops: ["id"],
-  project_images: ["id"],
-  project_media_crops: ["id"],
-  projects: ["id"],
-  tool_images: ["id"],
-  tool_media_crops: ["id"],
-  website_content: ["id"],
-  website_releases: ["id"],
-} as const;
+import { backupTables } from "../shared/backupTables";
 
 const tablePageSize = 1000;
 const storagePageSize = 100;
