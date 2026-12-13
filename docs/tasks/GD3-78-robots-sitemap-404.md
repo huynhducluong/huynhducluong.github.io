@@ -1,6 +1,6 @@
 # GD3-78 — Bản tĩnh, bước 4: robots.txt, sitemap.xml, trang 404 riêng, thẻ cho CV và Portfolio, noindex cho khung rỗng
 
-> **Trạng thái:** GIAO CODE (**chỉ giao khi GD3-77 đã gộp**, vì dùng `dist/data/prerendered.json`, `seoMeta` và `scripts/prerender` của GD3-77) · **Nhánh:** `gd3/78-robots-sitemap-404` từ `main` · **Ngày giao:** (khi GD3-77 gộp) · **Cỡ:** Vừa (~7 file: kịch bản tạo tệp site, trang 404, thẻ CV / Portfolio, CI, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/78-robots-sitemap-404` từ `main` · **Ngày giao:** (khi GD3-77 gộp) · **Cỡ:** Vừa (~7 file: kịch bản tạo tệp site, trang 404, thẻ CV / Portfolio, CI, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** thêm tệp và trang công khai mới, sửa quy trình deploy → **cần người vận hành duyệt**. Claude thử bằng bản dựng thật; sau deploy kiểm `robots.txt`, `sitemap.xml` và một địa chỉ không tồn tại trên web thật.
 
 ## 1. Mục tiêu
@@ -83,3 +83,4 @@
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-13 (commit `96896c1`): ĐẠT sạch.** Claude chạy thật: `verify:admin` 95 file / 834 test đạt (Admin JS 95,7 / 115,0 kB, CSS 27,8 / 28,0 kB); `build` → `snapshot` → `prerender` → `site-files`. `robots.txt` đúng (không liệt kê `/admin/`); `sitemap.xml` 28 url (5 + 19 + 4), không trùng, không `?id=`, đều tuyệt đối, chưa có `lastmod` (manifest chưa lưu ngày publish, không bịa). Máy chủ mô phỏng GitHub Pages: địa chỉ không có → HTTP 404 + trang 404 song ngữ, `noindex`, không cuộn ngang ở 390 / 1440 px, không lỗi console; `/project/<mới>/` và `/tool/<mới>/?lang=vi` chuyển sang `?id=` (giữ `lang`); CV và Portfolio có mô tả, canonical, og, không lộ số điện thoại / email trong thẻ; `noindex` đúng: Admin, Cover Letter, khung `/project/` `/tool/`, `404.html`; không có ở trang dựng sẵn và trang chủ.
