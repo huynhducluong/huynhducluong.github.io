@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.190.0 · **Cập nhật:** 2026-12-13 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.191.0 · **Cập nhật:** 2026-12-14 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.191.0 | 2026-12-14 | Keep-alive: lượt chạy tự động đầu tiên `succeeded` (02:40 ngày 14). Cả bốn lớp của ADR-086 đã kiểm. Còn: thay ảnh, sao lưu cuối, hạ gói Free, nghiệm thu. |
 | 1.190.0 | 2026-12-13 | Gộp [GD3-86](docs/tasks/GD3-86-don-trang-cong-khai.md): vùng bấm ≥ 24 px (#20), ảnh hero điện thoại 768 px, thẻ chia sẻ, mô tả CV / Portfolio. Website đổi sang theme xanh `#0772a4` theo bản publish của người vận hành. **Hết đề bài code** của giai đoạn đóng băng; còn kiểm keep-alive, ảnh và sao lưu cuối, hạ gói Free. |
 | 1.189.0 | 2026-12-13 | Gộp [GD3-85](docs/tasks/GD3-85-don-duong-trien-khai.md) (CI Node 24, `npm audit` 0, `.gitattributes`, bỏ code CV cũ, chữ Pre-publish; W-61, W-75 xong). Người vận hành kiểm đạt: điện thoại thật, in PDF CV, Magic Link (email mặc định của Supabase). Đã xóa nhánh cũ (#2). |
 | 1.188.0 | 2026-12-13 | Đã kiểm đăng ký công khai tắt. Giao [GD3-85](docs/tasks/GD3-85-don-duong-trien-khai.md), [GD3-86](docs/tasks/GD3-86-don-trang-cong-khai.md) (dọn trước đóng băng); thêm mục vận hành trong lúc đóng băng. |
