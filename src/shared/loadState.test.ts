@@ -5,7 +5,25 @@ import portfolioMain from "../portfolio/main.ts?raw";
 import cvRepository from "../services/cvRepository.ts?raw";
 import documentRepository from "../services/documentRepository.ts?raw";
 import websiteRepository from "../services/websiteRepository.ts?raw";
-import { LOAD_TIMEOUT_MS, loadPublicData, NoPublishedReleaseError, renderLoadState } from "./loadState";
+
+const snapshotMocks = vi.hoisted(() => ({
+  loadSnapshot: vi.fn(),
+  loadSnapshotManifest: vi.fn(),
+}));
+
+vi.mock("./snapshot", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./snapshot")>(),
+  loadSnapshot: snapshotMocks.loadSnapshot,
+  loadSnapshotManifest: snapshotMocks.loadSnapshotManifest,
+}));
+
+import {
+  DOCUMENT_LIVE_TIMEOUT_MS,
+  LOAD_TIMEOUT_MS,
+  loadPublicData,
+  NoPublishedReleaseError,
+  renderLoadState,
+} from "./loadState";
 
 /** A stand-in for #app that records what is drawn and lets a test press "Try again". */
 const fakeApp = () => {
@@ -28,6 +46,8 @@ const states = (history: string[]): string[] => history.map((html) => /data-load
 describe("public load states (ADR-060)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    snapshotMocks.loadSnapshot.mockReset().mockResolvedValue(null);
+    snapshotMocks.loadSnapshotManifest.mockReset().mockResolvedValue({ media: {} });
     vi.stubGlobal("document", { documentElement: { lang: "" } });
     vi.stubGlobal("window", { location: { origin: "https://example.test" }, setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args) });
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -87,6 +107,71 @@ describe("public load states (ADR-060)", () => {
     await vi.advanceTimersByTimeAsync(2);
     expect(states(history)).toEqual(["loading", "failed"]);
     expect(history.at(-1)).toContain("Không tải được trang lúc này");
+  });
+
+  it("returns the Website snapshot immediately and does not refresh identical live content", async () => {
+    const snapshot = { content: { title: "Same" }, order: [1, 2] };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const onRefresh = vi.fn();
+    const { app, history } = fakeApp();
+    await expect(loadPublicData(app, "website", "en", async () => ({ order: [1, 2], content: { title: "Same" } }), {
+      snapshot: { kind: "website", onRefresh },
+    })).resolves.toBe(snapshot);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states(history)).toEqual(["loading"]);
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("refreshes Website content exactly once when the live release differs", async () => {
+    const snapshot = { content: { title: "Old" } };
+    const live = { content: { title: "New" } };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const onRefresh = vi.fn();
+    const { app } = fakeApp();
+    await loadPublicData(app, "website", "en", async () => live, {
+      snapshot: { kind: "website", onRefresh },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onRefresh).toHaveBeenCalledWith(live);
+  });
+
+  it("keeps the Website snapshot without drawing an error when live loading fails", async () => {
+    const snapshot = { content: { title: "Snapshot" } };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const onRefresh = vi.fn();
+    const { app, history } = fakeApp();
+    await expect(loadPublicData(app, "website", "en", async () => Promise.reject(new Error("offline")), {
+      snapshot: { kind: "website", onRefresh },
+    })).resolves.toBe(snapshot);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states(history)).toEqual(["loading"]);
+    expect(onRefresh).not.toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledWith("Live public data could not refresh the snapshot.", expect.any(Error));
+  });
+
+  it("uses the document snapshot after the four-second live timeout", async () => {
+    expect(DOCUMENT_LIVE_TIMEOUT_MS).toBe(4_000);
+    const snapshot = { content: { version: "snapshot" } };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const { app, history } = fakeApp();
+    const pending = loadPublicData(app, "cv", "en", () => new Promise<never>(() => undefined), {
+      fallbackSnapshot: { kind: "cv" },
+    });
+    await vi.advanceTimersByTimeAsync(DOCUMENT_LIVE_TIMEOUT_MS);
+    await expect(pending).resolves.toBe(snapshot);
+    expect(states(history)).toEqual(["loading"]);
+    expect(console.warn).toHaveBeenCalledWith("Live public document data could not load; using the snapshot.", expect.any(Error));
+  });
+
+  it("keeps a real not-published answer instead of replacing it with a document snapshot", async () => {
+    snapshotMocks.loadSnapshot.mockResolvedValue({ content: { version: "old" } });
+    const { app, history } = fakeApp();
+    await expect(loadPublicData(app, "portfolio", "en", async () => Promise.reject(new NoPublishedReleaseError("Portfolio")), {
+      fallbackSnapshot: { kind: "portfolio" },
+    })).resolves.toBeNull();
+    expect(states(history)).toEqual(["loading", "none"]);
+    expect(snapshotMocks.loadSnapshot).not.toHaveBeenCalled();
   });
 
   it("is used by every public page, and the repositories keep the two answers apart", () => {
