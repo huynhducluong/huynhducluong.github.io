@@ -67,7 +67,13 @@ import { extensionForMime, optimizedStoragePath, optimizeImage, PUBLIC_CACHE_CON
 import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
-import { normalizeAdminLoginEmail } from "./login";
+import {
+  MAGIC_LINK_NETWORK_MESSAGE,
+  MAGIC_LINK_NEUTRAL_MESSAGE,
+  MAGIC_LINK_RATE_LIMIT_MESSAGE,
+  magicLinkErrorKind,
+  normalizeAdminLoginEmail,
+} from "./login";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
 import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
 import { coverLetterRestoreLabel, coverLetterStatusLabel, coverLetterTrashListItem } from "./coverLetterTrash";
@@ -656,20 +662,18 @@ const loginView = (): void => {
     });
 
     if (error) {
+      const kind = magicLinkErrorKind(error);
+      if (kind === "neutral") {
+        message(MAGIC_LINK_NEUTRAL_MESSAGE, "success");
+        startMagicLinkCooldown(submitButton);
+        return;
+      }
       resetMagicLinkButton(submitButton);
-      message(
-        error.status === 429
-          ? "Too many requests. Wait before requesting another Magic Link."
-          : error.message,
-        "error",
-      );
+      message(kind === "rate-limit" ? MAGIC_LINK_RATE_LIMIT_MESSAGE : MAGIC_LINK_NETWORK_MESSAGE, "error");
       return;
     }
 
-    message(
-      "Request accepted by Supabase. Check Inbox, Spam, and Promotions. Delivery may take a few minutes.",
-      "success",
-    );
+    message(MAGIC_LINK_NEUTRAL_MESSAGE, "success");
     startMagicLinkCooldown(submitButton);
   });
   bindAdminTablists(app);
