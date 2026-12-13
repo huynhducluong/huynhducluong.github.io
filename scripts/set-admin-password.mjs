@@ -1,5 +1,8 @@
+// One-time local utility: reads the public project URL from browser config, then reads the Admin email from
+// ADMIN_EMAIL or a visible terminal prompt. Secret keys and passwords stay hidden and are never persisted.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { createInterface } from "node:readline/promises";
 import { createClient } from "@supabase/supabase-js";
 
 const configPath = fileURLToPath(new URL("../src/config/supabase.ts", import.meta.url));
@@ -53,15 +56,29 @@ const readHidden = (prompt) => new Promise((resolve, reject) => {
   process.stdin.on("data", onData);
 });
 
+const readVisible = async (prompt) => {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new Error("Run this command in an interactive VS Code terminal or set ADMIN_EMAIL.");
+  }
+  const input = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return (await input.question(prompt)).trim();
+  } finally {
+    input.close();
+  }
+};
+
 const projectUrl = readConfigValue("url");
-const adminEmail = readConfigValue("adminEmail");
+let email = (process.env.ADMIN_EMAIL ?? "").trim();
 let secretKey = "";
 let password = "";
 let confirmation = "";
 
 try {
-  console.log(`Set the Supabase Auth password for ${adminEmail}.`);
-  console.log("Nothing entered below is written to the repository or printed back.");
+  if (!email) email = await readVisible("Admin email: ");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("A valid Admin email is required.");
+  console.log(`Set the Supabase Auth password for ${email}.`);
+  console.log("The secret key and passwords below are hidden; nothing entered is written to the repository.");
   secretKey = await readHidden("Supabase secret key: ");
   password = await readHidden("New password (12+ characters): ");
   confirmation = await readHidden("Confirm new password: ");
@@ -80,8 +97,8 @@ try {
   const { data, error: listError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (listError) throw listError;
 
-  const user = data.users.find((item) => item.email?.toLowerCase() === adminEmail.toLowerCase());
-  if (!user) throw new Error(`No Supabase Auth user exists for ${adminEmail}.`);
+  const user = data.users.find((item) => item.email?.toLowerCase() === email.toLowerCase());
+  if (!user) throw new Error(`No Supabase Auth user exists for ${email}.`);
 
   const { error: updateError } = await adminClient.auth.admin.updateUserById(user.id, { password });
   if (updateError) throw updateError;
@@ -94,4 +111,5 @@ try {
   secretKey = "";
   password = "";
   confirmation = "";
+  email = "";
 }
