@@ -73,6 +73,8 @@ import {
   MAGIC_LINK_RATE_LIMIT_MESSAGE,
   magicLinkErrorKind,
   normalizeAdminLoginEmail,
+  requestAdminMagicLink,
+  signInWithAdminPassword,
 } from "./login";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
 import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
@@ -627,10 +629,7 @@ const loginView = (): void => {
     submitButton.textContent = "Signing in…";
     message("Checking your credentials…");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error } = await signInWithAdminPassword(supabase.auth, email, password);
 
     if (error) {
       submitButton.disabled = false;
@@ -653,13 +652,7 @@ const loginView = (): void => {
     submitButton.disabled = true;
     submitButton.textContent = "Sending…";
     message("Sending magic link…");
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: magicLinkRedirectUrl(),
-      },
-    });
+    const { error } = await requestAdminMagicLink(supabase.auth, email, magicLinkRedirectUrl());
 
     if (error) {
       const kind = magicLinkErrorKind(error);

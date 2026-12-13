@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import adminSource from "./main.ts?raw";
-import { magicLinkErrorKind, normalizeAdminLoginEmail } from "./login";
+import {
+  MAGIC_LINK_NEUTRAL_MESSAGE,
+  magicLinkErrorKind,
+  normalizeAdminLoginEmail,
+  requestAdminMagicLink,
+  signInWithAdminPassword,
+} from "./login";
 
 describe("Admin login email", () => {
   it("trims and accepts a valid address", () => {
@@ -48,5 +54,47 @@ describe("Magic Link error privacy", () => {
     { status: 500, message: "Internal error" },
   ])("makes account and server errors neutral: $message", (error) => {
     expect(magicLinkErrorKind(error)).toBe("neutral");
+  });
+});
+
+describe("Admin login requests", () => {
+  const auth = () => ({
+    signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
+    signInWithOtp: vi.fn().mockResolvedValue({ error: null }),
+  });
+
+  it.each(["", "not-an-email"])("does not call Supabase for invalid email: %j", async (email) => {
+    const client = auth();
+    expect(await signInWithAdminPassword(client, email, "example password")).toEqual({ error: null, invalidEmail: true });
+    expect(await requestAdminMagicLink(client, email, "https://example.com/admin/")).toEqual({ error: null, invalidEmail: true });
+    expect(client.signInWithPassword).not.toHaveBeenCalled();
+    expect(client.signInWithOtp).not.toHaveBeenCalled();
+  });
+
+  it("passes the trimmed email to Password and Magic Link without creating users", async () => {
+    const client = auth();
+    await signInWithAdminPassword(client, " admin@example.com ", "example password");
+    await requestAdminMagicLink(client, " admin@example.com ", "https://example.com/admin/");
+    expect(client.signInWithPassword).toHaveBeenCalledWith({
+      email: "admin@example.com",
+      password: "example password",
+    });
+    expect(client.signInWithOtp).toHaveBeenCalledWith({
+      email: "admin@example.com",
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: "https://example.com/admin/",
+      },
+    });
+  });
+
+  it("uses the required neutral Magic Link copy and never renders a configured address", () => {
+    const magicLinkHandler = adminSource.slice(
+      adminSource.indexOf('magicLinkPanel?.addEventListener("submit"'),
+      adminSource.indexOf("bindAdminTablists(app)"),
+    );
+    expect(MAGIC_LINK_NEUTRAL_MESSAGE).toBe("If this email can sign in, a Magic Link has been sent.");
+    expect(adminSource).not.toMatch(/value="[^"]+@[^"]+"/);
+    expect(magicLinkHandler).not.toContain("error.message");
   });
 });
