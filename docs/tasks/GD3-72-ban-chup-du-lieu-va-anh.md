@@ -1,6 +1,6 @@
 # GD3-72 — Bản tĩnh, bước 1: bản chụp dữ liệu và ảnh đã publish vào bản deploy
 
-> **Trạng thái:** GIAO CODE (xếp sau GD3-68, GD3-70, GD3-71) · **Nhánh:** `gd3/72-ban-chup-du-lieu-anh` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~4 file mới, sửa `deploy.yml` và `package.json`; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/72-ban-chup-du-lieu-anh` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Vừa (~4 file mới, sửa `deploy.yml` và `package.json`; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** sửa **quy trình deploy** (CI), có thể làm hỏng deploy nếu sai → **cần người vận hành duyệt**; Claude thử toàn bộ trong thư mục tạm trước (chạy `npm run snapshot` thật, kiểm `dist/`). Không có bước thủ công trên Supabase.
 
 ## 1. Mục tiêu
@@ -64,3 +64,6 @@ Claude đã chạy thật trong thư mục tạm: `npm run verify:admin` (87 fil
 - **Nên sửa 1 (chẩn đoán trong CI):** khi lỗi do Supabase (đối tượng lỗi của thư viện, không phải `Error`), kịch bản in `Snapshot failed: [object Object]`: không biết lỗi gì. Khi Supabase tạm dừng (đúng kịch bản đóng băng) đây là dòng duy nhất người vận hành sẽ thấy. Sửa: in `message`, `code`, `details` nếu có (hoặc `JSON.stringify` có giới hạn), kèm tên bản đang chụp (Website / CV / Portfolio); thêm một test cho hàm định dạng lỗi.
 
 Phép kiểm "một ảnh nào đó tải lỗi" và "bucket riêng bị từ chối" đã có test (Codex); Claude chưa tự giả lập hai ca này bằng mạng thật.
+
+
+**Review lần 2 2026-12-13 (commit `192030b`): ĐẠT sạch.** Lỗi CI giờ có tên bản (Website / CV / Portfolio) cùng `message`, `code`, `details`, cắt 1.000 ký tự; vẫn thoát mã 1 khi lỗi (đã thử giả lập mất mạng). Claude chạy lại `verify:admin`: 87 file / 754 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. Lần deploy đầu có bước snapshot: xem kiểm bản thật ở mục dưới (nếu có).
