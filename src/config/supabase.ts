@@ -3,7 +3,6 @@ export const supabaseConfig = {
   publishableKey: "sb_publishable_SgGfshKSEGYjUJV0sTi1FA_VvG3f-o4",
   storageBucket: "portfolio-public",
   privateDocumentBucket: "portfolio-private-documents",
-  adminEmail: "huynhluong321998@gmail.com",
 } as const;
 
 // The publishable key is intentionally client-visible and is safe only together

@@ -38,14 +38,17 @@ Xem mục 1: sáu bước đánh số 1 – 6 và phần "Không làm".
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Cách đặt ô Email (cùng form / thuộc tính `form`) và lý do:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1, 2, 3, 4, 5, 6.
+- Người code · đã dùng trước / sau: Codex · phiên không hiển thị bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/75-dang-nhap-email-trong` · `63edb99` (`wip(GD3-75 bước 6)`, trước commit điền báo cáo này).
+- File đã đổi: `src/admin/main.ts`; file logic dùng chung cho màn đăng nhập `src/admin/login.ts` và `src/admin/login.test.ts`; `src/config/supabase.ts`; `scripts/set-admin-password.mjs`; file đề bài này chỉ điền báo cáo. Không đổi CSS.
+- Cách đặt ô Email (cùng form / thuộc tính `form`) và lý do: dùng `form="password-panel"` trên một ô Email duy nhất. Cách này cho Chrome / trình quản lý mật khẩu ghép `autocomplete="username"` với `current-password` mà không phải bọc lại hai phương thức trong một form hay đổi CSS; Magic Link đọc cùng ô bằng JavaScript nên đổi Password ↔ Magic Link giữ nguyên giá trị. Cụm chọn phương thức đứng trước Email trong DOM để khi autofocus vào Email, Tab kế tiếp đi thẳng tới Password.
+- Kiểm thật: Chromium tại 1440 × 900, 1180 × 800 và 768 × 1024 đều có card nằm trọn màn hình, không cuộn ngang; Email nền trắng `rgb(255, 255, 255)`, rộng 432 px, không `readonly`; Password rộng 354 px; Tab từ Email tới Password; email giả giữ nguyên qua hai lần đổi phương thức. Đã mở xem đủ ba ảnh rồi xóa ảnh tạm. Chrome tự điền tài khoản đã lưu để người vận hành kiểm khi review như đề bài.
+- `verify:admin`: đạt đúng một lượt — typecheck đạt, 91 file test / 795 test đạt, build 222 module đạt; Admin JS 95,7 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Test login liên quan 17 / 17; `grep` xác nhận không còn `adminEmail` trong `src/` và `scripts/`.
+- Checklist Admin §14: (1) đạt; (2) chỉ đổi màn đăng nhập, không tác động năm workspace; (3) không có header density ở màn đăng nhập; (4) đạt tại 1440 / 1180 / 768 px với số đo trên; (5) Email, Password, hai tab và nút đều có tên truy cập, Tab Email → Password đạt; (6–8) không thêm dropdown, dialog hay preview; (9) ô nhập chuẩn giữ dữ liệu email trong khung, không có chữ dữ liệu bị cắt; (10) dấu bắt buộc dùng `renderAdminFieldLabel`, không thêm card / form grid mới; (11) validation focus ngay ô Email, không di chuyển workspace; (12) đã kiểm container thật ở cả Password và Magic Link; (13–16) không thêm upload, danh sách chọn, segmented lặp hay disclosure.
+- Checklist `docs/92` §2: (1) đã chạy Admin §14 từng mục; (2) đã đọc §1, áp UI-01 bằng kiểm container thật và UI-16 bằng báo cáo từng mục; (3) đã kiểm cả hai trạng thái phương thức; (4) dữ liệu người dùng nằm trong input chuẩn, không tạo vùng chữ dài mới; (5) card không tràn ở ba cỡ, Email 432 px / Password 354 px; (6) không đổi CSS, token, theme hay `vite.config.ts`, file dùng chung mới chỉ là logic `login.ts`; (7) không thấy lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 

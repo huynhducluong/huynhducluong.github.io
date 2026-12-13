@@ -67,6 +67,15 @@ import { extensionForMime, optimizedStoragePath, optimizeImage, PUBLIC_CACHE_CON
 import { adminBrand, adminDocumentTitle } from "./brand";
 import { renderAdminNavIcon } from "./adminIcons";
 import { readStoredAdminIdentityName, storeAdminIdentityName } from "./adminIdentityName";
+import {
+  MAGIC_LINK_NETWORK_MESSAGE,
+  MAGIC_LINK_NEUTRAL_MESSAGE,
+  MAGIC_LINK_RATE_LIMIT_MESSAGE,
+  magicLinkErrorKind,
+  normalizeAdminLoginEmail,
+  requestAdminMagicLink,
+  signInWithAdminPassword,
+} from "./login";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
 import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
 import { coverLetterRestoreLabel, coverLetterStatusLabel, coverLetterTrashListItem } from "./coverLetterTrash";
@@ -528,15 +537,15 @@ const loginView = (): void => {
         <p class="section-kicker">Private CMS</p>
         <h1>${adminBrand.name}</h1>
         <p>Sign in with your password, or use a one-time Magic Link as a backup.</p>
-        <label class="admin-login__email">Email<input type="email" autocomplete="username" value="${escapeHtml(supabaseConfig.adminEmail)}" readonly></label>
         <div class="admin-auth-tabs" role="tablist" aria-label="Sign-in method">
           <button class="admin-auth-tabs__button is-active" type="button" role="tab" aria-selected="true" aria-controls="password-panel" data-auth-mode="password">Password</button>
           <button class="admin-auth-tabs__button" type="button" role="tab" aria-selected="false" aria-controls="magic-link-panel" data-auth-mode="magic-link">Magic Link</button>
         </div>
+        <label class="admin-login__email">${renderAdminFieldLabel("Email", true)}<input name="email" type="email" form="password-panel" autocomplete="username" required autofocus></label>
         <form id="password-panel" role="tabpanel" data-password-login-form>
           <label>${renderAdminFieldLabel("Password", true)}
             <span class="admin-password-field">
-              <input name="password" type="password" autocomplete="current-password" required autofocus>
+              <input name="password" type="password" autocomplete="current-password" required>
               <button type="button" data-password-visibility aria-label="Show password">Show</button>
             </span>
           </label>
@@ -554,6 +563,22 @@ const loginView = (): void => {
   const passwordPanel = app.querySelector<HTMLFormElement>("[data-password-login-form]");
   const magicLinkPanel = app.querySelector<HTMLFormElement>("[data-magic-link-form]");
   const loginHelp = app.querySelector<HTMLElement>("[data-login-help]");
+  const emailInput = app.querySelector<HTMLInputElement>("input[name='email']");
+  const readEmail = (): string | null => {
+    if (!emailInput) return null;
+    const email = normalizeAdminLoginEmail(emailInput.value);
+    if (!email) {
+      emailInput.setCustomValidity("Enter a valid email address.");
+      emailInput.reportValidity();
+      emailInput.focus();
+      return null;
+    }
+    emailInput.setCustomValidity("");
+    emailInput.value = email;
+    return email;
+  };
+
+  emailInput?.addEventListener("input", () => emailInput.setCustomValidity(""));
 
   app.querySelectorAll<HTMLButtonElement>("[data-auth-mode]").forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -596,17 +621,15 @@ const loginView = (): void => {
     const form = new FormData(formElement);
     const password = String(form.get("password") ?? "");
     const submitButton = formElement.querySelector<HTMLButtonElement>("[data-password-submit]");
+    const email = readEmail();
 
-    if (!submitButton) return;
+    if (!submitButton || !email) return;
 
     submitButton.disabled = true;
     submitButton.textContent = "Signing in…";
     message("Checking your credentials…");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: supabaseConfig.adminEmail,
-      password,
-    });
+    const { error } = await signInWithAdminPassword(supabase.auth, email, password);
 
     if (error) {
       submitButton.disabled = false;
@@ -622,35 +645,28 @@ const loginView = (): void => {
     event.preventDefault();
     const formElement = event.currentTarget as HTMLFormElement;
     const submitButton = formElement.querySelector<HTMLButtonElement>("[data-magic-link-submit]");
+    const email = readEmail();
 
-    if (!submitButton) return;
+    if (!submitButton || !email) return;
 
     submitButton.disabled = true;
     submitButton.textContent = "Sending…";
     message("Sending magic link…");
-    const { error } = await supabase.auth.signInWithOtp({
-      email: supabaseConfig.adminEmail,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: magicLinkRedirectUrl(),
-      },
-    });
+    const { error } = await requestAdminMagicLink(supabase.auth, email, magicLinkRedirectUrl());
 
     if (error) {
+      const kind = magicLinkErrorKind(error);
+      if (kind === "neutral") {
+        message(MAGIC_LINK_NEUTRAL_MESSAGE, "success");
+        startMagicLinkCooldown(submitButton);
+        return;
+      }
       resetMagicLinkButton(submitButton);
-      message(
-        error.status === 429
-          ? "Too many requests. Wait before requesting another Magic Link."
-          : error.message,
-        "error",
-      );
+      message(kind === "rate-limit" ? MAGIC_LINK_RATE_LIMIT_MESSAGE : MAGIC_LINK_NETWORK_MESSAGE, "error");
       return;
     }
 
-    message(
-      "Request accepted by Supabase. Check Inbox, Spam, and Promotions. Delivery may take a few minutes.",
-      "success",
-    );
+    message(MAGIC_LINK_NEUTRAL_MESSAGE, "success");
     startMagicLinkCooldown(submitButton);
   });
   bindAdminTablists(app);
