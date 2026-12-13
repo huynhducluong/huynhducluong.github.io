@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.174.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.175.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.175.0 | 2026-12-13 | Chốt [ADR-091](decisions/ADR-REGISTER.md): CV và Portfolio công khai được lập chỉ mục (GD3-78). |
 | 1.174.0 | 2026-12-13 | Soạn [GD3-78](docs/tasks/GD3-78-robots-sitemap-404.md) (bản tĩnh bước 4: robots, sitemap, 404 riêng, thẻ CV / Portfolio, noindex khung rỗng); chỉ giao sau GD3-77. |
 | 1.173.0 | 2026-12-13 | GD3-76 ĐẠT, Claude tự gộp (bản tĩnh bước 3a, so sánh trước / sau 72 phép 0 khác biệt). Mở khóa [GD3-77](docs/tasks/GD3-77-dung-truoc-html-seo.md). |
 | 1.172.0 | 2026-12-13 | GD3-75 ĐẠT, Claude tự gộp và push (ADR-018): ô Email đăng nhập Admin để trống, bỏ `adminEmail` khỏi cấu hình (W-134, ADR-090). Việc kiểm Chrome tự điền thuộc người vận hành. |

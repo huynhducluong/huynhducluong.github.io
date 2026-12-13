@@ -5,6 +5,8 @@
 
 ## 1. Mục tiêu
 
+> **Quyết định đã chốt (ADR-091, 2026-12-13):** CV và Portfolio **được lập chỉ mục** và có trong sitemap (phương án A).
+
 [docs/static-build.md](../static-build.md) bước 4, [ADR-087](../../decisions/ADR-REGISTER.md). Sau GD3-77 mỗi dự án và công cụ có trang thật. Bước này làm phần còn lại để công cụ tìm kiếm và người xem dùng được site:
 
 1. **`robots.txt`**: cho phép thu thập và chỉ tới `sitemap.xml`.
