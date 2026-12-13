@@ -46,13 +46,13 @@ Phạm vi ngôn ngữ (D3 A): HTML tĩnh **chỉ tiếng Anh**; `?lang=vi` vẫn
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1–7. Bước 8 đạt kiểm tra công khai và iframe nháp giả lập, đang chờ phiên Admin mới để kiểm với dữ liệu thật.
+- Đã xong bước: 1–7 và 9. Bước 8 đạt kiểm tra công khai và iframe nháp giả lập, đang chờ phiên Admin mới để kiểm với dữ liệu thật.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
 - Số liệu chạy thật (số trang dựng, kích thước `dist`, thời gian `prerender`, không nháy):
 - Phụ thuộc mới (nếu có) và lý do:
-- `verify:admin`:
+- `verify:admin` đạt sau một lần chạy. 94 file, 819 test. Admin tải ban đầu 95,7/115,0 kB JS gzip và 27,8/28,0 kB CSS gzip.
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
 
