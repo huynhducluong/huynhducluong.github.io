@@ -45,7 +45,7 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1–2.
+- Đã xong bước: 1–3.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):

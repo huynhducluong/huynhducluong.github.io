@@ -77,16 +77,27 @@ export const renderNotFoundDocument = (model, listingTemplate, escapeHtml) => {
 `;
 };
 
+const withDocumentSeo = (template, { title, head }, escapeHtml) => {
+  const generatedHead = /<!-- document-seo -->[\s\S]*?<!-- \/document-seo -->/;
+  const description = /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/;
+  const slot = generatedHead.test(template) ? generatedHead : description;
+  if (!slot.test(template)) throw new Error("Expected a description in the built document template.");
+  return template
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace(slot, () => `<!-- document-seo -->\n${head}\n<!-- /document-seo -->`);
+};
+
 export const runSiteFiles = async (dist = path.resolve("dist")) => {
   const read = (file) => readFile(path.join(dist, file), "utf8");
   const readJson = async (file) => JSON.parse(await read(`data/${file}`));
-  const [entries, manifest, snapshot, listingTemplate] = await Promise.all([
+  const [entries, manifest, snapshot, listingTemplate, cvSnapshot, portfolioSnapshot, cvTemplate, portfolioTemplate] = await Promise.all([
     readJson("prerendered.json"), readJson("manifest.json"), readJson("website.json"), read("projects/index.html"),
+    readJson("cv.json"), readJson("portfolio.json"), read("cv/index.html"), read("portfolio/index.html"),
   ]);
   const server = await createServer({ appType: "custom", server: { middlewareMode: true } });
   let files;
   try {
-    const [{ SITE_ORIGIN }, { buildNotFoundPage }, { normalizeWebsiteRuntimeData }, { escapeHtml }] = await Promise.all([
+    const [{ SITE_ORIGIN, renderPublicDocumentSeo }, { buildNotFoundPage }, { normalizeWebsiteRuntimeData }, { escapeHtml }] = await Promise.all([
       server.ssrLoadModule("/src/site/seoMeta.ts"),
       server.ssrLoadModule("/src/site/pages/notFoundPage.ts"),
       server.ssrLoadModule("/src/services/websiteRepository.ts"),
@@ -98,12 +109,14 @@ export const runSiteFiles = async (dist = path.resolve("dist")) => {
       "robots.txt": renderRobots(SITE_ORIGIN),
       "sitemap.xml": renderSitemap(entries, manifest.releases, SITE_ORIGIN),
       "404.html": renderNotFoundDocument(model, listingTemplate, escapeHtml),
+      "cv/index.html": withDocumentSeo(cvTemplate, renderPublicDocumentSeo(cvSnapshot.content.profile, "cv", context.baseUrl), escapeHtml),
+      "portfolio/index.html": withDocumentSeo(portfolioTemplate, renderPublicDocumentSeo(portfolioSnapshot.content.profile, "portfolio", context.baseUrl), escapeHtml),
     };
   } finally {
     await server.close();
   }
   await Promise.all(Object.entries(files).map(([file, content]) => writeFile(path.join(dist, file), content, "utf8")));
-  console.log("Generated robots.txt, sitemap.xml and 404.html.");
+  console.log("Generated robots.txt, sitemap.xml, 404.html and document SEO metadata.");
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

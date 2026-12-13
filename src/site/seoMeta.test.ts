@@ -1,12 +1,27 @@
 import { describe, expect, it } from "vitest";
 import seoSource from "./seoMeta.ts?raw";
-import { renderSeoMeta, seoDescription, SITE_ORIGIN } from "./seoMeta";
+import { renderPublicDocumentSeo, renderSeoMeta, seoDescription, SITE_ORIGIN } from "./seoMeta";
 
 const model = { title: 'BIM & "Delivery" <Case>', description: "From models to drawings & delivery" };
 const options = { path: "/project/sample/", baseUrl: "/", siteName: "Example & Co", type: "article" } as const;
 const readJsonLd = (html: string) => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "");
 
 describe("Website SEO metadata", () => {
+  it.each(["cv", "portfolio"] as const)("renders metadata from the %s release without contact fields", (kind) => {
+    const profile = {
+      name: { en: "Example & Owner", vi: "Example & Owner" },
+      professionalTitle: { en: "BIM <Coordinator>", vi: "Điều phối viên" },
+      email: "person@example.test", phone: "0123456789", location: { en: "Example Street", vi: "Đường mẫu" },
+    };
+    const { head, title } = renderPublicDocumentSeo(profile, kind, "/");
+    expect(title).toContain("Example & Owner");
+    expect(head).toContain("Example &amp; Owner (BIM &lt;Coordinator&gt;).");
+    expect(head).toContain(`rel="canonical" href="${SITE_ORIGIN}/${kind}/"`);
+    expect(head).toContain(`property="og:image" content="${SITE_ORIGIN}/assets/profile/profile.jpg"`);
+    expect(head).toContain('name="twitter:card" content="summary_large_image"');
+    expect(head).not.toMatch(/person@example\.test|0123456789|Example Street|noindex/);
+  });
+
   it("shortens at word boundaries, accounts for the ellipsis, and never cuts a grapheme", () => {
     const words = "BIM ".repeat(39).trimEnd();
     expect(seoDescription(`${words} delivery`)).toBe(`${words}…`);

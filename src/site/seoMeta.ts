@@ -1,5 +1,6 @@
 import { PUBLIC_SITE_ORIGIN } from "../shared/documentWebLinks";
-import { escapeHtml } from "../shared/format";
+import { escapeHtml, profileName } from "../shared/format";
+import type { Profile } from "../types/career";
 import type { PageModel } from "./pageModel";
 
 export const SITE_ORIGIN = PUBLIC_SITE_ORIGIN;
@@ -85,4 +86,22 @@ export const renderSeoMeta = (
     meta("name", "twitter:image", image),
     ...(structuredData ? [renderStructuredData(structuredData, url)] : []),
   ].join("\n");
+};
+
+export const renderPublicDocumentSeo = (
+  profile: Pick<Profile, "name" | "professionalTitle">,
+  kind: "cv" | "portfolio",
+  baseUrl: string,
+): { title: string; head: string } => {
+  const name = profileName(profile.name, "en");
+  const jobTitle = profile.professionalTitle.en.trim();
+  const label = kind === "cv" ? "English CV" : "Portfolio";
+  const title = `${name} | ${label}`;
+  const description = `${label} of ${name}${jobTitle ? ` (${jobTitle})` : ""}.`;
+  return {
+    title,
+    head: renderSeoMeta({ title, description }, {
+      path: `${baseUrl}${kind}/`, baseUrl, siteName: name, type: "website",
+    }),
+  };
 };
