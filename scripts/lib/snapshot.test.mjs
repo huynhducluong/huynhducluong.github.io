@@ -8,6 +8,7 @@ import {
   createMediaPlan,
   createSnapshotManifest,
   findSupabaseStorageReferences,
+  formatSnapshotError,
   loadPublishedReleases,
   rewriteStorageUrls,
 } from "./snapshot.mjs";
@@ -142,7 +143,7 @@ describe("snapshot release loading", () => {
       website: async () => release,
       cv: async () => null,
       portfolio: async () => release,
-    })).rejects.toThrow("CV has no published release");
+    })).rejects.toThrow("CV: message: No published release.");
   });
 
   it("propagates network failures so the command exits unsuccessfully", async () => {
@@ -150,6 +151,31 @@ describe("snapshot release loading", () => {
       website: async () => release,
       cv: async () => { throw new Error("network unavailable"); },
       portfolio: async () => release,
-    })).rejects.toThrow("network unavailable");
+    })).rejects.toThrow("CV: message: network unavailable");
+  });
+
+  it("names the release and formats a Supabase error object for CI diagnostics", async () => {
+    await expect(loadPublishedReleases({
+      website: async () => {
+        throw {
+          message: "Project is paused",
+          code: "PGRST503",
+          details: "Database is unavailable",
+        };
+      },
+      cv: async () => release,
+      portfolio: async () => release,
+    })).rejects.toThrow(
+      "Website: message: Project is paused; code: PGRST503; details: Database is unavailable",
+    );
+  });
+});
+
+describe("formatSnapshotError", () => {
+  it("falls back to bounded JSON for an object without standard Supabase fields", () => {
+    const formatted = formatSnapshotError({ context: "x".repeat(2_000) });
+    expect(formatted.startsWith('{"context":"')).toBe(true);
+    expect(formatted.endsWith("…")).toBe(true);
+    expect(formatted).toHaveLength(1_000);
   });
 });

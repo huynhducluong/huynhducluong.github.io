@@ -8,6 +8,7 @@ import {
   createMediaPlan,
   createSnapshotManifest,
   findSupabaseStorageReferences,
+  formatSnapshotError,
   loadPublishedReleases,
   mediaFileNameFromPath,
   releaseVersion,
@@ -45,8 +46,7 @@ const downloadMedia = async (url) => {
   try {
     response = await fetch(url);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new Error(`Could not download ${url}: ${reason}`);
+    throw new Error(`Could not download ${url}: ${formatSnapshotError(error)}`);
   }
   if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
   return {
@@ -147,7 +147,6 @@ export const runSnapshot = async () => {
 };
 
 runSnapshot().catch((error) => {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`Snapshot failed: ${message}`);
+  console.error(`Snapshot failed: ${formatSnapshotError(error)}`);
   process.exitCode = 1;
 });

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 const STORAGE_PATH_MARKER = "/storage/v1/";
+const ERROR_TEXT_LIMIT = 1_000;
 export const MAX_MEDIA_BYTES = 150 * 1024 * 1024;
 const CONTENT_TYPE_EXTENSIONS = new Map([
   ["image/avif", "avif"],
@@ -26,6 +27,29 @@ const visitStrings = (value, visitor) => {
   if (value && typeof value === "object") {
     for (const item of Object.values(value)) visitStrings(item, visitor);
   }
+};
+
+const truncateErrorText = (value) =>
+  value.length > ERROR_TEXT_LIMIT ? `${value.slice(0, ERROR_TEXT_LIMIT - 1)}…` : value;
+
+const stringifyErrorValue = (value) => {
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+};
+
+export const formatSnapshotError = (error) => {
+  if (error && typeof error === "object") {
+    const fields = ["message", "code", "details"]
+      .filter((key) => error[key] !== undefined && error[key] !== null && String(error[key]).trim())
+      .map((key) => `${key}: ${stringifyErrorValue(error[key])}`);
+    if (fields.length) return truncateErrorText(fields.join("; "));
+    return truncateErrorText(stringifyErrorValue(error));
+  }
+  return truncateErrorText(String(error));
 };
 
 export const findSupabaseStorageReferences = (value) => {
@@ -164,15 +188,21 @@ export const createMediaPlan = (downloads, base) => {
 };
 
 export const loadPublishedReleases = async ({ website, cv, portfolio }) => {
-  const [websiteRelease, cvRelease, portfolioRelease] = await Promise.all([
-    website(),
-    cv(),
-    portfolio(),
-  ]);
+  const loadRelease = async (name, loader) => {
+    try {
+      const release = await loader();
+      if (!release) throw new Error("No published release.");
+      return release;
+    } catch (error) {
+      throw new Error(`${name}: ${formatSnapshotError(error)}`);
+    }
+  };
 
-  if (!websiteRelease) throw new Error("Website has no published release.");
-  if (!cvRelease) throw new Error("CV has no published release.");
-  if (!portfolioRelease) throw new Error("Portfolio has no published release.");
+  const [websiteRelease, cvRelease, portfolioRelease] = await Promise.all([
+    loadRelease("Website", website),
+    loadRelease("CV", cv),
+    loadRelease("Portfolio", portfolio),
+  ]);
 
   return {
     website: websiteRelease,
