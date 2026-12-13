@@ -1,0 +1,57 @@
+# GD3-78 — Bản tĩnh, bước 4: robots.txt, sitemap.xml, trang 404 riêng, thẻ cho CV và Portfolio, noindex cho khung rỗng
+
+> **Trạng thái:** GIAO CODE (**chỉ giao khi GD3-77 đã gộp**, vì dùng `dist/data/prerendered.json`, `seoMeta` và `scripts/prerender` của GD3-77) · **Nhánh:** `gd3/78-robots-sitemap-404` từ `main` · **Ngày giao:** (khi GD3-77 gộp) · **Cỡ:** Vừa (~7 file: kịch bản tạo tệp site, trang 404, thẻ CV / Portfolio, CI, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Gộp (ADR-018):** thêm tệp và trang công khai mới, sửa quy trình deploy → **cần người vận hành duyệt**. Claude thử bằng bản dựng thật; sau deploy kiểm `robots.txt`, `sitemap.xml` và một địa chỉ không tồn tại trên web thật.
+
+## 1. Mục tiêu
+
+[docs/static-build.md](../static-build.md) bước 4, [ADR-087](../../decisions/ADR-REGISTER.md). Sau GD3-77 mỗi dự án và công cụ có trang thật. Bước này làm phần còn lại để công cụ tìm kiếm và người xem dùng được site:
+
+1. **`robots.txt`**: cho phép thu thập và chỉ tới `sitemap.xml`.
+2. **`sitemap.xml`**: liệt kê trang chủ, Projects, Tools, CV, Portfolio, mọi `/project/<slug>/` và `/tool/<slug>/` (từ `dist/data/prerendered.json` của GD3-77), địa chỉ tuyệt đối.
+3. **`404.html` riêng** cùng kiểu Blueprint (GitHub Pages trả tệp này cho mọi địa chỉ không có): hiện nay người xem thấy trang 404 mặc định của GitHub.
+4. **Thẻ cho CV và Portfolio**: hai trang này do trình duyệt dựng (tài liệu A4), không dựng trước HTML (D4 A), nhưng cần `description`, `canonical`, Open Graph, Twitter Card đúng.
+5. **`noindex` cho khung rỗng** `/project/` và `/tool/` (chỉ dùng cho `?id=` và xem trước trong Admin), **không** để các trang chi tiết dựng sẵn thừa hưởng `noindex`.
+
+## 2. Căn cứ
+
+`docs/static-build.md` §2, §6; [AGENTS §5](../../AGENTS.md) mục 3 (escape), 4, 6; `docs/ui-guidelines.md` §2.1 (Blueprint). Mã: `scripts/prerender.mjs`, `src/site/seoMeta.ts`, hằng `SITE_ORIGIN`, `dist/data/prerendered.json` (GD3-77); `src/site/shell.ts` (`siteHeader`, `siteFooter`), `src/site/pages/*` (hàm thuần của GD3-76, `PageModel`); các khung `cv/index.html`, `portfolio/index.html`, `project/index.html`, `tool/index.html`; `.github/workflows/deploy.yml`. **Hiện đã có** `<meta name="robots" content="noindex,nofollow">` ở `admin/index.html`, `admin/cover-letter/index.html`, `admin/cover-letters/index.html`, `cover-letter/index.html`: giữ nguyên, có test.
+
+## 3. Phạm vi và bước
+
+1. **`scripts/site-files.mjs`** (`npm run site-files`, không gắn vào `build` hay `verify:admin`; CI chạy sau `prerender`), đọc `dist/data/prerendered.json` và `dist/data/manifest.json`, ghi:
+   - `dist/robots.txt`: `User-agent: *`, `Allow: /`, `Sitemap: <SITE_ORIGIN>/sitemap.xml`. **Không liệt kê `/admin/` hay `/cover-letter/`** (tránh quảng bá đường dẫn; chặn lập chỉ mục bằng `noindex` trong trang, đã có). Có test nội dung chính xác.
+   - `dist/sitemap.xml`: `urlset` chuẩn, mỗi `url` có `loc` (tuyệt đối, đã escape XML) và `lastmod` (ngày ISO từ `publishedAt` của bản Website cho trang Website, của bản CV / Portfolio cho hai trang đó; thiếu thì bỏ `lastmod`, **không bịa**); **không** `changefreq` hay `priority`; EN only (D3 A, không `hreflang`). Thứ tự ổn định (trang chủ, Projects, Tools, CV, Portfolio, rồi dự án và công cụ theo thứ tự hiển thị). Có test: XML đọc lại được, mọi `loc` bắt đầu bằng `SITE_ORIGIN`, không có `?id=`, không trùng.
+2. **`dist/404.html`:** dựng bằng hàm thuần mới `buildNotFoundPage(data, context)` (đặt cạnh các hàm của GD3-76), dùng `siteHeader` / `siteFooter` và Blueprint của trang con (hero giấy kẻ ô, đường dẫn tối giản), nội dung: tiêu đề "Page not found", một câu giải thích, và ba liên kết tới Trang chủ, Projects, Automation; chữ cố định **song ngữ EN / VI hiện cùng lúc** (một dòng EN và một dòng VI), vì không biết ngôn ngữ của người vào (đường dẫn sai); `<meta name="robots" content="noindex">`; **địa chỉ tài nguyên tuyệt đối** (`/assets/…`) để chạy ở mọi độ sâu đường dẫn; lấy `<link rel="stylesheet">` từ khung đã build (bỏ thẻ `<script type="module">` của khung: trang 404 không cần JavaScript). Mã trạng thái 404 do GitHub Pages trả. Nhãn mới là chuỗi cố định qua `copy` có hai ngôn ngữ (E-012, mục 5).
+3. **Thẻ cho CV và Portfolio:** `scripts/site-files.mjs` (hoặc `prerender`) chèn vào `dist/cv/index.html` và `dist/portfolio/index.html` các thẻ `description`, `canonical` (tuyệt đối), `og:*`, `twitter:*` bằng **chính hàm `seoMeta` của GD3-77**; `og:image` = ảnh hồ sơ công khai `assets/profile/profile.jpg` (bước 5 sẽ thay bằng ảnh chia sẻ). Mô tả: một câu cố định từ Profile (tên, chức danh), **không** in số điện thoại, địa chỉ hay email trong thẻ.
+4. **`noindex` cho khung `/project/` và `/tool/`:** thêm `<meta name="robots" content="noindex,follow">` vào `project/index.html` và `tool/index.html` (nguồn). **Cảnh báo:** `scripts/prerender.mjs` của GD3-77 sao chép khung này thành các trang chi tiết: phải **thay** thẻ `robots` bằng `index,follow` (hoặc bỏ hẳn) ở mọi trang dựng sẵn; có test khẳng định **không trang nào trong `dist/project/<slug>/` và `dist/tool/<slug>/` chứa `noindex`**, còn khung `dist/project/index.html`, `dist/tool/index.html` thì có.
+5. **CI:** thêm bước `npm run site-files` sau `npm run prerender`, trước upload; lỗi thì job thất bại.
+6. **Chạy thật (Codex một lượt, Claude làm lại):** `build` → `snapshot` → `prerender` → `site-files` → `vite preview`: (a) `robots.txt` và `sitemap.xml` đúng; `sitemap.xml` đọc bằng trình phân tích XML, số `url` = 5 + số dự án + số công cụ hiện; (b) mở `/404.html` bằng trình duyệt ở 390 và 1440 px: không cuộn ngang, liên kết chạy, chữ EN / VI cùng hiện, không lỗi console; chụp ảnh và mở xem; (c) `dist/cv/index.html`, `dist/portfolio/index.html` có `canonical` và `og:*`, mô tả không chứa số điện thoại / email / địa chỉ; (d) trang dựng sẵn không chứa `noindex`, khung rỗng có; (e) mọi trang `admin/*` và `cover-letter/` vẫn có `noindex,nofollow`.
+7. **Test (không cần mạng):** như bước 1 – 4; hàm thuần `buildNotFoundPage` (escape, EN + VI, không `window`); `site-files` chạy trên thư mục giả.
+8. `verify:admin`.
+
+**Không làm:** logo, biểu tượng tab, ảnh chia sẻ riêng (bước 5); dựng sẵn CV / Portfolio; `hreflang` và sitemap tiếng Việt (D3 A); chuyển hướng `?id=` (đã ở GD3-77); đổi giao diện trang khác; migration; công cụ ngoài (Search Console là việc của người vận hành ở bước 6).
+
+## 4. Tiêu chí nghiệm thu
+
+- [ ] `dist/robots.txt` và `dist/sitemap.xml` đúng; `sitemap.xml` có đủ trang, địa chỉ tuyệt đối, không `?id=`, XML hợp lệ.
+- [ ] `dist/404.html` cùng kiểu Blueprint, song ngữ, không cuộn ngang ở 390 / 1440 px, `noindex`; trên web thật một địa chỉ không tồn tại trả mã 404 kèm trang này (Claude kiểm sau deploy).
+- [ ] CV và Portfolio có `description`, `canonical`, `og:*`, `twitter:*`, không lộ số điện thoại / email / địa chỉ trong thẻ.
+- [ ] Trang chi tiết dựng sẵn **không** có `noindex`; khung `/project/`, `/tool/` có; Admin và Cover Letter giữ `noindex,nofollow`.
+- [ ] CI có bước `site-files` sau `prerender`; `npm run verify:admin` đạt, trong ngân sách bundle.
+
+## 5. Báo cáo của người code
+
+- Đã xong bước:
+- Người code · đã dùng trước / sau:
+- Nhánh, commit cuối:
+- File đã đổi (ghi rõ file dùng chung):
+- Số liệu chạy thật (số `url` trong sitemap, kích thước, ảnh `404.html`):
+- **Chữ in mới đến từ đâu (E-012):** (dự kiến: chữ cố định của trang 404 qua `copy`, hai ngôn ngữ)
+- `verify:admin`:
+- Chỗ làm khác đề bài và lý do:
+- Câu hỏi:
+
+## 6. Review của Claude
+
+(chưa review)
