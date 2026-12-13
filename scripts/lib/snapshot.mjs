@@ -1,3 +1,102 @@
+import { createHash } from "node:crypto";
+
+const STORAGE_PATH_MARKER = "/storage/v1/";
+const CONTENT_TYPE_EXTENSIONS = new Map([
+  ["image/avif", "avif"],
+  ["image/bmp", "bmp"],
+  ["image/gif", "gif"],
+  ["image/jpeg", "jpg"],
+  ["image/jpg", "jpg"],
+  ["image/png", "png"],
+  ["image/svg+xml", "svg"],
+  ["image/tiff", "tif"],
+  ["image/webp", "webp"],
+]);
+
+const visitStrings = (value, visitor) => {
+  if (typeof value === "string") {
+    visitor(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) visitStrings(item, visitor);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const item of Object.values(value)) visitStrings(item, visitor);
+  }
+};
+
+export const collectPublicStorageUrls = (value, { supabaseUrl, storageBucket }) => {
+  const expectedOrigin = new URL(supabaseUrl).origin;
+  const expectedPath = `/storage/v1/object/public/${storageBucket}/`;
+  const urls = new Set();
+
+  visitStrings(value, (candidate) => {
+    let url;
+    try {
+      url = new URL(candidate);
+    } catch {
+      return;
+    }
+    if (!url.pathname.includes(STORAGE_PATH_MARKER)) return;
+    if (url.origin !== expectedOrigin) {
+      throw new Error(`Refusing Storage URL from an unexpected origin: ${candidate}`);
+    }
+    if (!url.pathname.startsWith(expectedPath)) {
+      throw new Error(`Refusing Storage URL outside the public ${storageBucket} bucket: ${candidate}`);
+    }
+    urls.add(candidate);
+  });
+
+  return urls;
+};
+
+export const rewriteStorageUrls = (value, media) => {
+  if (typeof value === "string") return media[value] ?? value;
+  if (Array.isArray(value)) return value.map((item) => rewriteStorageUrls(item, media));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, rewriteStorageUrls(item, media)]),
+    );
+  }
+  return value;
+};
+
+const mediaPath = (base, fileName) => {
+  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  return `${normalizedBase}assets/media/${fileName}`;
+};
+
+export const describeMedia = (bytes, contentType) => {
+  const normalizedType = contentType.split(";", 1)[0].trim().toLowerCase();
+  const extension = CONTENT_TYPE_EXTENSIONS.get(normalizedType);
+  if (!extension) throw new Error(`Unsupported media Content-Type: ${contentType || "(missing)"}`);
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  return {
+    hash,
+    fileName: `${hash.slice(0, 16)}.${extension}`,
+    size: bytes.byteLength,
+  };
+};
+
+export const createMediaPlan = (downloads, base) => {
+  const media = {};
+  const files = new Map();
+
+  for (const download of downloads) {
+    const description = describeMedia(download.bytes, download.contentType);
+    const existing = files.get(description.fileName);
+    if (existing && existing.hash !== description.hash) {
+      throw new Error(`Media hash-prefix collision for ${description.fileName}.`);
+    }
+    if (!existing) files.set(description.fileName, { ...description, bytes: download.bytes });
+    media[download.url] = mediaPath(base, description.fileName);
+  }
+
+  return { files, media };
+};
+
 export const loadPublishedReleases = async ({ website, cv, portfolio }) => {
   const [websiteRelease, cvRelease, portfolioRelease] = await Promise.all([
     website(),

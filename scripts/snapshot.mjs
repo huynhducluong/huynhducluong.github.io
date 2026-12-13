@@ -1,26 +1,52 @@
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
-import { loadPublishedReleases } from "./lib/snapshot.mjs";
+import {
+  collectPublicStorageUrls,
+  createMediaPlan,
+  loadPublishedReleases,
+  rewriteStorageUrls,
+} from "./lib/snapshot.mjs";
 
 const root = process.cwd();
 const distDirectory = path.join(root, "dist");
 const dataDirectory = path.join(distDirectory, "data");
+const mediaDirectory = path.join(distDirectory, "assets", "media");
 
 const writeJson = (fileName, value) =>
   writeFile(path.join(dataDirectory, fileName), `${JSON.stringify(value, null, 2)}\n`, "utf8");
 
 const loadReleaseModules = async (server) => {
-  const [websiteModule, cvModule, portfolioModule] = await Promise.all([
+  const [websiteModule, cvModule, portfolioModule, configModule] = await Promise.all([
     server.ssrLoadModule("/src/services/websiteRepository.ts"),
     server.ssrLoadModule("/src/services/cvRepository.ts"),
     server.ssrLoadModule("/src/services/documentRepository.ts"),
+    server.ssrLoadModule("/src/config/supabase.ts"),
   ]);
 
   return {
-    website: websiteModule.loadPublishedWebsiteRelease,
-    cv: () => cvModule.loadCvData({ preferRelease: true }),
-    portfolio: portfolioModule.loadPublishedPortfolioRelease,
+    loaders: {
+      website: websiteModule.loadPublishedWebsiteRelease,
+      cv: () => cvModule.loadCvData({ preferRelease: true }),
+      portfolio: portfolioModule.loadPublishedPortfolioRelease,
+    },
+    supabaseConfig: configModule.supabaseConfig,
+  };
+};
+
+const downloadMedia = async (url) => {
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Could not download ${url}: ${reason}`);
+  }
+  if (!response.ok) throw new Error(`Could not download ${url}: HTTP ${response.status}`);
+  return {
+    url,
+    contentType: response.headers.get("content-type") ?? "",
+    bytes: Buffer.from(await response.arrayBuffer()),
   };
 };
 
@@ -33,18 +59,40 @@ export const runSnapshot = async () => {
   });
 
   let releases;
+  let supabaseConfig;
+  let base;
   try {
-    releases = await loadPublishedReleases(await loadReleaseModules(server));
+    const modules = await loadReleaseModules(server);
+    releases = await loadPublishedReleases(modules.loaders);
+    supabaseConfig = modules.supabaseConfig;
+    base = server.config.base;
   } finally {
     await server.close();
   }
 
+  const urlsByRelease = Object.fromEntries(
+    Object.entries(releases).map(([name, release]) => [
+      name,
+      collectPublicStorageUrls(release, supabaseConfig),
+    ]),
+  );
+  const urls = [...new Set(Object.values(urlsByRelease).flatMap((items) => [...items]))].sort();
+  const mediaPlan = createMediaPlan(await Promise.all(urls.map(downloadMedia)), base);
+  const rewrittenReleases = Object.fromEntries(
+    Object.entries(releases).map(([name, release]) => [name, rewriteStorageUrls(release, mediaPlan.media)]),
+  );
+
   await rm(dataDirectory, { recursive: true, force: true });
+  await rm(mediaDirectory, { recursive: true, force: true });
   await mkdir(dataDirectory, { recursive: true });
+  await mkdir(mediaDirectory, { recursive: true });
   await Promise.all([
-    writeJson("website.json", releases.website),
-    writeJson("cv.json", releases.cv),
-    writeJson("portfolio.json", releases.portfolio),
+    writeJson("website.json", rewrittenReleases.website),
+    writeJson("cv.json", rewrittenReleases.cv),
+    writeJson("portfolio.json", rewrittenReleases.portfolio),
+    ...[...mediaPlan.files.values()].map((file) =>
+      writeFile(path.join(mediaDirectory, file.fileName), file.bytes),
+    ),
   ]);
 };
 
