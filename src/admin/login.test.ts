@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import adminSource from "./main.ts?raw";
 import { magicLinkErrorKind, normalizeAdminLoginEmail } from "./login";
 
 describe("Admin login email", () => {
@@ -12,6 +13,19 @@ describe("Admin login email", () => {
       expect(normalizeAdminLoginEmail(value)).toBeNull();
     },
   );
+
+  it("associates Email with the password form for keyboard order and password managers", () => {
+    const email = adminSource.match(/<input name="email"[^>]*>/)?.[0] ?? "";
+    const password = adminSource.match(/<input name="password"[^>]*>/)?.[0] ?? "";
+    expect(email).toContain('type="email"');
+    expect(email).toContain('form="password-panel"');
+    expect(email).toContain('autocomplete="username"');
+    expect(email).toContain("required");
+    expect(email).toContain("autofocus");
+    expect(password).toContain('autocomplete="current-password"');
+    expect(password).not.toContain("autofocus");
+    expect(adminSource.indexOf(email)).toBeLessThan(adminSource.indexOf(password));
+  });
 });
 
 describe("Magic Link error privacy", () => {

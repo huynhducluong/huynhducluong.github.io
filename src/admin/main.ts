@@ -535,7 +535,7 @@ const loginView = (): void => {
         <p class="section-kicker">Private CMS</p>
         <h1>${adminBrand.name}</h1>
         <p>Sign in with your password, or use a one-time Magic Link as a backup.</p>
-        <label class="admin-login__email">${renderAdminFieldLabel("Email", true)}<input name="email" type="email" form="password-panel" autocomplete="username" required></label>
+        <label class="admin-login__email">${renderAdminFieldLabel("Email", true)}<input name="email" type="email" form="password-panel" autocomplete="username" required autofocus></label>
         <div class="admin-auth-tabs" role="tablist" aria-label="Sign-in method">
           <button class="admin-auth-tabs__button is-active" type="button" role="tab" aria-selected="true" aria-controls="password-panel" data-auth-mode="password">Password</button>
           <button class="admin-auth-tabs__button" type="button" role="tab" aria-selected="false" aria-controls="magic-link-panel" data-auth-mode="magic-link">Magic Link</button>
@@ -543,7 +543,7 @@ const loginView = (): void => {
         <form id="password-panel" role="tabpanel" data-password-login-form>
           <label>${renderAdminFieldLabel("Password", true)}
             <span class="admin-password-field">
-              <input name="password" type="password" autocomplete="current-password" required autofocus>
+              <input name="password" type="password" autocomplete="current-password" required>
               <button type="button" data-password-visibility aria-label="Show password">Show</button>
             </span>
           </label>
