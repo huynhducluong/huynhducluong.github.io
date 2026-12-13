@@ -6,6 +6,7 @@ import {
   collectLocalMediaReferences,
   collectPublicStorageUrls,
   createMediaPlan,
+  createSnapshotManifest,
   findSupabaseStorageReferences,
   loadPublishedReleases,
   mediaFileNameFromPath,
@@ -108,6 +109,13 @@ export const runSnapshot = async () => {
   const rewrittenReleases = Object.fromEntries(
     Object.entries(releases).map(([name, release]) => [name, rewriteStorageUrls(release, mediaPlan.media)]),
   );
+  const manifest = createSnapshotManifest({
+    generatedAt: new Date().toISOString(),
+    releases,
+    urlsByRelease,
+    media: mediaPlan.media,
+    files: mediaPlan.files,
+  });
 
   await rm(dataDirectory, { recursive: true, force: true });
   await rm(mediaDirectory, { recursive: true, force: true });
@@ -117,6 +125,7 @@ export const runSnapshot = async () => {
     writeJson("website.json", rewrittenReleases.website),
     writeJson("cv.json", rewrittenReleases.cv),
     writeJson("portfolio.json", rewrittenReleases.portfolio),
+    writeJson("manifest.json", manifest),
     ...[...mediaPlan.files.values()].map((file) =>
       writeFile(path.join(mediaDirectory, file.fileName), file.bytes),
     ),

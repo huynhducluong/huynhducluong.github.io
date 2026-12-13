@@ -111,6 +111,29 @@ export const releaseVersion = (release) => {
   return typeof version === "string" && version.trim() ? version : "unknown";
 };
 
+const releasePublishedAt = (release) => {
+  const publishedAt = release?.publishedAt ?? release?.published_at;
+  return typeof publishedAt === "string" && publishedAt.trim() ? publishedAt : undefined;
+};
+
+export const createSnapshotManifest = ({ generatedAt, releases, urlsByRelease, media, files }) => ({
+  generatedAt,
+  releases: Object.fromEntries(
+    Object.entries(releases).map(([name, release]) => {
+      const publishedAt = releasePublishedAt(release);
+      const usedFiles = new Set([...urlsByRelease[name]].map((url) => media[url]));
+      return [name, {
+        version: releaseVersion(release),
+        ...(publishedAt ? { publishedAt } : {}),
+        mediaCount: usedFiles.size,
+      }];
+    }),
+  ),
+  mediaCount: files.size,
+  totalMediaBytes: [...files.values()].reduce((total, file) => total + file.size, 0),
+  media,
+});
+
 export const describeMedia = (bytes, contentType) => {
   const normalizedType = contentType.split(";", 1)[0].trim().toLowerCase();
   const extension = CONTENT_TYPE_EXTENSIONS.get(normalizedType);
