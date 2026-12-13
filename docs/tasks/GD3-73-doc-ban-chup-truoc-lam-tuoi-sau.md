@@ -1,6 +1,6 @@
 # GD3-73 — Bản tĩnh, bước 2: trang công khai đọc bản chụp trước, làm tươi sau
 
-> **Trạng thái:** GIAO CODE (xếp sau GD3-72; **chỉ giao khi GD3-72 đã gộp**, vì dùng `dist/data/*.json` và bảng ánh xạ ảnh của GD3-72) · **Nhánh:** `gd3/73-doc-ban-chup-truoc` từ `main` · **Ngày giao:** (khi GD3-72 gộp) · **Cỡ:** Vừa (~8 file: tầng đọc dữ liệu dùng chung, bốn trang Website, hai trang tài liệu, test; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/73-doc-ban-chup-truoc` từ `main` · **Ngày giao:** (khi GD3-72 gộp) · **Cỡ:** Vừa (~8 file: tầng đọc dữ liệu dùng chung, bốn trang Website, hai trang tài liệu, test; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi cách trang công khai lấy dữ liệu (có thể làm trống trang nếu sai) → **cần người vận hành duyệt**; Claude thử bằng bản dựng thật (`npm run build`, `npm run snapshot`, chặn mạng tới Supabase) trước khi xin duyệt.
 
 ## 1. Mục tiêu
@@ -54,3 +54,4 @@
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-13 (commit `5a906ed`): ĐẠT sạch.** Claude chạy thật: `verify:admin` 90 file / 778 test đạt (Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB); `npm run build` + `npm run snapshot`; `vite preview`; bảy loại trang bằng trình duyệt: (A) bình thường: Website hiện sau ≈ 0,3 s, 0 ảnh hỏng, 0 yêu cầu ảnh Storage; CV / Portfolio ≈ 0,55 s dữ liệu trực tiếp; (B) chặn toàn bộ `*.supabase.co`: cả 7 trang đủ chữ và ảnh, 0 ảnh hỏng, 0 yêu cầu ảnh Storage; CV / Portfolio dùng bản chụp sau ≈ 4,2 s; (C) Supabase chậm 6 s: như (B) cho tài liệu; làm tươi: bản chụp cũ hiện sau 118 ms, tự đổi sang nội dung mới sau 219 ms, giữ cuộn (900 → 900), ngôn ngữ, đường dẫn; chặn Supabase mà bản chụp cũ: hiện bản chụp, không màn lỗi; không có `/data`: hành vi như cũ, không lỗi console. `adminPreview` bỏ qua bản chụp (đọc diff). Preview Website trong Admin chưa đo (không chạm Admin).

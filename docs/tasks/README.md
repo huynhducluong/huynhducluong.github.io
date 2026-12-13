@@ -192,7 +192,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-70](GD3-70-cover-letter-ghi-chu-position-title.md) | Cover Letter: ghi chú vai trò dưới ô Position title (W-131) | `ĐẠT` (gộp 2026-12-12, tự gộp; đo bố cục Admin đã bù xong) |
 | [GD3-71](GD3-71-trang-in-the-trang-thai-thang-hang.md) | Trang in CV / Cover Letter / Portfolio: thẻ trạng thái thẳng hàng với tờ giấy, hai khoảng cách bằng nhau (W-132) | `ĐẠT` (gộp 2026-12-12) |
 | [GD3-72](GD3-72-ban-chup-du-lieu-va-anh.md) | Bản tĩnh bước 1: bản chụp dữ liệu và ảnh đã publish vào bản deploy (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
-| [GD3-73](GD3-73-doc-ban-chup-truoc-lam-tuoi-sau.md) | Bản tĩnh bước 2: Website đọc bản chụp trước rồi làm tươi; CV và Portfolio dùng bản chụp khi Supabase không trả lời (ADR-087) | `GIAO CODE` (Vừa; chỉ giao sau khi GD3-72 gộp; cần người vận hành duyệt gộp) |
+| [GD3-73](GD3-73-doc-ban-chup-truoc-lam-tuoi-sau.md) | Bản tĩnh bước 2: Website đọc bản chụp trước rồi làm tươi; CV và Portfolio dùng bản chụp khi Supabase không trả lời (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-74](GD3-74-hero-stack-ba-phan-mem-mot-cong-nghe.md) | Hero trang chủ: ô STACK = ba công nghệ của dự án nổi bật + một của công cụ nổi bật (W-133; ADR-089) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-75](GD3-75-dang-nhap-admin-email-trong.md) | Đăng nhập Admin: ô Email trống, bỏ `adminEmail` khỏi cấu hình, Magic Link báo trung tính (W-134; ADR-090) | `GIAO CODE` (Nhỏ; Claude tự gộp nếu review sạch) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
