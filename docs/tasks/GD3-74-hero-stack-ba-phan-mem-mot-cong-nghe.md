@@ -1,6 +1,6 @@
 # GD3-74 — Hero trang chủ: ô STACK lấy ba phần mềm từ dự án và một công nghệ từ công cụ
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/74-hero-stack` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (2 file mã + test, không migration, không ô nhập mới) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/74-hero-stack` từ `main` · **Ngày giao:** 2026-12-12 · **Cỡ:** Nhỏ (2 file mã + test, không migration, không ô nhập mới) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi **chữ in** ở trang chủ công khai → **cần người vận hành duyệt**.
 
 ## 1. Mục tiêu
@@ -49,3 +49,4 @@ W-133, [ADR-089](../../decisions/ADR-REGISTER.md), người vận hành chốt p
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-12 (commit `2dd8e1d`): ĐẠT sạch.** Diff: `heroStack(projectLists, toolLists)` lấy ba nhãn nhiều nhất từ dự án nổi bật + một nhãn nhiều nhất từ công cụ không trùng, thiếu thì lấp từ dự án. Claude chạy lại `verify:admin`: 86 file / 739 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. Đo bản chạy thật với dữ liệu thật ở 1440 / 390 / 320 px, EN và VI: ô hiện "Revit · Civil 3D · Navisworks · C#", đúng hai dòng, không cuộn ngang. Preview Website trong Admin chưa đo (cùng mã).
