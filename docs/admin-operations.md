@@ -147,8 +147,24 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 - **File `career-hub-backup-YYYY-MM-DD.zip`** gồm `manifest.json` (phiên bản định dạng 1, số dòng, mã `sha256` từng tệp), `data/<bảng>.json` (mọi bảng trừ `portfolio_admins`), `files/<bucket>/…` (cả hai bucket) và `README.txt`.
 - **File chứa dữ liệu riêng tư** (Cover Letter, tên nơi ứng tuyển, scan bằng cấp): cất ở ổ ngoài hoặc Drive cá nhân, **không bao giờ** đưa vào Git hay chia sẻ.
 - **Khi nào xuất:** sau mỗi đợt đổi nội dung, và bắt buộc một bản mới ngay trước khi hạ gói Free.
-- **Nhập lại:** `npm run restore` vào dự án Supabase mới và trống (GD3-84, **chưa làm**).
+- **Nhập lại:** `npm run restore` vào dự án Supabase mới và trống (mục "Khôi phục vào dự án mới" bên dưới).
 - Thêm bảng mới bằng migration thì phải thêm vào danh sách trong `src/services/backupRepository.ts`; test `backupRepository.test.ts` báo nếu quên.
+
+## Khôi phục vào dự án mới (đã diễn tập 2026-12-13)
+
+Chỉ dùng khi dự án cũ **mất hẳn** (bị dừng quá 1 năm, bị xóa). Còn trong 1 năm thì bấm **Resume project**, không cần các bước này. Windows PowerShell: dùng `npx.cmd` và `npm.cmd` (PowerShell chặn `npx.ps1`).
+
+1. **Tạo dự án** (diễn tập thì tạo trong một **tổ chức Free mới**, không tạo trong tổ chức Pro vì bị tính tiền). Bỏ tích "Grant API access to new tables automatically"; giữ "Enable Data API". Ghi mã dự án và Database password.
+2. **Dựng cấu trúc:** `npm.cmd ci`; `npx.cmd supabase login`; `npx.cmd supabase link --project-ref <mã mới>`; `npx.cmd supabase db push`. **Trước khi gõ Y**, chắc chắn mã là của dự án mới.
+3. **Nhập:** `npm.cmd run restore -- "<file.zip>" --check`, rồi bỏ `--check`. Nhập URL, mã dự án, secret key (`sb_secret_…`, gõ ẩn). Đợi bảng Expected / Actual khớp và "Restore verified".
+4. **Quyền quản trị:** Authentication › Add user (Auto Confirm); chạy câu trong `supabase/bootstrap-admin.sql` với đúng email đó.
+5. **Trỏ web sang dự án mới** (chỉ khi khôi phục thật, cần một đề bài code): đổi `url` và `publishableKey` trong `src/config/supabase.ts`.
+6. **Địa chỉ cũ còn viết cứng trong hai job Cron** (migration `202610050005` và `202612140001`): đặt lại lịch `purge-admin-trash-daily` và `keepalive-daily` với URL / khóa mới, nếu không keep-alive **không** giữ được dự án mới.
+7. **Edge Function dọn Trash:** `npx.cmd supabase functions deploy purge-admin-trash --use-api` và đặt secret như trong [supabase-setup](supabase-setup.md).
+8. **Auth:** tắt cho phép đăng ký mới; đặt Site URL / Redirect URL; cấu hình SMTP nếu dùng ([custom-smtp](custom-smtp.md)).
+9. Triển khai lại (GitHub › Actions › Run workflow) để bản tĩnh chụp từ dự án mới. Kiểm Dashboard Healthy và trang công khai.
+
+Sau diễn tập: **xóa dự án tạm** (chứa bản sao dữ liệu riêng tư), `npx.cmd supabase unlink`, `npx.cmd supabase logout`.
 
 ## Nén ảnh (ADR-059, GD3-42)
 

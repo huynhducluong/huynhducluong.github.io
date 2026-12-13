@@ -1,6 +1,6 @@
 # GD3-84 — Nhập lại sao lưu: `npm run restore` đưa file `.zip` vào một dự án Supabase mới và trống
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/84-nhap-lai-sao-luu` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Lớn (~5 file + test, **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13 sau diễn tập khôi phục) · **Nhánh:** `gd3/84-nhap-lai-sao-luu` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Lớn (~5 file + test, **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp:** không migration, nhưng **chỉ gộp sau khi diễn tập khôi phục thật đạt** trên một dự án Supabase tạm (người vận hành tạo, Claude hướng dẫn, ADR-092).
 
 ## 1. Mục tiêu
@@ -144,3 +144,5 @@ CRUD là SELECT, INSERT, UPDATE và DELETE. Cột `anon` ghi quyền đọc kế
 **Gộp (cập nhật):** có migration → cần người vận hành chạy `202612150001` trên production (ADR-019) **và** diễn tập khôi phục đạt.
 
 **Review vòng 2 (2026-12-13, commit `66fc5b0`): code ĐẠT.** Migration chỉ một lệnh `grant select, insert, update, delete … to service_role` trên 23 bảng. Claude đối chiếu độc lập mọi `grant` / `revoke` trong migrations: cả 23 bảng có đủ cho `service_role` và `authenticated` (ba bảng release chỉ select + insert, đúng như cũ); `anon` chỉ đọc các bảng công khai, không đổi. Thông báo lỗi kèm mã, không kèm dữ liệu. `verify:admin` 104 file / 903 test. **Chờ:** người vận hành chạy `202612150001` trên production, rồi diễn tập khôi phục.
+
+**Diễn tập khôi phục 2026-12-13 (người vận hành chạy, Claude hướng dẫn): ĐẠT.** Migration `202612150001` đã chạy trên production (23 bảng có quyền INSERT cho `service_role`, health Healthy). Dự án tạm trong tổ chức Free mới, **bỏ tích** cấp quyền tự động: `supabase db push` chạy 28 migration từ 0 không lỗi; `--check` đạt; `restore` đối chiếu khớp 23 bảng / 211 dòng, 142 + 3 tệp, 145/145 `sha256`, thay 3.486 chỗ URL cũ. Admin trỏ vào dự án tạm: đăng nhập, Dashboard (19 / 4 / 1, Healthy), ảnh dự án, tệp scan riêng tư, Cover Letter và **lưu** một dự án đều đạt. Trang chủ đọc từ dự án tạm tải đủ 7 ảnh (ẩn danh).
