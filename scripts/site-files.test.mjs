@@ -130,7 +130,10 @@ describe("site-files on a temporary artifact", () => {
         write("data/manifest.json", {
           releases: { website: { publishedAt: "2026-12-13T08:00:00Z" }, cv: { publishedAt: "2026-12-12" }, portfolio: {} },
         }),
-        write("data/website.json", { content: { footerText: { en: "Sample footer", vi: "Chân trang mẫu" } }, professional: { profile } }),
+        write("data/website.json", {
+          content: { footerText: { en: "Sample footer", vi: "Chân trang mẫu" } },
+          professional: { profile: { ...profile, summary: { en: "Coordinates engineering delivery and builds tools for infrastructure teams.", vi: "" } } },
+        }),
         write("data/cv.json", { content: { profile } }),
         write("data/portfolio.json", { content: { profile } }),
       ]);
@@ -147,6 +150,7 @@ describe("site-files on a temporary artifact", () => {
       for (const [kind, html] of [["cv", cv], ["portfolio", portfolio]]) {
         expect(html).toContain(`rel="canonical" href="https://huynhducluong.github.io/${kind}/"`);
         expect(html).toContain("Sample &amp; Owner (BIM Coordinator).");
+        expect(html).toContain("Coordinates engineering delivery and builds tools for infrastructure teams.");
         expect(html).toContain('<div id="app"></div><script type="module" src="/assets/runtime.js">');
         expect(html).not.toMatch(/Original|sample@example\.test|0123456789|Example Street|noindex/);
         expect(html.match(/<meta name="description"/g)).toHaveLength(1);

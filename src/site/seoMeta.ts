@@ -6,6 +6,9 @@ import type { PageModel } from "./pageModel";
 export const SITE_ORIGIN = PUBLIC_SITE_ORIGIN;
 const DESCRIPTION_LIMIT = 160;
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+const MIN_DOCUMENT_DESCRIPTION = 100;
+const documentSummaryDetails = "View the published professional profile, career background and selected work in this Career Hub document.";
 
 export const seoDescription = (value: string): string => {
   const description = value.trim().replace(/\s+/gu, " ");
@@ -88,16 +91,44 @@ export const renderSeoMeta = (
   ].join("\n");
 };
 
+type PublishedSummaryProfile = Pick<Profile, "summary" | "email" | "phone" | "location">;
+
+const publicSummary = (profile?: PublishedSummaryProfile): string => {
+  if (!profile) return "";
+  const summary = profile.summary?.en?.trim();
+  if (!summary) return "";
+  const contactValues = [profile.email, profile.phone, profile.location?.en, profile.location?.vi]
+    .map((value) => (value ?? "").trim().replace(/\s+/gu, " ").toLowerCase()).filter(Boolean);
+  const contactPattern = /(?:mailto:|tel:|[^\s@]+@[^\s@]+\.[^\s@]+|\d(?:[ .()+-]*\d){8,}|\b(?:address|location|email|phone|telephone)\s*[:：]|địa chỉ\s*[:：])/iu;
+  const numberedStreet = /\b\d+[a-z]?(?: [\p{L}.'’-]+){1,5} (?:street|road|avenue|lane|drive|boulevard|st\.|rd\.|ave\.)/iu;
+  return summary.split(/\r?\n/u)
+    .flatMap((line) => [...sentences.segment(line)].map(({ segment }) => segment.trim().replace(/\s+/gu, " ")))
+    .filter((sentence) => sentence && !contactPattern.test(sentence) && !numberedStreet.test(sentence)
+      && !contactValues.some((value) => sentence.toLowerCase().includes(value)))
+    .join(" ");
+};
+
 export const renderPublicDocumentSeo = (
   profile: Pick<Profile, "name" | "professionalTitle">,
   kind: "cv" | "portfolio",
   baseUrl: string,
+  professionalProfile?: PublishedSummaryProfile,
 ): { title: string; head: string } => {
   const name = profileName(profile.name, "en");
   const jobTitle = profile.professionalTitle.en.trim();
   const label = kind === "cv" ? "English CV" : "Portfolio";
   const title = `${name} | ${label}`;
-  const description = `${label} of ${name}${jobTitle ? ` (${jobTitle})` : ""}.`;
+  const introduction = `${label} of ${name}${jobTitle ? ` (${jobTitle})` : ""}.`;
+  const summary = publicSummary(professionalProfile);
+  let description = introduction;
+  if (summary) {
+    description = `${introduction} ${summary}`;
+    if (seoDescription(description).length < MIN_DOCUMENT_DESCRIPTION) {
+      description = description.length < MIN_DOCUMENT_DESCRIPTION
+        ? `${description} ${documentSummaryDetails}`
+        : `${introduction} ${documentSummaryDetails} ${summary}`;
+    }
+  }
   return {
     title,
     head: renderSeoMeta({ title, description }, {
