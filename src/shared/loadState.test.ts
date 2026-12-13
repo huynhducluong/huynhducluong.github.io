@@ -136,6 +136,40 @@ describe("public load states (ADR-060)", () => {
     expect(onRefresh).toHaveBeenCalledWith(live);
   });
 
+  it("does not refresh when Website content differs only by a mapped media URL", async () => {
+    const storageUrl = "https://project.supabase.co/storage/v1/object/public/portfolio-public/old.webp";
+    const localUrl = "/assets/media/old.webp";
+    const snapshot = { content: { title: "Same" }, image: localUrl };
+    const live = { content: { title: "Same" }, image: storageUrl };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    snapshotMocks.loadSnapshotManifest.mockResolvedValue({ media: { [storageUrl]: localUrl } });
+    const onRefresh = vi.fn();
+    const { app } = fakeApp();
+    await loadPublicData(app, "website", "en", async () => live, {
+      snapshot: { kind: "website", onRefresh },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("refreshes when live Website data contains a new media URL missing from the manifest", async () => {
+    const snapshot = { content: { title: "Same" }, image: "/assets/media/old.webp" };
+    const live = {
+      content: { title: "Same" },
+      image: "https://project.supabase.co/storage/v1/object/public/portfolio-public/new.webp",
+    };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    snapshotMocks.loadSnapshotManifest.mockResolvedValue({ media: {} });
+    const onRefresh = vi.fn();
+    const { app } = fakeApp();
+    await loadPublicData(app, "website", "en", async () => live, {
+      snapshot: { kind: "website", onRefresh },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onRefresh).toHaveBeenCalledOnce();
+    expect(onRefresh).toHaveBeenCalledWith(live);
+  });
+
   it("keeps the Website snapshot without drawing an error when live loading fails", async () => {
     const snapshot = { content: { title: "Snapshot" } };
     snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
@@ -162,6 +196,37 @@ describe("public load states (ADR-060)", () => {
     await expect(pending).resolves.toBe(snapshot);
     expect(states(history)).toEqual(["loading"]);
     expect(console.warn).toHaveBeenCalledWith("Live public document data could not load; using the snapshot.", expect.any(Error));
+  });
+
+  it("normalizes a document snapshot after an immediate live failure", async () => {
+    snapshotMocks.loadSnapshot.mockResolvedValue({ content: { version: "raw" } });
+    const normalize = vi.fn((data: { content: { version: string } }) => ({
+      ...data,
+      content: { version: `${data.content.version}-normalized` },
+    }));
+    const { app } = fakeApp();
+    await expect(loadPublicData(app, "cv", "en", async () => Promise.reject(new Error("offline")), {
+      fallbackSnapshot: { kind: "cv", normalize },
+    })).resolves.toEqual({ content: { version: "raw-normalized" } });
+    expect(normalize).toHaveBeenCalledOnce();
+  });
+
+  it("uses the original retry flow when a missing or invalid snapshot returns null", async () => {
+    snapshotMocks.loadSnapshot.mockResolvedValue(null);
+    let attempt = 0;
+    const { app, history, press } = fakeApp();
+    const pending = loadPublicData(app, "website", "en", async () => {
+      attempt += 1;
+      if (attempt === 1) throw new Error("offline");
+      return "live";
+    }, {
+      snapshot: { kind: "website", onRefresh: vi.fn() },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states(history)).toEqual(["loading", "failed"]);
+    press();
+    await expect(pending).resolves.toBe("live");
+    expect(states(history)).toEqual(["loading", "failed", "loading"]);
   });
 
   it("keeps a real not-published answer instead of replacing it with a document snapshot", async () => {
