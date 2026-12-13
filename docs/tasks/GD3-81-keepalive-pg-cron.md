@@ -36,14 +36,15 @@ Làm, trong **một** migration `supabase/migrations/202612140001_schedule_keepa
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Mã trạng thái ba yêu cầu GET anon (bảng, HTTP):
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1–2. Ba GET anon trả HTTP 200, test SQL tĩnh đạt 3/3 và verify:admin đạt 854/854.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/81-keepalive-pg-cron` từ `ed7b224`. WIP migration `47a5460`, WIP cổng kiểm `dc55c42`.
+- File đã đổi: `supabase/migrations/202612140001_schedule_keepalive.sql`, `src/services/keepaliveMigration.test.ts` và mục 5 này.
+- Mã trạng thái GET anon trực tiếp với cả hai header theo đề bài: `website_releases` HTTP 200, `cv_releases` HTTP 200, `portfolio_releases` HTTP 200. Giữ đủ ba bảng, dùng khóa publishable có sẵn. Không đổi quyền.
+- Migration gỡ job cùng tên trước khi lập lịch `keepalive-daily` lúc 19:40 UTC (02:40 hôm sau ở Bangkok). Khối cuối yêu cầu đúng một job, đang active và có đúng lịch. Test SQL tĩnh kiểm cả ba lệnh GET và timeout 10 giây.
+- `verify:admin` đạt sau một lần chạy với `VITEST_MAX_WORKERS=1` trên Windows. 100 file, 854 test. Bundle Admin JS 95,7/115,0 kB gzip và CSS 27,8/28,0 kB gzip.
+- Chỗ làm khác đề bài và lý do: không có. Chưa chạy migration hoặc kiểm lại hai lần trên Supabase production. Người vận hành thực hiện mục 4, gồm xác nhận ba phản hồi pg_net và lượt chạy tự động, trước khi gộp. Việc API tính lưu lượng này là hoạt động của người dùng vẫn là giới hạn đã nêu trong đề.
+- Câu hỏi: không có.
 
 ## 6. Review của Claude
 
