@@ -181,4 +181,12 @@ describe("public load states (ADR-060)", () => {
     for (const source of [cvRepository, documentRepository]) expect(source).toContain("if (activeError) throw activeError;");
     for (const source of [cvMain, portfolioMain, mainSource]) expect(source).not.toMatch(/message\.includes\("No published"\)/);
   });
+
+  it("uses document snapshots only outside Admin preview and print mode", () => {
+    expect(cvMain).toContain('fallbackSnapshot: adminPreview ? undefined : { kind: "cv", normalize: normalizePublishedCvRuntimeData }');
+    expect(portfolioMain).toContain('fallbackSnapshot: adminPreview ? undefined : { kind: "portfolio", normalize: normalizePortfolioRuntimeData }');
+    for (const source of [cvMain, portfolioMain]) {
+      expect(source.indexOf("if (printMode)")).toBeLessThan(source.indexOf("fallbackSnapshot:"));
+    }
+  });
 });

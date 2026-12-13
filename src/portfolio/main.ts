@@ -179,7 +179,9 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  const data = await loadPublicData(app, "portfolio", readDocumentLanguage(), () => adminPreview ? loadPortfolioDraftData() : loadPublishedPortfolioRelease());
+  const data = await loadPublicData(app, "portfolio", readDocumentLanguage(), () => adminPreview ? loadPortfolioDraftData() : loadPublishedPortfolioRelease(), {
+    fallbackSnapshot: adminPreview ? undefined : { kind: "portfolio", normalize: normalizePortfolioRuntimeData },
+  });
   if (!data) return;
   const fit = createDocumentFit(app, ".portfolio-document");
   const show = (next: PortfolioRuntimeData, language: Language): void => {

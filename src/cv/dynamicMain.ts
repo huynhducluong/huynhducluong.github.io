@@ -6,7 +6,7 @@ import "../styles/cv-print.css";
 import "../styles/document-print-preview.css";
 
 import { getAdminAccess, requireAdminAccess } from "../admin/auth";
-import { loadCvData } from "../services/cvRepository";
+import { loadCvData, normalizePublishedCvRuntimeData } from "../services/cvRepository";
 import { getProfileDocument } from "../services/profileDocumentRepository";
 import { applyDocumentTheme, resolveDocumentTheme } from "../themes/documentThemes";
 import type { CvRuntimeData } from "../types/cvContent";
@@ -116,7 +116,9 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
-  const data = await loadPublicData(app, "cv", readDocumentLanguage(), () => loadCvData({ adminPreview, preferRelease: !adminPreview }));
+  const data = await loadPublicData(app, "cv", readDocumentLanguage(), () => loadCvData({ adminPreview, preferRelease: !adminPreview }), {
+    fallbackSnapshot: adminPreview ? undefined : { kind: "cv", normalize: normalizePublishedCvRuntimeData },
+  });
   if (!data) return;
   const fit = createDocumentFit(app, ".cv-preview");
   const show = (next: CvRuntimeData, language: Language): void => {
