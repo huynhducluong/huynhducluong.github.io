@@ -91,4 +91,16 @@ Mỗi bước commit `wip(GD3-84 bước k): …`.
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `1e161e8`): PHẢI SỬA (1 vòng).** `verify:admin` 103 file / 896 test, ngân sách đạt; chặn an toàn, nhập ẩn khóa, đối chiếu đúng đề bài. Còn hai việc; làm trên cùng nhánh, commit `wip(GD3-84 sửa): …`, bổ sung mục 5.
+
+**1. [Phải sửa — mở rộng phạm vi, người vận hành chốt phương án A 2026-12-13] Migration cấp quyền tường minh** `supabase/migrations/202612150001_explicit_data_api_grants.sql`. Từ 2026, dự án Supabase mới **không tự cấp** quyền Data API cho bảng mới ([thông báo](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)); các migration hiện có dựa một phần vào việc đó.
+- `service_role`: `select, insert, update, delete` trên **cả 23 bảng** của `backupTables`.
+- `anon` và `authenticated`: chỉ cấp đúng thứ **mã đang dùng thật** (đọc `src/`, `scripts/`, Edge Function, job Cron keep-alive) và còn thiếu trong migration. Không nới hơn production hiện có, giữ nguyên mọi `revoke` đã có, mỗi grant cho `anon` phải có policy RLS tương ứng. `portfolio_admins`: chỉ cấp nếu mã đọc trực tiếp bảng này.
+- Kiểm cả hàm RPC và sequence mà mã cần; chỉ thêm nếu thật sự thiếu.
+- Chỉ có `grant`: không `revoke`, không đổi policy, không đổi bảng, không `default privileges`; chạy hai lần không lỗi. Trên production không đổi quyền hiệu lực (bảng cũ đang giữ quyền cấp tự động).
+- Test: mọi bảng trong `backupTables` có đủ quyền `service_role` qua các migration (thêm bảng mới quên grant thì fail); `anon` đọc được đúng danh sách bảng trang công khai và keep-alive dùng.
+- Mục 5 ghi bảng ma trận: bảng × vai trò × quyền, nêu dòng nào do migration này thêm và chỗ trong mã cần nó.
+
+**2. [Nên sửa] Thông báo lỗi kèm mã lỗi.** `checked()` và `uploadFile` đang bỏ hết lỗi SDK. Thêm **mã lỗi / mã HTTP** (ví dụ `42501`, `23505`, `413`) vào thông báo, **không** in `message` / `details` (có thể chứa dữ liệu riêng) và không in khóa. Test: mã lỗi có trong thông báo, chuỗi dữ liệu và secret không có.
+
+**Gộp (cập nhật):** có migration → cần người vận hành chạy `202612150001` trên production (ADR-019) **và** diễn tập khôi phục đạt.
