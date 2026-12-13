@@ -44,16 +44,23 @@ dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trê
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Số liệu chạy thật (số ảnh, MB, version):
-- Phụ thuộc mới (nếu có) và lý do:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1, 2, 3, 4, 5, 6, 7, 8; sửa review lần 1: **Nên sửa 1**.
+- Người code · đã dùng trước / sau: Codex · phiên không hiển thị bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/72-ban-chup-du-lieu-anh` · `b57141f` (`fix(GD3-72): làm rõ lỗi snapshot trong CI`).
+- File đã đổi: `scripts/snapshot.mjs`, `scripts/lib/snapshot.mjs`, `scripts/lib/snapshot.test.mjs`, `package.json`, `.github/workflows/deploy.yml`; file đề bài này chỉ điền báo cáo.
+- Số liệu chạy thật (số ảnh, MB, version): 100 URL công khai ánh xạ vào 83 file ảnh duy nhất, 15.872.074 byte (15,14 MB); Website `2026.12.12-145827`, CV `2026-09`, Portfolio `2026-09`. Có đủ `website.json`, `cv.json`, `portfolio.json`, `manifest.json`; ba payload còn 0 chuỗi `supabase.co/storage`; đã mở và đối chiếu ảnh `0134d016af345b90.webp`. Payload hiện không có `publishedAt` nên manifest bỏ trường tùy chọn này.
+- Phụ thuộc mới (nếu có) và lý do: không; dùng Vite hiện có ở chế độ SSR để gọi chính các loader TypeScript.
+- Sửa review lần 1: lỗi loader giờ ghi tên `Website` / `CV` / `Portfolio`; lỗi object của Supabase ghi `message`, `code`, `details`, object khác dùng JSON giới hạn 1.000 ký tự. Test liên quan đạt 15 / 15.
+- `verify:admin`: đạt — 87 file test / 754 test; typecheck, build và ngân sách Admin đạt (JS 95,4 / 115,0 kB gzip; CSS 27,8 / 28,0 kB gzip). Cổng này không gọi snapshot và chạy không cần mạng.
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `bf26cec`): chưa có "Phải sửa"; còn 1 "Nên sửa".**
+
+Claude đã chạy thật trong thư mục tạm: `npm run verify:admin` (87 file / 752 test đạt, bundle Admin 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB), rồi `npm run snapshot` trên Supabase thật: "83 images, 15.14 MB | Website 2026.12.12-145827 | CV 2026-09 | Portfolio 2026-09"; `dist/data` có đủ `website.json`, `cv.json`, `portfolio.json`, `manifest.json`; `dist/assets/media` 83 file (16 MB); **0** chuỗi `supabase.co/storage` trong ba JSON (chỉ `manifest.json` giữ 100 URL nguồn làm khóa của bảng `media`, đều bucket công khai); 201 tham chiếu `/assets/media/…`, **0 thiếu file**; không có bucket riêng hay `service_role` trong dữ liệu; `deploy.yml` thêm bước snapshot sau `verify:admin`, trước upload; `verify:admin` không gọi snapshot (vẫn chạy được không cần mạng). Thử không có mạng (giả `fetch` lỗi): kịch bản **thoát mã 1**.
+
+- **Nên sửa 1 (chẩn đoán trong CI):** khi lỗi do Supabase (đối tượng lỗi của thư viện, không phải `Error`), kịch bản in `Snapshot failed: [object Object]`: không biết lỗi gì. Khi Supabase tạm dừng (đúng kịch bản đóng băng) đây là dòng duy nhất người vận hành sẽ thấy. Sửa: in `message`, `code`, `details` nếu có (hoặc `JSON.stringify` có giới hạn), kèm tên bản đang chụp (Website / CV / Portfolio); thêm một test cho hàm định dạng lỗi.
+
+Phép kiểm "một ảnh nào đó tải lỗi" và "bucket riêng bị từ chối" đã có test (Codex); Claude chưa tự giả lập hai ca này bằng mạng thật.
