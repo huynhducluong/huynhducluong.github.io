@@ -89,6 +89,44 @@ Mỗi bước commit `wip(GD3-84 bước k): …`.
 - Điều kiện vận hành cho buổi diễn tập. Kiểm quyền Data API trên dự án đích sau khi áp dụng migrations. Supabase có thể yêu cầu cấp quyền tường minh cho bảng mới. Trong migration hiện tại có bảng chỉ cấp một phần quyền cho `service_role`, chẳng hạn `projects` có grant SELECT và DELETE. Lượt nhập cần SELECT, INSERT và DELETE cho cả 23 bảng. Công cụ dừng ở bước kiểm trước khi ghi nếu quyền đọc thiếu. [Thay đổi quyền mặc định của Supabase](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)
 - Câu hỏi. —
 
+### Bổ sung sau review vòng 1
+
+- Đã sửa cả hai mục của §6 trên nhánh `gd3/84-nhap-lai-sao-luu`, commit `c1f3f17`. Thêm migration `202612150001_explicit_data_api_grants.sql` và `scripts/data-api-grants.test.mjs`. Sửa `scripts/lib/restoreProject.mjs` và `scripts/restore.test.mjs` để báo mã lỗi SQL, PostgREST hoặc HTTP từ dữ liệu có cấu trúc. Test đã kiểm `42501`, `23505`, `413` và lỗi SDK bị ném khi tải tệp. Các trường `message`, `details`, `hint`, dữ liệu riêng và secret trong fixture đều vắng mặt trong log.
+- Test liên quan đạt 41/41. `verify:admin` với `VITEST_MAX_WORKERS=1` đạt 104/104 file, 903/903 test, typecheck và build. Admin JS 96,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Thử HEAD chỉ đọc bằng khóa public xác nhận Data API của bốn bảng release hiện tại và bốn bảng public cũ trả 2xx. `cv_content` có grant SELECT cũ cho `anon`, nhưng policy hiện tại cho kết quả 0 dòng với vai trò này.
+- Migration chỉ có một câu `GRANT`. Test kiểm tĩnh quyền theo thứ tự migration và đối chiếu policy SELECT còn hiệu lực. Tệp migration chưa được thực thi ở bất kỳ môi trường nào theo xác nhận của người vận hành. Điều kiện gộp vẫn gồm chạy migration trên production và diễn tập đạt theo §6.
+
+**Ma trận quyền Data API**
+
+CRUD là SELECT, INSERT, UPDATE và DELETE. Cột `anon` ghi quyền đọc kết hợp với policy RLS hiện có. Cột `authenticated` ghi các grant tường minh có sẵn. Cột `service_role` ghi quyền CRUD do migration này bảo đảm, kèm phần còn thiếu trong các grant tường minh trước đó. Mọi dòng `service_role` phục vụ `scripts/lib/restoreProject.mjs`. Cột cuối nêu thêm nơi sử dụng theo bảng.
+
+| Bảng `public` | `anon` | `authenticated` | `service_role` và phần bổ sung | Nơi dùng |
+|---|---|---|---|---|
+| `automation_tools` | SELECT mục công khai | CRUD | CRUD, thêm INSERT và UPDATE | `admin/main.ts`, `supabasePortfolioRepository.ts`, Edge Function dọn Trash |
+| `cover_letter_projects` | — | CRUD | Thêm CRUD | `coverLetterRepository.ts`, đọc quan hệ của thư |
+| `cover_letter_tools` | — | CRUD | Thêm CRUD | `coverLetterRepository.ts`, đọc quan hệ của thư |
+| `cover_letters` | — | CRUD | CRUD, thêm INSERT và UPDATE | `coverLetterRepository.ts`, Edge Function dọn Trash |
+| `credential_assets` | — | CRUD | Thêm CRUD | `credentialRepository.ts` |
+| `credential_media_crops` | — | CRUD | Thêm CRUD | `credentialRepository.ts`, `portfolioMediaCropRepository.ts` |
+| `cv_content` | Grant SELECT cũ, RLS chặn đọc dòng | CRUD | Thêm CRUD | `cvRepository.ts`, bản nháp |
+| `cv_releases` | SELECT | SELECT, INSERT | Thêm CRUD | `cvRepository.ts`, snapshot và Cron keep-alive |
+| `portfolio_content` | — | CRUD | Thêm CRUD | `documentRepository.ts`, bản nháp |
+| `portfolio_releases` | SELECT | SELECT, INSERT | Thêm CRUD | `documentRepository.ts`, snapshot và Cron keep-alive |
+| `professional_credentials` | — | CRUD | Thêm CRUD | `credentialRepository.ts` |
+| `professional_profile` | — | CRUD | Thêm CRUD | `websiteRepository.ts`, `cvRepository.ts` và trigger liên kết Credentials |
+| `profile_document_releases` | SELECT release đang hoạt động | CRUD | Thêm CRUD | `profileDocumentRepository.ts`, đường đọc release của CV và Portfolio |
+| `profile_documents` | — | CRUD | Thêm CRUD | `profileDocumentRepository.ts` |
+| `profile_photos` | — | CRUD | Thêm CRUD | `profilePhotoRepository.ts` |
+| `project_image_crops` | — | CRUD | CRUD, thêm INSERT, UPDATE và DELETE | `projectCoverCropRepository.ts`, Edge Function dọn Trash |
+| `project_images` | SELECT ảnh của dự án công khai | CRUD | CRUD, thêm INSERT, UPDATE và DELETE | `admin/main.ts`, `supabasePortfolioRepository.ts`, Edge Function dọn Trash |
+| `project_media_crops` | — | CRUD | CRUD, thêm INSERT, UPDATE và DELETE | `portfolioMediaCropRepository.ts`, Edge Function dọn Trash |
+| `projects` | SELECT mục công khai | CRUD | CRUD, thêm INSERT và UPDATE | `admin/main.ts`, `supabasePortfolioRepository.ts`, Edge Function dọn Trash |
+| `tool_images` | SELECT ảnh của công cụ công khai | CRUD | CRUD, thêm INSERT, UPDATE và DELETE | `admin/main.ts`, `supabasePortfolioRepository.ts`, Edge Function dọn Trash |
+| `tool_media_crops` | — | CRUD | CRUD, thêm INSERT, UPDATE và DELETE | `portfolioMediaCropRepository.ts`, Edge Function dọn Trash |
+| `website_content` | — | CRUD | Thêm CRUD | `websiteRepository.ts`, bản nháp |
+| `website_releases` | SELECT | SELECT, INSERT | Thêm CRUD | `websiteRepository.ts`, snapshot và Cron keep-alive |
+
+- Đối chiếu RPC cho thấy các grant hiện có đã bao phủ Admin, xuất ZIP và Edge Function. `is_portfolio_admin()` đọc `portfolio_admins` qua `security definer`. Bootstrap ghi bảng này qua SQL. `release_references_storage_path`, `verify_admin_trash_purge_secret` và `admin_trash_cron_health` đã có EXECUTE cho `service_role`. Cron keep-alive dùng Data API với vai trò `anon`. Mã Data API đã rà soát không dùng sequence. Migration vòng này chỉ bổ sung grant bảng cho `service_role`. [Tài liệu quyền Data API của Supabase](https://supabase.com/docs/guides/api/securing-your-api#grants-and-rls)
+
 ## 6. Review của Claude
 
 **Review 2026-12-13 (commit `1e161e8`): PHẢI SỬA (1 vòng).** `verify:admin` 103 file / 896 test, ngân sách đạt; chặn an toàn, nhập ẩn khóa, đối chiếu đúng đề bài. Còn hai việc; làm trên cùng nhánh, commit `wip(GD3-84 sửa): …`, bổ sung mục 5.
