@@ -150,6 +150,21 @@ describe("public load states (ADR-060)", () => {
     expect(document.documentElement.classList.remove).toHaveBeenCalledWith(PRERENDER_LANGUAGE_CLASS);
   });
 
+  it("runs the legacy redirect against snapshot data and skips rendering and refresh", async () => {
+    const snapshot = { version: "old" };
+    const live = { version: "new" };
+    snapshotMocks.loadSnapshot.mockResolvedValue(snapshot);
+    const { app } = fakeApp();
+    const redirect = vi.fn(() => true);
+    const onRefresh = vi.fn();
+    await expect(loadPublicData(app, "website", "en", async () => live, {
+      snapshot: { kind: "website", onRefresh, redirect },
+    })).resolves.toBeNull();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(redirect).toHaveBeenCalledWith(snapshot);
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
   it("refreshes Website content exactly once when the live release differs", async () => {
     const snapshot = { content: { title: "Old" } };
     const live = { content: { title: "New" } };
