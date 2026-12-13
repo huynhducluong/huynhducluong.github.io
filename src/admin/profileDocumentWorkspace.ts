@@ -184,14 +184,14 @@ const themeFields = (theme: StoredDocumentTheme): string => renderDocumentThemeF
 
 const defaultOverlayPercent = Math.round(DEFAULT_IMAGE_OVERLAY_OPACITY * 100);
 
-/** Preview status chip: issues block publishing; recommendations only add a count to "Ready". */
+/** The preview chip counts content and preview issues together. */
 const documentCheckStatus = (issues: string[], notes: string[]): string => issues.length
   ? `${issues.length} issue${issues.length === 1 ? "" : "s"}`
   : notes.length ? `Ready · ${notes.length} recommendation${notes.length === 1 ? "" : "s"}` : "Ready";
 
-/** Pre-publish check body, the same two sections as the Website check: required fixes, then recommendations. */
-const documentCheckContent = (issues: string[], notes: string[]): string => `<div class="admin-site-validation">
-  <section><h3>Required fixes</h3>${issues.length ? `<ul data-document-validation-list>${issues.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "<p data-document-validation-ready>All required checks pass.</p>"}</section>
+const documentCheckContent = (requiredFixes: string[], notes: string[], previewIssues: string[] = []): string => `<div class="admin-site-validation">
+  <section><h3>Required fixes</h3>${requiredFixes.length ? `<ul data-document-validation-list>${requiredFixes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "<p data-document-validation-ready>All required checks pass.</p>"}</section>
+  ${previewIssues.length ? `<section><h3>Fix before sharing</h3><p>These do not block publishing.</p><ul>${previewIssues.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>` : ""}
   <section><h3>Recommendations</h3>${notes.length ? `<ul data-document-recommendation-list>${notes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : "<p>No recommendations.</p>"}</section>
 </div>`;
 
@@ -1632,7 +1632,8 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
   );
   // Layout issues come from the rendered preview; they are reported but do not block publishing.
   const updateValidation = (contentIssues: string[], notes: string[] = []): void => {
-    const issues = [...contentIssues, ...layoutIssues, ...documentImageMessages(brokenImages)];
+    const previewIssues = [...layoutIssues, ...documentImageMessages(brokenImages)];
+    const issues = [...contentIssues, ...previewIssues];
     const status = root.querySelector<HTMLButtonElement>("[data-document-validation-open]");
     const content = root.querySelector<HTMLElement>("[data-document-validation-content]");
     if (status) {
@@ -1640,7 +1641,7 @@ export const bindProfileDocumentWorkspace = (root: ParentNode, kind: ProfileDocu
       status.textContent = imagesLoading ? "Loading images…" : documentCheckStatus(issues, notes);
     }
     if (content) {
-      content.innerHTML = documentCheckContent(issues, notes);
+      content.innerHTML = documentCheckContent(contentIssues, notes, previewIssues);
     }
     const print = root.querySelector<HTMLButtonElement>(".admin-document-more [data-document-print]");
     if (print) {
