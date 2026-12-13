@@ -79,7 +79,8 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1. Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
+- Đã xong bước 1. Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
+- Đã xong bước 2. Thẻ Backup và thẻ Needs attention đạt 9 test liên quan. Chromium tải đúng một ZIP với dữ liệu giả lập, kiểm manifest và SHA-256, rồi báo toast dù đã chuyển sang Trash trong khi tải. Lượt mô phỏng lỗi thử lại hai lần, hiện đúng đường dẫn dài, mở lại nút và không tải tệp. Đã chụp và mở xem Dashboard tại 1440, 1180 và 768 px. Ảnh ở `tmp/screenshots/gd3-83/`, Git bỏ qua.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
