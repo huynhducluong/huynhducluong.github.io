@@ -61,7 +61,7 @@ export const renderProjectCard = (
   index = 0,
   context?: PageContext,
 ): string => {
-  const href = projectUrl(project.slug, language, context);
+  const href = escapeHtml(projectUrl(project.slug, language, context));
   const location = localized(project.location, language);
   const eyebrow = [homeBlueprintLabels(language).projectSheet(index), location].filter(Boolean).join(" · ");
   return `

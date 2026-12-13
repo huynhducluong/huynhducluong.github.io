@@ -71,7 +71,7 @@ interface SnapshotSource<T> {
 export interface LoadPublicDataOptions<T> {
   homeLink?: boolean;
   timeoutMs?: number;
-  snapshot?: SnapshotSource<T> & { onRefresh: (data: T) => void };
+  snapshot?: SnapshotSource<T> & { onRefresh: (data: T) => void; redirect?: (data: T) => boolean };
   fallbackSnapshot?: SnapshotSource<T>;
 }
 
@@ -117,6 +117,7 @@ export const loadPublicData = async <T>(
     if (rawSnapshot) {
       const normalize = options.snapshot.normalize ?? ((data: T): T => data);
       const snapshot = normalize(rawSnapshot);
+      if (options.snapshot.redirect?.(snapshot)) return null;
       void (async () => {
         const [liveAttempt, manifest] = await Promise.all([firstAttempt, loadSnapshotManifest()]);
         if (liveAttempt?.data !== undefined) {

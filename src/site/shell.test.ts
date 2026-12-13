@@ -4,7 +4,7 @@ import shellCss from "../styles/site-shell.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import shellSource from "./shell.ts?raw";
-import { siteBreadcrumb, siteFooter, siteHeader, websiteThemeVars, withWebsiteLanguage } from "./shell";
+import { projectUrl, siteBreadcrumb, siteFooter, siteHeader, toolUrl, websiteThemeVars, withWebsiteLanguage } from "./shell";
 
 const profile: Profile = {
   name: { en: "HDL", vi: "HDL" },
@@ -67,6 +67,15 @@ describe("siteHeader", () => {
 });
 
 describe("pure shell values", () => {
+  it("uses detail paths on public pages and query links in preview", () => {
+    const publicContext = { currentUrl: "https://example.com/portfolio/projects/", baseUrl: "/portfolio/" };
+    const previewContext = { ...publicContext, currentUrl: "https://example.com/portfolio/?preview=1&embedded=1" };
+    expect(projectUrl(" My-Project ", "vi", publicContext)).toBe("/portfolio/project/my-project/?lang=vi");
+    expect(toolUrl("my_tool", "en", publicContext)).toBe("/portfolio/tool/my_tool/");
+    expect(projectUrl("my-project", "vi", previewContext)).toBe("/portfolio/project/?id=my-project&lang=vi");
+    expect(toolUrl("Draft Tool", "en", previewContext)).toBe("/portfolio/tool/?id=Draft+Tool");
+  });
+
   it("changes a URL language from an explicit current URL", () => {
     expect(withWebsiteLanguage("/projects/", "vi", "https://example.com/tool/?id=sample")).toBe("/projects/?lang=vi");
     expect(withWebsiteLanguage("/projects/?lang=vi", "en", "https://example.com/tool/")).toBe("/projects/");

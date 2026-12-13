@@ -81,7 +81,7 @@ describe("renderToolCard", () => {
 
     expect(html).toContain("CÔNG CỤ 01 · Tự động hóa BIM");
     expect(html).toContain("Xem công cụ →");
-    expect(html.match(/href="\/tool\/\?id=sample-tool&amp;lang=vi"/g)).toHaveLength(3);
+    expect(html.match(/href="\/tool\/sample-tool\/\?lang=vi"/g)).toHaveLength(3);
   });
 });
 
@@ -104,10 +104,10 @@ describe("renderHomeToolCard", () => {
   it("links the escaped title and bottom action to the tool detail", () => {
     const html = renderHomeToolCard(tool(), "en", 1, labels);
 
-    expect(html).toContain('class="tool-card__title"><a href="/tool/?id=sample-tool">Bridge &lt;Deck&gt; &amp; Generator</a>');
-    expect(html).toContain('class="tool-card__action" href="/tool/?id=sample-tool">View tool →</a>');
+    expect(html).toContain('class="tool-card__title"><a href="/tool/sample-tool/">Bridge &lt;Deck&gt; &amp; Generator</a>');
+    expect(html).toContain('class="tool-card__action" href="/tool/sample-tool/">View tool →</a>');
     expect(html).not.toContain("&amp;lt;");
-    expect(html.match(/href="\/tool\/\?id=sample-tool"/g)).toHaveLength(2);
+    expect(html.match(/href="\/tool\/sample-tool\/"/g)).toHaveLength(2);
   });
 
   it("keeps Vietnamese in both the visible label and URL", () => {
@@ -119,7 +119,7 @@ describe("renderHomeToolCard", () => {
 
     expect(html).toContain("CÔNG CỤ 01");
     expect(html).toContain("Xem công cụ →");
-    expect(html.match(/href="\/tool\/\?id=sample-tool&amp;lang=vi"/g)).toHaveLength(2);
+    expect(html.match(/href="\/tool\/sample-tool\/\?lang=vi"/g)).toHaveLength(2);
   });
 
   it("uses a ruled bottom action with a phone-sized target and visible title link", () => {

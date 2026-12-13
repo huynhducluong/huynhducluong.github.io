@@ -4,8 +4,10 @@ import type { WebsiteRuntimeData } from "../types/website";
 
 export const websiteSnapshot = (
   render: (data: WebsiteRuntimeData) => void,
+  redirect?: (data: WebsiteRuntimeData) => boolean,
 ): NonNullable<LoadPublicDataOptions<WebsiteRuntimeData>["snapshot"]> => ({
   kind: "website",
   normalize: normalizeWebsiteRuntimeData,
   onRefresh: (data) => renderPreservingScroll(() => render(data)),
+  redirect,
 });

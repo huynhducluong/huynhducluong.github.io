@@ -4,6 +4,7 @@ import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 import type { PageContext } from "./pageModel";
+import { detailPath, isWebsitePreviewUrl, normalizeDetailSlug, type DetailKind } from "./publicDetails";
 
 export const rootUrl = (path = "", baseUrl = import.meta.env.BASE_URL): string =>
   `${baseUrl}${path.replace(/^\/+/, "")}`;
@@ -148,19 +149,18 @@ export const siteFooter = (
 `;
 };
 
+const websiteDetailUrl = (kind: DetailKind, slug: string, language: Language, context?: PageContext): string => {
+  const baseUrl = context?.baseUrl ?? import.meta.env.BASE_URL;
+  const currentUrl = context?.currentUrl ?? window.location.href ?? window.location.origin;
+  const safeSlug = normalizeDetailSlug(slug);
+  const target = safeSlug && !isWebsitePreviewUrl(new URL(currentUrl))
+    ? detailPath(kind, safeSlug, baseUrl)
+    : `${baseUrl}${kind}/?id=${encodeURIComponent(slug)}`;
+  return withWebsiteLanguage(target, language, currentUrl);
+};
+
 export const projectUrl = (slug: string, language: Language = "en", context?: PageContext): string =>
-  withWebsiteLanguage(
-    `${rootUrl("project/", context?.baseUrl)}?id=${encodeURIComponent(slug)}`,
-    language,
-    context?.currentUrl,
-  );
+  websiteDetailUrl("project", slug, language, context);
 
 export const toolUrl = (slug: string, language: Language = "en", context?: PageContext): string =>
-  withWebsiteLanguage(
-    `${rootUrl("tool/", context?.baseUrl)}?id=${encodeURIComponent(slug)}`,
-    language,
-    context?.currentUrl,
-  );
-
-export const readSlug = (): string =>
-  new URLSearchParams(window.location.search).get("id")?.trim() ?? "";
+  websiteDetailUrl("tool", slug, language, context);
