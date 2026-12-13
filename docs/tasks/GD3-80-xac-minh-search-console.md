@@ -1,6 +1,6 @@
 # GD3-80 — Xác minh Google Search Console bằng tệp HTML
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/80-xac-minh-search-console` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Rất nhỏ (1 tệp công khai + 1 test, không migration, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/80-xac-minh-search-console` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Rất nhỏ (1 tệp công khai + 1 test, không migration, không đổi giao diện) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF (tệp tĩnh không hiển thị).
 
 ## 1. Mục tiêu
@@ -48,4 +48,4 @@ Một bước duy nhất (mục 1, các mục 1 – 3), rồi `verify:admin` m�
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `54af1ca`): ĐẠT sạch.** Tệp trên Git đúng 54 byte, một dòng, một LF, không BOM; test giữ tệp đạt; `npm run build` chép tệp nguyên văn sang `dist/` (giống hệt). `verify:admin` trên máy Claude hai lần đều quá giờ 5 giây ở `brand-assets.test.mjs` và `site-files.test.mjs`, và **`main` cũng quá giờ y hệt** (không do nhánh); chạy riêng ba file test với `--testTimeout=60000`: 14/14 đạt. Ghi vào #24: nâng thời hạn test của hai file kịch bản (chạy Playwright / resvg nên chậm khi máy tải).
