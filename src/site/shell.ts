@@ -60,10 +60,14 @@ export const websiteThemeVars = (content: WebsiteContent): Record<string, string
   };
 };
 
-export const applyWebsiteTheme = (content: WebsiteContent): void => {
-  Object.entries(websiteThemeVars(content)).forEach(([name, value]) => {
+export const applyWebsiteThemeVars = (themeVars: Record<string, string>): void => {
+  Object.entries(themeVars).forEach(([name, value]) => {
     document.documentElement.style.setProperty(name, value);
   });
+};
+
+export const applyWebsiteTheme = (content: WebsiteContent): void => {
+  applyWebsiteThemeVars(websiteThemeVars(content));
 };
 
 export const siteHeader = (
