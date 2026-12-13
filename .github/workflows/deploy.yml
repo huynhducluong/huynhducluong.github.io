@@ -39,6 +39,9 @@ jobs:
       - name: Snapshot published data and media
         run: npm run snapshot
 
+      - name: Prerender Website pages and SEO metadata
+        run: npm run prerender
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
