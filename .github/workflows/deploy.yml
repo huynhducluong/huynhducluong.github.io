@@ -36,6 +36,9 @@ jobs:
       - name: Verify Admin quality gate
         run: npm run verify:admin
 
+      - name: Snapshot published data and media
+        run: npm run snapshot
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
