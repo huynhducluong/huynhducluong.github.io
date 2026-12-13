@@ -56,4 +56,10 @@ dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trê
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `bf26cec`): chưa có "Phải sửa"; còn 1 "Nên sửa".**
+
+Claude đã chạy thật trong thư mục tạm: `npm run verify:admin` (87 file / 752 test đạt, bundle Admin 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB), rồi `npm run snapshot` trên Supabase thật: "83 images, 15.14 MB | Website 2026.12.12-145827 | CV 2026-09 | Portfolio 2026-09"; `dist/data` có đủ `website.json`, `cv.json`, `portfolio.json`, `manifest.json`; `dist/assets/media` 83 file (16 MB); **0** chuỗi `supabase.co/storage` trong ba JSON (chỉ `manifest.json` giữ 100 URL nguồn làm khóa của bảng `media`, đều bucket công khai); 201 tham chiếu `/assets/media/…`, **0 thiếu file**; không có bucket riêng hay `service_role` trong dữ liệu; `deploy.yml` thêm bước snapshot sau `verify:admin`, trước upload; `verify:admin` không gọi snapshot (vẫn chạy được không cần mạng). Thử không có mạng (giả `fetch` lỗi): kịch bản **thoát mã 1**.
+
+- **Nên sửa 1 (chẩn đoán trong CI):** khi lỗi do Supabase (đối tượng lỗi của thư viện, không phải `Error`), kịch bản in `Snapshot failed: [object Object]`: không biết lỗi gì. Khi Supabase tạm dừng (đúng kịch bản đóng băng) đây là dòng duy nhất người vận hành sẽ thấy. Sửa: in `message`, `code`, `details` nếu có (hoặc `JSON.stringify` có giới hạn), kèm tên bản đang chụp (Website / CV / Portfolio); thêm một test cho hàm định dạng lỗi.
+
+Phép kiểm "một ảnh nào đó tải lỗi" và "bucket riêng bị từ chối" đã có test (Codex); Claude chưa tự giả lập hai ca này bằng mạng thật.
