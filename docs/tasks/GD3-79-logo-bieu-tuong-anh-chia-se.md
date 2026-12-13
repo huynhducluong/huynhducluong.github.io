@@ -39,7 +39,7 @@ Xem mục 1: mười một bước đánh số 1 – 11 và phần "Không làm"
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1–2.
+- Đã xong bước: 1–3.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):

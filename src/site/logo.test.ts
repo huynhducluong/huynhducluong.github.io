@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sourceLogo from "../../docs/brand/logo-hdl.svg?raw";
+import { updateWebsiteFavicon } from "./favicon";
 import { logoSvg } from "./logo";
 
 describe("V1 brand logo", () => {
@@ -18,5 +19,35 @@ describe("V1 brand logo", () => {
     expect(header).toContain('fill="var(--color-primary)"');
     expect(header).not.toContain(" rx=");
     expect(logoSvg({ background: 'blue" onload="example' })).toContain("blue&quot; onload=&quot;example");
+  });
+});
+
+describe("public favicon when applying a theme", () => {
+  const fakeWindow = (search = "", embedded = false) => {
+    const setAttribute = vi.fn();
+    const querySelector = vi.fn(() => ({ getAttribute: () => "/favicon.svg", setAttribute }));
+    const top = {};
+    const view = { top, self: embedded ? {} : top, document: { querySelector }, location: { href: "https://example.test/" + search } };
+    return { view: view as unknown as Window, querySelector, setAttribute };
+  };
+
+  it("writes a data SVG with the current primary", () => {
+    const { view, setAttribute } = fakeWindow();
+    updateWebsiteFavicon("#173b57", view);
+    const [name, href] = setAttribute.mock.calls[0];
+    expect(name).toBe("href");
+    expect(href).toMatch(/^data:image\/svg\+xml,/);
+    expect(decodeURIComponent(href)).toContain('fill="#173b57"');
+  });
+
+  it("leaves previews, embedded pages and invalid colors alone", () => {
+    for (const [search, embedded, color] of [
+      ["?preview=1", false, "#173b57"], ["?embedded=1", false, "#173b57"],
+      ["", true, "#173b57"], ["", false, "red"],
+    ] as const) {
+      const { view, querySelector } = fakeWindow(search, embedded);
+      updateWebsiteFavicon(color, view);
+      expect(querySelector).not.toHaveBeenCalled();
+    }
   });
 });

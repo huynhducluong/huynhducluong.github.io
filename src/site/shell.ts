@@ -4,6 +4,7 @@ import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 import type { PageContext } from "./pageModel";
+import { updateWebsiteFavicon } from "./favicon";
 import { headerLogo } from "./logo";
 import { detailPath, isWebsitePreviewUrl, normalizeDetailSlug, type DetailKind } from "./publicDetails";
 
@@ -67,6 +68,7 @@ export const applyWebsiteThemeVars = (themeVars: Record<string, string>): void =
   Object.entries(themeVars).forEach(([name, value]) => {
     document.documentElement.style.setProperty(name, value);
   });
+  if (themeVars["--color-primary"]) updateWebsiteFavicon(themeVars["--color-primary"]);
 };
 
 export const applyWebsiteTheme = (content: WebsiteContent): void => {
