@@ -29,7 +29,7 @@ export const buildProjectsPage = (
   return {
     html: `${siteHeader(profile, data.content, "projects", language, context)}<main id="main-content"><section class="page-hero"><div class="container">${siteBreadcrumb("projects", language, undefined, context)}<p class="section-kicker">${localized(page.kicker, language)}</p><h1>${localized(page.title, language)}</h1><p>${localized(page.description, language)}</p></div></section><section class="section"><div class="container">${cards}</div></section></main>${siteFooter(profile, data.content, language, { context })}`,
     title: `${page.title[language] || page.title.en} | ${profileName(profile.name, language)}`,
-    description: "Published infrastructure BIM projects by Huynh Duc Luong.",
+    description: page.description[language] || page.description.en || "Published infrastructure BIM projects by Huynh Duc Luong.",
     lang: language,
     themeVars: websiteThemeVars(data.content),
     status: "ok",
