@@ -1,6 +1,6 @@
 # GD3-86 — Dọn trước đóng băng (trang công khai): mục tiêu bấm, ảnh hero cho điện thoại, thẻ chia sẻ, mô tả
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/86-don-trang-cong-khai` từ `main` (**sau khi GD3-85 gộp**) · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/86-don-trang-cong-khai` từ `main` (**sau khi GD3-85 gộp**) · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp:** có đổi giao diện công khai → **người vận hành duyệt**.
 
 ## 1. Mục tiêu
@@ -87,3 +87,5 @@
 2. **Mô tả bị `.…`:** khi `seoDescription` cắt ngắn và phần giữ lại đã kết thúc bằng dấu câu kết (`.` `!` `?`) thì không thêm `…`. Thêm test. Kiểm chuỗi CV và Portfolio thật vẫn ≥ 100 ký tự.
 
 Theme Website xanh `#0772a4` ở lần triển khai tới là người vận hành cố ý đổi (2026-12-13), không cần làm gì.
+
+**Review vòng 2 (2026-12-13, commit `789a739`): ĐẠT.** Diff đúng hai mục; `verify:admin` 104 file / 910 test; chuỗi dựng đạt; ảnh hero 768 px, 129,3 KB; mô tả CV / Portfolio kết thúc bằng một dấu chấm. Người vận hành duyệt gộp.
