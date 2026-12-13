@@ -4,6 +4,7 @@ import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
 import type { PageContext } from "./pageModel";
+import { headerLogo } from "./logo";
 import { detailPath, isWebsitePreviewUrl, normalizeDetailSlug, type DetailKind } from "./publicDetails";
 
 export const rootUrl = (path = "", baseUrl = import.meta.env.BASE_URL): string =>
@@ -87,7 +88,7 @@ export const siteHeader = (
   <a class="skip-link" href="#main-content">${text.skip}</a>
   <header class="site-header page-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="${withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl)}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">HDL</a>
+      <a class="site-logo" href="${escapeHtml(withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl))}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">${headerLogo}</a>
       <nav class="site-nav" aria-label="${text.navigation}">
         <ul class="site-nav__links">
           <li><a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/", baseUrl), language, currentUrl)}">${localized(websiteNavigationLabels.projects, language)}</a></li>
