@@ -79,12 +79,16 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước 1. Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
-- Đã xong bước 2. Thẻ Backup và thẻ Needs attention đạt 9 test liên quan. Chromium tải đúng một ZIP với dữ liệu giả lập, kiểm manifest và SHA-256, rồi báo toast dù đã chuyển sang Trash trong khi tải. Lượt mô phỏng lỗi thử lại hai lần, hiện đúng đường dẫn dài, mở lại nút và không tải tệp. Đã chụp và mở xem Dashboard tại 1440, 1180 và 768 px. Ảnh ở `tmp/screenshots/gd3-83/`, Git bỏ qua.
-- Đã xong bước 3. `npm run verify:admin` đạt với `VITEST_MAX_WORKERS=1`. Đủ 862/862 test, typecheck, build và ngân sách bundle.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
+- Đã xong bước 1 (`bfefb02`). Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
+- Đã xong bước 2 (`13cc370`). Thẻ Backup và thẻ Needs attention đạt 9 test liên quan. Chromium tải đúng một ZIP với dữ liệu giả lập, kiểm manifest và SHA-256, rồi báo toast dù đã chuyển sang Trash trong khi tải. Lượt mô phỏng lỗi thử lại hai lần, hiện đúng đường dẫn dài, mở lại nút và không tải tệp. Đã chụp và mở xem Dashboard tại 1440, 1180 và 768 px. Ảnh ở `tmp/screenshots/gd3-83/`, Git bỏ qua.
+- Đã xong bước 3 (`5c11183`). `npm run verify:admin` đạt với `VITEST_MAX_WORKERS=1`. Đủ 862/862 test, typecheck, build và ngân sách bundle.
+- Người code là Codex. Số token trước và sau chưa được cung cấp.
+- Nhánh `gd3/83-xuat-sao-luu`. Commit wip cuối `5c11183`, tiếp theo là commit chốt báo cáo mục 5.
+- File đã đổi
+  - `src/services/backupRepository.ts` và `src/services/backupRepository.test.ts`.
+  - `src/admin/backupCard.ts` và `src/admin/backupCard.test.ts`.
+  - `src/admin/main.ts`, `src/admin/overviewAttention.ts` và `src/styles/admin.css`. Khung thẻ dùng chung trong Dashboard nằm ở `overviewAttention.ts`. Hai rule CSS giữ nhãn nút một dòng và cho phép đường dẫn lỗi dài xuống dòng.
+  - `package.json`, `package-lock.json` và mục 5 của đề bài.
 - Quyền đọc từng bảng / bucket bằng phiên Admin thật, ngày 2026-12-13. `is_portfolio_admin()` trả về `true`. Đọc `select *` và đối chiếu số dòng bằng `count=exact` cho cả 23 bảng. Các policy SELECT trong migration cho phép Admin đọc mọi dòng của 23 bảng và liệt kê cả hai bucket.
   - `automation_tools` 4, `cover_letter_projects` 4, `cover_letter_tools` 1, `cover_letters` 1, `credential_assets` 3, `credential_media_crops` 5.
   - `cv_content` 1, `cv_releases` 1, `portfolio_content` 0, `portfolio_releases` 0, `professional_credentials` 4, `professional_profile` 1.
@@ -93,9 +97,33 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
   - Liệt kê đệ quy `portfolio-public` 142 tệp và `portfolio-private-documents` 3 tệp.
 - Gói khởi động trước và sau (gzip). JS từ 95,7 lên 96,4 kB / 115,0 kB. CSS từ 27,8 lên 27,9 kB / 28,0 kB. Chunk `backupRepository` chứa `fflate`, 15.036 byte thô và 6.858 byte gzip, nạp khi bấm nút.
 - `verify:admin` đạt 102/102 file test và 862/862 test. Lượt đầu hết thời gian ở hai test có sẵn `brand-assets` và `site-files` khi Vite tranh cổng 24678. Chạy lại toàn bộ với một worker Vitest đạt, cấu hình trong Git giữ nguyên.
-- Checklist Admin §14 / `docs/92` §2:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Checklist Admin §14
+  1. Đạt. Cổng `verify:admin` hoàn tất.
+  2. Đạt. Backup là thao tác riêng của Dashboard theo thiết kế. So với Needs attention cùng màn hình, thẻ dùng chung nền trắng, viền 1 px, bo góc 10,4 px và đệm 17,6 px. Nút Download backup và Check images cùng cao 40 px, bo góc 7,2 px, cùng viền 1 px.
+  3. Đạt. Đã đo cả hai chế độ comfortable và compact.
+  4. Đạt. Đã kiểm ở 1440, 1180 và 768 px và mở xem ba ảnh.
+  5. Đạt. Chromium kích hoạt nút bằng Enter, xác nhận vòng focus hiển thị và vùng trạng thái có `role="status"` với `aria-live="polite"`.
+  6. Ngoài phạm vi. Dropdown.
+  7. Ngoài phạm vi. Dialog.
+  8. Ngoài phạm vi. Preview tệp.
+  9. Đạt trong thẻ Backup. Đã thử đường dẫn lỗi giả lập trên 130 ký tự ở 768 px. Dòng lỗi xuống dòng vừa thẻ, nút giữ nhãn một dòng.
+  10. Đạt. Thẻ dùng khung Dashboard chung và một nút phụ. Chromium xác nhận nút bị khóa khi chạy và bật lại sau lỗi.
+  11. Ngoài phạm vi. Điều hướng tới trường hoặc tự chuyển focus. Export tiếp tục khi rời Dashboard và ngày cập nhật khi quay lại.
+  12. Ngoài phạm vi. Hàng form và toggle trường.
+  13. Ngoài phạm vi. Upload media.
+  14. Ngoài phạm vi. Danh sách chọn và số đếm selection.
+  15. Ngoài phạm vi. Điều khiển segmented và disclosure.
+  16. Ngoài phạm vi. Hàng trong disclosure.
+- Checklist `docs/92` §2
+  1. Đạt. Đã đối chiếu 16 mục Admin §14 ở trên.
+  2. Đạt. Đã đọc §1 và áp dụng các mục liên quan đến kiểm trong container thật, chữ cố định, nội dung dài, so thẻ anh em và đo vùng bấm (UI-01, UI-02, UI-14, UI-15, UI-16, UI-19, UI-20).
+  3. Đạt. Đã kiểm Dashboard thật ở hai mật độ và các trạng thái chờ, đang chạy, lỗi và hoàn tất.
+  4. Đạt. Đường dẫn lỗi giả lập chứa đoạn tên dài trên 130 ký tự và được hiển thị đầy đủ.
+  5. Đạt. Thẻ rộng 1158 / 946 / 726 px tại 1440 / 1180 / 768 px, độ rộng cuộn bằng độ rộng trong thẻ ở cả hai mật độ. Nút rộng 152 px, cao 40 px. Kiểm tra tại tâm nút xác nhận nút nhận được thao tác ở cả ba cỡ.
+  6. Đã liệt kê ở dòng file đã đổi. Renderer dùng chung nằm trong Dashboard, hai rule CSS nằm ở `admin.css`.
+  7. Quy tắc UI-02 và UI-15 đã xử lý trường hợp nhãn nút xuống dòng ở lượt đo 1180 px đầu. Lượt đo lại xác nhận nút giữ chiều cao 40 px.
+- Phạm vi thực hiện theo đề bài. Tên ZIP lấy ngày UTC từ `createdAt`, dòng ngày trên Dashboard theo múi giờ trình duyệt. Export báo lỗi nếu số mục vượt giới hạn 65.535 của ZIP chuẩn. Các bài test tải ZIP dùng dữ liệu giả lập. Lượt tải bản thật và đối chiếu manifest với Supabase thuộc phần review của Claude theo đầu đề.
+- Câu hỏi. —
 
 ## 6. Review của Claude
 
