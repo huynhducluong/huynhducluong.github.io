@@ -14,9 +14,10 @@ export const readWebsiteLanguage = (fallback: Language = "en"): Language =>
 export const withWebsiteLanguage = (
   url: string,
   language: Language,
-  currentUrl = window.location.href,
+  currentUrl?: string,
 ): string => {
-  const target = new URL(url, new URL(currentUrl).origin);
+  const resolvedCurrentUrl = currentUrl ?? window.location.href ?? window.location.origin;
+  const target = new URL(url, new URL(resolvedCurrentUrl).origin);
   if (language === "vi") target.searchParams.set("lang", "vi");
   else target.searchParams.delete("lang");
   return `${target.pathname}${target.search}${target.hash}`;
