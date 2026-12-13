@@ -84,4 +84,8 @@ Phạm vi ngôn ngữ (D3 A): HTML tĩnh **chỉ tiếng Anh**; `?lang=vi` vẫn
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `3a3cd45`): chưa có "Phải sửa"; một điểm đã biết chuyển sang GD3-78.**
+
+Claude chạy thật: `verify:admin` 94 file / 819 test đạt (Admin JS 95,7 / 115,0 kB, CSS 27,8 / 28,0 kB); `build` → `snapshot` → `prerender` (26 trang trong 0,57 s) → `vite preview`. Kết quả: 3 trang danh sách + 19 dự án + 4 công cụ dựng sẵn; mỗi trang có `h1`, `title`, `canonical` tuyệt đối, `og:*`; JSON-LD `Person` ở trang chủ đọc được; **0 trang chi tiết có `noindex`**, canonical đều đúng; **tắt JavaScript**: 5 loại trang hiện đủ chữ và ảnh; **bật JavaScript (EN): `#app` không bao giờ trống hay hiện "đang tải"**; `?lang=vi`: có màn đang tải ngắn nhưng **0 khung hình thấy tiếng Anh**; `?id=<slug>&lang=vi` chuyển tới `/project/<slug>/?lang=vi`; `?id=` không tồn tại ở yên; thẻ dự án đi tới `/project/<slug>/`; **chặn `*.supabase.co`: 5/5 loại trang đủ chữ và ảnh**; xem trước trong Admin (chỉ đọc, đăng nhập thật): trang chủ, Projects, Tools, một dự án, một công cụ × Desktop / Mobile đều dựng đủ, dùng `?id=`, không dựng sẵn, không cuộn ngang; công tắc VI chạy.
+
+- **Điểm đã biết (Codex đã ghi ở mục 5), chuyển sang GD3-78:** dự án hoặc công cụ **publish sau lần deploy gần nhất** hiện ở trang (nhờ làm tươi) với liên kết `/project/<slug>/` chưa có trang thật nên GitHub trả 404 cho tới lần deploy kế. GD3-78 (404.html) nhận thêm yêu cầu chuyển `/project|tool/<slug>/` chưa có sang `/project|tool/?id=<slug>`. Khoảng hở tồn tại giữa lúc gộp GD3-77 và gộp GD3-78: nên gộp hai đề bài gần nhau.
