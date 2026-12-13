@@ -1,6 +1,6 @@
 # GD3-76 — Bản tĩnh, bước 3a: tách "mô hình trang" thuần của năm trang Website (không đổi hiển thị)
 
-> **Trạng thái:** GIAO CODE · **Nhánh:** `gd3/76-mo-hinh-trang-thuan` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (~12 file: năm trang, `shell.ts`, test; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/76-mo-hinh-trang-thuan` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (~12 file: năm trang, `shell.ts`, test; **không migration**, **không đổi giao diện**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** không đổi giao diện công khai nếu đúng đề bài, nhưng **đụng cả năm trang công khai** → Claude chạy bản so sánh HTML trước / sau trên bản dựng thật; đủ điều kiện Claude tự gộp nếu review sạch và so sánh **giống hệt**. Không migration.
 
 ## 1. Mục tiêu
@@ -79,3 +79,4 @@
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-13 (commit `feb13d9`): ĐẠT sạch.** Claude tự dựng hai bản (`main` và nhánh) với cùng dữ liệu thật rồi so sánh bằng Playwright 12 trang (trang chủ, Projects, dự án, Tools, công cụ, "không tìm thấy" × EN / VI) × 6 trường (`#app.innerHTML`, `title`, `lang`, `description`, `style` của `<html>`, đường dẫn): 72 phép, **0 khác biệt**. Các hàm tạo trang không chứa `window.` / `document.` (grep). `verify:admin`: 92 file / 804 test đạt, Admin JS 95,7 / 115,0 kB, CSS 27,8 / 28,0 kB. Xem trước Website trong Admin (chỉ đọc, đăng nhập thật): năm trang × Desktop / Tablet / Mobile đều dựng đủ, không màn lỗi, không cuộn ngang; công tắc VI đổi đúng; Fit bấm được.
