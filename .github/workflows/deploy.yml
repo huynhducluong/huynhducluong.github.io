@@ -45,6 +45,9 @@ jobs:
       - name: Generate sitemap, robots, 404 and document metadata
         run: npm run site-files
 
+      - name: Generate brand icons and public share image
+        run: npm run brand-assets
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
