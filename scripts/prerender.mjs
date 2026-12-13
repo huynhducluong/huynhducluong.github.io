@@ -102,13 +102,14 @@ const runPrerender = async () => {
       const html = renderHtml(templates[kind], model, kind, version, escapeHtml, seo, PRERENDER_LANGUAGE_CLASS);
       return { file, html, entry: { path: route, type: kind, ...(publishedAt ? { lastmod: publishedAt } : {}) } };
     };
+    const byDisplayOrder = (left, right) => left.item.displayOrder - right.item.displayOrder;
     pages = [
       render("home", baseUrl, buildHomePage),
       render("projects", `${baseUrl}projects/`, buildProjectsPage),
       render("tools", `${baseUrl}tools/`, buildToolsPage),
-      ...planPublicDetails("project", data.projects, console.warn).map(({ item, slug }) =>
+      ...planPublicDetails("project", data.projects, console.warn).sort(byDisplayOrder).map(({ item, slug }) =>
         render("project", detailPath("project", slug, baseUrl), buildProjectPage, item)),
-      ...planPublicDetails("tool", data.tools, console.warn).map(({ item, slug }) =>
+      ...planPublicDetails("tool", data.tools, console.warn).sort(byDisplayOrder).map(({ item, slug }) =>
         render("tool", detailPath("tool", slug, baseUrl), buildToolPage, item)),
     ];
   } finally {
