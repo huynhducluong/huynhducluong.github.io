@@ -150,6 +150,24 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 - **Nhập lại:** `npm run restore` vào dự án Supabase mới và trống (mục "Khôi phục vào dự án mới" bên dưới).
 - Thêm bảng mới bằng migration thì phải thêm vào danh sách trong `src/services/backupRepository.ts`; test `backupRepository.test.ts` báo nếu quên.
 
+## Vận hành trong lúc đóng băng
+
+**Đổi ảnh hay nội dung:** sửa trong Admin → **Save** → **Publish** kênh liên quan (Website; CV / Portfolio nếu ảnh có trong đó) → GitHub › **Actions** › "Deploy portfolio to GitHub Pages" › **Run workflow** (để bản tĩnh chụp lại) → đợi dấu xanh → mở web kiểm → **Download backup** bản mới.
+
+**Mỗi tháng một lần (5 phút):** mở web; đăng nhập Admin, Dashboard phải Healthy; trong SQL Editor kiểm keep-alive:
+
+```sql
+select status, start_time from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'keepalive-daily')
+order by start_time desc limit 3;
+```
+
+**Nhận email Supabase cảnh báo sắp tạm dừng:** đăng nhập Dashboard Supabase và Admin ngay, rồi kiểm keep-alive như trên. **Đã bị tạm dừng:** Dashboard → dự án → **Resume project** (trong 1 năm; web tĩnh vẫn chạy trong lúc đó).
+
+**Đừng làm:** tự nâng gói (`npm update`), đổi khóa / mật khẩu Supabase mà không ghi lại, xóa tệp `public/google72d6e94fd9f92ad9.html`.
+
+**Quên mật khẩu Admin:** Magic Link ở trang đăng nhập, hoặc `node scripts/set-admin-password.mjs`.
+
 ## Khôi phục vào dự án mới (đã diễn tập 2026-12-13)
 
 Chỉ dùng khi dự án cũ **mất hẳn** (bị dừng quá 1 năm, bị xóa). Còn trong 1 năm thì bấm **Resume project**, không cần các bước này. Windows PowerShell: dùng `npx.cmd` và `npm.cmd` (PowerShell chặn `npx.ps1`).
