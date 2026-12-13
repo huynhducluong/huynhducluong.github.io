@@ -1,6 +1,6 @@
 # GD3-83 — Xuất sao lưu: nút "Download backup" trên Dashboard tải một file `.zip`
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/83-xuat-sao-luu` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Lớn (~8 file + test, một phụ thuộc mới, **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/83-xuat-sao-luu` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Lớn (~8 file + test, một phụ thuộc mới, **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện công khai hay PDF (chỉ Admin Dashboard). Claude tải thử một bản sao lưu thật khi review.
 
 ## 1. Mục tiêu
@@ -127,4 +127,4 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `7d4afac`): ĐẠT sạch.** `verify:admin` (`VITEST_MAX_WORKERS=1`): 102 file / 862 test, Admin JS 96,4 / 115,0 kB, CSS 27,9 / 28,0 kB. **Tải thật bằng phiên Admin** (chặn mọi ghi): `career-hub-backup-2026-12-13.zip` 48,17 MB trong 140 giây; 23 bảng, 145 tệp; số dòng mỗi `data/*.json` khớp manifest và khớp số đếm độc lập qua API; `size` và `sha256` của 145 tệp khớp; số tệp khớp Storage (142 công khai, 3 riêng tư); không có `portfolio_admins`, không có chuỗi giống secret; có `README.txt`; không lỗi trang, không yêu cầu ghi nào. File thử đã xóa ngay. **UI-16 / checklist Admin §14 và docs/92 §2** (Claude tự xem ảnh thẻ ở 1440 trước / sau khi tải và 768): (1) verify đạt; (2) cùng khung với thẻ anh em qua `renderOverviewCard`; (3) hai mật độ: theo số đo của người code; (4) 1440 và 768 đã xem, 1180 theo số đo người code; (5) nút và `aria-live` theo người code; (6–8, 12–16) ngoài phạm vi; (9) chữ không bị cắt, mô tả xuống dòng gọn ở 768; (10) một nút phụ, khóa khi chạy theo test; (11) ngoài phạm vi. **Ghi nhận, không chặn:** tải tuần tự nên mất khoảng 2 phút 20 giây cho 145 tệp; người vận hành giữ tab mở đến khi có thông báo.

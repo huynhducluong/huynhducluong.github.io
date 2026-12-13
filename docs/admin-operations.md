@@ -141,6 +141,15 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 
 **Hủy Pro về Free:** chỉ sau khi lớp 1 – 3 chạy tốt và đã xuất sao lưu đầy đủ một lần; kỳ tính hiện tại 27 → 27 hằng tháng. Mất sao lưu hằng ngày của Pro ngay khi hạ gói.
 
+## Sao lưu ra file (ADR-092, GD3-83)
+
+- **Cách làm:** Admin › Dashboard › thẻ **Backup** › **Download backup**. Giữ tab mở đến khi có thông báo "Backup downloaded" (đo 2026-12-13: 48 MB, khoảng 2 phút 20 giây). Lỗi ở bất kỳ bảng hay tệp nào thì không có file; đọc dòng lỗi trong thẻ rồi bấm lại.
+- **File `career-hub-backup-YYYY-MM-DD.zip`** gồm `manifest.json` (phiên bản định dạng 1, số dòng, mã `sha256` từng tệp), `data/<bảng>.json` (mọi bảng trừ `portfolio_admins`), `files/<bucket>/…` (cả hai bucket) và `README.txt`.
+- **File chứa dữ liệu riêng tư** (Cover Letter, tên nơi ứng tuyển, scan bằng cấp): cất ở ổ ngoài hoặc Drive cá nhân, **không bao giờ** đưa vào Git hay chia sẻ.
+- **Khi nào xuất:** sau mỗi đợt đổi nội dung, và bắt buộc một bản mới ngay trước khi hạ gói Free.
+- **Nhập lại:** `npm run restore` vào dự án Supabase mới và trống (GD3-84, **chưa làm**).
+- Thêm bảng mới bằng migration thì phải thêm vào danh sách trong `src/services/backupRepository.ts`; test `backupRepository.test.ts` báo nếu quên.
+
 ## Nén ảnh (ADR-059, GD3-42)
 
 - **Ảnh mới** tải lên (dự án, công cụ, ảnh hồ sơ, ảnh xoay) tự nén: cạnh dài ≤ 2400 px, JPEG chất lượng 0,85 (WebP làm PDF Portfolio phình, xem `src/shared/imageOptimize.ts`); ảnh đã nhẹ giữ nguyên; mọi file công khai đặt `cache-control` 1 năm.
