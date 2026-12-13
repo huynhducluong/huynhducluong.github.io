@@ -46,7 +46,7 @@ Phạm vi ngôn ngữ (D3 A): HTML tĩnh **chỉ tiếng Anh**; `?lang=vi` vẫn
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1–7.
+- Đã xong bước: 1–7. Bước 8 đạt kiểm tra công khai và iframe nháp giả lập, đang chờ phiên Admin mới để kiểm với dữ liệu thật.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):
