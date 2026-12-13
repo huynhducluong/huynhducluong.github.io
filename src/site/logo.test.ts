@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import sourceLogo from "../../docs/brand/logo-hdl.svg?raw";
 import adminIcon from "../../public/favicon-admin.svg?raw";
-import { WEBSITE_DARK_SURFACE } from "../themes/documentThemes";
+import { buildDocumentThemeTokens, documentThemes, getContrastRatio, resolveDocumentTheme, WEBSITE_DARK_SURFACE } from "../themes/documentThemes";
 import { updateWebsiteFavicon } from "./favicon";
-import { logoSvg } from "./logo";
+import { DEFAULT_BRAND_PRIMARY, logoSvg } from "./logo";
 
 describe("V1 brand logo", () => {
   it("keeps the fixed Admin icon identical to V1 on the dark Website surface", () => {
@@ -25,6 +25,22 @@ describe("V1 brand logo", () => {
     expect(header).toContain('fill="var(--color-primary)"');
     expect(header).not.toContain(" rx=");
     expect(logoSvg({ background: 'blue" onload="example' })).toContain("blue&quot; onload=&quot;example");
+  });
+});
+
+describe("white logo on the Website primary", () => {
+  it.each(documentThemes)("reads on $name", ({ id }) => {
+    expect(getContrastRatio("#ffffff", resolveDocumentTheme({ presetId: id }).tokens.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("reads on the committed default and a sweep of 4,096 supported custom primaries", () => {
+    expect(getContrastRatio("#ffffff", DEFAULT_BRAND_PRIMARY)).toBeGreaterThanOrEqual(4.5);
+    const channels = Array.from({ length: 16 }, (_, index) => (index * 17).toString(16).padStart(2, "0"));
+    const ratios = channels.flatMap((red) => channels.flatMap((green) => channels.map((blue) => {
+      const { primary } = buildDocumentThemeTokens(`#${red}${green}${blue}`, "#14a8d6");
+      return getContrastRatio("#ffffff", primary);
+    })));
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
