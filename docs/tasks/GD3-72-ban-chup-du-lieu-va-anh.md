@@ -44,15 +44,15 @@ dist/assets/media/<mã>.<đuôi>   mọi ảnh công khai được ba bản trê
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Số liệu chạy thật (số ảnh, MB, version):
-- Phụ thuộc mới (nếu có) và lý do:
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1, 2, 3, 4, 5, 6, 7, 8.
+- Người code · đã dùng trước / sau: Codex · phiên không hiển thị bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/72-ban-chup-du-lieu-anh` · `bab67f0` (`wip(GD3-72 bước 8)`).
+- File đã đổi: `scripts/snapshot.mjs`, `scripts/lib/snapshot.mjs`, `scripts/lib/snapshot.test.mjs`, `package.json`, `.github/workflows/deploy.yml`; file đề bài này chỉ điền báo cáo.
+- Số liệu chạy thật (số ảnh, MB, version): 100 URL công khai ánh xạ vào 83 file ảnh duy nhất, 15.872.074 byte (15,14 MB); Website `2026.12.12-145827`, CV `2026-09`, Portfolio `2026-09`. Có đủ `website.json`, `cv.json`, `portfolio.json`, `manifest.json`; ba payload còn 0 chuỗi `supabase.co/storage`; đã mở và đối chiếu ảnh `0134d016af345b90.webp`. Payload hiện không có `publishedAt` nên manifest bỏ trường tùy chọn này.
+- Phụ thuộc mới (nếu có) và lý do: không; dùng Vite hiện có ở chế độ SSR để gọi chính các loader TypeScript.
+- `verify:admin`: đạt — 87 file test / 752 test; typecheck, build và ngân sách Admin đạt (JS 95,4 / 115,0 kB gzip; CSS 27,8 / 28,0 kB gzip). Cổng này không gọi snapshot và chạy không cần mạng.
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
