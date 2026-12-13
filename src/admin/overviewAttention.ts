@@ -78,6 +78,28 @@ export interface OverviewAttentionMarkup {
   listMarkup: string;
 }
 
+interface OverviewCardOptions {
+  title: string;
+  titleId: string;
+  description: string;
+  content: string;
+  className?: string;
+  headingAside?: string;
+}
+
+export const renderOverviewCard = ({
+  title,
+  titleId,
+  description,
+  content,
+  className = "",
+  headingAside = "",
+}: OverviewCardOptions): string => `
+  <section class="admin-overview-card${className ? ` ${escapeHtml(className)}` : ""}" aria-labelledby="${escapeHtml(titleId)}">
+    <div class="admin-card-heading"><div><h2 id="${escapeHtml(titleId)}">${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div>${headingAside}</div>
+    ${content}
+  </section>`;
+
 export const contentStatusLabel = (status: PublicationStatus): string =>
   status === "published" ? "Ready" : status.charAt(0).toUpperCase() + status.slice(1);
 

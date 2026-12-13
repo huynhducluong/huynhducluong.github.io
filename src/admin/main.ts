@@ -77,7 +77,8 @@ import {
   signInWithAdminPassword,
 } from "./login";
 import { availableContentStatusFilters, type ContentStatusFilter } from "./contentStatusFilters";
-import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, type OverviewAttentionItem } from "./overviewAttention";
+import { contentStatusLabel, readStoredOverviewImageAttention, renderOverviewAttention, renderOverviewCard, type OverviewAttentionItem } from "./overviewAttention";
+import { createBackupCard } from "./backupCard";
 import { coverLetterRestoreLabel, coverLetterStatusLabel, coverLetterTrashListItem } from "./coverLetterTrash";
 
 interface AdminMediaRow {
@@ -184,6 +185,7 @@ interface CollectionRevealIntent {
 }
 
 const app = document.querySelector<HTMLDivElement>("#app");
+const backupCard = createBackupCard();
 if (!app) throw new Error("App container was not found.");
 document.documentElement.classList.add("admin-app");
 applyAdminHeaderDensity(readAdminHeaderDensity());
@@ -1025,11 +1027,17 @@ const overviewView = (): string => {
         </ul>
       </section>
       <div class="admin-overview-grid">
-        <section class="admin-overview-card admin-overview-card--attention${attention.empty ? " is-empty" : ""}"><div class="admin-card-heading"><div><h2>Needs attention</h2><p>Draft content and images that need action.</p></div><span data-attention-count>${attention.count}</span></div>
-          <div class="admin-attention-list">${attention.listMarkup}</div>${attention.footerMarkup}
-        </section>
+        ${renderOverviewCard({
+          title: "Needs attention",
+          titleId: "admin-attention-title",
+          description: "Draft content and images that need action.",
+          className: `admin-overview-card--attention${attention.empty ? " is-empty" : ""}`,
+          headingAside: `<span data-attention-count>${attention.count}</span>`,
+          content: `<div class="admin-attention-list">${attention.listMarkup}</div>${attention.footerMarkup}`,
+        })}
         <section class="admin-overview-card"><div class="admin-card-heading"><div><h2>Publishing workflow</h2><p>A shared path for Website, CV and Portfolio.</p></div></div><ol class="admin-workflow"><li><span>1</span><div><strong>Edit shared content</strong><small>Update Professional Profile, projects and tools once.</small></div></li><li><span>2</span><div><strong>Review channel preview</strong><small>Check Website or document output inside Admin.</small></div></li><li><span>3</span><div><strong>Publish release</strong><small>Freeze a new read-only public snapshot.</small></div></li></ol></section>
       </div>
+      ${backupCard.render()}
     </section>`;
 };
 
@@ -1943,6 +1951,7 @@ const bindContentItemActions = (root: ParentNode = app): void => {
 
 const bindDashboard = (): void => {
   bindAdminHeaderDensityToggle(app);
+  backupCard.bind(app, message);
   const passwordDialog = app.querySelector<HTMLDialogElement>("[data-password-dialog]");
   const coverCropper = projectCoverCropperModule?.bindPortfolioMediaCropper(app, {
     notify: message,
