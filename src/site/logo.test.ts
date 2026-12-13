@@ -1,13 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import sourceLogo from "../../docs/brand/logo-hdl.svg?raw";
 import adminIcon from "../../public/favicon-admin.svg?raw";
-import { buildDocumentThemeTokens, documentThemes, getContrastRatio, resolveDocumentTheme, WEBSITE_DARK_SURFACE } from "../themes/documentThemes";
+import { buildDocumentThemeTokens, documentThemes, getContrastRatio, resolveDocumentTheme } from "../themes/documentThemes";
 import { updateWebsiteFavicon } from "./favicon";
 import { DEFAULT_BRAND_PRIMARY, logoSvg } from "./logo";
 
 describe("V1 brand logo", () => {
-  it("keeps the fixed Admin icon identical to V1 on the dark Website surface", () => {
-    expect(adminIcon.trim()).toBe(logoSvg({ background: WEBSITE_DARK_SURFACE }));
+  it("keeps the fixed Admin icon identical to V1 on Personal Blue", () => {
+    const background = "#0772a4";
+    expect(adminIcon.trim()).toBe(logoSvg({ background }));
+    expect(getContrastRatio("#ffffff", background)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("uses the exact paths from the approved drawing and no text nodes", () => {

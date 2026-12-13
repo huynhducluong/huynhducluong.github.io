@@ -30,7 +30,7 @@ Một bước (mục 1), rồi `verify:admin` một lần.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Test liên quan đạt và đã kiểm hai favicon trên bản dựng như CI.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
