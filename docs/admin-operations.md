@@ -139,7 +139,7 @@ Không đưa `ADMIN_TRASH_PURGE_SECRET`, JWT service-role cũ hoặc giá trị 
 3. **Sao lưu ra file** (#16): gói Free không có sao lưu tự động. Trước khi hủy Pro: xuất đầy đủ một lần (dữ liệu, metadata, ảnh trong Storage) và lưu ngoài máy; bản tĩnh lưu kèm JSON dữ liệu công khai mỗi lần deploy.
 4. **Quay lại sau khi dừng:** (a) mở Dashboard, nếu dự án đã dừng thì **Resume project** (trong 1 năm); (b) Admin › Overview báo health tốt; (c) kiểm bản publish và ảnh; (d) `npm ci`, `npm run verify:admin`, cập nhật gói phụ thuộc; (e) nếu quá 1 năm: dựng dự án mới từ `supabase/migrations/` và nhập lại từ file sao lưu (cần công cụ nhập của #16).
 
-**Hủy Pro về Free:** chỉ sau khi lớp 1 – 3 chạy tốt và đã xuất sao lưu đầy đủ một lần; kỳ tính hiện tại 27 → 27 hằng tháng. Mất sao lưu hằng ngày của Pro ngay khi hạ gói.
+**Đã hạ Pro về Free (2026-12-14).** Đã kiểm sau khi hạ: Admin Healthy; dữ liệu, ảnh và web trả 200; Usage chu kỳ mới (13 → 13 hằng tháng) Database 35 MB / 500 MB, egress 0 / 5 GB. Phần Pro chưa dùng thành tín dụng trong tổ chức (không hết hạn, không hoàn tiền). Dải "grace period is over" là thông báo: chỉ bị chặn (402) khi vượt hạn mức. Không còn sao lưu tự động: bản tay gần nhất 2026-12-14 (23 bảng, 219 dòng, 145 tệp, `--check` đạt), cất trên OneDrive cá nhân.
 
 ## Sao lưu ra file (ADR-092, GD3-83)
 
