@@ -66,12 +66,13 @@ Mỗi bước commit `wip(GD3-84 bước k): …`.
 
 - Đã xong bước 1. Bộ đọc kiểm định dạng ZIP v1, CRC, số dòng, kích thước và SHA-256. Test bộ đọc và bộ xuất đạt 15/15. Bộ đọc kiểm thành công ZIP thật ngoài repo với 23 bảng, 211 dòng và 145 tệp.
 - Đã xong bước 2. Test bộ nhập và bộ xuất đạt 33/33. Kiểm URL nguồn và URL live, xác nhận project ref, quyền secret key, điều kiện trống trên sáu bảng và hai bucket, và sự tồn tại của cả 23 bảng. Xóa theo thứ tự ngược phụ thuộc, chỉ chèn dòng từ ZIP. Test đối chiếu khóa ngoại và cột Auth trong migration.
+- Đã xong bước 3. `npm run restore -- <đường-dẫn.zip> --check` đạt trên ZIP thật với 23 bảng, 211 dòng, 145 tệp. ZIP tạm đã được xóa. Lệnh nhập đối chiếu tổng từng bảng, đường dẫn và SHA-256 từng tệp. Test CLI đạt với client giả.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
 - Cột nào đang lưu URL đầy đủ; cột nào trỏ `auth.users`:
 - Cách xử lý khi lỗi giữa chừng. Dừng ở bảng hoặc tệp lỗi. Nếu đã bắt đầu ghi, lệnh hướng dẫn tạo lại đích sạch cho lần thử sau.
-- `verify:admin`:
+- `verify:admin` đạt với `VITEST_MAX_WORKERS=1`. 103/103 file test và 896/896 test, typecheck và build đạt. Admin JS 96,4 / 115,0 kB gzip, CSS 27,9 / 28,0 kB gzip.
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
 

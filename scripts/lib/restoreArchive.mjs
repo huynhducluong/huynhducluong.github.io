@@ -56,10 +56,10 @@ const readZip = (bytes) => {
   try {
     const checksums = zipChecksums(bytes);
     contents = unzipSync(bytes, { filter: ({ name, originalSize }) => {
-      if (entries.has(name)) throw new RestoreError(`Duplicate ZIP entry: ${name}`);
-      if (!/^(manifest\.json|README\.txt|data\/\w+\.json|files\/.+)$/.test(name)) {
+      if (!isStoragePath(name) || !/^(manifest\.json|README\.txt|data\/\w+\.json|files\/.+)$/.test(name)) {
         throw new RestoreError("The ZIP contains an unexpected entry.");
       }
+      if (entries.has(name)) throw new RestoreError(`Duplicate ZIP entry: ${name}`);
       entries.set(name, { originalSize, crc: checksums[entries.size] });
       return true;
     } });

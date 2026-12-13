@@ -6,6 +6,7 @@
   "scripts": {
     "setup:git": "node scripts/setup-git.mjs",
     "setup:admin-password": "node scripts/set-admin-password.mjs",
+    "restore": "node scripts/restore.mjs",
     "dev": "vite",
     "check": "tsc --noEmit",
     "test": "vitest run",

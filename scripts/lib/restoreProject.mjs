@@ -1,7 +1,7 @@
 import { supabaseConfig } from "../../src/config/supabase.ts";
 import { backupTables } from "../../src/shared/backupTables.ts";
 import { PUBLIC_CACHE_CONTROL } from "../../src/shared/imageOptimize.ts";
-import { projectAddress, RestoreError, restoreBuckets } from "./restoreArchive.mjs";
+import { projectAddress, RestoreError, restoreBuckets, sha256 } from "./restoreArchive.mjs";
 
 const tableOrder = Object.keys(backupTables);
 const emptyTables = [
@@ -10,6 +10,8 @@ const emptyTables = [
 const insertBatchSize = 100;
 const storagePageSize = 100;
 const retryInNewProject = "For another attempt, delete this destination project, create a new one and run all migrations again.";
+// The Storage SDK appends the path to its request URL. Encode names without changing folder separators.
+const storageRequestPath = (path) => path.split("/").map(encodeURIComponent).join("/");
 
 export const authUserColumns = {
   automation_tools: ["deleted_by"],
@@ -124,7 +126,7 @@ const uploadFile = async (client, file) => {
   const storage = client.storage.from(file.bucket);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const { error } = await storage.upload(file.path, file.data, {
+      const { error } = await storage.upload(storageRequestPath(file.path), file.data, {
         contentType: file.contentType,
         ...(file.bucket === supabaseConfig.storageBucket ? { cacheControl: PUBLIC_CACHE_CONTROL } : {}),
         upsert: false,
@@ -137,7 +139,51 @@ const uploadFile = async (client, file) => {
   throw new RestoreError(`Could not upload ${file.bucket}/${file.path} after three attempts.`);
 };
 
-export const restoreProject = async ({ archive, client, targetUrl, confirmation, log = () => {} }) => {
+const verifyImport = async (client, archive, report) => {
+  const rows = [];
+  const differences = [];
+  for (const table of tableOrder) {
+    const expected = archive.manifest.tables[table];
+    const actual = await countRows(client, table);
+    rows.push({ Resource: table, Expected: expected, Actual: actual });
+    if (actual !== expected) differences.push(`row count for ${table}`);
+  }
+
+  let verifiedFiles = 0;
+  for (const bucket of restoreBuckets) {
+    const expected = archive.files.filter((file) => file.bucket === bucket);
+    const paths = new Set(expected.map((file) => file.path));
+    const actual = await listObjects(client, bucket);
+    rows.push({ Resource: bucket, Expected: expected.length, Actual: actual.size });
+    for (const path of actual) {
+      if (!paths.has(path)) differences.push(`unexpected file ${bucket}/${path}`);
+    }
+    const storage = client.storage.from(bucket);
+    for (const file of expected) {
+      const name = `${bucket}/${file.path}`;
+      if (!actual.has(file.path)) {
+        differences.push(`missing file ${name}`);
+        continue;
+      }
+      const { data } = await checked(async () => {
+        const result = await storage.download(storageRequestPath(file.path));
+        if (result.error || !result.data) return { error: true };
+        return { data: new Uint8Array(await result.data.arrayBuffer()) };
+      }, `Cannot download ${name} for verification.`);
+      if (data.byteLength !== file.size || sha256(data) !== file.sha256) differences.push(`SHA-256 or size for ${name}`);
+      else verifiedFiles++;
+    }
+  }
+  rows.push({ Resource: "Files verified by SHA-256", Expected: archive.files.length, Actual: verifiedFiles });
+  report(rows);
+  if (differences.length) {
+    throw new RestoreError(`Verification failed (${differences.length} differences). First difference: ${differences[0]}.`);
+  }
+};
+
+export const restoreProject = async ({
+  archive, client, targetUrl, confirmation, log = () => {}, report = () => {},
+}) => {
   const target = restoreTarget(targetUrl, archive.manifest.supabaseUrl);
   if (confirmation !== target.ref) throw new RestoreError("Project ref did not match. Restore cancelled.");
   const { rows, replacements } = prepareRows(archive, target.url);
@@ -145,6 +191,7 @@ export const restoreProject = async ({ archive, client, targetUrl, confirmation,
   log(`Replaced ${replacements} occurrence(s) of the source project URL.`);
 
   try {
+    log("Restoring database rows…");
     for (const table of tableOrder.toReversed()) {
       await checked(
         () => client.from(table).delete().not(backupTables[table][0], "is", null),
@@ -159,7 +206,10 @@ export const restoreProject = async ({ archive, client, targetUrl, confirmation,
         );
       }
     }
+    log(`Uploading ${archive.files.length} file(s)…`);
     for (const file of archive.files) await uploadFile(client, file);
+    log("Verifying the restored rows and files…");
+    await verifyImport(client, archive, report);
   } catch (error) {
     const message = error instanceof RestoreError ? error.message : "Restore stopped during import.";
     throw new RestoreError(`${message} ${retryInNewProject}`);

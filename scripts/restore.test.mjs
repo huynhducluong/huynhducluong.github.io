@@ -6,6 +6,7 @@ import { backupTables } from "../src/shared/backupTables.ts";
 import { PUBLIC_CACHE_CONTROL } from "../src/shared/imageOptimize.ts";
 import { readBackupArchive, restoreBuckets, sha256 } from "./lib/restoreArchive.mjs";
 import { authUserColumns, prepareRows, restoreProject } from "./lib/restoreProject.mjs";
+import { runRestoreCommand } from "./restore.mjs";
 
 const sourceUrl = "https://exampleorigin.supabase.co";
 const targetUrl = "https://examplerestore.supabase.co";
@@ -75,6 +76,7 @@ describe("backup archive validation", () => {
 
 const mockDestination = ({
   existing = {}, missingTable, missingBucket, occupiedBucket, insertError, uploadFailures = 0, authError,
+  wrongHash = false, wrongRowCount = false, misplacedFile = false,
 } = {}) => {
   const writes = [];
   const counts = new Map(Object.entries(existing));
@@ -84,7 +86,10 @@ const mockDestination = ({
   const client = {
     auth: { admin: { listUsers: vi.fn(async () => ({ data: {}, error: authError })) } },
     from: vi.fn((table) => ({
-      select: async () => ({ count: counts.get(table) ?? 0, error: table === missingTable ? new Error("not found") : null }),
+      select: async () => ({
+        count: (counts.get(table) ?? 0) + (wrongRowCount && writes.length > 0 && table === "cover_letters" ? 1 : 0),
+        error: table === missingTable ? new Error("not found") : null,
+      }),
       delete: () => ({ not: async (...filter) => {
         writes.push({ op: "delete", table, filter });
         counts.set(table, 0);
@@ -101,18 +106,23 @@ const mockDestination = ({
       getBucket: async (bucket) => ({ data: bucket === missingBucket ? null : { id: bucket }, error: null }),
       from: (bucket) => ({
         list: async (prefix, { offset, limit }) => {
-          const entries = prefix ? [...objects.get(bucket).keys()]
-            .filter((path) => path.startsWith(prefix + "/")).map((path) => ({ id: "file", name: path.split("/").at(-1) }))
-            : [...new Set([...objects.get(bucket).keys()].map((path) => path.split("/")[0]))]
-              .map((name) => ({ id: objects.get(bucket).has(name) ? "file" : null, name }));
+          const parent = prefix ? prefix + "/" : "";
+          const names = new Set([...objects.get(bucket).keys()].filter((path) => path.startsWith(parent))
+            .map((path) => path.slice(parent.length).split("/")[0]));
+          const entries = [...names].sort().map((name) => ({ id: objects.get(bucket).has(parent + name) ? "file" : null, name }));
           return { data: entries.slice(offset, offset + limit), error: null };
         },
         upload: async (path, data, options) => {
           writes.push({ op: "upload", bucket, path, options });
           if (++uploads <= uploadFailures) return { error: new Error("private upload details") };
-          objects.get(bucket).set(path, { data, options });
+          const decodedPath = decodeURIComponent(path);
+          objects.get(bucket).set(misplacedFile ? decodedPath + ".extra" : decodedPath, { data, options });
           return { error: null };
         },
+        download: async (path) => ({
+          data: new Blob([wrongHash ? strToU8("x".repeat(pdf.length)) : objects.get(bucket).get(decodeURIComponent(path)).data]),
+          error: null,
+        }),
       }),
     },
   };
@@ -219,6 +229,8 @@ describe("restore destination and data", () => {
     const archive = readBackupArchive(makeZip());
     archive.rows.projects = Array.from({ length: 105 }, (_, index) => ({ id: String(index) }));
     archive.rows.project_images = [{ id: "image", project_id: "104" }];
+    archive.manifest.tables.projects = 105;
+    archive.manifest.tables.project_images = 1;
     archive.files.push({ ...archive.files[0], bucket: restoreBuckets[0], path: "example.jpg", contentType: "image/jpeg" });
     await runFakeRestore(client, { archive });
     expect(writes.filter(({ op }) => op === "delete").map(({ table }) => table)).toEqual(Object.keys(backupTables).reverse());
@@ -228,7 +240,10 @@ describe("restore destination and data", () => {
     ]);
     const uploads = writes.filter(({ op }) => op === "upload");
     expect(uploads).toHaveLength(4);
-    expect(uploads[0]).toMatchObject({ bucket: restoreBuckets[1], options: { contentType: "application/pdf", upsert: false } });
+    expect(uploads[0]).toMatchObject({
+      bucket: restoreBuckets[1], path: "credentials/Example%20Certificate.pdf",
+      options: { contentType: "application/pdf", upsert: false },
+    });
     expect(uploads[0].options).not.toHaveProperty("cacheControl");
     expect(uploads[3]).toMatchObject({
       bucket: restoreBuckets[0], options: { contentType: "image/jpeg", cacheControl: PUBLIC_CACHE_CONTROL, upsert: false },
@@ -242,5 +257,72 @@ describe("restore destination and data", () => {
     const upload = mockDestination({ uploadFailures: 3 });
     await expect(runFakeRestore(upload.client)).rejects.toThrow(/Example Certificate.pdf.*delete this destination project/);
     expect(upload.writes.filter(({ op }) => op === "upload")).toHaveLength(3);
+  });
+});
+
+describe("restore command", () => {
+  const commandFixture = (options = {}) => {
+    const { client, writes } = mockDestination(options);
+    const stdout = vi.fn();
+    const stderr = vi.fn();
+    const report = vi.fn();
+    const connect = vi.fn(() => client);
+    const ask = vi.fn(async () => "examplerestore");
+    const askSecret = vi.fn(async () => "sb_secret_example_for_test");
+    const loadFile = vi.fn(async () => makeZip());
+    const dependencies = {
+      environment: { SUPABASE_RESTORE_URL: targetUrl },
+      stdout, stderr, report, connect, loadFile, ask, askSecret,
+    };
+    return { client, writes, ...dependencies, run: (args) => runRestoreCommand(args, dependencies) };
+  };
+
+  it("uses --check offline even when a target URL is configured", async () => {
+    const command = commandFixture();
+    await expect(command.run(["backup.zip", "--check"])).resolves.toBe(0);
+    expect(command.stdout).toHaveBeenCalledWith("Backup verified: 23 tables, 1 rows and 1 files.");
+    expect(command.ask).not.toHaveBeenCalled();
+    expect(command.askSecret).not.toHaveBeenCalled();
+    expect(command.connect).not.toHaveBeenCalled();
+    command.loadFile.mockResolvedValueOnce(strToU8("invalid zip"));
+    await expect(command.run(["backup.zip", "--check"])).resolves.toBe(1);
+    expect(command.connect).not.toHaveBeenCalled();
+    expect(command.writes).toEqual([]);
+  });
+
+  it("prints the destination, verifies row and file totals and describes the next Auth step", async () => {
+    const command = commandFixture();
+    await expect(command.run(["backup.zip"])).resolves.toBe(0);
+    expect(command.stdout).toHaveBeenCalledWith(`Destination: ${targetUrl}`);
+    expect(command.ask).toHaveBeenCalledWith("Type the project ref (examplerestore) to continue: ");
+    expect(command.report).toHaveBeenCalledExactlyOnceWith(expect.arrayContaining([
+      { Resource: "cover_letters", Expected: 1, Actual: 1 },
+      { Resource: restoreBuckets[1], Expected: 1, Actual: 1 },
+      { Resource: "Files verified by SHA-256", Expected: 1, Actual: 1 },
+    ]));
+    expect(command.stdout).toHaveBeenLastCalledWith(expect.stringContaining("supabase/bootstrap-admin.sql"));
+  });
+
+  it.each([
+    [{ wrongHash: true }, "SHA-256 or size for"],
+    [{ wrongRowCount: true }, "row count for cover_letters"],
+    [{ misplacedFile: true }, "unexpected file"],
+  ])("shows the totals and exits 1 when verification finds a difference (%j)", async (options, message) => {
+    const command = commandFixture(options);
+    await expect(command.run(["backup.zip"])).resolves.toBe(1);
+    expect(command.report).toHaveBeenCalledTimes(1);
+    expect(command.stderr).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(command.stderr).toHaveBeenCalledWith(expect.stringContaining("delete this destination project"));
+    expect(command.stdout.mock.calls.flat().join("\n")).not.toContain("bootstrap-admin.sql");
+  });
+
+  it("does not log the secret even if the SDK error contains it", async () => {
+    const secret = "sb_secret_example_for_test";
+    const command = commandFixture({ authError: new Error(`Rejected secret ${secret}`) });
+    await expect(command.run(["backup.zip"])).resolves.toBe(1);
+    expect(command.connect).toHaveBeenCalledExactlyOnceWith(targetUrl, secret);
+    expect(command.stderr).toHaveBeenCalledWith(expect.stringContaining("Could not authenticate"));
+    expect(JSON.stringify([...command.stdout.mock.calls, ...command.stderr.mock.calls])).not.toContain(secret);
+    expect(command.writes).toEqual([]);
   });
 });
