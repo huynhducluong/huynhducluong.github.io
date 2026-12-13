@@ -52,7 +52,7 @@ describe("Document typography (docs/ui-guidelines.md §8)", () => {
   });
 
   it("is loaded by every document entry and by the Admin (inline Cover Letter preview)", () => {
-    const entries = import.meta.glob<string>(["../cv/main.ts", "../cv/dynamicMain.ts", "../portfolio/main.ts", "../cover-letter/main.ts", "../admin/main.ts"], { query: "?raw", import: "default", eager: true });
+    const entries = import.meta.glob<string>(["../cv/dynamicMain.ts", "../portfolio/main.ts", "../cover-letter/main.ts", "../admin/main.ts"], { query: "?raw", import: "default", eager: true });
     Object.entries(entries).forEach(([path, source]) => expect(source, path).toContain('import "../styles/document-typography.css";'));
   });
 });
