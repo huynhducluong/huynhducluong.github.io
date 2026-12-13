@@ -199,5 +199,6 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-77](GD3-77-dung-truoc-html-seo.md) | Bản tĩnh bước 3b: dựng trước HTML, thẻ SEO, địa chỉ `/project/<slug>/`, tiếp quản không nháy (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-78](GD3-78-robots-sitemap-404.md) | Bản tĩnh bước 4: robots.txt, sitemap.xml, trang 404 riêng, thẻ cho CV và Portfolio, noindex khung rỗng (ADR-087) | `ĐẠT` (gộp 2026-12-13) |
 | [GD3-79](GD3-79-logo-bieu-tuong-anh-chia-se.md) | Bản tĩnh bước 5: logo V1 ở đầu trang, biểu tượng tab theo theme, ảnh chia sẻ 1200 × 630 (W-130; ADR-088) | `ĐẠT` (gộp 2026-12-13) |
+| [GD3-80](GD3-80-xac-minh-search-console.md) | Bản tĩnh bước 6: tệp xác minh Google Search Console trong `public/` | `ĐÃ GIAO` |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |
