@@ -66,4 +66,4 @@ Claude đã chạy thật trong thư mục tạm: `npm run verify:admin` (87 fil
 Phép kiểm "một ảnh nào đó tải lỗi" và "bucket riêng bị từ chối" đã có test (Codex); Claude chưa tự giả lập hai ca này bằng mạng thật.
 
 
-**Review lần 2 2026-12-13 (commit `192030b`): ĐẠT sạch.** Lỗi CI giờ có tên bản (Website / CV / Portfolio) cùng `message`, `code`, `details`, cắt 1.000 ký tự; vẫn thoát mã 1 khi lỗi (đã thử giả lập mất mạng). Claude chạy lại `verify:admin`: 87 file / 754 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. Lần deploy đầu có bước snapshot: xem kiểm bản thật ở mục dưới (nếu có).
+**Review lần 2 2026-12-13 (commit `192030b`): ĐẠT sạch.** Lỗi CI giờ có tên bản (Website / CV / Portfolio) cùng `message`, `code`, `details`, cắt 1.000 ký tự; vẫn thoát mã 1 khi lỗi (đã thử giả lập mất mạng). Claude chạy lại `verify:admin`: 87 file / 754 test đạt, Admin JS 95,4 / 115,0 kB, CSS 27,8 / 28,0 kB. **Kiểm bản thật sau deploy (2026-12-13):** lần chạy CI đầu có bước snapshot thành công (build 50 giây); trên web thật `/data/manifest.json`, `website.json`, `cv.json`, `portfolio.json` đều trả 200 và ảnh mẫu `/assets/media/…` trả 200; `website.json` không còn URL Storage.
