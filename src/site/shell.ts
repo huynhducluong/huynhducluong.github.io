@@ -3,15 +3,20 @@ import { websiteNavigationLabels } from "../data/websiteNavigation";
 import type { LocalizedText, Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
 import { readableOnDarkSurface, resolveDocumentTheme } from "../themes/documentThemes";
+import type { PageContext } from "./pageModel";
 
-const rootUrl = (path = ""): string =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+export const rootUrl = (path = "", baseUrl = import.meta.env.BASE_URL): string =>
+  `${baseUrl}${path.replace(/^\/+/, "")}`;
 
 export const readWebsiteLanguage = (fallback: Language = "en"): Language =>
   new URLSearchParams(window.location.search).get("lang") === "vi" ? "vi" : fallback;
 
-export const withWebsiteLanguage = (url: string, language: Language): string => {
-  const target = new URL(url, window.location.origin);
+export const withWebsiteLanguage = (
+  url: string,
+  language: Language,
+  currentUrl = window.location.href,
+): string => {
+  const target = new URL(url, new URL(currentUrl).origin);
   if (language === "vi") target.searchParams.set("lang", "vi");
   else target.searchParams.delete("lang");
   return `${target.pathname}${target.search}${target.hash}`;
@@ -43,31 +48,47 @@ const shellCopy = {
 const localized = (value: Parameters<typeof localize>[0], language: Language): string =>
   localize(value, language) || localize(value, "en");
 
-export const applyWebsiteTheme = (content: WebsiteContent): void => {
+export const websiteThemeVars = (content: WebsiteContent): Record<string, string> => {
   const theme = resolveDocumentTheme(content.theme);
-  document.documentElement.style.setProperty("--color-primary", theme.tokens.primary);
-  document.documentElement.style.setProperty("--color-primary-dark", theme.tokens.primaryStrong);
-  document.documentElement.style.setProperty("--color-primary-light", theme.tokens.surfaceMuted);
-  document.documentElement.style.setProperty("--color-accent", theme.tokens.accent);
-  document.documentElement.style.setProperty("--color-primary-on-dark", readableOnDarkSurface(theme.tokens.primary));
-  document.documentElement.style.setProperty("--color-accent-on-dark", readableOnDarkSurface(theme.tokens.accent));
+  return {
+    "--color-primary": theme.tokens.primary,
+    "--color-primary-dark": theme.tokens.primaryStrong,
+    "--color-primary-light": theme.tokens.surfaceMuted,
+    "--color-accent": theme.tokens.accent,
+    "--color-primary-on-dark": readableOnDarkSurface(theme.tokens.primary),
+    "--color-accent-on-dark": readableOnDarkSurface(theme.tokens.accent),
+  };
 };
 
-export const siteHeader = (profile: Profile, _content: WebsiteContent, active?: string, language: Language = "en"): string => {
+export const applyWebsiteTheme = (content: WebsiteContent): void => {
+  Object.entries(websiteThemeVars(content)).forEach(([name, value]) => {
+    document.documentElement.style.setProperty(name, value);
+  });
+};
+
+export const siteHeader = (
+  profile: Profile,
+  _content: WebsiteContent,
+  active?: string,
+  language: Language = "en",
+  context?: PageContext,
+): string => {
   const text = shellCopy[language];
+  const baseUrl = context?.baseUrl ?? import.meta.env.BASE_URL;
+  const currentUrl = context?.currentUrl ?? window.location.href;
   return `
   <a class="skip-link" href="#main-content">${text.skip}</a>
   <header class="site-header page-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">HDL</a>
+      <a class="site-logo" href="${withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl)}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">HDL</a>
       <nav class="site-nav" aria-label="${text.navigation}">
         <ul class="site-nav__links">
-          <li><a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/"), language)}">${localized(websiteNavigationLabels.projects, language)}</a></li>
-          <li><a ${active === "tools" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("tools/"), language)}">${localized(websiteNavigationLabels.automation, language)}</a></li>
-          <li><a href="${withWebsiteLanguage(rootUrl("cv/"), language)}">CV</a></li>
-          <li><a href="${withWebsiteLanguage(rootUrl("portfolio/"), language)}">${text.portfolio}</a></li>
+          <li><a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/", baseUrl), language, currentUrl)}">${localized(websiteNavigationLabels.projects, language)}</a></li>
+          <li><a ${active === "tools" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("tools/", baseUrl), language, currentUrl)}">${localized(websiteNavigationLabels.automation, language)}</a></li>
+          <li><a href="${withWebsiteLanguage(rootUrl("cv/", baseUrl), language, currentUrl)}">CV</a></li>
+          <li><a href="${withWebsiteLanguage(rootUrl("portfolio/", baseUrl), language, currentUrl)}">${text.portfolio}</a></li>
         </ul>
-        <a class="language-toggle" href="${withWebsiteLanguage(window.location.href, language === "en" ? "vi" : "en")}" aria-label="${text.languageLabel}">${text.language}</a>
+        <a class="language-toggle" href="${withWebsiteLanguage(currentUrl, language === "en" ? "vi" : "en", currentUrl)}" aria-label="${text.languageLabel}">${text.language}</a>
       </nav>
     </div>
   </header>
@@ -78,20 +99,23 @@ export const siteBreadcrumb = (
   section: "projects" | "tools",
   language: Language,
   current?: string | LocalizedText,
+  context?: PageContext,
 ): string => {
   const text = shellCopy[language];
+  const baseUrl = context?.baseUrl ?? import.meta.env.BASE_URL;
+  const currentUrl = context?.currentUrl ?? window.location.href;
   const sectionLabel = localized(
     section === "projects" ? websiteNavigationLabels.projects : websiteNavigationLabels.automation,
     language,
   );
-  const sectionUrl = withWebsiteLanguage(rootUrl(section === "projects" ? "projects/" : "tools/"), language);
+  const sectionUrl = withWebsiteLanguage(rootUrl(section === "projects" ? "projects/" : "tools/", baseUrl), language, currentUrl);
   const currentLabel = current === undefined
     ? ""
     : typeof current === "string" ? escapeHtml(current) : localized(current, language);
   return `
     <nav class="site-breadcrumb" aria-label="${text.breadcrumb}">
       <ol>
-        <li><a href="${withWebsiteLanguage(rootUrl(), language)}" aria-label="${text.home}">HDL</a></li>
+        <li><a href="${withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl)}" aria-label="${text.home}">HDL</a></li>
         <li>${current === undefined
           ? `<span aria-current="page">${sectionLabel}</span>`
           : `<a href="${sectionUrl}">${sectionLabel}</a>`}</li>
@@ -104,23 +128,34 @@ export const siteFooter = (
   profile: Profile,
   content: WebsiteContent,
   language: Language = "en",
-  { showAdmin = false }: { showAdmin?: boolean } = {},
-): string => `
+  { showAdmin = false, context }: { showAdmin?: boolean; context?: PageContext } = {},
+): string => {
+  const baseUrl = context?.baseUrl ?? import.meta.env.BASE_URL;
+  return `
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p>© ${new Date().getFullYear()} ${escapeHtml(profileName(profile.name, language))}</p>
       <p>${localized(content.footerText, language)}</p>
       <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>
-      ${showAdmin ? `<a class="site-footer__admin" href="${rootUrl("admin/")}" aria-label="${shellCopy[language].adminLabel}">Admin</a>` : ""}
+      ${showAdmin ? `<a class="site-footer__admin" href="${rootUrl("admin/", baseUrl)}" aria-label="${shellCopy[language].adminLabel}">Admin</a>` : ""}
     </div>
   </footer>
 `;
+};
 
-export const projectUrl = (slug: string, language: Language = "en"): string =>
-  withWebsiteLanguage(`${rootUrl("project/")}?id=${encodeURIComponent(slug)}`, language);
+export const projectUrl = (slug: string, language: Language = "en", context?: PageContext): string =>
+  withWebsiteLanguage(
+    `${rootUrl("project/", context?.baseUrl)}?id=${encodeURIComponent(slug)}`,
+    language,
+    context?.currentUrl,
+  );
 
-export const toolUrl = (slug: string, language: Language = "en"): string =>
-  withWebsiteLanguage(`${rootUrl("tool/")}?id=${encodeURIComponent(slug)}`, language);
+export const toolUrl = (slug: string, language: Language = "en", context?: PageContext): string =>
+  withWebsiteLanguage(
+    `${rootUrl("tool/", context?.baseUrl)}?id=${encodeURIComponent(slug)}`,
+    language,
+    context?.currentUrl,
+  );
 
 export const readSlug = (): string =>
   new URLSearchParams(window.location.search).get("id")?.trim() ?? "";
