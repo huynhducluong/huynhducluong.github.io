@@ -101,7 +101,10 @@ export const runSnapshot = async () => {
   const urlsByRelease = Object.fromEntries(
     Object.entries(releases).map(([name, release]) => [
       name,
-      collectPublicStorageUrls(release, supabaseConfig),
+      collectPublicStorageUrls(release, {
+        supabaseUrl: supabaseConfig.url,
+        storageBucket: supabaseConfig.storageBucket,
+      }),
     ]),
   );
   const urls = [...new Set(Object.values(urlsByRelease).flatMap((items) => [...items]))].sort();
