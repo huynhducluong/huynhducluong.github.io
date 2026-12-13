@@ -1,0 +1,79 @@
+# GD3-84 — Nhập lại sao lưu: `npm run restore` đưa file `.zip` vào một dự án Supabase mới và trống
+
+> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/84-nhap-lai-sao-luu` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Lớn (~5 file + test, **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Gộp:** không migration, nhưng **chỉ gộp sau khi diễn tập khôi phục thật đạt** trên một dự án Supabase tạm (người vận hành tạo, Claude hướng dẫn, ADR-092).
+
+## 1. Mục tiêu
+
+[ADR-092](../../decisions/ADR-REGISTER.md), MASTER_PLAN #16. Đọc file `career-hub-backup-*.zip` của [GD3-83](GD3-83-xuat-sao-luu.md) (định dạng ở mục 1.1 của đề bài đó, `version: 1`) và dựng lại dữ liệu + tệp trong một dự án Supabase **mới và trống** đã chạy đủ `supabase/migrations/`. Đây là công cụ chỉ dùng khi mất dự án, có thể một năm sau, bởi người không phải lập trình viên: **thông báo phải rõ, sai thì dừng sớm**.
+
+### 1.1 Cách gọi
+
+```text
+npm run restore -- <đường-dẫn.zip> --check     chỉ kiểm file, không kết nối mạng
+npm run restore -- <đường-dẫn.zip>             nhập vào dự án đích
+```
+
+- `--check`: đọc manifest, đủ mọi `data/<bảng>.json` và mọi tệp, `size` và `sha256` khớp; in số bảng / dòng / tệp; thoát 0 hoặc 1.
+- Nhập: chạy `--check` trước; rồi hỏi **Project URL** (hoặc biến môi trường) và **secret key** (nhập ẩn, như `scripts/set-admin-password.mjs`; không ghi ra đĩa, không in ra, không nằm trong tham số dòng lệnh).
+
+### 1.2 Chặn an toàn (bắt buộc, có test)
+
+1. **Từ chối** nếu URL đích trùng `manifest.supabaseUrl` hoặc URL trong `src/config/supabase.ts` (dự án đang chạy thật). Không có cờ bỏ qua.
+2. **Từ chối** nếu đích không trống: `projects`, `automation_tools`, `cover_letters`, `professional_credentials`, `profile_photos`, `project_images` đều phải 0 dòng và hai bucket không có tệp. Thiếu bảng hay bucket → báo "chạy migrations trước" và dừng.
+3. Trước khi ghi, in URL đích và yêu cầu gõ lại **mã dự án** (project ref) để xác nhận.
+
+### 1.3 Nhập
+
+- **Dòng mẫu do migration tạo sẵn** (hồ sơ, tài liệu, website content, release…): sau khi qua mục 1.2, xóa mọi dòng của 23 bảng theo thứ tự ngược phụ thuộc rồi chèn từ file. Chỉ **insert**, không update (để `updated_at` giữ nguyên và không đụng trigger khóa thư Final).
+- **Thứ tự chèn theo khóa ngoại** và theo trigger `professional_credentials_validate_relation`. Test: đọc mọi `references public.*` trong migrations và kiểm thứ tự của mã thỏa (thêm bảng / khóa ngoại mới mà sai thứ tự thì fail). **Danh sách bảng có một nguồn duy nhất** với GD3-83 (chuyển ra chỗ cả hai cùng đọc được, không chép tay).
+- **Cột trỏ tới `auth.users`** (`deleted_by`, `published_by`, mọi cột cùng loại): đặt `null` (người dùng cũ không tồn tại). Người code kiểm ràng buộc `check` của các bảng Trash vẫn thỏa; `deleted_at` / `purge_after` giữ nguyên.
+- **URL dự án cũ trong dữ liệu:** thay `manifest.supabaseUrl` bằng URL đích trong **mọi chuỗi**, kể cả trong JSON lồng nhau (payload của release). In số chỗ đã thay. Người code kiểm thật cột nào đang lưu URL đầy đủ và ghi ở mục 5.
+- **Tệp:** tải lên đúng bucket, đúng đường dẫn, đúng `contentType`, `cacheControl` như mã tải ảnh hiện tại; không ghi đè (đích trống). Thử lại tối đa 2 lần.
+- `portfolio_admins` không có trong file: cuối lượt in bước tiếp theo (tạo người dùng trong Auth, chạy `supabase/bootstrap-admin.sql`).
+
+### 1.4 Đối chiếu và báo
+
+Sau khi nhập: đếm lại dòng từng bảng, liệt kê hai bucket, tải lại từng tệp so `sha256`. In bảng ngắn: mong đợi / thực có; thoát mã 1 nếu lệch. Lỗi giữa chừng: báo rõ đang ở bảng / tệp nào, và rằng cách làm lại là **xóa dự án đích, tạo mới** (hoặc chạy lại nếu công cụ tự nhận ra trạng thái dở của chính nó và dọn được an toàn; chọn cách đơn giản, ghi ở mục 5).
+
+### 1.5 Test
+
+Zip hỏng / thiếu tệp / sai hash / sai `version` → `--check` fail; hai chặn an toàn; thứ tự khóa ngoại; đặt `null` cột người dùng; thay URL lồng nhau; không bao giờ gọi ghi khi một chặn fail; secret key không xuất hiện trong log. Dùng client giả và tên giả ("Example Company"); **không commit file zip thật**.
+
+**Không làm:** nút Import trong Admin, hợp nhất vào dữ liệu đang có, khôi phục một mục lẻ, chạy migration tự động, đổi `src/config/supabase.ts`, migration mới. Sổ tay khôi phục do Claude viết.
+
+## 2. Căn cứ
+
+[docs/admin-operations.md](../admin-operations.md) (sao lưu, gói Free), [AGENTS §5](../../AGENTS.md) (không secret trong Git) và §6. Mã: `src/services/backupRepository.ts`, `scripts/set-admin-password.mjs` (nhập ẩn, client quản trị), `scripts/prerender.mjs` (cách nạp mô-đun TS từ script).
+
+## 3. Phạm vi và bước
+
+1. Đọc và kiểm file (`--check`) + test.
+2. Chặn an toàn, nhập bảng và tệp + test.
+3. Đối chiếu, thông báo, script `restore` trong `package.json`; `npm run verify:admin` một lần; báo mục 5.
+
+Mỗi bước commit `wip(GD3-84 bước k): …`.
+
+## 4. Tiêu chí nghiệm thu
+
+- [ ] `--check` chạy trên một bản sao lưu thật đạt, không cần mạng.
+- [ ] Không thể nhập vào dự án đang chạy thật hay dự án có dữ liệu.
+- [ ] Diễn tập trên dự án tạm: số dòng và tệp khớp, đăng nhập Admin được, thấy dự án, ảnh, thư.
+- [ ] Secret key không ghi ra đĩa, không in ra.
+- [ ] `npm run verify:admin` đạt.
+
+## 5. Báo cáo của người code
+
+- Đã xong bước:
+- Người code · đã dùng trước / sau:
+- Nhánh, commit cuối:
+- File đã đổi:
+- Cột nào đang lưu URL đầy đủ; cột nào trỏ `auth.users`:
+- Cách xử lý khi lỗi giữa chừng:
+- `verify:admin`:
+- Chỗ làm khác đề bài và lý do:
+- Câu hỏi:
+
+## 6. Review của Claude
+
+(chưa review)
