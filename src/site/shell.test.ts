@@ -3,7 +3,8 @@ import contentCss from "../styles/content.css?raw";
 import shellCss from "../styles/site-shell.css?raw";
 import type { Profile } from "../types/career";
 import type { WebsiteContent } from "../types/website";
-import { siteBreadcrumb, siteFooter, siteHeader } from "./shell";
+import shellSource from "./shell.ts?raw";
+import { siteBreadcrumb, siteFooter, siteHeader, websiteThemeVars, withWebsiteLanguage } from "./shell";
 
 const profile: Profile = {
   name: { en: "HDL", vi: "HDL" },
@@ -52,6 +53,43 @@ describe("siteHeader", () => {
     expect(html).not.toContain("/admin/");
     expect(html).toContain('class="language-toggle"');
     expect(html.match(/<li><a /g)).toHaveLength(4);
+  });
+
+  it("builds navigation from explicit context without browser globals", () => {
+    const html = siteHeader(profile, {} as WebsiteContent, "tools", "vi", {
+      currentUrl: "https://example.com/portfolio/tool/?id=sample&lang=vi",
+      baseUrl: "/portfolio/",
+    });
+
+    expect(html).toContain('href="/portfolio/tools/?lang=vi"');
+    expect(html).toContain('href="/portfolio/tool/?id=sample"');
+  });
+});
+
+describe("pure shell values", () => {
+  it("changes a URL language from an explicit current URL", () => {
+    expect(withWebsiteLanguage("/projects/", "vi", "https://example.com/tool/?id=sample")).toBe("/projects/?lang=vi");
+    expect(withWebsiteLanguage("/projects/?lang=vi", "en", "https://example.com/tool/")).toBe("/projects/");
+  });
+
+  it("returns all theme variables without touching the document", () => {
+    const vars = websiteThemeVars({ theme: { presetId: "personal-blue" } } as WebsiteContent);
+    expect(Object.keys(vars)).toEqual([
+      "--color-primary",
+      "--color-primary-dark",
+      "--color-primary-light",
+      "--color-accent",
+      "--color-primary-on-dark",
+      "--color-accent-on-dark",
+    ]);
+    expect(Object.values(vars).every(Boolean)).toBe(true);
+
+    const pureBlock = shellSource.slice(
+      shellSource.indexOf("export const websiteThemeVars"),
+      shellSource.indexOf("export const applyWebsiteThemeVars"),
+    );
+    expect(pureBlock).toContain("resolveDocumentTheme(content.theme)");
+    expect(pureBlock).not.toMatch(/\b(?:window|document|location)\b/);
   });
 });
 

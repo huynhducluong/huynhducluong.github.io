@@ -2,6 +2,7 @@ import { assetUrl, escapeHtml, localize, type Language } from "../shared/format"
 import type { PortfolioMedia, PortfolioProject, PortfolioTool } from "../types/portfolio";
 import { homeBlueprintLabels } from "./homeBlueprintLabels";
 import { projectUrl, toolUrl } from "./shell";
+import type { PageContext } from "./pageModel";
 
 const copy = {
   en: {
@@ -58,8 +59,9 @@ export const renderProjectCard = (
   project: PortfolioProject,
   language: Language,
   index = 0,
+  context?: PageContext,
 ): string => {
-  const href = projectUrl(project.slug, language);
+  const href = projectUrl(project.slug, language, context);
   const location = localized(project.location, language);
   const eyebrow = [homeBlueprintLabels(language).projectSheet(index), location].filter(Boolean).join(" · ");
   return `
@@ -77,8 +79,8 @@ export const renderProjectCard = (
     </article>`;
 };
 
-export const renderToolCard = (tool: PortfolioTool, language: Language, index = 0): string => {
-  const href = escapeHtml(toolUrl(tool.slug, language));
+export const renderToolCard = (tool: PortfolioTool, language: Language, index = 0, context?: PageContext): string => {
+  const href = escapeHtml(toolUrl(tool.slug, language, context));
   const eyebrow = `${homeBlueprintLabels(language).automationTool(index)} · ${copy[language].automation}`;
   return `
     <article class="listing-card listing-card--tool">
@@ -106,8 +108,9 @@ export const renderHomeToolCard = (
   language: Language,
   index: number,
   labels: HomeToolCardLabels,
+  context?: PageContext,
 ): string => {
-  const href = escapeHtml(toolUrl(tool.slug, language));
+  const href = escapeHtml(toolUrl(tool.slug, language, context));
   return `
     <article class="tool-card">
       <span class="tool-card__number">${homeBlueprintLabels(language).automationTool(index)}</span>

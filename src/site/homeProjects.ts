@@ -3,6 +3,7 @@ import type { PortfolioProject } from "../types/portfolio";
 import { homeBlueprintLabels } from "./homeBlueprintLabels";
 import { renderMedia, renderTags } from "./renderers";
 import { projectUrl } from "./shell";
+import type { PageContext } from "./pageModel";
 
 export const projectsCopy = {
   en: {
@@ -52,9 +53,14 @@ export const projectChips = (technologyLists: string[][], limit = 7): ProjectChi
     .slice(0, limit);
 };
 
-export const renderProjectSheet = (project: PortfolioProject, index: number, language: Language): string => {
+export const renderProjectSheet = (
+  project: PortfolioProject,
+  index: number,
+  language: Language,
+  context?: PageContext,
+): string => {
   const text = projectsCopy[language];
-  const href = projectUrl(project.slug, language);
+  const href = projectUrl(project.slug, language, context);
   const number = homeBlueprintLabels(language).projectSheet(index);
   const location = localize(project.location, language);
   const role = project.role ? localize(project.role, language) : "";

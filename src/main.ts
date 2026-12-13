@@ -5,27 +5,17 @@ import "./styles/site-shell.css";
 import "./styles/home.css";
 
 import { getAdminAccess } from "./admin/auth";
-import { websiteNavigationItems } from "./data/websiteNavigation";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "./services/websiteRepository";
 import type { WebsiteRuntimeData } from "./types/website";
 import { createPreviewReceiver } from "./shared/previewProtocol";
 import { loadPublicData, renderLoadState } from "./shared/loadState";
-import {
-  escapeHtml,
-  formatDate,
-  formatPhone,
-  localize,
-  phoneHref,
-  profileName,
-  type Language,
-} from "./shared/format";
-import { homeBlueprintLabels } from "./site/homeBlueprintLabels";
-import { heroStack, renderHero } from "./site/homeHero";
-import { bindProjectFilter, projectChips, renderProjectFilter, renderProjectSheet } from "./site/homeProjects";
-import { renderHomeToolCard, renderTags } from "./site/renderers";
-import { applyWebsiteTheme, readWebsiteLanguage, siteFooter, withWebsiteLanguage } from "./site/shell";
+import { type Language } from "./shared/format";
+import { bindProjectFilter } from "./site/homeProjects";
+import { readWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
 import { websiteSnapshot } from "./site/websiteSnapshot";
+import { buildHomePage } from "./site/pages/homePage";
+import { applyPageModel } from "./site/applyPageModel";
 
 document.body.classList.add("home-page");
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -35,78 +25,6 @@ if (!app) {
 }
 
 const syncHeader = watchHeaderScroll(app, window);
-
-const copy = {
-  en: {
-    skip: "Skip to content",
-    primaryNavigation: "Primary navigation",
-    professionalOverview: "Professional overview",
-    eyebrow: "BIM · Infrastructure · Automation",
-    viewProjects: "View projects",
-    viewCv: "View CV",
-    viewPortfolio: "Portfolio PDF",
-    allProjects: "Explore all published projects",
-    allTools: "Explore all published tools",
-    contact: "Contact me",
-    location: "Based in",
-    focus: "Professional focus",
-    specialization: "Specialization",
-    specializationValue: "Infrastructure BIM",
-    expertiseKicker: "Core expertise",
-    expertiseTitle: "A practical combination of BIM coordination and automation.",
-    experienceKicker: "Experience",
-    experienceTitle: "Coordinating models, information and delivery workflows.",
-    present: "Present",
-    projectsKicker: "Selected work",
-    projectsTitle: "Infrastructure projects developed around clear BIM outcomes.",
-    project: "Project",
-    automationKicker: "Automation",
-    automationTitle: "Tools built to remove repetitive work from project delivery.",
-    problem: "Problem",
-    solution: "Solution",
-    technologies: "Technologies",
-    contactKicker: "Let’s work together",
-    contactTitle: "Have an infrastructure or BIM automation challenge?",
-    email: "Send an email",
-    phone: "Call me",
-    languageLabel: "Chuyển sang tiếng Việt",
-  },
-  vi: {
-    skip: "Đi đến nội dung chính",
-    primaryNavigation: "Điều hướng chính",
-    professionalOverview: "Tổng quan chuyên môn",
-    eyebrow: "BIM · Hạ tầng · Tự động hóa",
-    viewProjects: "Xem dự án",
-    viewCv: "Xem CV",
-    viewPortfolio: "Portfolio PDF",
-    allProjects: "Xem tất cả dự án đã xuất bản",
-    allTools: "Xem tất cả công cụ đã xuất bản",
-    contact: "Liên hệ",
-    location: "Địa điểm",
-    focus: "Định hướng chuyên môn",
-    specialization: "Chuyên ngành",
-    specializationValue: "BIM hạ tầng",
-    expertiseKicker: "Năng lực cốt lõi",
-    expertiseTitle: "Kết hợp thực tiễn giữa điều phối BIM và tự động hóa.",
-    experienceKicker: "Kinh nghiệm",
-    experienceTitle: "Điều phối mô hình, thông tin và quy trình bàn giao.",
-    present: "Hiện tại",
-    projectsKicker: "Dự án tiêu biểu",
-    projectsTitle: "Các dự án hạ tầng hướng đến kết quả BIM rõ ràng.",
-    project: "Dự án",
-    automationKicker: "Tự động hóa",
-    automationTitle: "Công cụ giúp loại bỏ công việc lặp lại trong quá trình triển khai dự án.",
-    problem: "Vấn đề",
-    solution: "Giải pháp",
-    technologies: "Công nghệ",
-    contactKicker: "Cùng hợp tác",
-    contactTitle: "Bạn có bài toán về hạ tầng hoặc tự động hóa BIM?",
-    email: "Gửi email",
-    phone: "Gọi cho tôi",
-    languageLabel: "Switch to English",
-  },
-} as const;
-
 let websiteData: WebsiteRuntimeData | null = null;
 let currentLanguage: Language = "en";
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
@@ -116,201 +34,11 @@ const renderPage = (language: Language): void => {
     app.innerHTML = '<main class="website-load-state"><h1>Loading website…</h1></main>';
     return;
   }
-  const { content, professional, projects: publicProjects, tools: publicTools } = websiteData;
-  const { profile, experiences, skillGroups } = professional;
-  const baseText = copy[language];
-  const blueprint = homeBlueprintLabels(language);
-  const text = {
-    ...baseText,
-    eyebrow: localize(content.heroEyebrow, language),
-    specializationValue: localize(content.specialization, language),
-    expertiseTitle: localize(content.expertiseTitle, language),
-    experienceTitle: localize(content.experienceTitle, language),
-    projectsTitle: localize(content.projectsTitle, language),
-    automationTitle: localize(content.automationTitle, language),
-    contactKicker: localize(content.contactKicker, language),
-    contactTitle: localize(content.contactTitle, language),
-  };
-  const sortedProjects = publicProjects
-    .filter((project) => project.featured)
-    .sort((first, second) => first.displayOrder - second.displayOrder);
-  const sortedTools = publicTools
-    .filter((tool) => tool.featured)
-    .sort((first, second) => first.displayOrder - second.displayOrder);
-  const homeSkills = skillGroups.flatMap((group) => group.items);
-  const navigationLinks = websiteNavigationItems
-    .filter((item) => content.sections[item.section])
-    .map((item) => `<li><a href="${item.href}">${localize(item.label, language)}</a></li>`)
-    .join("");
 
-  document.documentElement.lang = language;
-  document.title = localize(content.seoTitle, language);
-  let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (!description) {
-    description = document.createElement("meta");
-    description.name = "description";
-    document.head.append(description);
-  }
-  description.content = localize(content.seoDescription, language);
-  applyWebsiteTheme(content);
-
-  app.innerHTML = `
-    <a class="skip-link" href="#main-content">${text.skip}</a>
-
-    <header class="site-header">
-      <div class="container site-header__inner">
-        <a class="site-logo" href="#top" aria-label="${escapeHtml(profileName(profile.name, language))}">
-          HDL
-        </a>
-
-        <nav class="site-nav" aria-label="${text.primaryNavigation}">
-          <ul class="site-nav__links">
-            ${navigationLinks}
-          </ul>
-
-          <button
-            class="language-toggle"
-            type="button"
-            aria-label="${text.languageLabel}"
-            data-language-toggle
-          >
-            ${language === "en" ? "VI" : "EN"}
-          </button>
-
-        </nav>
-      </div>
-    </header>
-
-    <main id="main-content">
-      ${renderHero({
-        language,
-        profile,
-        eyebrow: text.eyebrow,
-        tagline: content.heroTagline,
-        overviewLabel: text.professionalOverview,
-        stack: heroStack(
-          sortedProjects.map((project) => project.technologies),
-          sortedTools.map((tool) => tool.technologies),
-        ),
-        actions: {
-          projects: "#projects",
-          cv: withWebsiteLanguage(`${import.meta.env.BASE_URL}cv/`, language),
-          portfolio: withWebsiteLanguage(`${import.meta.env.BASE_URL}portfolio/`, language),
-          contact: `mailto:${escapeHtml(profile.email)}`,
-        },
-        actionLabels: { projects: text.viewProjects, cv: text.viewCv, portfolio: text.viewPortfolio, contact: text.contact },
-      })}
-
-      <section id="expertise" class="section"${content.sections.expertise ? "" : " hidden"}>
-        <div class="container">
-          <div class="section-heading">
-            <p class="section-kicker">${text.expertiseKicker}</p>
-            <h2 class="section-title">${text.expertiseTitle}</h2>
-          </div>
-
-          <div class="expertise-grid">
-            ${homeSkills
-              .map(
-                (skill, index) => `
-                  <article class="expertise-card">
-                    <span class="expertise-card__number">${blueprint.expertiseItem(index)}</span>
-                    <h3 class="expertise-card__title">${localize(skill.label, language)}</h3>
-                  </article>
-                `,
-              )
-              .join("")}
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" class="section section--muted"${content.sections.experience ? "" : " hidden"}>
-        <div class="container">
-          <div class="section-heading">
-            <p class="section-kicker">${text.experienceKicker}</p>
-            <h2 class="section-title">${text.experienceTitle}</h2>
-          </div>
-
-          <div class="timeline">
-            ${experiences
-              .map(
-                (experience) => `
-                  <article class="timeline-card">
-                    <div>
-                      <p class="timeline-card__period">
-                        ${formatDate(experience.startDate, language)} —
-                        ${experience.endDate ? formatDate(experience.endDate, language) : text.present}
-                      </p>
-                      <p class="timeline-card__company">${escapeHtml(experience.company)}</p>
-                    </div>
-                    <div>
-                      <h3 class="timeline-card__title">${localize(experience.position, language)}</h3>
-                      <p class="timeline-card__location">${localize(experience.location, language)}</p>
-                      <ul class="responsibility-list">
-                        ${experience.responsibilities
-                          .map((item) => `<li>${localize(item.text, language)}</li>`)
-                          .join("")}
-                      </ul>
-                      <ul class="tag-list" aria-label="${text.technologies}">
-                        ${renderTags(experience.technologies)}
-                      </ul>
-                    </div>
-                  </article>
-                `,
-              )
-              .join("")}
-          </div>
-        </div>
-      </section>
-
-      <section id="projects" class="section"${content.sections.projects ? "" : " hidden"}>
-        <div class="container">
-          <div class="section-heading">
-            <p class="section-kicker">${text.projectsKicker}</p>
-            <h2 class="section-title">${text.projectsTitle}</h2>
-          </div>
-
-          ${renderProjectFilter(projectChips(sortedProjects.map((project) => project.technologies)), language, sortedProjects.length)}
-          <div class="project-grid">
-            ${sortedProjects.map((project, index) => renderProjectSheet(project, index, language)).join("")}
-          </div>
-          <a class="section-more" href="${withWebsiteLanguage(`${import.meta.env.BASE_URL}projects/`, language)}">${text.allProjects} →</a>
-        </div>
-      </section>
-
-      <section id="automation" class="section section--muted"${content.sections.automation ? "" : " hidden"}>
-        <div class="container">
-          <div class="section-heading">
-            <p class="section-kicker">${text.automationKicker}</p>
-            <h2 class="section-title">${text.automationTitle}</h2>
-          </div>
-
-          <div class="tool-grid">
-            ${sortedTools
-              .map((tool, index) => renderHomeToolCard(tool, language, index, text))
-              .join("")}
-          </div>
-          <a class="section-more" href="${withWebsiteLanguage(`${import.meta.env.BASE_URL}tools/`, language)}">${text.allTools} →</a>
-        </div>
-      </section>
-
-      <section id="contact" class="section contact"${content.sections.contact ? "" : " hidden"}>
-        <div class="container contact__inner">
-          <span class="contact__label">${blueprint.contactFrame}</span>
-          <div>
-            <p class="section-kicker">${text.contactKicker}</p>
-            <h2 class="contact__title">${text.contactTitle}</h2>
-          </div>
-          <div class="contact__links">
-            <a class="button" href="mailto:${escapeHtml(profile.email)}">${text.email}</a>
-            <a class="button button--secondary" href="tel:${escapeHtml(phoneHref(profile.phone))}" aria-label="${text.phone}">${escapeHtml(formatPhone(profile.phone))}</a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    ${siteFooter(profile, content, language, { showAdmin: true })}
-  `;
-
+  applyPageModel(app, buildHomePage(websiteData, language, {
+    currentUrl: window.location.href,
+    baseUrl: import.meta.env.BASE_URL,
+  }));
   bindProjectFilter(app, language);
   syncHeader();
 

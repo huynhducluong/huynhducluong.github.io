@@ -7,12 +7,13 @@ import { getAdminAccess } from "../admin/auth";
 import { loadPublishedWebsiteRelease, loadWebsiteDraftData } from "../services/websiteRepository";
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
-import { localize, profileName, type Language } from "../shared/format";
-import { renderProjectCard } from "../site/renderers";
-import { applyWebsiteTheme, readWebsiteLanguage, siteBreadcrumb, siteFooter, siteHeader } from "../site/shell";
+import { type Language } from "../shared/format";
+import { readWebsiteLanguage } from "../site/shell";
 import { watchHeaderScroll } from "../site/stickyHeader";
 import type { WebsiteRuntimeData } from "../types/website";
 import { websiteSnapshot } from "../site/websiteSnapshot";
+import { buildProjectsPage } from "../site/pages/projectsPage";
+import { applyPageModel } from "../site/applyPageModel";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App container was not found.");
@@ -20,27 +21,11 @@ const syncHeader = watchHeaderScroll(app, window);
 
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
-const emptyCopy = {
-  en: "No projects are included in this Website view.",
-  vi: "Chưa có dự án nào được chọn cho trang Website này.",
-} as const;
-
-const localized = (value: Parameters<typeof localize>[0], language: Language): string =>
-  localize(value, language) || localize(value, "en");
-
 const render = (data: WebsiteRuntimeData, language: Language = "en"): void => {
-  applyWebsiteTheme(data.content);
-  document.documentElement.lang = language;
-  const profile = data.professional.profile;
-  const projects = data.projects
-    .filter((item) => item.status === "published" && item.websiteVisible !== false)
-    .sort((left, right) => left.displayOrder - right.displayOrder);
-  const cards = projects.length
-    ? `<div class="listing-grid">${projects.map((item, index) => renderProjectCard(item, language, index)).join("")}</div>`
-    : `<p class="status-message">${emptyCopy[language]}</p>`;
-  const page = data.content.projectsPage;
-  document.title = `${localized(page.title, language)} | ${profileName(profile.name, language)}`;
-  app.innerHTML = `${siteHeader(profile, data.content, "projects", language)}<main id="main-content"><section class="page-hero"><div class="container">${siteBreadcrumb("projects", language)}<p class="section-kicker">${localized(page.kicker, language)}</p><h1>${localized(page.title, language)}</h1><p>${localized(page.description, language)}</p></div></section><section class="section"><div class="container">${cards}</div></section></main>${siteFooter(profile, data.content, language)}`;
+  applyPageModel(app, buildProjectsPage(data, language, {
+    currentUrl: window.location.href,
+    baseUrl: import.meta.env.BASE_URL,
+  }));
   syncHeader();
 };
 
