@@ -66,7 +66,8 @@ describe("pure Website page models", () => {
     expect(vi).toMatchObject({ lang: "vi", title: "Trang mẫu", description: "Mô tả & mẫu", status: "ok" });
     expect(en.html).toContain("Chu &amp; mau");
     expect(en.html).toContain("Coordination &lt;Core&gt;");
-    expect(en.html).toContain('class="site-logo" href="#top" aria-label="Chu &amp; mau"><svg');
+    expect(en.html).toContain('class="site-logo" href="#top" aria-label="Chu &amp; mau home"><svg');
+    expect(vi.html).toContain('class="site-logo" href="#top" aria-label="Chủ &amp; mẫu trang chủ"><svg');
     expect(en.html).not.toContain("Project <One>");
     expect(vi.html).toContain("VI Coordination &lt;Core&gt;");
   });
@@ -95,6 +96,7 @@ describe("pure Website page models", () => {
     expect(en.html).toContain("Revit &lt;2026&gt;");
     expect(vi).toMatchObject({ lang: "vi", title: "VI Projects | Chủ & mẫu", status: "ok" });
     expect(vi.html).toContain("Dự án &amp; Một");
+    expect(vi.html).toContain('class="site-logo" href="/?lang=vi" aria-label="Chủ &amp; mẫu trang chủ"><svg');
   });
 
   it("builds Tools in EN and VI and escapes tool values", () => {
