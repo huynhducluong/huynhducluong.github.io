@@ -64,17 +64,30 @@ Mỗi bước commit `wip(GD3-84 bước k): …`.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước 1. Bộ đọc kiểm định dạng ZIP v1, CRC, số dòng, kích thước và SHA-256. Test bộ đọc và bộ xuất đạt 15/15. Bộ đọc kiểm thành công ZIP thật ngoài repo với 23 bảng, 211 dòng và 145 tệp.
-- Đã xong bước 2. Test bộ nhập và bộ xuất đạt 33/33. Kiểm URL nguồn và URL live, xác nhận project ref, quyền secret key, điều kiện trống trên sáu bảng và hai bucket, và sự tồn tại của cả 23 bảng. Xóa theo thứ tự ngược phụ thuộc, chỉ chèn dòng từ ZIP. Test đối chiếu khóa ngoại và cột Auth trong migration.
-- Đã xong bước 3. `npm run restore -- <đường-dẫn.zip> --check` đạt trên ZIP thật với 23 bảng, 211 dòng, 145 tệp. ZIP tạm đã được xóa. Lệnh nhập đối chiếu tổng từng bảng, đường dẫn và SHA-256 từng tệp. Test CLI đạt với client giả.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- Cột nào đang lưu URL đầy đủ; cột nào trỏ `auth.users`:
-- Cách xử lý khi lỗi giữa chừng. Dừng ở bảng hoặc tệp lỗi. Nếu đã bắt đầu ghi, lệnh hướng dẫn tạo lại đích sạch cho lần thử sau.
+- Đã xong bước 1 (`dca50bb`). Bộ đọc kiểm định dạng ZIP v1, CRC, số dòng, kích thước và SHA-256. Test bộ đọc và bộ xuất đạt 15/15. Bộ đọc kiểm thành công ZIP thật ngoài repo với 23 bảng, 211 dòng và 145 tệp.
+- Đã xong bước 2 (`35d663d`). Test bộ nhập và bộ xuất đạt 33/33. Kiểm URL nguồn và URL live, xác nhận project ref, quyền secret key, điều kiện trống trên sáu bảng và hai bucket, và sự tồn tại của cả 23 bảng. Xóa theo thứ tự ngược phụ thuộc, chỉ chèn dòng từ ZIP. Test đối chiếu khóa ngoại và cột Auth trong migration.
+- Đã xong bước 3 (`1ba9bb2`). `npm run restore -- <đường-dẫn.zip> --check` đạt trên ZIP thật với 23 bảng, 211 dòng, 145 tệp. ZIP tạm đã được xóa. Lệnh nhập đối chiếu tổng từng bảng, đường dẫn và SHA-256 từng tệp. Test CLI và bộ xuất đạt 39/39 với client giả.
+- Người code là Codex. Số token trước và sau chưa được cung cấp.
+- Nhánh `gd3/84-nhap-lai-sao-luu`. Commit wip cuối `1ba9bb2`, tiếp theo là commit chốt báo cáo mục 5.
+- File đã đổi
+  - CLI và test trong `package.json`, `scripts/restore.mjs`, `scripts/restore.test.mjs`, `scripts/lib/restoreArchive.mjs` và `scripts/lib/restoreProject.mjs`.
+  - Tiện ích nhập ẩn dùng chung trong `scripts/lib/terminal.mjs` và `scripts/set-admin-password.mjs`.
+  - Danh sách bảng dùng chung trong `src/shared/backupTables.ts`, được dùng bởi `src/services/backupRepository.ts` và test tương ứng.
+  - Mục 5 của đề bài.
+- Đã kiểm trong ZIP thật. URL Supabase đầy đủ nằm ở bốn cột JSON sau
+  - `professional_profile.profile` ở `photoPath`.
+  - `profile_documents.draft_payload` và `profile_document_releases.payload` ở `content.profile.photoPath`, `credentials[].previews.*.publicUrl`, `content.credentials[].previews.*.publicUrl`, `projects[].images[].publicUrl`, `projects[].images[].crops.*.publicUrl` và `tools[].images[].publicUrl`.
+  - `website_releases.payload` ở `professional.profile.photoPath`, `projects[].images[].publicUrl`, `projects[].images[].crops.*.publicUrl` và `tools[].images[].publicUrl`.
+  - Phép thử trong bộ nhớ thay 3.486 lần xuất hiện của URL Supabase nguồn. Các URL YouTube ở `projects.youtube_url` và `projects[].youtubeUrl` trong JSON là URL dịch vụ khác.
+- Cột trỏ `auth.users` cần đặt `null`
+  - `deleted_by` trong `projects`, `automation_tools` và `cover_letters`.
+  - `published_by` trong `cv_releases`, `portfolio_releases`, `profile_document_releases` và `website_releases`. `portfolio_admins.user_id` được dựng lại qua bootstrap.
+  - Đã đối chiếu ba ràng buộc Trash trong migration và chạy kiểm trên 24 dòng thuộc các bảng có Trash. Mốc `deleted_at` và `purge_after` giữ nguyên. Đã đối chiếu bốn dòng Credentials với Professional Profile và test thứ tự nhập theo trigger.
+- Cách xử lý khi lỗi giữa chừng. Dừng ở bảng hoặc tệp lỗi. Sau khi đã bắt đầu ghi, lệnh hướng dẫn xóa dự án đích, tạo một dự án mới và chạy đủ migration cho lần thử tiếp theo.
 - `verify:admin` đạt với `VITEST_MAX_WORKERS=1`. 103/103 file test và 896/896 test, typecheck và build đạt. Admin JS 96,4 / 115,0 kB gzip, CSS 27,9 / 28,0 kB gzip.
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Phạm vi theo đề bài. URL đích dùng địa chỉ chuẩn `https://<project-ref>.supabase.co` để đối chiếu project ref. Biến môi trường tùy chọn là `SUPABASE_RESTORE_URL`. Secret chỉ đọc qua prompt ẩn. Luồng nhập và đối chiếu đã kiểm qua client giả. Diễn tập khôi phục và đăng nhập trên dự án tạm là điều kiện gộp của phần review.
+- Điều kiện vận hành cho buổi diễn tập. Kiểm quyền Data API trên dự án đích sau khi áp dụng migrations. Supabase có thể yêu cầu cấp quyền tường minh cho bảng mới. Trong migration hiện tại có bảng chỉ cấp một phần quyền cho `service_role`, chẳng hạn `projects` có grant SELECT và DELETE. Lượt nhập cần SELECT, INSERT và DELETE cho cả 23 bảng. Công cụ dừng ở bước kiểm trước khi ghi nếu quyền đọc thiếu. [Thay đổi quyền mặc định của Supabase](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)
+- Câu hỏi. —
 
 ## 6. Review của Claude
 
