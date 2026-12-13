@@ -121,7 +121,9 @@ export const loadPublicData = async <T>(
         const [liveAttempt, manifest] = await Promise.all([firstAttempt, loadSnapshotManifest()]);
         if (liveAttempt?.data !== undefined) {
           const live = normalize(liveAttempt.data);
-          if (!samePublishedContent(snapshot, live, manifest?.media ?? {})) options.snapshot?.onRefresh(live);
+          if (!samePublishedContent(snapshot, live, manifest?.media ?? {})) {
+            globalThis.setTimeout(() => options.snapshot?.onRefresh(live), 0);
+          }
         } else if (liveAttempt?.error !== undefined) {
           console.warn("Live public data could not refresh the snapshot.", liveAttempt.error);
         }
