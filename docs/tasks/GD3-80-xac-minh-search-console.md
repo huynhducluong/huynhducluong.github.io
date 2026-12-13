@@ -37,7 +37,7 @@ Một bước duy nhất (mục 1, các mục 1 – 3), rồi `verify:admin` m�
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Test giữ tệp đạt, bản build chép nguyên 54 byte.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
