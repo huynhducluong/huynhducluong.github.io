@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
+import { renderHtml } from "./prerender.mjs";
 import { renderNotFoundDocument, renderRobots, renderSitemap } from "./site-files.mjs";
 
 const origin = "https://example.test";
@@ -74,4 +76,25 @@ describe("404 HTML", () => {
       expect(redirect(pathname, "?lang=vi")).toEqual([]);
     }
   });
+});
+
+describe("robots directives in the page templates", () => {
+  const readHtml = (directory) => readFile(new URL(`../${directory}/index.html`, import.meta.url), "utf8");
+
+  it.each(["project", "tool"])("keeps the %s query shell noindex and makes every generated detail indexable", async (kind) => {
+    const shell = await readHtml(kind);
+    expect(shell).toContain('<meta name="robots" content="noindex,follow">');
+    expect(shell).toContain('<div id="app"></div>');
+    for (const slug of ["first", "second_slug"]) {
+      const model = { html: `<h1>${slug}</h1>`, title: slug, themeVars: {} };
+      const result = renderHtml(shell, model, kind, "test", (value) => value, "", "hide");
+      expect(result).toContain(`<h1>${slug}</h1>`);
+      expect(result).not.toContain("noindex");
+    }
+  });
+
+  it.each(["admin", "admin/cover-letter", "admin/cover-letters", "cover-letter"])(
+    "preserves noindex,nofollow in %s",
+    async (directory) => expect(await readHtml(directory)).toContain('<meta name="robots" content="noindex,nofollow">'),
+  );
 });
