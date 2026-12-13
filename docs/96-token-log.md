@@ -59,6 +59,7 @@
 | GD3-76 Bản tĩnh 3a: mô hình trang thuần | Vừa | **~14 % (8 – 24 %)** | +5 % | tách năm trang, bản so sánh HTML trước / sau, test hàm thuần |
 | GD3-77 Bản tĩnh 3b: dựng trước HTML + SEO | Lớn | **~22 % (13 – 36 %)** | +8 % | kịch bản mới, thẻ meta, đường dẫn thật, tiếp quản không nháy, chạy thật nhiều kịch bản |
 | GD3-78 Bản tĩnh 4: robots, sitemap, 404 | Vừa | **~10 % (6 – 17 %)** | +3 % | kịch bản tạo tệp, trang 404 song ngữ, thẻ CV / Portfolio, test, chạy thật |
+| GD3-79 Bản tĩnh 5: logo, biểu tượng tab, ảnh chia sẻ | Lớn | **~18 % (10 – 30 %)** | +6 % | hàm logo, đầu trang, kịch bản dựng PNG với phông, phụ thuộc mới, tương phản theo preset |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |

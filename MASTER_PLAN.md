@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.176.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.177.0 · **Cập nhật:** 2026-12-12 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.177.0 | 2026-12-13 | Soạn [GD3-79](docs/tasks/GD3-79-logo-bieu-tuong-anh-chia-se.md) (bản tĩnh bước 5: logo V1 ở đầu trang, biểu tượng tab theo theme, ảnh chia sẻ); thêm [docs/brand/](docs/brand/README.md) (logo SVG gốc và bố cục ảnh chia sẻ). Chỉ giao sau GD3-77 và GD3-78. |
 | 1.176.0 | 2026-12-13 | Gộp [GD3-77](docs/tasks/GD3-77-dung-truoc-html-seo.md) (bản tĩnh bước 3b): 26 trang dựng sẵn, thẻ SEO, `/project/<tên>/`, `/tool/<tên>/`. Khoảng hở đã biết: dự án mới publish chưa có trang thật cho tới GD3-78 (404 chuyển sang `?id=`) hoặc lần deploy kế. |
 | 1.175.0 | 2026-12-13 | Chốt [ADR-091](decisions/ADR-REGISTER.md): CV và Portfolio công khai được lập chỉ mục (GD3-78). |
 | 1.174.0 | 2026-12-13 | Soạn [GD3-78](docs/tasks/GD3-78-robots-sitemap-404.md) (bản tĩnh bước 4: robots, sitemap, 404 riêng, thẻ CV / Portfolio, noindex khung rỗng); chỉ giao sau GD3-77. |
