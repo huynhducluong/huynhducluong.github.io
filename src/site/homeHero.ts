@@ -20,8 +20,20 @@ export const heroCopy = {
   },
 } as const;
 
-/** Up to `limit` most common technologies; ties keep first-seen order, case-insensitive. */
-export const heroStack = (technologyLists: string[][], limit = 4): string[] => {
+const HERO_STACK_LIMITS = {
+  projects: 3,
+  tools: 1,
+} as const;
+
+interface RankedTechnology {
+  key: string;
+  label: string;
+  count: number;
+  order: number;
+}
+
+/** Most common technologies; ties keep first-seen order, case-insensitive. */
+const rankTechnologies = (technologyLists: string[][]): RankedTechnology[] => {
   const counts = new Map<string, { label: string; count: number; order: number }>();
   let order = 0;
   for (const list of technologyLists) {
@@ -36,8 +48,24 @@ export const heroStack = (technologyLists: string[][], limit = 4): string[] => {
   }
   return [...counts.values()]
     .sort((first, second) => second.count - first.count || first.order - second.order)
-    .slice(0, limit)
-    .map((entry) => entry.label);
+    .map((entry) => ({ ...entry, key: entry.label.toLowerCase() }));
+};
+
+/** Three project technologies plus one non-duplicate tool technology. */
+export const heroStack = (projectLists: string[][], toolLists: string[][] = []): string[] => {
+  const rankedProjects = rankTechnologies(projectLists);
+  const rankedTools = rankTechnologies(toolLists);
+  const selected = rankedProjects.slice(0, HERO_STACK_LIMITS.projects);
+  const selectedKeys = new Set(selected.map((entry) => entry.key));
+  const tool = rankedTools.find((entry) => !selectedKeys.has(entry.key));
+
+  if (tool) {
+    selected.push(tool);
+  } else {
+    selected.push(...rankedProjects.slice(HERO_STACK_LIMITS.projects, HERO_STACK_LIMITS.projects + HERO_STACK_LIMITS.tools));
+  }
+
+  return selected.map((entry) => entry.label);
 };
 
 export interface HeroInput {
