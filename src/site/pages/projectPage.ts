@@ -46,7 +46,7 @@ export const buildProjectPage = (
     </article>`;
   return {
     html: `${shellStart}<main id="main-content">${body}</main>${shellEnd}`,
-    title: `${localized(project.name, language)} | ${profileName(profile.name, language)}`,
+    title: `${project.name[language] || project.name.en} | ${profileName(profile.name, language)}`,
     description: "Infrastructure BIM project case study by Huynh Duc Luong.",
     lang: language,
     themeVars: websiteThemeVars(release.content),

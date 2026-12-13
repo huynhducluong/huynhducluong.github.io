@@ -30,6 +30,17 @@ const write = async (file, content) => {
   await writeFile(target, content, "utf8");
 };
 
+const renderHtml = (template, model, kind, version, escapeHtml) => {
+  const style = Object.entries(model.themeVars).map(([name, value]) => `${name}: ${value};`).join(" ");
+  const app = `<div id="app" data-prerendered="${escapeHtml(kind)}" data-prerendered-version="${escapeHtml(version)}">${model.html}</div>`;
+  const html = template
+    .replace('<html lang="en">', () => `<html lang="en" style="${escapeHtml(style)}">`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(model.title)}</title>`)
+    .replace(appSlot, () => app);
+  // The client normally applies this class before rendering the Home page.
+  return kind === "home" ? html.replace("<body>", '<body class="home-page">') : html;
+};
+
 const runPrerender = async () => {
   const start = performance.now();
   const [snapshot, manifest, templates] = await Promise.all([
@@ -45,12 +56,13 @@ const runPrerender = async () => {
   let pages;
   try {
     const [
-      { normalizeWebsiteRuntimeData }, { SITE_ORIGIN }, { detailPath, planPublicDetails },
+      { normalizeWebsiteRuntimeData }, { SITE_ORIGIN }, { detailPath, planPublicDetails }, { escapeHtml },
       { buildHomePage }, { buildProjectsPage }, { buildToolsPage }, { buildProjectPage }, { buildToolPage },
     ] = await Promise.all([
       server.ssrLoadModule("/src/services/websiteRepository.ts"),
       server.ssrLoadModule("/src/site/seoMeta.ts"),
       server.ssrLoadModule("/src/site/publicDetails.ts"),
+      server.ssrLoadModule("/src/shared/format.ts"),
       server.ssrLoadModule("/src/site/pages/homePage.ts"),
       server.ssrLoadModule("/src/site/pages/projectsPage.ts"),
       server.ssrLoadModule("/src/site/pages/toolsPage.ts"),
@@ -64,7 +76,7 @@ const runPrerender = async () => {
       const model = builder(data, "en", { currentUrl, baseUrl }, slug);
       if (model.status !== "ok") throw new Error(`Could not render ${route}`);
       const file = `${route.slice(baseUrl.length)}index.html`;
-      const html = templates[kind].replace(appSlot, () => `<div id="app">${model.html}</div>`);
+      const html = renderHtml(templates[kind], model, kind, version, escapeHtml);
       return { file, html, entry: { path: route, type: kind, ...(publishedAt ? { lastmod: publishedAt } : {}) } };
     };
     pages = [

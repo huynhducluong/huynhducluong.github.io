@@ -7,6 +7,7 @@ export interface PageContext {
 
 export interface PageModel {
   html: string;
+  /** Plain text. Escape at the HTML boundary, or set through the DOM. */
   title: string;
   description: string;
   lang: Language;

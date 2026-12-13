@@ -61,8 +61,8 @@ describe("pure Website page models", () => {
   it("builds Home in EN and VI with escaped sample content", () => {
     const en = buildHomePage(data, "en", context);
     const vi = buildHomePage(data, "vi", context);
-    expect(en).toMatchObject({ lang: "en", title: "Example &lt;Site&gt;", description: "Example &amp; description", status: "ok" });
-    expect(vi).toMatchObject({ lang: "vi", title: "Trang mẫu", description: "Mô tả &amp; mẫu", status: "ok" });
+    expect(en).toMatchObject({ lang: "en", title: "Example <Site>", description: "Example & description", status: "ok" });
+    expect(vi).toMatchObject({ lang: "vi", title: "Trang mẫu", description: "Mô tả & mẫu", status: "ok" });
     expect(en.html).toContain("Chu &amp; mau");
     expect(en.html).toContain("Coordination &lt;Core&gt;");
     expect(en.html).not.toContain("Project <One>");
