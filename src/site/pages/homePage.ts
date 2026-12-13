@@ -5,7 +5,6 @@ import {
   formatPhone,
   localize,
   phoneHref,
-  profileName,
   type Language,
 } from "../../shared/format";
 import type { WebsiteRuntimeData } from "../../types/website";
@@ -14,7 +13,7 @@ import { heroStack, renderHero } from "../homeHero";
 import { headerLogo } from "../logo";
 import { projectChips, renderProjectFilter, renderProjectSheet } from "../homeProjects";
 import { renderHomeToolCard, renderTags } from "../renderers";
-import { rootUrl, siteFooter, websiteThemeVars, withWebsiteLanguage } from "../shell";
+import { rootUrl, siteFooter, siteLogoLabel, websiteThemeVars, withWebsiteLanguage } from "../shell";
 import type { PageContext, PageModel } from "../pageModel";
 
 const copy = {
@@ -63,7 +62,7 @@ export const buildHomePage = (
 
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="site-logo" href="#top" aria-label="${escapeHtml(profileName(profile.name, language))}">${headerLogo}</a>
+        <a class="site-logo" href="#top" aria-label="${escapeHtml(siteLogoLabel(profile.name, language))}">${headerLogo}</a>
 
         <nav class="site-nav" aria-label="${text.primaryNavigation}">
           <ul class="site-nav__links">
@@ -87,6 +86,7 @@ export const buildHomePage = (
       ${renderHero({
         language,
         profile,
+        heroPhoto: context.heroPhoto,
         eyebrow: text.eyebrow,
         tagline: content.heroTagline,
         overviewLabel: text.professionalOverview,

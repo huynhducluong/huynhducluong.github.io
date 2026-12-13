@@ -66,9 +66,26 @@ describe("pure Website page models", () => {
     expect(vi).toMatchObject({ lang: "vi", title: "Trang mẫu", description: "Mô tả & mẫu", status: "ok" });
     expect(en.html).toContain("Chu &amp; mau");
     expect(en.html).toContain("Coordination &lt;Core&gt;");
-    expect(en.html).toContain('class="site-logo" href="#top" aria-label="Chu &amp; mau"><svg');
+    expect(en.html).toContain('class="site-logo" href="#top" aria-label="Chu &amp; mau home"><svg');
+    expect(vi.html).toContain('class="site-logo" href="#top" aria-label="Chủ &amp; mẫu trang chủ"><svg');
     expect(en.html).not.toContain("Project <One>");
     expect(vi.html).toContain("VI Coordination &lt;Core&gt;");
+  });
+
+  it("uses the mobile hero variant only with its matching published portrait", () => {
+    const website = structuredClone(data);
+    website.professional.profile.photoPath = "/assets/media/portrait.webp";
+    const heroPhoto = { source: website.professional.profile.photoPath, small: "/assets/media/mobile.webp", width: 768 };
+    for (const language of ["en", "vi"] as const) {
+      const { html } = buildHomePage(website, language, { ...context, heroPhoto });
+      expect(html).toContain('<source media="(max-width: 650px)" srcset="/assets/media/mobile.webp 768w" sizes=');
+      expect(html).toContain('class="hero__photo" src="/assets/media/portrait.webp"');
+    }
+    expect(buildHomePage(website, "en", context).html).not.toContain("srcset=");
+    website.professional.profile.photoPath = "https://example.com/new-portrait.webp";
+    const refreshed = buildHomePage(website, "vi", { ...context, heroPhoto }).html;
+    expect(refreshed).toContain('class="hero__photo" src="https://example.com/new-portrait.webp"');
+    expect(refreshed).not.toContain("srcset=");
   });
 
   it("builds Projects in EN and VI and escapes project values", () => {
@@ -79,6 +96,7 @@ describe("pure Website page models", () => {
     expect(en.html).toContain("Revit &lt;2026&gt;");
     expect(vi).toMatchObject({ lang: "vi", title: "VI Projects | Chủ & mẫu", status: "ok" });
     expect(vi.html).toContain("Dự án &amp; Một");
+    expect(vi.html).toContain('class="site-logo" href="/?lang=vi" aria-label="Chủ &amp; mẫu trang chủ"><svg');
   });
 
   it("builds Tools in EN and VI and escapes tool values", () => {

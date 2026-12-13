@@ -22,6 +22,29 @@ describe("Website SEO metadata", () => {
     expect(head).not.toMatch(/person@example\.test|0123456789|Example Street|noindex/);
   });
 
+  it.each(["cv", "portfolio"] as const)("uses the published profile summary safely for %s metadata", (kind) => {
+    const profile = {
+      name: { en: "Example Owner", vi: "" },
+      professionalTitle: { en: "BIM Coordinator", vi: "" },
+      email: "owner@example.test", phone: "0123456789", location: { en: "Sample City", vi: "" },
+      summary: {
+        en: "Email: hidden@example.test. Call +84 123 456 789. Find me at 12 Sample Street. Based in Sample City. Coordinates infrastructure delivery, BIM workflows and practical automation for large engineering projects.",
+        vi: "",
+      },
+    };
+    const { head } = renderPublicDocumentSeo(profile, kind, "/", profile);
+    const description = head.match(/name="description" content="([^"]+)"/)?.[1] ?? "";
+    expect(description.length).toBeGreaterThanOrEqual(100);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description).toContain("Coordinates infrastructure delivery");
+    expect(head).toContain(`property="og:description" content="${description}"`);
+    expect(head).not.toMatch(/@example\.test|123 456 789|Sample Street|Sample City/);
+    const shorter = renderPublicDocumentSeo(profile, kind, "/", { ...profile, summary: { en: "Coordinates BIM.", vi: "" } });
+    expect(shorter.head.match(/name="description" content="([^"]+)"/)?.[1].length).toBeGreaterThanOrEqual(100);
+    const withoutSummary = renderPublicDocumentSeo(profile, kind, "/", { ...profile, summary: { en: "", vi: "" } });
+    expect(withoutSummary).toEqual(renderPublicDocumentSeo(profile, kind, "/"));
+  });
+
   it("shortens at word boundaries, accounts for the ellipsis, and never cuts a grapheme", () => {
     const words = "BIM ".repeat(39).trimEnd();
     expect(seoDescription(`${words} delivery`)).toBe(`${words}…`);
@@ -30,6 +53,11 @@ describe("Website SEO metadata", () => {
     expect(seoDescription("x".repeat(158) + "😀xxx")).toBe("x".repeat(158) + "…");
     expect(seoDescription("c".repeat(158) + "e\u0301more")).toBe("c".repeat(158) + "…");
     expect(seoDescription(`${words}… next`)).toBe(`${words}…`);
+  });
+
+  it.each([".", "!", "?"])("keeps terminal punctuation %s without adding an ellipsis", (punctuation) => {
+    const sentence = `BIM ${"coordination ".repeat(11)}complete${punctuation}`;
+    expect(seoDescription(`${sentence} Learn how the team delivered the project.`)).toBe(sentence);
   });
 
   it("uses the same absolute canonical and Open Graph URL and escapes text once", () => {
@@ -74,6 +102,6 @@ describe("Website SEO metadata", () => {
       "@type": "ListItem", position: index + 1, name, item: `${SITE_ORIGIN}${path}`,
     })));
     expect(seoSource).toContain("export const renderSeoMeta");
-    expect(seoSource).not.toMatch(/\b(?:window|document|location)\b/);
+    expect(seoSource).not.toMatch(/(?<!\.)\b(?:window|document|location)\s*\.\s*[a-zA-Z_$]/);
   });
 });

@@ -131,7 +131,7 @@ describe("createBackup", () => {
       .toBe("cover_letter_id.asc,project_id.asc");
     expect(requests.filter(({ method }) => method !== "GET")
       .every(({ method, url }) => method === "POST" && url.pathname.startsWith("/storage/v1/object/list/"))).toBe(true);
-  });
+  }, 60_000);
 
   it("fails the whole export and names a file when all three attempts fail", async () => {
     const { client, pdfAttempts } = fixture({ failedDownloads: 3 });

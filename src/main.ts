@@ -10,6 +10,7 @@ import type { WebsiteRuntimeData } from "./types/website";
 import { createPreviewReceiver } from "./shared/previewProtocol";
 import { loadPublicData, renderLoadState } from "./shared/loadState";
 import { type Language } from "./shared/format";
+import { loadSnapshotManifest, type SnapshotHeroPhoto } from "./shared/snapshot";
 import { bindProjectFilter } from "./site/homeProjects";
 import { readWebsiteLanguage } from "./site/shell";
 import { watchHeaderScroll } from "./site/stickyHeader";
@@ -26,6 +27,7 @@ if (!app) {
 
 const syncHeader = watchHeaderScroll(app, window);
 let websiteData: WebsiteRuntimeData | null = null;
+let heroPhoto: SnapshotHeroPhoto | undefined;
 let currentLanguage: Language = "en";
 type WebsitePreviewData = WebsiteRuntimeData & { previewLanguage?: Language };
 
@@ -38,6 +40,7 @@ const renderPage = (language: Language): void => {
   applyPageModel(app, buildHomePage(websiteData, language, {
     currentUrl: window.location.href,
     baseUrl: import.meta.env.BASE_URL,
+    heroPhoto,
   }));
   bindProjectFilter(app, language);
   syncHeader();
@@ -83,11 +86,15 @@ const initialize = async (): Promise<void> => {
     });
     return;
   }
+  const manifest = adminPreview ? undefined : loadSnapshotManifest();
   websiteData = await loadPublicData(app, "website", currentLanguage, () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), {
     homeLink: false,
     snapshot: adminPreview ? undefined : websiteSnapshot(refreshWebsiteData),
   });
   if (!websiteData) return;
+  if (websiteData.professional.profile.photoPath?.startsWith(`${import.meta.env.BASE_URL}assets/media/`)) {
+    heroPhoto = (await manifest)?.heroPhoto;
+  }
   renderPage(currentLanguage);
   if (adminPreview) {
     previewReceiver?.activate((previewData) => {

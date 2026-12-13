@@ -49,6 +49,9 @@ const shellCopy = {
   },
 } as const;
 
+export const siteLogoLabel = (name: LocalizedText, language: Language): string =>
+  `${profileName(name, language)} ${shellCopy[language].home}`;
+
 const localized = (value: Parameters<typeof localize>[0], language: Language): string =>
   localize(value, language) || localize(value, "en");
 
@@ -90,7 +93,7 @@ export const siteHeader = (
   <a class="skip-link" href="#main-content">${text.skip}</a>
   <header class="site-header page-header">
     <div class="container site-header__inner">
-      <a class="site-logo" href="${escapeHtml(withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl))}" aria-label="${escapeHtml(profileName(profile.name, language))} ${text.home}">${headerLogo}</a>
+      <a class="site-logo" href="${escapeHtml(withWebsiteLanguage(rootUrl("", baseUrl), language, currentUrl))}" aria-label="${escapeHtml(siteLogoLabel(profile.name, language))}">${headerLogo}</a>
       <nav class="site-nav" aria-label="${text.navigation}">
         <ul class="site-nav__links">
           <li><a ${active === "projects" ? 'aria-current="page"' : ""} href="${withWebsiteLanguage(rootUrl("projects/", baseUrl), language, currentUrl)}">${localized(websiteNavigationLabels.projects, language)}</a></li>

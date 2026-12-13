@@ -41,10 +41,16 @@ describe("Website share artwork", () => {
   it("replaces the old default image but preserves detail media and adds only the requested missing tags", () => {
     const origin = "https://example.test";
     const markup = (url) => `<head><meta property="og:image" content="${url}"><meta name="twitter:image" content="${url}"></head>`;
-    const before = markup(origin + "/assets/profile/profile.jpg");
-    const after = markup(origin + "/assets/share/og-default.png");
-    expect(rewriteBrandImages(before, origin)).toBe(after);
-    expect(rewriteBrandImages(after, origin)).toBe(after);
+    const before = markup(origin + "/assets/profile/profile.jpg").replace('<meta name=', '<meta property="og:image:alt" content=""><meta name=');
+    const options = { escapedAlt: "Example &amp; BIM" };
+    const after = rewriteBrandImages(before, origin, options);
+    expect(after).toContain('property="og:image" content="https://example.test/assets/share/og-default.png"');
+    expect(after).toContain('name="twitter:image" content="https://example.test/assets/share/og-default.png"');
+    expect(after).toContain('property="og:image:alt" content="Example &amp; BIM"');
+    expect(after).toContain('property="og:image:width" content="1200"');
+    expect(after).toContain('property="og:image:height" content="630"');
+    expect(after.match(/property="og:image:alt"/g)).toHaveLength(1);
+    expect(rewriteBrandImages(after, origin, options)).toBe(after);
     const detail = markup(origin + "/assets/media/project.jpg");
     expect(rewriteBrandImages(detail, origin)).toBe(detail);
     expect(rewriteBrandImages("<head></head>", origin)).toBe("<head></head>");

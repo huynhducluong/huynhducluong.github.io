@@ -104,13 +104,15 @@ export const runSiteFiles = async (dist = path.resolve("dist")) => {
       server.ssrLoadModule("/src/shared/format.ts"),
     ]);
     const context = { currentUrl: new URL("/404.html", SITE_ORIGIN).href, baseUrl: server.config.base };
-    const model = buildNotFoundPage(normalizeWebsiteRuntimeData(snapshot), context);
+    const website = normalizeWebsiteRuntimeData(snapshot);
+    const model = buildNotFoundPage(website, context);
+    const professionalProfile = website.professional.profile;
     files = {
       "robots.txt": renderRobots(SITE_ORIGIN),
       "sitemap.xml": renderSitemap(entries, manifest.releases, SITE_ORIGIN),
       "404.html": renderNotFoundDocument(model, listingTemplate, escapeHtml),
-      "cv/index.html": withDocumentSeo(cvTemplate, renderPublicDocumentSeo(cvSnapshot.content.profile, "cv", context.baseUrl), escapeHtml),
-      "portfolio/index.html": withDocumentSeo(portfolioTemplate, renderPublicDocumentSeo(portfolioSnapshot.content.profile, "portfolio", context.baseUrl), escapeHtml),
+      "cv/index.html": withDocumentSeo(cvTemplate, renderPublicDocumentSeo(cvSnapshot.content.profile, "cv", context.baseUrl, professionalProfile), escapeHtml),
+      "portfolio/index.html": withDocumentSeo(portfolioTemplate, renderPublicDocumentSeo(portfolioSnapshot.content.profile, "portfolio", context.baseUrl, professionalProfile), escapeHtml),
     };
   } finally {
     await server.close();

@@ -125,6 +125,23 @@ describe("snapshot media plan", () => {
       media,
     });
   });
+
+  it("counts the mobile portrait once for the Website and complete artifact", () => {
+    const heroPhoto = { source: "/assets/media/shared.jpg", small: "/assets/media/small.webp", width: 768 };
+    const url = "https://project/shared.jpg";
+    const manifest = createSnapshotManifest({
+      generatedAt: "2026-12-13T00:00:00.000Z",
+      releases: { website: { version: "w1" }, cv: { version: "cv1" } },
+      urlsByRelease: { website: new Set([url]), cv: new Set([url]) },
+      media: { [url]: heroPhoto.source },
+      files: new Map([["shared.jpg", { size: 50 }], ["small.webp", { size: 12 }]]),
+      heroPhoto,
+    });
+    expect(manifest).toMatchObject({
+      heroPhoto, mediaCount: 2, totalMediaBytes: 62,
+      releases: { website: { mediaCount: 2 }, cv: { mediaCount: 1 } },
+    });
+  });
 });
 
 describe("snapshot release loading", () => {

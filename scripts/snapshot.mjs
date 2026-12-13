@@ -1,6 +1,7 @@
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
+import { createSnapshotHero } from "./lib/snapshotHero.mjs";
 import {
   assertMediaBudget,
   collectLocalMediaReferences,
@@ -56,7 +57,7 @@ const downloadMedia = async (url) => {
   };
 };
 
-const validateWrittenSnapshot = async (base, mediaBytes) => {
+const validateWrittenSnapshot = async (base, mediaBytes, heroPhoto) => {
   const fileNames = ["website.json", "cv.json", "portfolio.json"];
   const writtenReleases = await Promise.all(
     fileNames.map(async (fileName) =>
@@ -70,6 +71,7 @@ const validateWrittenSnapshot = async (base, mediaBytes) => {
   const references = new Set(
     writtenReleases.flatMap((release) => [...collectLocalMediaReferences(release, base)]),
   );
+  if (heroPhoto) references.add(heroPhoto.small);
   await Promise.all(
     [...references].map((reference) =>
       access(path.join(mediaDirectory, mediaFileNameFromPath(reference, base))),
@@ -108,7 +110,23 @@ export const runSnapshot = async () => {
     ]),
   );
   const urls = [...new Set(Object.values(urlsByRelease).flatMap((items) => [...items]))].sort();
-  const mediaPlan = createMediaPlan(await Promise.all(urls.map(downloadMedia)), base);
+  const downloads = await Promise.all(urls.map(downloadMedia));
+  const mediaPlan = createMediaPlan(downloads, base);
+  const publishedPortrait = releases.website.professional.profile.photoPath;
+  const portrait = downloads.find(({ url }) => url === publishedPortrait);
+  let heroPhoto;
+  if (portrait) {
+    const variant = await createSnapshotHero(portrait, mediaPlan.media[publishedPortrait], base).catch((error) => {
+      console.warn(`Could not resize the published hero photo: ${formatSnapshotError(error)}. Keeping the original.`);
+      return null;
+    });
+    if (variant) {
+      const existing = mediaPlan.files.get(variant.file.fileName);
+      if (existing && existing.hash !== variant.file.hash) throw new Error(`Media hash-prefix collision for ${variant.file.fileName}.`);
+      mediaPlan.files.set(variant.file.fileName, variant.file);
+      heroPhoto = variant.photo;
+    }
+  }
   const rewrittenReleases = Object.fromEntries(
     Object.entries(releases).map(([name, release]) => [name, rewriteStorageUrls(release, mediaPlan.media)]),
   );
@@ -118,6 +136,7 @@ export const runSnapshot = async () => {
     urlsByRelease,
     media: mediaPlan.media,
     files: mediaPlan.files,
+    heroPhoto,
   });
 
   await rm(dataDirectory, { recursive: true, force: true });
@@ -135,7 +154,7 @@ export const runSnapshot = async () => {
   ]);
 
   const mediaBytes = [...mediaPlan.files.values()].reduce((total, file) => total + file.size, 0);
-  await validateWrittenSnapshot(base, mediaBytes);
+  await validateWrittenSnapshot(base, mediaBytes, heroPhoto);
   console.log(
     [
       `Snapshot complete: ${mediaPlan.files.size} images, ${(mediaBytes / 1024 / 1024).toFixed(2)} MB`,

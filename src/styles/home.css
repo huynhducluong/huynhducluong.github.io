@@ -132,6 +132,10 @@ body.website-embedded {
   background: var(--color-primary-light);
 }
 
+.hero__viewport > picture {
+  display: contents;
+}
+
 .hero__photo {
   display: block;
   width: 100%;
@@ -376,6 +380,9 @@ body.website-embedded {
 
 .tool-card__title a {
   display: inline-block;
+  min-inline-size: var(--space-6);
+  margin-block: calc(var(--space-1) / -2);
+  padding-block: calc(var(--space-1) / 2);
   color: inherit;
   text-decoration: none;
 }
