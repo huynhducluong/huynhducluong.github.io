@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 const STORAGE_PATH_MARKER = "/storage/v1/";
+export const MAX_MEDIA_BYTES = 150 * 1024 * 1024;
 const CONTENT_TYPE_EXTENSIONS = new Map([
   ["image/avif", "avif"],
   ["image/bmp", "bmp"],
@@ -25,6 +26,14 @@ const visitStrings = (value, visitor) => {
   if (value && typeof value === "object") {
     for (const item of Object.values(value)) visitStrings(item, visitor);
   }
+};
+
+export const findSupabaseStorageReferences = (value) => {
+  const references = [];
+  visitStrings(value, (candidate) => {
+    if (candidate.toLowerCase().includes("supabase.co/storage")) references.push(candidate);
+  });
+  return references;
 };
 
 export const collectPublicStorageUrls = (value, { supabaseUrl, storageBucket }) => {
@@ -63,9 +72,43 @@ export const rewriteStorageUrls = (value, media) => {
   return value;
 };
 
-const mediaPath = (base, fileName) => {
+export const mediaDirectoryPath = (base) => {
   const normalizedBase = base.endsWith("/") ? base : `${base}/`;
-  return `${normalizedBase}assets/media/${fileName}`;
+  return `${normalizedBase}assets/media/`;
+};
+
+const mediaPath = (base, fileName) => `${mediaDirectoryPath(base)}${fileName}`;
+
+export const collectLocalMediaReferences = (value, base) => {
+  const prefix = mediaDirectoryPath(base);
+  const references = new Set();
+  visitStrings(value, (candidate) => {
+    if (candidate.startsWith(prefix)) references.add(candidate);
+  });
+  return references;
+};
+
+export const mediaFileNameFromPath = (value, base) => {
+  const prefix = mediaDirectoryPath(base);
+  if (!value.startsWith(prefix)) throw new Error(`Invalid local media path: ${value}`);
+  const fileName = value.slice(prefix.length);
+  if (!fileName || fileName.includes("/") || fileName.includes("\\")) {
+    throw new Error(`Invalid local media file name: ${value}`);
+  }
+  return fileName;
+};
+
+export const assertMediaBudget = (totalBytes, limit = MAX_MEDIA_BYTES) => {
+  if (totalBytes > limit) {
+    throw new Error(
+      `Snapshot media is ${(totalBytes / 1024 / 1024).toFixed(1)} MB; the limit is ${(limit / 1024 / 1024).toFixed(1)} MB.`,
+    );
+  }
+};
+
+export const releaseVersion = (release) => {
+  const version = release?.content?.version ?? release?.version;
+  return typeof version === "string" && version.trim() ? version : "unknown";
 };
 
 export const describeMedia = (bytes, contentType) => {

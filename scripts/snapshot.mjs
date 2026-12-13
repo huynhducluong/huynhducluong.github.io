@@ -1,10 +1,15 @@
-import { access, mkdir, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
 import {
+  assertMediaBudget,
+  collectLocalMediaReferences,
   collectPublicStorageUrls,
   createMediaPlan,
+  findSupabaseStorageReferences,
   loadPublishedReleases,
+  mediaFileNameFromPath,
+  releaseVersion,
   rewriteStorageUrls,
 } from "./lib/snapshot.mjs";
 
@@ -48,6 +53,28 @@ const downloadMedia = async (url) => {
     contentType: response.headers.get("content-type") ?? "",
     bytes: Buffer.from(await response.arrayBuffer()),
   };
+};
+
+const validateWrittenSnapshot = async (base, mediaBytes) => {
+  const fileNames = ["website.json", "cv.json", "portfolio.json"];
+  const writtenReleases = await Promise.all(
+    fileNames.map(async (fileName) =>
+      JSON.parse(await readFile(path.join(dataDirectory, fileName), "utf8"))),
+  );
+  const staleUrls = writtenReleases.flatMap(findSupabaseStorageReferences);
+  if (staleUrls.length) {
+    throw new Error(`Storage URL remains in snapshot JSON: ${staleUrls[0]}`);
+  }
+
+  const references = new Set(
+    writtenReleases.flatMap((release) => [...collectLocalMediaReferences(release, base)]),
+  );
+  await Promise.all(
+    [...references].map((reference) =>
+      access(path.join(mediaDirectory, mediaFileNameFromPath(reference, base))),
+    ),
+  );
+  assertMediaBudget(mediaBytes);
 };
 
 export const runSnapshot = async () => {
@@ -94,6 +121,17 @@ export const runSnapshot = async () => {
       writeFile(path.join(mediaDirectory, file.fileName), file.bytes),
     ),
   ]);
+
+  const mediaBytes = [...mediaPlan.files.values()].reduce((total, file) => total + file.size, 0);
+  await validateWrittenSnapshot(base, mediaBytes);
+  console.log(
+    [
+      `Snapshot complete: ${mediaPlan.files.size} images, ${(mediaBytes / 1024 / 1024).toFixed(2)} MB`,
+      `Website ${releaseVersion(releases.website)}`,
+      `CV ${releaseVersion(releases.cv)}`,
+      `Portfolio ${releaseVersion(releases.portfolio)}`,
+    ].join(" | "),
+  );
 };
 
 runSnapshot().catch((error) => {
