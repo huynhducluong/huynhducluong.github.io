@@ -127,7 +127,7 @@ describe("snapshot media plan", () => {
   });
 
   it("counts the mobile portrait once for the Website and complete artifact", () => {
-    const heroPhoto = { source: "/assets/media/shared.jpg", small: "/assets/media/small.webp", width: 512 };
+    const heroPhoto = { source: "/assets/media/shared.jpg", small: "/assets/media/small.webp", width: 768 };
     const url = "https://project/shared.jpg";
     const manifest = createSnapshotManifest({
       generatedAt: "2026-12-13T00:00:00.000Z",

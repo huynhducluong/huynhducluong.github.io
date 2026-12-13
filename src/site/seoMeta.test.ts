@@ -55,6 +55,11 @@ describe("Website SEO metadata", () => {
     expect(seoDescription(`${words}… next`)).toBe(`${words}…`);
   });
 
+  it.each([".", "!", "?"])("keeps terminal punctuation %s without adding an ellipsis", (punctuation) => {
+    const sentence = `BIM ${"coordination ".repeat(11)}complete${punctuation}`;
+    expect(seoDescription(`${sentence} Learn how the team delivered the project.`)).toBe(sentence);
+  });
+
   it("uses the same absolute canonical and Open Graph URL and escapes text once", () => {
     expect(SITE_ORIGIN).toBe("https://huynhducluong.github.io");
     const html = renderSeoMeta(model, { ...options, imagePath: "/assets/media/a file.jpg" });

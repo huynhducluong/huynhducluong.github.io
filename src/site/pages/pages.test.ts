@@ -75,10 +75,10 @@ describe("pure Website page models", () => {
   it("uses the mobile hero variant only with its matching published portrait", () => {
     const website = structuredClone(data);
     website.professional.profile.photoPath = "/assets/media/portrait.webp";
-    const heroPhoto = { source: website.professional.profile.photoPath, small: "/assets/media/mobile.webp", width: 512 };
+    const heroPhoto = { source: website.professional.profile.photoPath, small: "/assets/media/mobile.webp", width: 768 };
     for (const language of ["en", "vi"] as const) {
       const { html } = buildHomePage(website, language, { ...context, heroPhoto });
-      expect(html).toContain('<source media="(max-width: 650px)" srcset="/assets/media/mobile.webp 512w" sizes=');
+      expect(html).toContain('<source media="(max-width: 650px)" srcset="/assets/media/mobile.webp 768w" sizes=');
       expect(html).toContain('class="hero__photo" src="/assets/media/portrait.webp"');
     }
     expect(buildHomePage(website, "en", context).html).not.toContain("srcset=");

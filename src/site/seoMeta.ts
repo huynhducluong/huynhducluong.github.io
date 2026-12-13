@@ -23,7 +23,7 @@ export const seoDescription = (value: string): string => {
   const prefix = available.trimEnd();
   const wordEnd = description[end] === " " || available !== prefix ? -1 : prefix.lastIndexOf(" ");
   const shortened = wordEnd > 0 ? prefix.slice(0, wordEnd) : prefix;
-  return shortened.endsWith("…") ? shortened : `${shortened}…`;
+  return /[.!?…]$/u.test(shortened) ? shortened : `${shortened}…`;
 };
 
 type StructuredData =

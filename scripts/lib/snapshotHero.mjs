@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { cacheStorage } from "../../tools/lib/storage-cache.mjs";
 import { describeMedia, mediaDirectoryPath } from "./snapshot.mjs";
 
-const MOBILE_HERO_WIDTH = 512;
+const MOBILE_HERO_WIDTH = 768;
 const WEBP_DATA_URL = "data:image/webp;base64,";
 
 export const createSnapshotHero = async (original, source, base) => {
