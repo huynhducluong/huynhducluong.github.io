@@ -132,6 +132,10 @@ body.website-embedded {
   background: var(--color-primary-light);
 }
 
+.hero__viewport > picture {
+  display: contents;
+}
+
 .hero__photo {
   display: block;
   width: 100%;

@@ -140,12 +140,13 @@ const releasePublishedAt = (release) => {
   return typeof publishedAt === "string" && publishedAt.trim() ? publishedAt : undefined;
 };
 
-export const createSnapshotManifest = ({ generatedAt, releases, urlsByRelease, media, files }) => ({
+export const createSnapshotManifest = ({ generatedAt, releases, urlsByRelease, media, files, heroPhoto }) => ({
   generatedAt,
   releases: Object.fromEntries(
     Object.entries(releases).map(([name, release]) => {
       const publishedAt = releasePublishedAt(release);
       const usedFiles = new Set([...urlsByRelease[name]].map((url) => media[url]));
+      if (name === "website" && heroPhoto) usedFiles.add(heroPhoto.small);
       return [name, {
         version: releaseVersion(release),
         ...(publishedAt ? { publishedAt } : {}),
@@ -156,6 +157,7 @@ export const createSnapshotManifest = ({ generatedAt, releases, urlsByRelease, m
   mediaCount: files.size,
   totalMediaBytes: [...files.values()].reduce((total, file) => total + file.size, 0),
   media,
+  ...(heroPhoto ? { heroPhoto } : {}),
 });
 
 export const describeMedia = (bytes, contentType) => {

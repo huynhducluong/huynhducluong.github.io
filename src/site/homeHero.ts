@@ -1,4 +1,5 @@
 import { assetUrl, escapeHtml, localize, profileName, type Language } from "../shared/format";
+import type { SnapshotHeroPhoto } from "../shared/snapshot";
 import type { LocalizedText, Profile } from "../types/career";
 
 export const heroCopy = {
@@ -71,6 +72,7 @@ export const heroStack = (projectLists: string[][], toolLists: string[][] = []):
 export interface HeroInput {
   language: Language;
   profile: Profile;
+  heroPhoto?: SnapshotHeroPhoto;
   eyebrow: string;
   tagline: LocalizedText;
   overviewLabel: string;
@@ -90,9 +92,13 @@ export const renderHero = (input: HeroInput): string => {
   const tagline = localize(input.tagline, language).trim() || localize(input.tagline, "en").trim();
   const name = profileName(profile.name, language);
   const photo = assetUrl(profile.photoPath ?? "");
-  const media = photo
-    ? `<img class="hero__photo" src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" width="640" height="440" fetchpriority="high" decoding="async" />`
-    : '<div class="hero__photo hero__photo--empty" aria-hidden="true">HDL</div>';
+  const image = `<img class="hero__photo" src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" width="640" height="440" fetchpriority="high" decoding="async" />`;
+  const heroPhoto = input.heroPhoto;
+  const media = !photo
+    ? '<div class="hero__photo hero__photo--empty" aria-hidden="true">HDL</div>'
+    : heroPhoto?.source === profile.photoPath
+      ? `<picture><source media="(max-width: 650px)" srcset="${escapeHtml(heroPhoto.small)} ${heroPhoto.width}w" sizes="calc(100vw - 2.25rem)">${image}</picture>`
+      : image;
   const cells = [
     sheetCell(labels.sheetName, escapeHtml(name)),
     sheetCell(labels.sheetRole, localize(profile.professionalTitle, language)),

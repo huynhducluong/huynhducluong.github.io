@@ -87,6 +87,7 @@ export const buildHomePage = (
       ${renderHero({
         language,
         profile,
+        heroPhoto: context.heroPhoto,
         eyebrow: text.eyebrow,
         tagline: content.heroTagline,
         overviewLabel: text.professionalOverview,

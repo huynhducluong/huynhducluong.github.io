@@ -1,8 +1,10 @@
 import type { Language } from "../shared/format";
+import type { SnapshotHeroPhoto } from "../shared/snapshot";
 
 export interface PageContext {
   currentUrl: string;
   baseUrl: string;
+  heroPhoto?: SnapshotHeroPhoto;
 }
 
 export interface PageModel {

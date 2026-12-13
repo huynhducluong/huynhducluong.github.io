@@ -71,6 +71,22 @@ describe("pure Website page models", () => {
     expect(vi.html).toContain("VI Coordination &lt;Core&gt;");
   });
 
+  it("uses the mobile hero variant only with its matching published portrait", () => {
+    const website = structuredClone(data);
+    website.professional.profile.photoPath = "/assets/media/portrait.webp";
+    const heroPhoto = { source: website.professional.profile.photoPath, small: "/assets/media/mobile.webp", width: 512 };
+    for (const language of ["en", "vi"] as const) {
+      const { html } = buildHomePage(website, language, { ...context, heroPhoto });
+      expect(html).toContain('<source media="(max-width: 650px)" srcset="/assets/media/mobile.webp 512w" sizes=');
+      expect(html).toContain('class="hero__photo" src="/assets/media/portrait.webp"');
+    }
+    expect(buildHomePage(website, "en", context).html).not.toContain("srcset=");
+    website.professional.profile.photoPath = "https://example.com/new-portrait.webp";
+    const refreshed = buildHomePage(website, "vi", { ...context, heroPhoto }).html;
+    expect(refreshed).toContain('class="hero__photo" src="https://example.com/new-portrait.webp"');
+    expect(refreshed).not.toContain("srcset=");
+  });
+
   it("builds Projects in EN and VI and escapes project values", () => {
     const en = buildProjectsPage(data, "en", context);
     const vi = buildProjectsPage(data, "vi", context);

@@ -1,8 +1,15 @@
 export type SnapshotKind = "website" | "cv" | "portfolio";
 
+export interface SnapshotHeroPhoto {
+  source: string;
+  small: string;
+  width: number;
+}
+
 export interface SnapshotManifest {
   generatedAt?: string;
   media: Record<string, string>;
+  heroPhoto?: SnapshotHeroPhoto;
 }
 
 export const SNAPSHOT_TIMEOUT_MS = 3_000;

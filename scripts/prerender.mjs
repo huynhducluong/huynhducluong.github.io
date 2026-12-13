@@ -84,7 +84,7 @@ const runPrerender = async () => {
     const siteName = profileName(profile.name, "en");
     const render = (kind, route, builder, item) => {
       const currentUrl = new URL(route, SITE_ORIGIN).href;
-      const model = builder(data, "en", { currentUrl, baseUrl }, item?.slug);
+      const model = builder(data, "en", { currentUrl, baseUrl, heroPhoto: manifest.heroPhoto }, item?.slug);
       if (model.status !== "ok") throw new Error(`Could not render ${route}`);
       const file = `${route.slice(baseUrl.length)}index.html`;
       let structuredData;
