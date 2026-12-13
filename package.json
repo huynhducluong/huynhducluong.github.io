@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "setup:git": "node scripts/setup-git.mjs",
     "setup:admin-password": "node scripts/set-admin-password.mjs",
