@@ -26,6 +26,13 @@ describe("Admin login email", () => {
     expect(password).not.toContain("autofocus");
     expect(adminSource.indexOf(email)).toBeLessThan(adminSource.indexOf(password));
   });
+
+  it("renders one blank, editable Email field", () => {
+    const emailInputs = adminSource.match(/<input name="email"[^>]*>/g) ?? [];
+    expect(emailInputs).toHaveLength(1);
+    expect(emailInputs[0]).not.toContain("readonly");
+    expect(emailInputs[0]).not.toMatch(/\svalue=/);
+  });
 });
 
 describe("Magic Link error privacy", () => {
