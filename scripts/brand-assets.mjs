@@ -94,11 +94,12 @@ export const runBrandAssets = async ({
     if (defaults) files["favicon-admin.svg"] = logoSvg({ background: ADMIN_FAVICON_BACKGROUND }) + "\n";
     else {
       const themeVars = websiteThemeVars(snapshot.content);
+      const escapedAlt = escapeHtml([profile.name.en, profile.professionalTitle.en].map((value) => value.trim()).filter(Boolean).join(" · ") || "Career Hub portfolio share card");
       const pages = publicPages(JSON.parse(await read("data/prerendered.json")));
       html = await Promise.all(pages.map(async (file) => {
         const page = rewriteStaticTheme(await read(file), themeVars, escapeHtml);
         const withIcons = rewriteBrandIcons(page);
-        return [file, rewriteBrandImages(withIcons, SITE_ORIGIN, { addMissing: file === "404.html" })];
+        return [file, rewriteBrandImages(withIcons, SITE_ORIGIN, { addMissing: file === "404.html", escapedAlt })];
       }));
     }
   } finally {

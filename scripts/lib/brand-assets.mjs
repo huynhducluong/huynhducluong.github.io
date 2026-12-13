@@ -19,6 +19,8 @@ export const rewriteBrandIcons = (html) => {
 };
 
 export const SHARE_PATH = "/assets/share/og-default.png";
+const SHARE_WIDTH = 1200;
+const SHARE_HEIGHT = 630;
 export const SHARE_NAME_FONT = "Barlow Condensed";
 export const SHARE_MONO_FONT = "IBM Plex Mono";
 export const SHARE_TEXT_WIDTH = 620;
@@ -34,7 +36,7 @@ export const renderShareSvg = ({ primary, dark, muted, name, title, host }, { lo
     return `<text x="500" y="${y}" font-family="${font}" font-weight="700" font-size="${Math.max(fontSize, 1)}" fill="${escapeHtml(color)}">${escapeHtml(label)}</text>`;
   };
   const ink = escapeHtml(primary);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SHARE_WIDTH}" height="${SHARE_HEIGHT}" viewBox="0 0 ${SHARE_WIDTH} ${SHARE_HEIGHT}">
   <defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${ink}" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
   <rect width="1200" height="630" fill="${paperColor(primary)}"/>
   <rect width="1200" height="630" fill="url(#g)"/>
@@ -52,17 +54,34 @@ const shareImageTags = [
   ["name", "twitter:image"],
 ];
 
-export const rewriteBrandImages = (html, origin, { addMissing = false } = {}) => {
+export const rewriteBrandImages = (html, origin, { addMissing = false, escapedAlt = "Career Hub portfolio share card" } = {}) => {
   const shareUrl = new URL(SHARE_PATH, origin).href;
   const profileUrl = new URL("/assets/profile/profile.jpg", origin).href;
+  let usesDefaultOpenGraphImage = false;
   for (const [attribute, key] of shareImageTags) {
     const tag = new RegExp(`<meta\\s+${attribute}="${key}"\\s+content="([^"]*)"\\s*/?>`, "i");
     const replacement = `<meta ${attribute}="${key}" content="${shareUrl}">`;
     if (tag.test(html)) {
-      html = html.replace(tag, (existing, url) => url === profileUrl ? replacement : existing);
+      html = html.replace(tag, (existing, url) => {
+        if (url !== profileUrl && url !== shareUrl) return existing;
+        if (key === "og:image") usesDefaultOpenGraphImage = true;
+        return replacement;
+      });
     } else if (addMissing) {
       html = html.replace(headClose, () => `${replacement}\n</head>`);
+      if (key === "og:image") usesDefaultOpenGraphImage = true;
     }
+  }
+  if (usesDefaultOpenGraphImage) {
+    const image = `<meta property="og:image" content="${shareUrl}">`;
+    html = html
+      .replace(/\s*<meta\s+property="og:image:(?:alt|width|height)"\s+content="[^"]*"\s*\/?\s*>/gi, "")
+      .replace(image, () => [
+        image,
+        `<meta property="og:image:alt" content="${escapedAlt}">`,
+        `<meta property="og:image:width" content="${SHARE_WIDTH}">`,
+        `<meta property="og:image:height" content="${SHARE_HEIGHT}">`,
+      ].join("\n"));
   }
   return html;
 };
