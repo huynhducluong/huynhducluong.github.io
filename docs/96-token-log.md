@@ -56,6 +56,8 @@
 | GD3-73 Bản tĩnh bước 2: đọc bản chụp trước | Vừa | **~14 % (8 – 24 %)** | +5 % | tầng đọc dùng chung, bảy trang, nhiều nhánh test, chạy thật với chặn mạng |
 | GD3-74 Hero STACK ba phần mềm + một công nghệ | Nhỏ | **~3 % (2 – 6 %)** | +1 % | một hàm thuần, test nhánh thiếu dữ liệu |
 | GD3-75 Đăng nhập Admin email trống | Nhỏ | **~5 % (3 – 9 %)** | +2 % | màn đăng nhập, script đặt mật khẩu, test; không đụng quyền |
+| GD3-76 Bản tĩnh 3a: mô hình trang thuần | Vừa | **~14 % (8 – 24 %)** | +5 % | tách năm trang, bản so sánh HTML trước / sau, test hàm thuần |
+| GD3-77 Bản tĩnh 3b: dựng trước HTML + SEO | Lớn | **~22 % (13 – 36 %)** | +8 % | kịch bản mới, thẻ meta, đường dẫn thật, tiếp quản không nháy, chạy thật nhiều kịch bản |
 | GD3-35 CV / Portfolio công khai tiếng Việt | Nhỏ | **~5 % (3 – 8 %)** | +2 % | hai trang, công tắc, công cụ đo |
 | GD3-34 khung ảnh + Editorial (ADR-052, 053) | Vừa | **~7 % (5 – 10 %)** | +2 % | CSS nhiều layout + công cụ đo tràn có sẵn |
 | GD3-33 sức chứa index theo nội dung | Nhỏ | **~6 % (4 – 9 %)** | +2 % | hàm ước dòng + chia trang, công cụ index có sẵn |
