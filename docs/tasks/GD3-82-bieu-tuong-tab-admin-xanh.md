@@ -1,6 +1,6 @@
 # GD3-82 — Biểu tượng tab Admin: nền xanh Personal Blue thay vì xanh đen
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/82-bieu-tuong-tab-admin-xanh` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Rất nhỏ (1 hằng số, 1 tệp biểu tượng, vài test; không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/82-bieu-tuong-tab-admin-xanh` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Rất nhỏ (1 hằng số, 1 tệp biểu tượng, vài test; không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đủ điều kiện Claude tự gộp nếu review sạch: không migration, không đổi giao diện trang công khai hay PDF (chỉ biểu tượng tab của Admin).
 
 ## 1. Mục tiêu
@@ -42,4 +42,4 @@ Một bước (mục 1), rồi `verify:admin` một lần.
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `8ce466e`): ĐẠT sạch.** Diff chỉ gồm hằng số trong `brand-assets.mjs`, `public/favicon-admin.svg` và test. Test `logo.test.ts` + `brand-assets.test.mjs` 12/12 đạt. Chạy cả chuỗi snapshot → prerender → site-files → brand-assets trên bản dựng thật: `dist/favicon-admin.svg` nền `#0772a4`, `dist/favicon.svg` (công khai) vẫn `#4403eb`, `admin/index.html` vẫn trỏ `favicon-admin.svg`.
