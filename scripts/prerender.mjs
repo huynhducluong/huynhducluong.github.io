@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { releaseVersion } from "./lib/snapshot.mjs";
 
@@ -30,10 +31,14 @@ const write = async (file, content) => {
   await writeFile(target, content, "utf8");
 };
 
-const renderHtml = (template, model, kind, version, escapeHtml, seo, languageClass) => {
+export const renderHtml = (template, model, kind, version, escapeHtml, seo, languageClass) => {
   const style = Object.entries(model.themeVars).map(([name, value]) => `${name}: ${value};`).join(" ");
   const app = `<div id="app" data-prerendered="${escapeHtml(kind)}" data-prerendered-version="${escapeHtml(version)}">${model.html}</div>`;
-  const html = template
+  // The legacy query templates are kept as-is; the canonical copies are indexable.
+  const indexableTemplate = kind === "project" || kind === "tool"
+    ? template.replace(/<meta\s+name="robots"\s+content="noindex,follow"\s*\/?>/i, "")
+    : template;
+  const html = indexableTemplate
     .replace('<html lang="en">', () => `<html lang="en" style="${escapeHtml(style)}">`)
     .replace("<head>", () => `<head><style>.${languageClass} #app { visibility: hidden; }</style><script>if(new URLSearchParams(location.search).get("lang")==="vi")document.documentElement.classList.add("${languageClass}");</script>`)
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(model.title)}</title>`)
@@ -102,13 +107,14 @@ const runPrerender = async () => {
       const html = renderHtml(templates[kind], model, kind, version, escapeHtml, seo, PRERENDER_LANGUAGE_CLASS);
       return { file, html, entry: { path: route, type: kind, ...(publishedAt ? { lastmod: publishedAt } : {}) } };
     };
+    const byDisplayOrder = (left, right) => left.item.displayOrder - right.item.displayOrder;
     pages = [
       render("home", baseUrl, buildHomePage),
       render("projects", `${baseUrl}projects/`, buildProjectsPage),
       render("tools", `${baseUrl}tools/`, buildToolsPage),
-      ...planPublicDetails("project", data.projects, console.warn).map(({ item, slug }) =>
+      ...planPublicDetails("project", data.projects, console.warn).sort(byDisplayOrder).map(({ item, slug }) =>
         render("project", detailPath("project", slug, baseUrl), buildProjectPage, item)),
-      ...planPublicDetails("tool", data.tools, console.warn).map(({ item, slug }) =>
+      ...planPublicDetails("tool", data.tools, console.warn).sort(byDisplayOrder).map(({ item, slug }) =>
         render("tool", detailPath("tool", slug, baseUrl), buildToolPage, item)),
     ];
   } finally {
@@ -120,7 +126,9 @@ const runPrerender = async () => {
   console.log(`Prerendered ${pages.length} Website pages in ${((performance.now() - start) / 1000).toFixed(2)}s.`);
 };
 
-runPrerender().catch((error) => {
-  console.error(`Prerender failed: ${error.message}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  runPrerender().catch((error) => {
+    console.error(`Prerender failed: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

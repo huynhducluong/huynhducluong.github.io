@@ -78,6 +78,7 @@ export const siteHeader = (
   active?: string,
   language: Language = "en",
   context?: PageContext,
+  { showLanguageToggle = true }: { showLanguageToggle?: boolean } = {},
 ): string => {
   const text = shellCopy[language];
   const baseUrl = context?.baseUrl ?? import.meta.env.BASE_URL;
@@ -94,7 +95,7 @@ export const siteHeader = (
           <li><a href="${withWebsiteLanguage(rootUrl("cv/", baseUrl), language, currentUrl)}">CV</a></li>
           <li><a href="${withWebsiteLanguage(rootUrl("portfolio/", baseUrl), language, currentUrl)}">${text.portfolio}</a></li>
         </ul>
-        <a class="language-toggle" href="${withWebsiteLanguage(currentUrl, language === "en" ? "vi" : "en", currentUrl)}" aria-label="${text.languageLabel}">${text.language}</a>
+        ${showLanguageToggle ? `<a class="language-toggle" href="${withWebsiteLanguage(currentUrl, language === "en" ? "vi" : "en", currentUrl)}" aria-label="${text.languageLabel}">${text.language}</a>` : ""}
       </nav>
     </div>
   </header>

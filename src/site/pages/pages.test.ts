@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WebsiteRuntimeData } from "../../types/website";
 import type { PageContext } from "../pageModel";
 import { buildHomePage } from "./homePage";
+import { buildNotFoundPage } from "./notFoundPage";
 import { buildProjectPage } from "./projectPage";
 import { buildProjectsPage } from "./projectsPage";
 import { buildToolPage } from "./toolPage";
@@ -111,9 +112,22 @@ describe("pure Website page models", () => {
     expect(buildToolPage(data, "vi", context, "missing").html).toContain("Công cụ này hiện không khả dụng.");
   });
 
+  it("builds a bilingual not-found page with escaped shared shell and absolute recovery links", () => {
+    const model = buildNotFoundPage(data, context);
+    expect(model).toMatchObject({ lang: "en", title: "Page not found", status: "not-found" });
+    expect(model.html).toContain('<h1 lang="en">Page not found</h1>');
+    expect(model.html).toContain('<p lang="vi"><strong>Không tìm thấy trang</strong></p>');
+    expect(model.html).toContain("Footer &amp; note");
+    expect(model.html).not.toContain("Footer &amp;amp; note");
+    expect(model.html).toContain('class="button" href="/"');
+    expect(model.html).toContain('class="button button--secondary" href="/projects/"');
+    expect(model.html).toContain('class="button button--secondary" href="/tools/"');
+    expect(model.html).not.toContain("language-toggle");
+  });
+
   it("keeps every page builder free of browser globals", () => {
     const sources = import.meta.glob<string>(["./*.ts", "!./*.test.ts"], { query: "?raw", import: "default", eager: true });
-    expect(Object.keys(sources)).toHaveLength(5);
+    expect(Object.keys(sources)).toHaveLength(6);
     Object.entries(sources).forEach(([path, source]) => {
       expect(source, path).toContain("export const build");
       expect(source, path).not.toMatch(/\b(?:window|document|globalThis)\s*(?:\??\.|\[)/);

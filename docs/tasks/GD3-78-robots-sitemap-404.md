@@ -45,15 +45,40 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- Số liệu chạy thật (số `url` trong sitemap, kích thước, ảnh `404.html`):
-- **Chữ in mới đến từ đâu (E-012):** (dự kiến: chữ cố định của trang 404 qua `copy`, hai ngôn ngữ)
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1–8. Robots và sitemap (`ed0033f`), 404 (`4b225f6`), SEO tài liệu (`cbac4d2`), noindex khung (`1b02b20`), CI (`41893b9`), chạy thật (`d6e22cf`), test ngoại tuyến (`5e0cb10`), cổng kiểm cuối (`382da16`).
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/78-robots-sitemap-404` từ `677a622`. WIP cuối `382da16`, ngay trước commit báo cáo.
+- File đã đổi. Pipeline gồm `scripts/{site-files,prerender}.mjs`, `package.json`, `.github/workflows/deploy.yml`. Dùng chung có `src/site/{shell,seoMeta}.ts`. Thêm mô hình `src/site/pages/notFoundPage.ts` và chỉ thị robots cho `{project,tool}/index.html`. Test gồm `scripts/site-files.test.mjs`, `src/site/seoMeta.test.ts` và `src/site/pages/pages.test.ts`.
+- Một lượt `build → snapshot → prerender → site-files → vite preview`. DOMParser đọc đúng **28 URL** (5 trang chính, 19 dự án, 4 công cụ), đúng thứ tự hiển thị, tuyệt đối, không trùng, không `?id=`. Manifest của lượt này không có `publishedAt` ở cả ba release nên bỏ `lastmod`. Ba tệp mới lần lượt `robots.txt` 76 byte, `sitemap.xml` 2.724 byte, `404.html` 3.196 byte. Tổng `dist` 18.658.102 byte.
+- Đã chụp và mở ảnh 404 ở 1.440 × 900 và 390 × 844 px. Kiểm trên trình duyệt thấy EN và VI cùng hiện, ba liên kết hoạt động bằng bàn phím, không lỗi console. Mô phỏng HTTP 404 của Pages và bản phát hành Supabase mới xác nhận Project và Tool chuyển tới `?id=`, giữ `lang=vi` rồi hiển thị nội dung mới. URL sai thông thường giữ nguyên và hiển thị trang 404.
+- HTML thô của CV và Portfolio giữ khung rỗng, có canonical, Open Graph, Twitter Card và ảnh hồ sơ công khai. Không có email, điện thoại hoặc địa chỉ trong thẻ. Cả 26 trang dựng sẵn có thể lập chỉ mục. Hai khung cũ giữ `noindex,follow`, bốn trang Admin và Cover Letter giữ `noindex,nofollow`.
+- **Chữ in mới đến từ đâu (E-012):** tiêu đề, lời giải thích, nhãn Trang chủ và nhãn truy cập 404 là chữ cố định EN/VI trong `copy`. Projects và Automation dùng nhãn điều hướng chung. `404` là mã trạng thái hiển thị ở đường dẫn. Thẻ CV và Portfolio dùng tên và chức danh từ Profile của từng release cùng mẫu mô tả cố định. Chữ trong hai tài liệu giữ nguyên.
+- `verify:admin` đạt một lần, 95 file và 834 test. Bundle Admin 95,7/115,0 kB JS gzip, 27,8/28,0 kB CSS gzip. Bộ test ngoại tuyến liên quan đạt 39/39, gồm chạy `site-files` hai lần trên artifact giả với kết quả giống nhau.
+- Chỗ làm khác đề bài và lý do: không có. Kiểm mã HTTP 404 và các tệp SEO trên GitHub Pages thật để sau deploy theo đề bài.
+- Câu hỏi: không có.
+
+**Checklist Website §9**
+
+1. Đạt `verify:admin`.
+2. Đạt EN/VI cùng lúc ở 1.440/900/650/390/360 px, gồm URL `?lang=vi`. Tab thấy skip link, Tab và Enter mở được ba liên kết.
+3. Không cuộn ngang ở 360 px. 404 không có ảnh trong nội dung. Luồng chuyển đường dẫn chi tiết mới giữ `lang=vi`.
+4. Overflow và số trang in ngoài phạm vi.
+5. Preset theme tài liệu ngoài phạm vi. 404 dùng biến theme của bản Website.
+6. Preview nhúng và Zoom Fit ngoài phạm vi; khung cũ vẫn giữ HTML rỗng.
+7. Layout Portfolio và báo tràn ngoài phạm vi.
+8. Canh hàng, chrome và rail Portfolio ngoài phạm vi.
+9. Overlay Portfolio ngoài phạm vi.
+10. Kiểu chữ và số trang tài liệu ngoài phạm vi.
+
+**Checklist `docs/92` §2**
+
+1. Đã đối chiếu Website §9 ở trên.
+2. Đã đọc §1 và mở hai ảnh. So cạnh Projects, lưới Blueprint của 404 cùng 32 × 32 px, viền đáy cùng 2 px và cùng màu ở năm chiều rộng.
+3. Kiểm trong Vite preview thật, gồm đường dẫn lỗi thường và hai đường dẫn chi tiết được mô phỏng.
+4. Kiểm chữ cố định của 404 và footer của bản release thật. Test mô hình có ký tự cần escape. Không thêm ô nhập hay ca bố cục phụ thuộc dữ liệu dài.
+5. `scrollWidth` bằng chiều rộng viewport cả năm cỡ, ba vùng bấm đều cao 79 px. Ảnh kiểm không đưa vào Git.
+6. Đã liệt kê file dùng chung. Không sửa CSS, token, preset theme hay Vite config.
+7. Không ghi nhận lỗi giao diện mới trong các phép kiểm.
 
 ## 6. Review của Claude
 
