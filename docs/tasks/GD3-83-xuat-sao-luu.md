@@ -79,12 +79,17 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
-- Quyền đọc từng bảng / bucket bằng phiên admin (nếu đã kiểm thật):
-- Gói khởi động trước / sau, cỡ chunk nạp lười:
+- Quyền đọc từng bảng / bucket bằng phiên Admin thật, ngày 2026-12-13. `is_portfolio_admin()` trả về `true`. Đọc `select *` và đối chiếu số dòng bằng `count=exact` cho cả 23 bảng. Các policy SELECT trong migration cho phép Admin đọc mọi dòng của 23 bảng và liệt kê cả hai bucket.
+  - `automation_tools` 4, `cover_letter_projects` 4, `cover_letter_tools` 1, `cover_letters` 1, `credential_assets` 3, `credential_media_crops` 5.
+  - `cv_content` 1, `cv_releases` 1, `portfolio_content` 0, `portfolio_releases` 0, `professional_credentials` 4, `professional_profile` 1.
+  - `profile_document_releases` 39, `profile_documents` 4, `profile_photos` 4, `project_image_crops` 3, `project_images` 60, `project_media_crops` 20, `projects` 19.
+  - `tool_images` 11, `tool_media_crops` 0, `website_content` 1, `website_releases` 25.
+  - Liệt kê đệ quy `portfolio-public` 142 tệp và `portfolio-private-documents` 3 tệp.
+- Gói khởi động trước / sau, cỡ chunk nạp lười: trước 95,7 kB JS và 27,8 kB CSS gzip.
 - `verify:admin`:
 - Checklist Admin §14 / `docs/92` §2:
 - Chỗ làm khác đề bài và lý do:
