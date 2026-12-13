@@ -37,14 +37,14 @@ Một bước duy nhất (mục 1, các mục 1 – 3), rồi `verify:admin` m�
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1. Test giữ tệp đạt, bản build chép nguyên 54 byte.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `dist/` có tệp, nội dung khớp: (ghi kết quả)
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1. Test giữ tệp và bản build đạt. Cổng kiểm tổng còn timeout ở hai test có sẵn.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/80-xac-minh-search-console` từ `9474844`. WIP `1cf811c`, ngay trước commit báo cáo.
+- File đã đổi: `public/google72d6e94fd9f92ad9.html`, `scripts/search-console.test.mjs` và mục 5 này.
+- `npm run build` đạt. Tệp trong `dist/` khớp từng byte với `public/` và blob Git: 54 byte, UTF-8 không BOM, đúng một LF. Danh sách đích ghi của `prerender`, `site-files`, `brand-assets` không gồm tệp xác minh. Không thay sitemap, robots hoặc metadata.
+- `verify:admin` chạy đúng một lần. Typecheck đạt; Vitest đạt 849/851 test, với hai timeout 5 giây ở `scripts/brand-assets.test.mjs` và `scripts/site-files.test.mjs`. Test xác minh mới đạt. Chạy riêng hai file timeout với một worker đạt 13/13. Kiểm ngân sách riêng trên bản đã build đạt và không đổi: JS 95,7/115,0 kB gzip, CSS 27,8/28,0 kB gzip. Review cần xác nhận lại cổng tổng.
+- Chỗ làm khác đề bài và lý do: không đổi phạm vi triển khai. Test chấp nhận một kết thúc dòng CRLF do checkout Windows có thể chuyển LF, còn blob Git và bản dựng đã kiểm đều dùng một LF.
+- Câu hỏi: không có. Việc xác minh quyền sở hữu trên Google Search Console thực hiện sau khi tệp được deploy.
 
 ## 6. Review của Claude
 
