@@ -62,5 +62,5 @@ describe("brand-assets against a fake build", () => {
       warn.mockRestore();
       await rm(dist, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 });

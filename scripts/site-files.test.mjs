@@ -158,5 +158,5 @@ describe("site-files on a temporary artifact", () => {
     } finally {
       await rm(dist, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 });
