@@ -30,13 +30,68 @@ const input = (overrides: Partial<HeroInput> = {}): HeroInput => ({
 });
 
 describe("heroStack", () => {
-  it("takes the four most common technologies, ties by first appearance, case-insensitive", () => {
-    const stack = heroStack([
-      ["Revit", "Dynamo", "Python"],
-      ["revit", "Civil 3D", "Python"],
-      ["Revit", "Navisworks", "Dynamo"],
+  it("takes three project technologies and one tool technology from shortened real data", () => {
+    const stack = heroStack(
+      [
+        ["Revit", "Civil 3D", "Navisworks"],
+        ["Revit", "Civil 3D"],
+        ["Revit", "Navisworks"],
+      ],
+      [
+        ["C#", "WPF"],
+        ["C#", "WPF"],
+        ["C#"],
+      ],
+    );
+    expect(stack).toEqual(["Revit", "Civil 3D", "Navisworks", "C#"]);
+  });
+
+  it("keeps first-seen order when counts are tied", () => {
+    expect(heroStack([["Navisworks", "Revit", "Civil 3D"]], [["Python", "C#"]])).toEqual([
+      "Navisworks",
+      "Revit",
+      "Civil 3D",
+      "Python",
     ]);
-    expect(stack).toEqual(["Revit", "Dynamo", "Python", "Civil 3D"]);
+  });
+
+  it("uses the next ranked tool when the top tool duplicates a selected project", () => {
+    expect(heroStack(
+      [["Revit", "Civil 3D", "Navisworks"]],
+      [["revit", "C#"], ["REVIT", "C#"], ["WPF"]],
+    )).toEqual(["Revit", "Civil 3D", "Navisworks", "C#"]);
+  });
+
+  it("uses every available project technology when there are fewer than three", () => {
+    expect(heroStack([["Revit", "Civil 3D"]], [["C#", "WPF"], ["C#"]])).toEqual([
+      "Revit",
+      "Civil 3D",
+      "C#",
+    ]);
+  });
+
+  it("fills the fourth label from projects when there is no tool technology", () => {
+    expect(heroStack([["Revit", "Civil 3D", "Navisworks", "Dynamo"]], [])).toEqual([
+      "Revit",
+      "Civil 3D",
+      "Navisworks",
+      "Dynamo",
+    ]);
+  });
+
+  it("uses one tool technology when there are no project technologies", () => {
+    expect(heroStack([], [["C#", "WPF"], ["C#"]])).toEqual(["C#"]);
+  });
+
+  it("merges labels case-insensitively and keeps the first spelling", () => {
+    expect(heroStack(
+      [["Revit", "Dynamo"], ["revit", "Navisworks"], ["REVIT"]],
+      [["C#", "c#"], ["WPF"]],
+    )).toEqual(["Revit", "Dynamo", "Navisworks", "C#"]);
+  });
+
+  it("omits empty and whitespace-only labels", () => {
+    expect(heroStack([["", "  ", "Revit"]], [[" ", "C#"]])).toEqual(["Revit", "C#"]);
   });
 });
 

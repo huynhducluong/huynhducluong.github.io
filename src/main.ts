@@ -187,7 +187,10 @@ const renderPage = (language: Language): void => {
         eyebrow: text.eyebrow,
         tagline: content.heroTagline,
         overviewLabel: text.professionalOverview,
-        stack: heroStack([...sortedProjects, ...sortedTools].map((item) => item.technologies)),
+        stack: heroStack(
+          sortedProjects.map((project) => project.technologies),
+          sortedTools.map((tool) => tool.technologies),
+        ),
         actions: {
           projects: "#projects",
           cv: withWebsiteLanguage(`${import.meta.env.BASE_URL}cv/`, language),
