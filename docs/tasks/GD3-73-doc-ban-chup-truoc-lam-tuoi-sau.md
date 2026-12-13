@@ -39,15 +39,17 @@
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- Số đo chạy thật (thời gian hiện nội dung, số yêu cầu, trường hợp chặn Supabase):
-- Chỗ phải đặt lại trạng thái khi làm tươi (nếu có):
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước: 1, 2, 3, 4, 5, 6, 7, 8.
+- Người code · đã dùng trước / sau: Codex · phiên không hiển thị bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/73-doc-ban-chup-truoc` · `31c4c01` (`wip(GD3-73 bước 8)`, trước commit điền báo cáo này).
+- File đã đổi (ghi rõ file dùng chung): dùng chung `src/shared/snapshot.ts`, `src/shared/loadState.ts` và ba file test `snapshot.test.ts`, `loadState.test.ts`, `snapshotPrivacy.test.ts`; chuẩn hóa nguồn ở `src/services/websiteRepository.ts`, `src/services/cvRepository.ts`; cầu Website dùng chung `src/site/websiteSnapshot.ts` và test; nơi gọi `src/main.ts`, `src/pages/{projects,project,tools,tool}.ts`, `src/cv/dynamicMain.ts`, `src/portfolio/main.ts`. Không đổi CSS, renderer giao diện, Admin hay Cover Letter; file đề bài này chỉ điền báo cáo.
+- Số đo chạy thật (thời gian hiện nội dung lần đầu / tổng số yêu cầu): bình thường — Trang chủ 171 ms / 23, Projects 101 / 33, dự án 99 / 21, Tools 96 / 19, công cụ 93 / 20, CV 408 / 28, Portfolio 553 / 71; cả bảy trang đủ chữ và toàn bộ ảnh sau khi cuộn qua trang. Chặn mọi `*.supabase.co` — lần lượt 150 ms / 24, 104 / 34, 103 / 22, 92 / 20, 88 / 21, 4.456 / 31, 4.453 / 65; toàn bộ 99 ảnh hiển thị từ `dist`, 0 yêu cầu ảnh Supabase Storage. CV / Portfolio chờ giới hạn 4 giây rồi dùng bản chụp đúng thiết kế. Bản chụp cũ hiện sau 140 ms, dữ liệu Supabase mới làm tươi ở 1.586 ms; giữ `scrollY = 420`, đường dẫn `/`, ngôn ngữ `en` và bộ lọc `acc`.
+- Chỗ phải đặt lại trạng thái khi làm tươi (nếu có): không. Trang chủ giữ bộ lọc đang chọn nếu bộ lọc vẫn tồn tại trong dữ liệu mới; vị trí cuộn, ngôn ngữ và đường dẫn đều giữ nguyên.
+- `verify:admin`: đạt đúng một lượt — typecheck đạt, 90 file test / 778 test đạt, build 221 module đạt; Admin JS 95,4 / 115,0 kB gzip, CSS 27,8 / 28,0 kB gzip. Cổng không gọi snapshot và không cần mạng.
+- Checklist Website / tài liệu §9: (1) đạt; (2) thay đổi chỉ ở nguồn dữ liệu, không đổi giao diện / tương tác / breakpoint, bản thật đã đo desktop 1440 × 900 bằng EN; ma trận EN / VI, ~900 px, ≤650 px và bàn phím không bị tác động; (3) không đổi markup ảnh, alt hay link ngôn ngữ, bản chặn mạng đã tải đủ ảnh; (4–5) không đổi dàn trang, nội dung hay theme tài liệu; (6) preview Admin bị loại khỏi snapshot bằng code và test, không đổi zoom Fit; (7–10) không đổi layout Portfolio, overlay, typography hay bản in.
+- Checklist `docs/92` §2: (1) đã chạy §9 từng mục; (2) đã đọc §1, không có UI-xx nào bị tác động vì không đổi giao diện; (3) không thêm container / toggle; (4) đã chạy dữ liệu publish thật trên đủ bảy trang; (5) không có yêu cầu thẳng hàng / cắt / tràn, số đo liên quan là thời gian, số yêu cầu và 99 / 99 ảnh khi chặn mạng; (6) file dùng chung đã đổi là `snapshot.ts`, `loadState.ts`, hai repository và `websiteSnapshot.ts`, không đổi file UI dùng chung; (7) không thấy lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
