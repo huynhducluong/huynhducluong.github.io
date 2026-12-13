@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { renderRobots, renderSitemap } from "./site-files.mjs";
+import { runInNewContext } from "node:vm";
+import { renderNotFoundDocument, renderRobots, renderSitemap } from "./site-files.mjs";
 
 const origin = "https://example.test";
 
@@ -39,6 +40,38 @@ describe("static discoverability files", () => {
   it("rejects noncanonical details rather than listing legacy or foreign URLs", () => {
     for (const route of ["/project/?id=one", "https://other.test/project/one/", "/project/../", "/tool/one/"]) {
       expect(() => renderSitemap([{ type: "project", path: route }], {}, origin)).toThrow("Invalid prerendered project path");
+    }
+  });
+});
+
+describe("404 HTML", () => {
+  const document = renderNotFoundDocument({
+    html: '<main id="main-content">Page not found</main>',
+    lang: "en",
+    title: "Page not found",
+    themeVars: { "--color-primary": "#123456" },
+  }, '<link rel="modulepreload" href="/assets/chunk.js"><link rel="stylesheet" href="/assets/content.css"><script type="module" src="/assets/page.js"></script>', (value) => value);
+  const scripts = [...document.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+
+  it("uses built styles, noindex and exactly one inline script", () => {
+    expect(document).toContain('<meta name="robots" content="noindex">');
+    expect(document).toContain('<link rel="stylesheet" href="/assets/content.css">');
+    expect(document).not.toContain(".js");
+    expect(scripts).toHaveLength(1);
+    expect(document.match(/<script\b/g)).toHaveLength(1);
+  });
+
+  it("redirects only valid project/tool paths, carrying only lang", () => {
+    const redirect = (pathname, search) => {
+      const targets = [];
+      runInNewContext(scripts[0][1], { location: { pathname, search, replace: (target) => targets.push(target) }, URLSearchParams });
+      return targets;
+    };
+    expect(redirect("/project/new-project/", "?lang=vi&preview=1")).toEqual(["/project/?id=new-project&lang=vi"]);
+    expect(redirect("/tool/new_tool", "?lang=en&id=ignored")).toEqual(["/tool/?id=new_tool&lang=en"]);
+    expect(redirect("/project/slug", "")).toEqual(["/project/?id=slug"]);
+    for (const pathname of ["/404.html", "/unmapped/", "/project/", "/tool/a/b/", "/project/%2e%2e/", "/nested/project/a/", "/project/A/"]) {
+      expect(redirect(pathname, "?lang=vi")).toEqual([]);
     }
   });
 });

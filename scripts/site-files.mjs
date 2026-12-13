@@ -47,22 +47,63 @@ export const renderSitemap = (entries, releases, origin) => {
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, "</urlset>", ""].join("\n");
 };
 
+const detailRedirect = String.raw`(() => {
+  const match = /^\/(project|tool)\/([a-z0-9_-]+)\/?$/.exec(location.pathname);
+  if (!match) return;
+  const params = new URLSearchParams({ id: match[2] });
+  const lang = new URLSearchParams(location.search).get("lang");
+  if (lang !== null) params.set("lang", lang);
+  location.replace("/" + match[1] + "/?" + params);
+})();`;
+
+export const renderNotFoundDocument = (model, listingTemplate, escapeHtml) => {
+  const stylesheets = listingTemplate.match(/<link\b(?=[^>]*\brel="stylesheet")[^>]*>/g) ?? [];
+  if (!stylesheets.length || stylesheets.some((tag) => !/\bhref="\/assets\/[^"]+"/.test(tag))) {
+    throw new Error("Expected built site stylesheets with absolute /assets/ paths in dist/projects/index.html.");
+  }
+  const style = Object.entries(model.themeVars).map(([name, value]) => `${name}: ${value};`).join(" ");
+  return `<!doctype html>
+<html lang="${escapeHtml(model.lang)}" style="${escapeHtml(style)}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>${escapeHtml(model.title)}</title>
+  ${stylesheets.join("\n  ")}
+  <script>${detailRedirect}</script>
+</head>
+<body>${model.html}</body>
+</html>
+`;
+};
+
 export const runSiteFiles = async (dist = path.resolve("dist")) => {
-  const readJson = async (file) => JSON.parse(await readFile(path.join(dist, "data", file), "utf8"));
-  const [entries, manifest] = await Promise.all([readJson("prerendered.json"), readJson("manifest.json")]);
+  const read = (file) => readFile(path.join(dist, file), "utf8");
+  const readJson = async (file) => JSON.parse(await read(`data/${file}`));
+  const [entries, manifest, snapshot, listingTemplate] = await Promise.all([
+    readJson("prerendered.json"), readJson("manifest.json"), readJson("website.json"), read("projects/index.html"),
+  ]);
   const server = await createServer({ appType: "custom", server: { middlewareMode: true } });
   let files;
   try {
-    const { SITE_ORIGIN } = await server.ssrLoadModule("/src/site/seoMeta.ts");
+    const [{ SITE_ORIGIN }, { buildNotFoundPage }, { normalizeWebsiteRuntimeData }, { escapeHtml }] = await Promise.all([
+      server.ssrLoadModule("/src/site/seoMeta.ts"),
+      server.ssrLoadModule("/src/site/pages/notFoundPage.ts"),
+      server.ssrLoadModule("/src/services/websiteRepository.ts"),
+      server.ssrLoadModule("/src/shared/format.ts"),
+    ]);
+    const context = { currentUrl: new URL("/404.html", SITE_ORIGIN).href, baseUrl: server.config.base };
+    const model = buildNotFoundPage(normalizeWebsiteRuntimeData(snapshot), context);
     files = {
       "robots.txt": renderRobots(SITE_ORIGIN),
       "sitemap.xml": renderSitemap(entries, manifest.releases, SITE_ORIGIN),
+      "404.html": renderNotFoundDocument(model, listingTemplate, escapeHtml),
     };
   } finally {
     await server.close();
   }
   await Promise.all(Object.entries(files).map(([file, content]) => writeFile(path.join(dist, file), content, "utf8")));
-  console.log("Generated robots.txt and sitemap.xml.");
+  console.log("Generated robots.txt, sitemap.xml and 404.html.");
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
