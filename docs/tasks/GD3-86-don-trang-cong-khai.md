@@ -30,7 +30,7 @@
 
 - Đã xong sáu bước: vùng bấm (`361d11e`), ảnh hero điện thoại (`38c307f`), thẻ chia sẻ (`bc1abab`), mô tả CV / Portfolio (`c96dfed`), tên truy cập logo (`cc0d7e6`), timeout 60 s riêng cho test ZIP lớn (`019d8cc`).
 - Người code: Codex. Số token trước / sau chưa được cung cấp.
-- Nhánh `gd3/86-don-trang-cong-khai`. Commit code cuối `019d8cc`.
+- Nhánh `gd3/86-don-trang-cong-khai`. Commit code trước review `019d8cc`.
 - Mục tiêu bấm trước → sau: ở 390 px, bốn link tiêu đề thẻ Automation trên Home (tám lượt EN/VI) cao 23,52 → 27,52 px, trước sửa rộng tối thiểu 75,20 px. Quét Chromium 26 trang dựng sẵn và trang 404, 708 mục tiêu hiển thị mỗi độ rộng ở cả hai ngôn ngữ. Số mục tiêu dưới 24 px ở 390 / 768 / 1024 / 1440 lần lượt 8 / 0 / 0 / 0 → 0 / 0 / 0 / 0. Link menu đã cao 44 px ở cả bốn độ rộng. Header trước và sau đều 108 / 108 / 60 / 60 px.
 - Dung lượng ảnh hero ở 390 px: 242.544 → 77.770 byte (1024 → 512 px, giảm 160,9 KiB). 1440 px tải ảnh gốc. Cả EN và VI dùng đúng bản theo độ rộng. Khung ảnh giữ 354 × 354 px ở 390 và 356 × 284,80 px ở 1440. Preview Admin và phép thử thiếu snapshot đều hiển thị ảnh gốc.
 - LCP mobile trung vị 3,296 → 1,892 s, phần tử LCP là ảnh hero. Ba lần đo Chromium cho mỗi bản, cache lạnh, 390 × 844, DPR 2, trễ 150 ms, tải xuống 200.000 byte/s, CPU chậm 4×, phục vụ artifact cục bộ với request Supabase bị chặn. Đây là số đo trong môi trường thử nghiệm theo ngưỡng [LCP](https://web.dev/articles/lcp).
@@ -68,6 +68,16 @@
 | 5 | Đo vùng bấm, chiều cao header, kích thước khung hero và so tên truy cập Home với Automation như trên. |
 | 6 | Mã dùng chung đã đổi: `src/site/shell.ts`, `src/site/pageModel.ts`, `src/shared/snapshot.ts`, `src/site/seoMeta.ts`, `src/styles/home.css` (dùng `--space-6` và nửa `--space-1`). Helper build dùng chung đổi ở `scripts/lib/snapshot.mjs` và `scripts/lib/brand-assets.mjs`. |
 | 7 | Phát hiện vùng bấm tiêu đề Automation khi đo lại và đã xử lý trong bước 1 theo ngưỡng hiện có. |
+
+### Bổ sung sau review vòng 1
+
+- Đã xong hai mục sửa trong commit WIP `86ee416` trên nhánh `gd3/86-don-trang-cong-khai`.
+- Ảnh hero mobile tăng từ 512 lên 768 px, dung lượng 132.398 byte (129,3 KiB), nhẹ hơn ảnh gốc 107,6 KiB. Chromium chọn bản 768 px ở 390 px, DPR 3, trong cả EN và VI. 1440 px vẫn dùng ảnh gốc. Đã kiểm bằng fixture rằng bản tạo ra không nhỏ hơn sẽ bị bỏ qua. Ảnh kiểm nằm ở `tmp/screenshots/gd3-86/home-review-390-dpr3.png`.
+- LCP mobile trung vị 2,388 s, dưới mục tiêu 2,5 s. Ba lượt Chromium cục bộ với cấu hình vòng trước (DPR 2) đạt 2,392 / 2,372 / 2,388 s. Phần tử LCP vẫn là ảnh hero.
+- Khi cắt mô tả ở dấu `.`, `!` hoặc `?`, giữ dấu kết câu. Chuỗi thực tế trong cả `meta description` và `og:description` từ release Website `2026.12.13-180953`:
+  - CV, 153 ký tự — “English CV of HUYNH DUC LUONG (BIM Coordinator - Infrastructure). BIM Coordinator with over 5 years of BIM experience, including 3 years in coordination.”
+  - Portfolio, 152 ký tự — “Portfolio of HUYNH DUC LUONG (BIM Coordinator - Infrastructure). BIM Coordinator with over 5 years of BIM experience, including 3 years in coordination.”
+- 48 test liên quan đạt. `npm run verify:admin` đạt 104 file / 910 test và ngân sách Admin (JS 96,6 / 115,0 kB gzip, CSS 27,9 / 28,0 kB gzip). Đã chạy `snapshot`, `prerender`, `site-files`, `brand-assets` và kiểm HTML dựng sẵn.
 
 ## 6. Review của Claude
 
