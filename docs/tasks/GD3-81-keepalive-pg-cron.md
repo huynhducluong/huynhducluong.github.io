@@ -36,7 +36,7 @@ Làm, trong **một** migration `supabase/migrations/202612140001_schedule_keepa
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
+- Đã xong bước: 1. Cả ba GET anon trả HTTP 200, test SQL tĩnh đạt 3/3.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
