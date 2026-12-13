@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { renderHtml } from "./prerender.mjs";
-import { renderNotFoundDocument, renderRobots, renderSitemap } from "./site-files.mjs";
+import { renderNotFoundDocument, renderRobots, renderSitemap, runSiteFiles } from "./site-files.mjs";
 
 const origin = "https://example.test";
 
@@ -97,4 +99,64 @@ describe("robots directives in the page templates", () => {
     "preserves noindex,nofollow in %s",
     async (directory) => expect(await readHtml(directory)).toContain('<meta name="robots" content="noindex,nofollow">'),
   );
+});
+
+describe("site-files on a temporary artifact", () => {
+  it("writes discovery files and metadata, with repeatable output and unchanged document shells", async () => {
+    const dist = await mkdtemp(path.join(tmpdir(), "gd3-78-site-files-"));
+    try {
+      const write = async (file, content) => {
+        const target = path.join(dist, file);
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, typeof content === "string" ? content : JSON.stringify(content), "utf8");
+      };
+      const read = (file) => readFile(path.join(dist, file), "utf8");
+      const profile = {
+        name: { en: "Sample & Owner", vi: "Sample & Owner" },
+        professionalTitle: { en: "BIM Coordinator", vi: "Điều phối BIM" },
+        email: "sample@example.test", phone: "0123456789", location: { en: "Example Street", vi: "Đường mẫu" },
+      };
+      const documentShell = '<html><head><meta name="description" content="Original"><title>Document</title></head><body><div id="app"></div><script type="module" src="/assets/runtime.js"></script></body></html>';
+      const listing = '<head><link rel="stylesheet" href="/assets/content.css"><script type="module" src="/assets/projects.js"></script></head>';
+      await Promise.all([
+        write("projects/index.html", listing),
+        write("cv/index.html", documentShell),
+        write("portfolio/index.html", documentShell),
+        write("data/prerendered.json", [
+          { type: "home", path: "/" },
+          { type: "project", path: "/project/example/" },
+          { type: "tool", path: "/tool/example/" },
+        ]),
+        write("data/manifest.json", {
+          releases: { website: { publishedAt: "2026-12-13T08:00:00Z" }, cv: { publishedAt: "2026-12-12" }, portfolio: {} },
+        }),
+        write("data/website.json", { content: { footerText: { en: "Sample footer", vi: "Chân trang mẫu" } }, professional: { profile } }),
+        write("data/cv.json", { content: { profile } }),
+        write("data/portfolio.json", { content: { profile } }),
+      ]);
+
+      await runSiteFiles(dist);
+      const files = ["robots.txt", "sitemap.xml", "404.html", "cv/index.html", "portfolio/index.html"];
+      const [robots, sitemap, missing, cv, portfolio] = await Promise.all(files.map(read));
+      expect(robots).toBe("User-agent: *\nAllow: /\nSitemap: https://huynhducluong.github.io/sitemap.xml\n");
+      expect(sitemap.match(/<url>/g)).toHaveLength(7);
+      expect(sitemap).toContain("<lastmod>2026-12-12</lastmod>");
+      expect(missing).toContain('lang="vi"><strong>Không tìm thấy trang');
+      expect(missing).toContain('<link rel="stylesheet" href="/assets/content.css">');
+      expect(missing).not.toContain("projects.js");
+      for (const [kind, html] of [["cv", cv], ["portfolio", portfolio]]) {
+        expect(html).toContain(`rel="canonical" href="https://huynhducluong.github.io/${kind}/"`);
+        expect(html).toContain("Sample &amp; Owner (BIM Coordinator).");
+        expect(html).toContain('<div id="app"></div><script type="module" src="/assets/runtime.js">');
+        expect(html).not.toMatch(/Original|sample@example\.test|0123456789|Example Street|noindex/);
+        expect(html.match(/<meta name="description"/g)).toHaveLength(1);
+      }
+
+      await runSiteFiles(dist);
+      expect(await Promise.all(files.map(read))).toEqual([robots, sitemap, missing, cv, portfolio]);
+      expect(await read("projects/index.html")).toBe(listing);
+    } finally {
+      await rm(dist, { recursive: true, force: true });
+    }
+  });
 });
