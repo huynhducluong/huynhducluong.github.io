@@ -7,6 +7,7 @@ import { renderBrandIcons, renderShareSvg, rewriteBrandIcons, rewriteBrandImages
 const root = fileURLToPath(new URL("../", import.meta.url));
 const shareFile = SHARE_PATH.slice(1);
 const brandFiles = ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", shareFile];
+const ADMIN_FAVICON_BACKGROUND = "#0772a4";
 const fontFiles = ["BarlowCondensed-Bold.ttf", "IBMPlexMono-Bold.ttf"].map((file) =>
   fileURLToPath(new URL(`./brand-fonts/${file}`, import.meta.url)));
 
@@ -90,7 +91,7 @@ export const runBrandAssets = async ({
       files = Object.fromEntries(await Promise.all(brandFiles.map(async (file) =>
         [file, await readFile(localFile(publicDir, file))])));
     }
-    if (defaults) files["favicon-admin.svg"] = logoSvg({ background: WEBSITE_DARK_SURFACE }) + "\n";
+    if (defaults) files["favicon-admin.svg"] = logoSvg({ background: ADMIN_FAVICON_BACKGROUND }) + "\n";
     else {
       const themeVars = websiteThemeVars(snapshot.content);
       const pages = publicPages(JSON.parse(await read("data/prerendered.json")));
