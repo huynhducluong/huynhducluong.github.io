@@ -1,6 +1,6 @@
 # GD3-85 — Dọn trước đóng băng (phần không đổi giao diện công khai): đường triển khai, gói, code thừa
 
-> **Trạng thái:** ĐÃ GIAO · **Nhánh:** `gd3/85-don-duong-trien-khai` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, Claude tự gộp theo ADR-018) · **Nhánh:** `gd3/85-don-duong-trien-khai` từ `main` · **Ngày giao:** 2026-12-13 · **Cỡ:** Vừa (không migration) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** không migration, không đổi giao diện công khai hay PDF → Claude tự gộp nếu review sạch.
 
 ## 1. Mục tiêu
@@ -92,4 +92,4 @@ MASTER_PLAN #18, #24, #27; `docs/93-workflow-friction.md` W-61, W-75; [AGENTS §
 
 ## 6. Review của Claude
 
-(chưa review)
+**Review 2026-12-13 (commit `1e83b5a`): ĐẠT.** Diff đúng bảy mục; `npm audit` 0; không còn CRLF trong index; chuỗi `build → snapshot → prerender → site-files → brand-assets` chạy đạt dưới Node 24.18.0; không còn nơi nào nạp code CV cũ. `verify:admin`: một test có từ GD3-83 (`backupRepository`, trang hơn 1.000 dòng và tệp) thỉnh thoảng quá giờ 5 giây khi máy tải, chạy lại 903/903 đạt; chuyển sang GD3-86 để nâng thời hạn. Log CI sau gộp xem ở changelog MASTER_PLAN.

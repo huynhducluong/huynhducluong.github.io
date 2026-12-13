@@ -1,6 +1,6 @@
 # PORTFOLIO PLATFORM — MASTER PLAN
 
-> **Phiên bản:** 1.188.0 · **Cập nhật:** 2026-12-13 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
+> **Phiên bản:** 1.189.0 · **Cập nhật:** 2026-12-13 · **Chế độ:** `IMPLEMENTATION` — chỉ code theo đề bài `GIAO CODE` ([AGENTS.md](AGENTS.md))
 > **Giai đoạn hiện tại:** **GĐ 3** (dùng thật và sửa) — bắt đầu 2026-11-15. Sổ lỗi UI/UX trên Google Docs đọc lần đầu: 8 dòng → W-02…06, UI-10…12; 4 nhóm, thứ tự chốt N1 → N3 → N2 → N4 (ADR-024). **N1 xong:** [GD3-01](docs/tasks/GD3-01-admin-sua-nhanh.md) ĐẠT, tự gộp `7c387b8`. **N3 (Credentials trong Portfolio)** tách hai đề bài: [GD3-02](docs/tasks/GD3-02-credentials-khung-giay.md) (kiểu B, ADR-025) ĐẠT, gộp `d87934f`; [GD3-03](docs/tasks/GD3-03-credentials-layout-chon-crop.md) (bỏ Print as, ADR-026) ĐẠT, gộp `154b8d8`; **N3 xong**. **N2 xong:** [GD3-04](docs/tasks/GD3-04-card-profile-thu-gon.md) ĐẠT, tự gộp `ec6a1d2` (card thu gọn kiểu A, ADR-027; bộ phát hiện chữ tràn `shots --stress`, UI-14). Còn lại: N4 (lối tắt sửa từ preview) và đề bài quét chữ dài (vấn đề mở #11, #12). GĐ 2 HOÀN THÀNH 2026-11-15 (GD2-01 ĐẠT, `9a6b65d`).
 > **Vai trò của file này:** mục lục + trạng thái + vấn đề mở + thuật ngữ + changelog. Chi tiết nằm trong `docs/` và `decisions/`, **không chép lại ở đây**.
 
@@ -32,7 +32,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 | # | Vấn đề | Nhãn | Ghi chú |
 |---|---|---|---|
 | 1 | ~~Duyệt ADR-001…015 (nhập lại) và ADR-019…022~~ | Xong | Người vận hành chốt hết 2026-11-15 |
-| 2 | Nhánh cũ `feature/*` (6 nhánh) còn giữ hay xóa | `[MỞ]` | Kiểm đã gộp hết vào `main` chưa trước khi xóa |
+| 2 | ~~Nhánh cũ còn giữ hay xóa~~ | Xong | 2026-12-13 người vận hành đồng ý; đã xóa các nhánh đã gộp (chỉ trên máy; GitHub chỉ có `main`) |
 | 3 | ~~Layout Portfolio Dual: tiêu đề credential ba dòng làm hai khung lệch nhau 4,5 mm~~ | Xong | [UI-08](docs/92-ui-rules.md#ui-08); cách sửa chốt ADR-025, làm ở GD3-02 |
 | 9 | ~~ADR-026: bỏ "Print as", layout chọn crop~~ | Xong | GD3-03 ĐẠT, gộp `154b8d8` |
 | 10 | ~~Việc nhỏ (UI-13, đổi tên `credentialPreviews`)~~ | Xong | GD3-04 gộp `ec6a1d2` |
@@ -79,6 +79,7 @@ Xem [AGENTS.md §9](AGENTS.md#9-bản-đồ-nguồn-tham-chiếu-mỗi-thông-ti
 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
+| 1.189.0 | 2026-12-13 | Gộp [GD3-85](docs/tasks/GD3-85-don-duong-trien-khai.md) (CI Node 24, `npm audit` 0, `.gitattributes`, bỏ code CV cũ, chữ Pre-publish; W-61, W-75 xong). Người vận hành kiểm đạt: điện thoại thật, in PDF CV, Magic Link (email mặc định của Supabase). Đã xóa nhánh cũ (#2). |
 | 1.188.0 | 2026-12-13 | Đã kiểm đăng ký công khai tắt. Giao [GD3-85](docs/tasks/GD3-85-don-duong-trien-khai.md), [GD3-86](docs/tasks/GD3-86-don-trang-cong-khai.md) (dọn trước đóng băng); thêm mục vận hành trong lúc đóng băng. |
 | 1.187.0 | 2026-12-13 | Gộp [GD3-84](docs/tasks/GD3-84-nhap-lai-sao-luu.md): `npm run restore` và migration cấp quyền; **diễn tập khôi phục trên dự án tạm đạt**. Lớp 3 của ADR-086 xong; sổ tay khôi phục ở [admin-operations](docs/admin-operations.md). |
 | 1.186.0 | 2026-12-13 | Giao [GD3-84](docs/tasks/GD3-84-nhap-lai-sao-luu.md) (công cụ nhập sao lưu; gộp sau khi diễn tập khôi phục đạt). Ghi nhận cho sổ tay khôi phục: URL dự án còn viết cứng trong cấu hình và migration Cron. |

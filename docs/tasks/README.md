@@ -204,7 +204,7 @@ Bạn là cửa sổ code dự phòng (AGENTS §1.1). Đọc AGENTS.md và đề
 | [GD3-82](GD3-82-bieu-tuong-tab-admin-xanh.md) | Biểu tượng tab Admin nền Personal Blue `#0772a4` (W-135, sổ #99) | `ĐẠT` (gộp 2026-12-13, tự gộp) |
 | [GD3-83](GD3-83-xuat-sao-luu.md) | Xuất sao lưu: nút Download backup trên Dashboard, một file `.zip` (#16, ADR-092) | `ĐẠT` (gộp 2026-12-13, tự gộp) |
 | [GD3-84](GD3-84-nhap-lai-sao-luu.md) | Nhập lại sao lưu: `npm run restore` vào dự án mới và trống; diễn tập khôi phục (#16, ADR-092) | `ĐẠT` (gộp 2026-12-13) |
-| [GD3-85](GD3-85-don-duong-trien-khai.md) | Dọn trước đóng băng: CI Node 24, `npm audit`, `.gitattributes`, code CV cũ, chữ Pre-publish | `ĐÃ GIAO` |
+| [GD3-85](GD3-85-don-duong-trien-khai.md) | Dọn trước đóng băng: CI Node 24, `npm audit`, `.gitattributes`, code CV cũ, chữ Pre-publish | `ĐẠT` (gộp 2026-12-13, tự gộp) |
 | [GD3-86](GD3-86-don-trang-cong-khai.md) | Dọn trước đóng băng: mục tiêu bấm, ảnh hero cho điện thoại, thẻ chia sẻ, mô tả CV / Portfolio | `ĐÃ GIAO` (sau GD3-85) |
 | [GD3-27](GD3-27-link-web-trong-cv-portfolio.md) | CV và Portfolio: dòng link web kèm icon (N28: W-41, ADR-045) | `ĐẠT` (gộp 2026-11-29) |
 | [GD3-23](GD3-23-admin-mau-tu-logo.md) | Admin: "Lấy màu từ logo" trong Appearance (N20: W-33, ADR-040) | `ĐẠT` (gộp 2026-11-28, tự gộp theo ADR-018) |

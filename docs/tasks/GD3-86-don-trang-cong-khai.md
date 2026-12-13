@@ -11,6 +11,8 @@
 4. **Mô tả CV / Portfolio:** `meta description` và `og:description` **≥ 100 ký tự** (LinkedIn cảnh báo khi ngắn hơn), ghép từ tóm tắt Professional Profile đã publish (nguồn hiện trong Admin), cắt ở ranh giới từ, ≤ 160; **không** đưa email, số điện thoại, địa chỉ (ADR-091). Không có tóm tắt thì giữ câu hiện tại. Ghi chuỗi ra thật ở mục 5.
 5. **Logo trang chủ:** tên truy cập / `aria-label` của logo nhất quán giữa trang chủ và trang con.
 
+6. **Test hay quá giờ:** `src/services/backupRepository.test.ts`, test "pages through over 1,000 rows and files" thỉnh thoảng quá 5 giây khi máy tải (review GD3-85). Nâng thời hạn riêng của test đó (60 s), vì CI quá giờ là triển khai trượt.
+
 **Không làm:** đổi bố cục, màu, chữ hiển thị; dọn màu viết cứng; migration.
 
 ## 2. Căn cứ
