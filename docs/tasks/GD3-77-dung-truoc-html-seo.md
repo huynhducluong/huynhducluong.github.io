@@ -1,6 +1,6 @@
 # GD3-77 — Bản tĩnh, bước 3b: dựng trước HTML, thẻ SEO và địa chỉ thật cho từng dự án và công cụ
 
-> **Trạng thái:** GIAO CODE (**chỉ giao khi GD3-76 đã gộp**) · **Nhánh:** `gd3/77-dung-truoc-html` từ `main` · **Ngày giao:** (khi GD3-76 gộp) · **Cỡ:** Lớn (~14 file: kịch bản dựng trước, thẻ meta, hai trang chi tiết đọc slug từ đường dẫn, `loadState`, `shell`, CI, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/77-dung-truoc-html` từ `main` · **Ngày giao:** (khi GD3-76 gộp) · **Cỡ:** Lớn (~14 file: kịch bản dựng trước, thẻ meta, hai trang chi tiết đọc slug từ đường dẫn, `loadState`, `shell`, CI, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi cách phát hành trang công khai, đường dẫn trang chi tiết và quy trình deploy → **cần người vận hành duyệt**; Claude chạy thật toàn bộ quy trình (`build` → `snapshot` → `prerender` → `preview`) trước khi xin duyệt.
 
 ## 1. Mục tiêu
