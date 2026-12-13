@@ -43,11 +43,8 @@
   min-width: 44px;
   min-height: 44px;
   align-items: center;
+  justify-content: center;
   order: 1;
-  font-family: var(--font-heading);
-  font-size: var(--font-size-lg);
-  font-weight: 800;
-  letter-spacing: 0.08em;
   text-decoration: none;
 }
 

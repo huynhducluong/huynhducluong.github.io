@@ -11,6 +11,7 @@ import {
 import type { WebsiteRuntimeData } from "../../types/website";
 import { homeBlueprintLabels } from "../homeBlueprintLabels";
 import { heroStack, renderHero } from "../homeHero";
+import { headerLogo } from "../logo";
 import { projectChips, renderProjectFilter, renderProjectSheet } from "../homeProjects";
 import { renderHomeToolCard, renderTags } from "../renderers";
 import { rootUrl, siteFooter, websiteThemeVars, withWebsiteLanguage } from "../shell";
@@ -62,9 +63,7 @@ export const buildHomePage = (
 
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="site-logo" href="#top" aria-label="${escapeHtml(profileName(profile.name, language))}">
-          HDL
-        </a>
+        <a class="site-logo" href="#top" aria-label="${escapeHtml(profileName(profile.name, language))}">${headerLogo}</a>
 
         <nav class="site-nav" aria-label="${text.primaryNavigation}">
           <ul class="site-nav__links">

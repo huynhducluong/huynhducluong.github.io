@@ -39,17 +39,53 @@ Xem mục 1: mười một bước đánh số 1 – 11 và phần "Không làm"
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- Phụ thuộc mới (tên, phiên bản, giấy phép, lý do) và phông đã chọn (giấy phép, dung lượng):
-- Tương phản chữ trắng trên màu chính, từng preset:
-- Số liệu chạy thật (kích thước các ảnh, thời gian `brand-assets`):
-- **Chữ in mới đến từ đâu (E-012):** (dự kiến: không có chữ cố định mới; tên, chức danh, địa chỉ lấy từ Profile và cấu hình)
-- `verify:admin`:
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Đã xong bước 1–11, mỗi bước một commit WIP.
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/79-logo-bieu-tuong-anh-chia-se` từ `d678dd6`. WIP cuối `393859f`, ngay trước commit báo cáo.
+- File đã đổi. Dùng chung gồm `src/site/{logo,favicon,shell}.ts`, `src/site/pages/homePage.ts` và `src/styles/site-shell.css`. Pipeline gồm `scripts/brand-assets.mjs`, `scripts/lib/brand-assets.mjs`, `scripts/brand-fonts/`, `package.json`, `package-lock.json` và `.github/workflows/deploy.yml`. Ba HTML trong `admin/` đổi favicon. Tài sản mặc định ở `public/{favicon.svg,favicon-admin.svg,favicon-32.png,apple-touch-icon.png}` và `public/assets/share/og-default.png`. Test ở `src/site/logo.test.ts`, `src/site/pages/pages.test.ts`, `scripts/brand-assets.test.mjs` và `scripts/lib/brand-assets.test.mjs`.
+- Phụ thuộc dev `@resvg/resvg-js@2.6.2` (MPL-2.0) raster hóa SVG không cần trình duyệt. Lockfile có binary Linux x64 GNU. [resvg-js](https://github.com/thx/resvg-js). Barlow Condensed Bold 109.912 byte và IBM Plex Mono Bold 137.784 byte. Hai phông SIL OFL 1.1 kèm giấy phép, tổng 256.529 byte. [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed), [IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono).
+- Tương phản logo trắng trên primary đã resolve. Personal Blue 5,314:1, Professional Navy 11,669:1, Engineering Green 6,382:1, Architectural Burgundy 9,743:1, Neutral Graphite 11,505:1. Màu mặc định `#087ea4` đạt 4,635:1. Test 4.096 mẫu custom đều đạt 4,5:1. Giữ nguyên bảng màu.
+- Chạy chuỗi build thật một lượt. `brand-assets` mất 0,55 giây, cập nhật 31 HTML công khai. `favicon.svg` 64 × 64 và 507 byte, `favicon-32.png` 32 × 32 và 493 byte, `apple-touch-icon.png` 180 × 180 và 2.323 byte, `og-default.png` 1.200 × 630 và 50.201 byte. Đã mở ảnh và kiểm mẫu favicon ở 16 px. So thẻ chia sẻ của các trang, ảnh riêng của Project/Tool được giữ. Grep không thấy dấu vết favicon Vite cũ trong HTML/SVG của artifact.
+- Đổi theme cục bộ từ Personal Blue `#0772a4` sang Engineering Green `#176b5b` trên bản sao artifact. Chạy lại `brand-assets` mất 1,01 giây, logo, SVG và pixel các PNG đổi đúng màu. Ảnh chia sẻ mới 51.494 byte. Thử làm tươi Website với release giả lập, logo và favicon dạng data URL cùng đổi màu. Artifact gốc đã đưa lại vào `dist`.
+- Đã chụp và mở 8 ảnh đầu trang ở 390 và 1.440 px cho Home, Projects, một Project và 404. Logo 36 × 36 px, vùng bấm 44 × 44 px, lệch tâm 0 px ở cả bốn màn. Ở giao diện Admin thật chạy với Supabase giả lập cục bộ, iframe dùng logo mới cả EN/VI, Zoom Fit hoạt động và biểu tượng tab của iframe lẫn cửa sổ Admin giữ nguyên. Không dùng phiên production cho phép thử này.
+- **Chữ in mới đến từ đâu (E-012).** HDL là nét vẽ V1 đã chốt thay chữ hiện có. Tên và chức danh trên ảnh lấy từ `profile.name.en` và `profile.professionalTitle.en`, chuyển hoa và co chữ theo bề rộng 620 px. Địa chỉ là host của `SITE_ORIGIN`.
+- `verify:admin` đạt sau một lần chạy, 98 file và 850 test. Admin 95,7/115,0 kB JS gzip và 27,8/28,0 kB CSS gzip. 36 test liên quan gồm diễn tập lỗi PNG và khôi phục bộ mặc định giống từng byte.
+- Chỗ làm khác đề bài và lý do: không có. Kiểm preview trên Admin dùng fixture để cô lập mọi ghi và phiên đăng nhập thật. Kiểm thẻ qua dịch vụ chia sẻ thực hiện sau deploy theo đề bài.
+- Câu hỏi: không có.
+
+**Checklist Website §9**
+
+1. Đạt `verify:admin`.
+2. Kiểm ở 1.440/900/650/390/360 px. Hành trình bàn phím VI có focus rõ, link logo về Trang chủ giữ ngôn ngữ.
+3. Không tràn ngang ở 360 px. SVG là hình trang trí trong liên kết có `aria-label` hiện có.
+4. Overflow và số trang tài liệu in ngoài phạm vi.
+5. Preset cho tài liệu in ngoài phạm vi. Hai preset Website đã kiểm ở bản dựng.
+6. Preview Website trong Admin chuyển EN/VI và Zoom Fit đạt với Supabase giả lập.
+7. Layout Portfolio và báo tràn ngoài phạm vi.
+8. Canh hàng và rail Portfolio ngoài phạm vi.
+9. Overlay Portfolio ngoài phạm vi.
+10. Kiểu chữ và số trang tài liệu ngoài phạm vi.
+
+**Checklist Admin §14**
+
+1. Đạt cổng kiểm.
+2. Ba HTML của Admin cùng trỏ favicon nền tối; preview Website vẫn dùng logo theo theme của chính iframe.
+3. Mật độ header ngoài phạm vi. 4. Bố cục Admin không đổi; các độ rộng Website đã đo ở trên.
+5. Không thêm điều khiển Admin. 6. Không đổi dropdown. 7. Không đổi dialog.
+8. Không đổi tạo file từ Admin; kiểm Zoom Fit của iframe hiện có.
+9. Dữ liệu dài chỉ ảnh hưởng ảnh chia sẻ và đã thử co chữ, escape và raster chữ Việt.
+10. Không đổi grid form hay card. 11. Không đổi điều hướng/focus Admin. 12. Không đổi hàng form/toggle.
+13. Không đổi upload. 14. Không đổi bộ đếm. 15. Không đổi điều khiển lựa chọn. 16. Không đổi disclosure.
+
+**Checklist `docs/92` §2**
+
+1. Đã đối chiếu hai checklist trên.
+2. Áp UI-16/UI-19, đã mở ảnh và so cạnh bốn đầu trang ở hai kích thước yêu cầu.
+3. Kiểm trên artifact thật với Personal Blue và Engineering Green, thêm trạng thái Admin Preview EN/VI.
+4. Đã thử Profile tên dài, chứa dấu Việt và ký tự cần escape trong test ảnh chia sẻ.
+5. Logo và vùng bấm thẳng tâm, chiều cao header trong là 44 px ở 1.440 và 92 px ở 390 trên cả bốn trang. Ảnh chụp tạm không đưa vào Git.
+6. File dùng chung ghi ở trên, không sửa token hay Vite config.
+7. Không ghi nhận lỗi giao diện mới trong các phép kiểm.
 
 ## 6. Review của Claude
 

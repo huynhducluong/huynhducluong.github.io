@@ -66,6 +66,7 @@ describe("pure Website page models", () => {
     expect(vi).toMatchObject({ lang: "vi", title: "Trang mẫu", description: "Mô tả & mẫu", status: "ok" });
     expect(en.html).toContain("Chu &amp; mau");
     expect(en.html).toContain("Coordination &lt;Core&gt;");
+    expect(en.html).toContain('class="site-logo" href="#top" aria-label="Chu &amp; mau"><svg');
     expect(en.html).not.toContain("Project <One>");
     expect(vi.html).toContain("VI Coordination &lt;Core&gt;");
   });
@@ -117,6 +118,7 @@ describe("pure Website page models", () => {
     expect(model).toMatchObject({ lang: "en", title: "Page not found", status: "not-found" });
     expect(model.html).toContain('<h1 lang="en">Page not found</h1>');
     expect(model.html).toContain('<p lang="vi"><strong>Không tìm thấy trang</strong></p>');
+    expect(model.html).toContain('class="site-logo" href="/" aria-label="Chu &amp; mau home"><svg');
     expect(model.html).toContain("Footer &amp; note");
     expect(model.html).not.toContain("Footer &amp;amp; note");
     expect(model.html).toContain('class="button" href="/"');
