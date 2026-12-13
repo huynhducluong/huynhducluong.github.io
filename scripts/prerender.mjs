@@ -1,0 +1,91 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { createServer } from "vite";
+import { releaseVersion } from "./lib/snapshot.mjs";
+
+const root = process.cwd();
+const dist = path.join(root, "dist");
+const read = (file) => readFile(path.join(dist, file), "utf8");
+const readJson = async (file) => JSON.parse(await read(file));
+const appSlot = '<div id="app"></div>';
+const templatePaths = {
+  home: "index.html",
+  projects: "projects/index.html",
+  tools: "tools/index.html",
+  project: "project/index.html",
+  tool: "tool/index.html",
+};
+
+const loadTemplates = async () => Object.fromEntries(await Promise.all(
+  Object.entries(templatePaths).map(async ([kind, file]) => {
+    const template = await read(file);
+    if (!template.includes(appSlot)) throw new Error(`No empty app container in dist/${file}. Run build and snapshot first.`);
+    return [kind, template];
+  }),
+));
+
+const write = async (file, content) => {
+  const target = path.join(dist, file);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, content, "utf8");
+};
+
+const runPrerender = async () => {
+  const start = performance.now();
+  const [snapshot, manifest, templates] = await Promise.all([
+    readJson("data/website.json"),
+    readJson("data/manifest.json"),
+    loadTemplates(),
+  ]);
+  const { version, publishedAt } = manifest.releases?.website ?? {};
+  if (!version || version === "unknown" || version !== releaseVersion(snapshot)) {
+    throw new Error("Website snapshot and manifest versions do not match.");
+  }
+  const server = await createServer({ root, appType: "custom", server: { middlewareMode: true } });
+  let pages;
+  try {
+    const [
+      { normalizeWebsiteRuntimeData }, { SITE_ORIGIN }, { detailPath, planPublicDetails },
+      { buildHomePage }, { buildProjectsPage }, { buildToolsPage }, { buildProjectPage }, { buildToolPage },
+    ] = await Promise.all([
+      server.ssrLoadModule("/src/services/websiteRepository.ts"),
+      server.ssrLoadModule("/src/site/seoMeta.ts"),
+      server.ssrLoadModule("/src/site/publicDetails.ts"),
+      server.ssrLoadModule("/src/site/pages/homePage.ts"),
+      server.ssrLoadModule("/src/site/pages/projectsPage.ts"),
+      server.ssrLoadModule("/src/site/pages/toolsPage.ts"),
+      server.ssrLoadModule("/src/site/pages/projectPage.ts"),
+      server.ssrLoadModule("/src/site/pages/toolPage.ts"),
+    ]);
+    const data = normalizeWebsiteRuntimeData(snapshot);
+    const baseUrl = server.config.base;
+    const render = (kind, route, builder, slug) => {
+      const currentUrl = new URL(route, SITE_ORIGIN).href;
+      const model = builder(data, "en", { currentUrl, baseUrl }, slug);
+      if (model.status !== "ok") throw new Error(`Could not render ${route}`);
+      const file = `${route.slice(baseUrl.length)}index.html`;
+      const html = templates[kind].replace(appSlot, () => `<div id="app">${model.html}</div>`);
+      return { file, html, entry: { path: route, type: kind, ...(publishedAt ? { lastmod: publishedAt } : {}) } };
+    };
+    pages = [
+      render("home", baseUrl, buildHomePage),
+      render("projects", `${baseUrl}projects/`, buildProjectsPage),
+      render("tools", `${baseUrl}tools/`, buildToolsPage),
+      ...planPublicDetails("project", data.projects, console.warn).map(({ item, slug }) =>
+        render("project", detailPath("project", slug, baseUrl), buildProjectPage, item.slug)),
+      ...planPublicDetails("tool", data.tools, console.warn).map(({ item, slug }) =>
+        render("tool", detailPath("tool", slug, baseUrl), buildToolPage, item.slug)),
+    ];
+  } finally {
+    await server.close();
+  }
+
+  await Promise.all(pages.map(({ file, html }) => write(file, html)));
+  await write("data/prerendered.json", `${JSON.stringify(pages.map(({ entry }) => entry), null, 2)}\n`);
+  console.log(`Prerendered ${pages.length} Website pages in ${((performance.now() - start) / 1000).toFixed(2)}s.`);
+};
+
+runPrerender().catch((error) => {
+  console.error(`Prerender failed: ${error.message}`);
+  process.exitCode = 1;
+});

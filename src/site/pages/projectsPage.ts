@@ -3,6 +3,7 @@ import { renderProjectCard } from "../renderers";
 import { siteBreadcrumb, siteFooter, siteHeader, websiteThemeVars } from "../shell";
 import type { PageContext, PageModel } from "../pageModel";
 import type { WebsiteRuntimeData } from "../../types/website";
+import { isWebsiteVisible } from "../publicDetails";
 
 const emptyCopy = {
   en: "No projects are included in this Website view.",
@@ -19,7 +20,7 @@ export const buildProjectsPage = (
 ): PageModel => {
   const profile = data.professional.profile;
   const projects = data.projects
-    .filter((item) => item.status === "published" && item.websiteVisible !== false)
+    .filter(isWebsiteVisible)
     .sort((left, right) => left.displayOrder - right.displayOrder);
   const cards = projects.length
     ? `<div class="listing-grid">${projects.map((item, index) => renderProjectCard(item, language, index, context)).join("")}</div>`

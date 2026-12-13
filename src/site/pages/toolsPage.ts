@@ -3,6 +3,7 @@ import { renderToolCard } from "../renderers";
 import { siteBreadcrumb, siteFooter, siteHeader, websiteThemeVars } from "../shell";
 import type { PageContext, PageModel } from "../pageModel";
 import type { WebsiteRuntimeData } from "../../types/website";
+import { isWebsiteVisible } from "../publicDetails";
 
 const emptyCopy = {
   en: "No automation tools are included in this Website view.",
@@ -19,7 +20,7 @@ export const buildToolsPage = (
 ): PageModel => {
   const profile = data.professional.profile;
   const tools = data.tools
-    .filter((item) => item.status === "published" && item.websiteVisible !== false)
+    .filter(isWebsiteVisible)
     .sort((left, right) => left.displayOrder - right.displayOrder);
   const cards = tools.length
     ? `<div class="listing-grid">${tools.map((tool, index) => renderToolCard(tool, language, index, context)).join("")}</div>`
