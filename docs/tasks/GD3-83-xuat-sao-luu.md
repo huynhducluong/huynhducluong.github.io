@@ -81,6 +81,7 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
 
 - Đã xong bước 1. Đã kiểm phiên Admin thật trước khi code. Module xuất ZIP đạt 5 test và `npm run check`.
 - Đã xong bước 2. Thẻ Backup và thẻ Needs attention đạt 9 test liên quan. Chromium tải đúng một ZIP với dữ liệu giả lập, kiểm manifest và SHA-256, rồi báo toast dù đã chuyển sang Trash trong khi tải. Lượt mô phỏng lỗi thử lại hai lần, hiện đúng đường dẫn dài, mở lại nút và không tải tệp. Đã chụp và mở xem Dashboard tại 1440, 1180 và 768 px. Ảnh ở `tmp/screenshots/gd3-83/`, Git bỏ qua.
+- Đã xong bước 3. `npm run verify:admin` đạt với `VITEST_MAX_WORKERS=1`. Đủ 862/862 test, typecheck, build và ngân sách bundle.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi:
@@ -90,8 +91,8 @@ Mỗi bước commit `wip(GD3-83 bước k): …`.
   - `profile_document_releases` 39, `profile_documents` 4, `profile_photos` 4, `project_image_crops` 3, `project_images` 60, `project_media_crops` 20, `projects` 19.
   - `tool_images` 11, `tool_media_crops` 0, `website_content` 1, `website_releases` 25.
   - Liệt kê đệ quy `portfolio-public` 142 tệp và `portfolio-private-documents` 3 tệp.
-- Gói khởi động trước / sau, cỡ chunk nạp lười: trước 95,7 kB JS và 27,8 kB CSS gzip.
-- `verify:admin`:
+- Gói khởi động trước và sau (gzip). JS từ 95,7 lên 96,4 kB / 115,0 kB. CSS từ 27,8 lên 27,9 kB / 28,0 kB. Chunk `backupRepository` chứa `fflate`, 15.036 byte thô và 6.858 byte gzip, nạp khi bấm nút.
+- `verify:admin` đạt 102/102 file test và 862/862 test. Lượt đầu hết thời gian ở hai test có sẵn `brand-assets` và `site-files` khi Vite tranh cổng 24678. Chạy lại toàn bộ với một worker Vitest đạt, cấu hình trong Git giữ nguyên.
 - Checklist Admin §14 / `docs/92` §2:
 - Chỗ làm khác đề bài và lý do:
 - Câu hỏi:
