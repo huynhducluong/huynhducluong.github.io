@@ -12,6 +12,7 @@ import { escapeHtml, localize, profileName, type Language } from "../shared/form
 import { loadPublicData, renderLoadState } from "../shared/loadState";
 import { createPreviewReceiver } from "../shared/previewProtocol";
 import type { WebsiteRuntimeData } from "../types/website";
+import { websiteSnapshot } from "../site/websiteSnapshot";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App container was not found.");
@@ -65,7 +66,9 @@ const initialize = async (): Promise<void> => {
     previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));
     return;
   }
-  const data = await loadPublicData(app, "website", readWebsiteLanguage(), () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease());
+  const data = await loadPublicData(app, "website", readWebsiteLanguage(), () => adminPreview ? loadWebsiteDraftData() : loadPublishedWebsiteRelease(), {
+    snapshot: adminPreview ? undefined : websiteSnapshot((next) => render(next, readWebsiteLanguage())),
+  });
   if (!data) return;
   render(data, readWebsiteLanguage());
   if (adminPreview) previewReceiver?.activate((previewData) => render(previewData, previewData.previewLanguage ?? "en"));

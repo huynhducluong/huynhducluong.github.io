@@ -1,0 +1,11 @@
+import { normalizeWebsiteRuntimeData } from "../services/websiteRepository";
+import { renderPreservingScroll, type LoadPublicDataOptions } from "../shared/loadState";
+import type { WebsiteRuntimeData } from "../types/website";
+
+export const websiteSnapshot = (
+  render: (data: WebsiteRuntimeData) => void,
+): NonNullable<LoadPublicDataOptions<WebsiteRuntimeData>["snapshot"]> => ({
+  kind: "website",
+  normalize: normalizeWebsiteRuntimeData,
+  onRefresh: (data) => renderPreservingScroll(() => render(data)),
+});
