@@ -2,7 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import { supabaseConfig } from "../config/supabase";
-import { backupTables, createBackup } from "./backupRepository";
+import { backupTables } from "../shared/backupTables";
+import { createBackup } from "./backupRepository";
 
 const now = new Date("2026-12-13T08:00:00Z");
 const publicBucket = supabaseConfig.storageBucket;
