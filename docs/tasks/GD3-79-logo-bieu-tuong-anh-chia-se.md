@@ -1,6 +1,6 @@
 # GD3-79 — Bản tĩnh, bước 5: logo, biểu tượng tab theo theme, ảnh chia sẻ, logo ở đầu trang
 
-> **Trạng thái:** GIAO CODE (**chỉ giao khi GD3-77 và GD3-78 đã gộp**) · **Nhánh:** `gd3/79-logo-bieu-tuong-anh-chia-se` từ `main` · **Ngày giao:** (khi GD3-78 gộp) · **Cỡ:** Lớn (~14 file: hàm logo, đầu trang, kịch bản dựng tài sản nhận diện, CI, phụ thuộc dev mới, phông đi kèm, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
+> **Trạng thái:** ĐẠT (gộp 2026-12-13, người vận hành duyệt) · **Nhánh:** `gd3/79-logo-bieu-tuong-anh-chia-se` từ `main` · **Ngày giao:** (khi GD3-78 gộp) · **Cỡ:** Lớn (~14 file: hàm logo, đầu trang, kịch bản dựng tài sản nhận diện, CI, phụ thuộc dev mới, phông đi kèm, test; **không migration**) · **Người đang code:** Codex (hoặc Claude — cửa sổ code)
 > **Gộp (ADR-018):** đổi giao diện công khai (logo ở đầu trang, biểu tượng tab, thẻ chia sẻ), thêm phụ thuộc dev và sửa CI → **cần người vận hành duyệt**. Claude chạy thật quy trình và mở các ảnh sinh ra trước khi xin duyệt; sau deploy kiểm bằng công cụ xem thẻ chia sẻ (Claude kiểm thẻ HTML; việc dán link vào Facebook / LinkedIn là của người vận hành ở bước 6).
 
 ## 1. Mục tiêu
@@ -90,3 +90,4 @@ Xem mục 1: mười một bước đánh số 1 – 11 và phần "Không làm"
 ## 6. Review của Claude
 
 (chưa review)
+**Review 2026-12-13 (commit `83cd1f5`): ĐẠT sạch.** Claude chạy thật: `verify:admin` 98 file / 850 test đạt (Admin JS 95,7 / 115,0 kB, CSS 27,8 / 28,0 kB); `build` → `snapshot` → `prerender` → `site-files` → `brand-assets`: `og-default.png` 1200×630, `favicon-32.png`, `apple-touch-icon.png` 180×180, `favicon.svg` (mở xem ảnh); mọi trang công khai có ba thẻ biểu tượng và `og:image` mới (trang dự án giữ ảnh đầu của nó); logo ở đầu trang 36 px trong vùng bấm 44×44, `rx=5`, theo theme (trang chủ, Projects, chi tiết, 404 ở 390 / 1440 px); đổi theme sang Burgundy: favicon `#7c2432`, Admin cố định `#102d3b`; thiếu `@resvg` → cảnh báo, dùng bản dự phòng đã commit, thoát mã 0. Phụ thuộc dev mới `@resvg/resvg-js` 2.6.2 (MPL-2.0, chỉ chạy lúc build); phông Barlow Condensed và IBM Plex Mono (OFL, có tệp giấy phép). Xem trước trong Admin chưa đo bằng đăng nhập thật. `npm audit`: 1 cảnh báo mức cao ở `vite` 8.3.x (máy chủ phát triển, không phải thư viện mới), đã ghi vào #24.
