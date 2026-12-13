@@ -12,6 +12,12 @@ const sourceUrl = "https://exampleorigin.supabase.co";
 const targetUrl = "https://examplerestore.supabase.co";
 const pdf = strToU8("%PDF Example Certificate");
 const pdfName = `files/${restoreBuckets[1]}/credentials/Example Certificate.pdf`;
+const testSecret = "sb_secret_example_for_test";
+const privateErrorFields = {
+  message: `Private SDK message for Example Company with ${testSecret}`,
+  details: "Private SDK details",
+  hint: "Private SDK hint",
+};
 
 const makeZip = (edit = () => {}) => {
   const rows = Object.fromEntries(Object.keys(backupTables).map((table) => [table, []]));
@@ -76,7 +82,7 @@ describe("backup archive validation", () => {
 
 const mockDestination = ({
   existing = {}, missingTable, missingBucket, occupiedBucket, insertError, uploadFailures = 0, authError,
-  wrongHash = false, wrongRowCount = false, misplacedFile = false,
+  wrongHash = false, wrongRowCount = false, misplacedFile = false, readDenied, downloadError,
 } = {}) => {
   const writes = [];
   const counts = new Map(Object.entries(existing));
@@ -88,7 +94,9 @@ const mockDestination = ({
     from: vi.fn((table) => ({
       select: async () => ({
         count: (counts.get(table) ?? 0) + (wrongRowCount && writes.length > 0 && table === "cover_letters" ? 1 : 0),
-        error: table === missingTable ? new Error("not found") : null,
+        status: table === readDenied ? 403 : 200,
+        error: table === readDenied ? { ...privateErrorFields, code: "42501" }
+          : table === missingTable ? new Error("not found") : null,
       }),
       delete: () => ({ not: async (...filter) => {
         writes.push({ op: "delete", table, filter });
@@ -97,7 +105,7 @@ const mockDestination = ({
       } }),
       insert: async (rows) => {
         writes.push({ op: "insert", table, rows });
-        if (table === insertError) return { error: new Error("private row details") };
+        if (table === insertError) return { status: 409, error: { ...privateErrorFields, code: "23505" } };
         counts.set(table, (counts.get(table) ?? 0) + rows.length);
         return { error: null };
       },
@@ -114,15 +122,18 @@ const mockDestination = ({
         },
         upload: async (path, data, options) => {
           writes.push({ op: "upload", bucket, path, options });
-          if (++uploads <= uploadFailures) return { error: new Error("private upload details") };
+          if (++uploads <= uploadFailures) return { error: { ...privateErrorFields, statusCode: "413" } };
           const decodedPath = decodeURIComponent(path);
           objects.get(bucket).set(misplacedFile ? decodedPath + ".extra" : decodedPath, { data, options });
           return { error: null };
         },
-        download: async (path) => ({
-          data: new Blob([wrongHash ? strToU8("x".repeat(pdf.length)) : objects.get(bucket).get(decodeURIComponent(path)).data]),
-          error: null,
-        }),
+        download: async (path) => {
+          if (downloadError) throw Object.assign(new Error(privateErrorFields.message), { status: 404, code: testSecret });
+          return {
+            data: new Blob([wrongHash ? strToU8("x".repeat(pdf.length)) : objects.get(bucket).get(decodeURIComponent(path)).data]),
+            error: null,
+          };
+        },
       }),
     },
   };
@@ -268,7 +279,7 @@ describe("restore command", () => {
     const report = vi.fn();
     const connect = vi.fn(() => client);
     const ask = vi.fn(async () => "examplerestore");
-    const askSecret = vi.fn(async () => "sb_secret_example_for_test");
+    const askSecret = vi.fn(async () => testSecret);
     const loadFile = vi.fn(async () => makeZip());
     const dependencies = {
       environment: { SUPABASE_RESTORE_URL: targetUrl },
@@ -317,12 +328,28 @@ describe("restore command", () => {
   });
 
   it("does not log the secret even if the SDK error contains it", async () => {
-    const secret = "sb_secret_example_for_test";
-    const command = commandFixture({ authError: new Error(`Rejected secret ${secret}`) });
+    const command = commandFixture({ authError: new Error(`Rejected secret ${testSecret}`) });
     await expect(command.run(["backup.zip"])).resolves.toBe(1);
-    expect(command.connect).toHaveBeenCalledExactlyOnceWith(targetUrl, secret);
+    expect(command.connect).toHaveBeenCalledExactlyOnceWith(targetUrl, testSecret);
     expect(command.stderr).toHaveBeenCalledWith(expect.stringContaining("Could not authenticate"));
-    expect(JSON.stringify([...command.stdout.mock.calls, ...command.stderr.mock.calls])).not.toContain(secret);
+    expect(JSON.stringify([...command.stdout.mock.calls, ...command.stderr.mock.calls])).not.toContain(testSecret);
     expect(command.writes).toEqual([]);
+  });
+
+  it.each([
+    [{ readDenied: "projects" }, "code 42501, HTTP 403"],
+    [{ insertError: "cover_letters" }, "code 23505, HTTP 409"],
+    [{ uploadFailures: 3 }, "HTTP 413"],
+    [{ downloadError: true }, "HTTP 404"],
+  ])("reports SDK codes and redacts private data (%j)", async (options, diagnostic) => {
+    const command = commandFixture(options);
+    await expect(command.run(["backup.zip"])).resolves.toBe(1);
+    expect(command.stderr).toHaveBeenCalledWith(expect.stringContaining(diagnostic));
+    const output = JSON.stringify([...command.stdout.mock.calls, ...command.stderr.mock.calls]);
+    for (const value of ["Example Company", "Private SDK message", privateErrorFields.details, privateErrorFields.hint, testSecret]) {
+      expect(output).not.toContain(value);
+    }
+    if (options.readDenied) expect(command.writes).toEqual([]);
+    if (options.uploadFailures) expect(command.writes.filter(({ op }) => op === "upload")).toHaveLength(3);
   });
 });

@@ -58,15 +58,25 @@ export const prepareRows = (archive, targetUrl) => {
   return { rows, replacements };
 };
 
-// SDK errors can include request details or data values. Use only the operation and its known target.
+// SDK errors can include private values. Read only structured SQL, PostgREST and HTTP codes.
+const requestError = (message, error, status) => {
+  const code = typeof error?.code === "string" && /^(?:[A-Z0-9]{5}|PGRST[0-9]{3})$/.test(error.code)
+    ? error.code : null;
+  const http = [error?.status, error?.statusCode, status].find((value) =>
+    (typeof value === "number" || typeof value === "string") && /^[45][0-9]{2}$/.test(String(value)));
+  const diagnostic = [code ? `code ${code}` : "", http ? `HTTP ${http}` : ""].filter(Boolean).join(", ");
+  return new RestoreError(diagnostic ? `${message} (${diagnostic})` : message);
+};
+
 const checked = async (request, message) => {
+  let result;
   try {
-    const result = await request();
-    if (result && !result.error) return result;
-  } catch {
-    // Describe the failed operation without printing the SDK error.
+    result = await request();
+  } catch (error) {
+    throw requestError(message, error);
   }
-  throw new RestoreError(message);
+  if (!result || result.error) throw requestError(message, result?.error, result?.status);
+  return result;
 };
 
 const countRows = async (client, table) => {
@@ -124,19 +134,19 @@ const ensureEmptyTarget = async (client) => {
 
 const uploadFile = async (client, file) => {
   const storage = client.storage.from(file.bucket);
+  const message = `Could not upload ${file.bucket}/${file.path} after three attempts.`;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const { error } = await storage.upload(storageRequestPath(file.path), file.data, {
+      await checked(() => storage.upload(storageRequestPath(file.path), file.data, {
         contentType: file.contentType,
         ...(file.bucket === supabaseConfig.storageBucket ? { cacheControl: PUBLIC_CACHE_CONTROL } : {}),
         upsert: false,
-      });
-      if (!error) return;
-    } catch {
-      // Retry once for each remaining attempt.
+      }), message);
+      return;
+    } catch (error) {
+      if (attempt === 2) throw error;
     }
   }
-  throw new RestoreError(`Could not upload ${file.bucket}/${file.path} after three attempts.`);
 };
 
 const verifyImport = async (client, archive, report) => {
@@ -167,7 +177,7 @@ const verifyImport = async (client, archive, report) => {
       }
       const { data } = await checked(async () => {
         const result = await storage.download(storageRequestPath(file.path));
-        if (result.error || !result.data) return { error: true };
+        if (result.error || !result.data) return { error: result.error ?? true, status: result.status };
         return { data: new Uint8Array(await result.data.arrayBuffer()) };
       }, `Cannot download ${name} for verification.`);
       if (data.byteLength !== file.size || sha256(data) !== file.sha256) differences.push(`SHA-256 or size for ${name}`);
