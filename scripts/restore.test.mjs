@@ -1,9 +1,14 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { supabaseConfig } from "../src/config/supabase.ts";
 import { backupTables } from "../src/shared/backupTables.ts";
+import { PUBLIC_CACHE_CONTROL } from "../src/shared/imageOptimize.ts";
 import { readBackupArchive, restoreBuckets, sha256 } from "./lib/restoreArchive.mjs";
+import { authUserColumns, prepareRows, restoreProject } from "./lib/restoreProject.mjs";
 
 const sourceUrl = "https://exampleorigin.supabase.co";
+const targetUrl = "https://examplerestore.supabase.co";
 const pdf = strToU8("%PDF Example Certificate");
 const pdfName = `files/${restoreBuckets[1]}/credentials/Example Certificate.pdf`;
 
@@ -65,5 +70,177 @@ describe("backup archive validation", () => {
     ["unlisted file", (_, entries) => { entries["files/portfolio-public/unlisted.jpg"] = pdf; }, "files absent"],
   ])("rejects %s", (_, edit, message) => {
     expect(() => readBackupArchive(makeZip(edit))).toThrow(message);
+  });
+});
+
+const mockDestination = ({
+  existing = {}, missingTable, missingBucket, occupiedBucket, insertError, uploadFailures = 0, authError,
+} = {}) => {
+  const writes = [];
+  const counts = new Map(Object.entries(existing));
+  const objects = new Map(restoreBuckets.map((bucket) => [bucket, new Map()]));
+  if (occupiedBucket) objects.get(occupiedBucket).set("nested/file.pdf", { data: pdf });
+  let uploads = 0;
+  const client = {
+    auth: { admin: { listUsers: vi.fn(async () => ({ data: {}, error: authError })) } },
+    from: vi.fn((table) => ({
+      select: async () => ({ count: counts.get(table) ?? 0, error: table === missingTable ? new Error("not found") : null }),
+      delete: () => ({ not: async (...filter) => {
+        writes.push({ op: "delete", table, filter });
+        counts.set(table, 0);
+        return { error: null };
+      } }),
+      insert: async (rows) => {
+        writes.push({ op: "insert", table, rows });
+        if (table === insertError) return { error: new Error("private row details") };
+        counts.set(table, (counts.get(table) ?? 0) + rows.length);
+        return { error: null };
+      },
+    })),
+    storage: {
+      getBucket: async (bucket) => ({ data: bucket === missingBucket ? null : { id: bucket }, error: null }),
+      from: (bucket) => ({
+        list: async (prefix, { offset, limit }) => {
+          const entries = prefix ? [...objects.get(bucket).keys()]
+            .filter((path) => path.startsWith(prefix + "/")).map((path) => ({ id: "file", name: path.split("/").at(-1) }))
+            : [...new Set([...objects.get(bucket).keys()].map((path) => path.split("/")[0]))]
+              .map((name) => ({ id: objects.get(bucket).has(name) ? "file" : null, name }));
+          return { data: entries.slice(offset, offset + limit), error: null };
+        },
+        upload: async (path, data, options) => {
+          writes.push({ op: "upload", bucket, path, options });
+          if (++uploads <= uploadFailures) return { error: new Error("private upload details") };
+          objects.get(bucket).set(path, { data, options });
+          return { error: null };
+        },
+      }),
+    },
+  };
+  return { client, writes, counts, objects };
+};
+
+const runFakeRestore = (client, options = {}) => restoreProject({
+  archive: readBackupArchive(makeZip()),
+  client,
+  targetUrl,
+  confirmation: "examplerestore",
+  ...options,
+});
+
+const migrationStatements = () => {
+  const directory = new URL("../supabase/migrations/", import.meta.url);
+  return readdirSync(directory).filter((filename) => filename.endsWith(".sql")).flatMap((filename) =>
+    [...readFileSync(new URL(filename, directory), "utf8")
+      .matchAll(/\b(?:create\s+table\s+(?:if\s+not\s+exists\s+)?|alter\s+table\s+)"?public"?\s*\.\s*"?(\w+)"?([^;]*);/gis)]);
+};
+
+describe("restore destination and data", () => {
+  it("inserts every parent before its foreign keys and loads the profile before related credentials", () => {
+    const tables = Object.keys(backupTables);
+    const foreignKeys = migrationStatements().flatMap(([, child, sql]) =>
+      [...sql.matchAll(/\breferences\s+"?public"?\s*\.\s*"?(\w+)"?\s*\(/gi)].map(([, parent]) => [child, parent]));
+    expect(foreignKeys.length).toBeGreaterThan(0);
+    for (const [child, parent] of [...foreignKeys, ["professional_credentials", "professional_profile"]]) {
+      expect(tables, child).toContain(child);
+      expect(tables, parent).toContain(parent);
+      expect(tables.indexOf(parent), `${parent} must precede ${child}`).toBeLessThan(tables.indexOf(child));
+    }
+  });
+
+  it("tracks every Auth foreign key with the migration schema", () => {
+    const columns = migrationStatements().flatMap(([, table, sql]) =>
+      [...sql.matchAll(/\b(\w+)\s+uuid\b[^,;]*?\breferences\s+auth\.users\s*\(/gi)]
+        .map(([, column]) => `${table}.${column}`));
+    expect(columns.filter((column) => !column.startsWith("portfolio_admins.")).sort()).toEqual(
+      Object.entries(authUserColumns).flatMap(([table, names]) => names.map((name) => `${table}.${name}`)).sort(),
+    );
+  });
+
+  it("nulls user references, preserves Trash timestamps and rewrites every nested URL occurrence", () => {
+    const archive = readBackupArchive(makeZip());
+    const deletedAt = "2026-12-12T12:00:00Z";
+    const purgeAfter = "2027-01-11T12:00:00Z";
+    const link = (path) => sourceUrl + path;
+    const fields = { deleted_at: deletedAt, purge_after: purgeAfter, deleted_by: "old-user" };
+    archive.rows.projects = [{ id: "project", deleted_from_status: "draft", ...fields }];
+    archive.rows.cover_letters[0] = { ...archive.rows.cover_letters[0], ...fields, status: "final" };
+    archive.rows.website_releases = [{
+      id: "release", published_by: "old-user", updated_at: deletedAt,
+      payload: { files: [{ [link("/key")]: [link("/one"), `links ${link("/two")} ${link("/three")}`, "https://example.com"] }] },
+    }];
+    const { rows, replacements } = prepareRows(archive, targetUrl);
+    expect(replacements).toBe(4);
+    expect(rows.projects[0]).toEqual({ ...archive.rows.projects[0], deleted_by: null });
+    expect(rows.cover_letters[0]).toEqual({ ...archive.rows.cover_letters[0], deleted_by: null });
+    expect(rows.website_releases[0]).toMatchObject({
+      published_by: null, updated_at: deletedAt,
+      payload: { files: [{ [targetUrl + "/key"]: [targetUrl + "/one", `links ${targetUrl}/two ${targetUrl}/three`, "https://example.com"] }] },
+    });
+  });
+
+  it.each([sourceUrl + "/", supabaseConfig.url.toUpperCase() + ":443/"])("blocks protected project URL %s", async (url) => {
+    const { client, writes } = mockDestination();
+    await expect(runFakeRestore(client, { targetUrl: url })).rejects.toThrow("Restore refused");
+    expect(client.auth.admin.listUsers).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  it("refuses a mismatched project ref before opening the target", async () => {
+    const { client, writes } = mockDestination();
+    await expect(runFakeRestore(client, { confirmation: "incorrect" })).rejects.toThrow("Project ref did not match");
+    expect(client.from).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
+
+  it.each(["projects", "automation_tools", "cover_letters", "professional_credentials", "profile_photos", "project_images"])(
+    "refuses a target with existing %s before making any write", async (table) => {
+      const { client, writes } = mockDestination({ existing: { [table]: 1 } });
+      await expect(runFakeRestore(client)).rejects.toThrow(`${table} contains 1 row`);
+      expect(writes).toEqual([]);
+    },
+  );
+
+  it.each(restoreBuckets)("refuses files inside a destination folder in %s", async (bucket) => {
+    const { client, writes } = mockDestination({ occupiedBucket: bucket });
+    await expect(runFakeRestore(client)).rejects.toThrow(`${bucket} bucket contains files`);
+    expect(writes).toEqual([]);
+  });
+
+  it.each([{ missingBucket: restoreBuckets[1] }, { missingTable: "profile_documents" }])(
+    "looks for all migrated tables and buckets before writing (%j)", async (options) => {
+      const { client, writes } = mockDestination(options);
+      await expect(runFakeRestore(client)).rejects.toThrow(/run all migrations/i);
+      expect(writes).toEqual([]);
+    },
+  );
+
+  it("clears in reverse dependency order, inserts raw rows in batches and uploads with the matching cache policy", async () => {
+    const { client, writes } = mockDestination({ existing: { professional_profile: 1 }, uploadFailures: 2 });
+    const archive = readBackupArchive(makeZip());
+    archive.rows.projects = Array.from({ length: 105 }, (_, index) => ({ id: String(index) }));
+    archive.rows.project_images = [{ id: "image", project_id: "104" }];
+    archive.files.push({ ...archive.files[0], bucket: restoreBuckets[0], path: "example.jpg", contentType: "image/jpeg" });
+    await runFakeRestore(client, { archive });
+    expect(writes.filter(({ op }) => op === "delete").map(({ table }) => table)).toEqual(Object.keys(backupTables).reverse());
+    const inserts = writes.filter(({ op }) => op === "insert");
+    expect(inserts.map(({ table, rows }) => [table, rows.length])).toEqual([
+      ["projects", 100], ["projects", 5], ["project_images", 1], ["cover_letters", 1],
+    ]);
+    const uploads = writes.filter(({ op }) => op === "upload");
+    expect(uploads).toHaveLength(4);
+    expect(uploads[0]).toMatchObject({ bucket: restoreBuckets[1], options: { contentType: "application/pdf", upsert: false } });
+    expect(uploads[0].options).not.toHaveProperty("cacheControl");
+    expect(uploads[3]).toMatchObject({
+      bucket: restoreBuckets[0], options: { contentType: "image/jpeg", cacheControl: PUBLIC_CACHE_CONTROL, upsert: false },
+    });
+  });
+
+  it("stops with the failing table or file and the recovery instruction", async () => {
+    const insert = mockDestination({ insertError: "cover_letters" });
+    await expect(runFakeRestore(insert.client)).rejects.toThrow(/insert into cover_letters.*delete this destination project/);
+    expect(insert.writes.some(({ op }) => op === "upload")).toBe(false);
+    const upload = mockDestination({ uploadFailures: 3 });
+    await expect(runFakeRestore(upload.client)).rejects.toThrow(/Example Certificate.pdf.*delete this destination project/);
+    expect(upload.writes.filter(({ op }) => op === "upload")).toHaveLength(3);
   });
 });
