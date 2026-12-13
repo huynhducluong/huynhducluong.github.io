@@ -46,7 +46,7 @@ Phạm vi ngôn ngữ (D3 A): HTML tĩnh **chỉ tiếng Anh**; `?lang=vi` vẫn
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước: 1–4.
+- Đã xong bước: 1–5.
 - Người code · đã dùng trước / sau:
 - Nhánh, commit cuối:
 - File đã đổi (ghi rõ file dùng chung):

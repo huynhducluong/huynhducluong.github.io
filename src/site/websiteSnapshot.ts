@@ -8,6 +8,7 @@ export const websiteSnapshot = (
 ): NonNullable<LoadPublicDataOptions<WebsiteRuntimeData>["snapshot"]> => ({
   kind: "website",
   normalize: normalizeWebsiteRuntimeData,
+  version: (data) => data.content.version,
   onRefresh: (data) => renderPreservingScroll(() => render(data)),
   redirect,
 });

@@ -5,6 +5,7 @@
  */
 import "../styles/load-state.css";
 import { withWebsiteLanguage } from "../site/shell";
+import { keepPrerenderedPage, revealWebsiteApp } from "../site/prerenderedPage";
 import { escapeHtml, type Language } from "./format";
 import { NoPublishedReleaseError } from "./noPublishedRelease";
 import {
@@ -56,6 +57,7 @@ export const renderLoadState = (app: HTMLElement, subject: LoadSubject, language
   const busy = kind === "loading" ? ' aria-busy="true"' : "";
   const actions = kind === "loading" ? "" : `<div class="load-state__actions">${kind === "failed" ? `<button class="load-state__button" type="button" data-load-retry>${escapeHtml(text.retry)}</button>` : ""}${homeLink ? `<a class="load-state__link" href="${escapeHtml(withWebsiteLanguage(import.meta.env.BASE_URL, language))}">${escapeHtml(text.home)}</a>` : ""}</div>`;
   app.innerHTML = `<main class="load-state" data-load-state="${kind}" ${role}${busy}><span class="load-state__mark" aria-hidden="true"></span><h1>${escapeHtml(title)}</h1>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}${actions}</main>`;
+  if (subject === "website") revealWebsiteApp();
 };
 
 interface LoadAttempt<T> {
@@ -71,7 +73,11 @@ interface SnapshotSource<T> {
 export interface LoadPublicDataOptions<T> {
   homeLink?: boolean;
   timeoutMs?: number;
-  snapshot?: SnapshotSource<T> & { onRefresh: (data: T) => void; redirect?: (data: T) => boolean };
+  snapshot?: SnapshotSource<T> & {
+    onRefresh: (data: T) => void;
+    redirect?: (data: T) => boolean;
+    version?: (data: T) => string;
+  };
   fallbackSnapshot?: SnapshotSource<T>;
 }
 
@@ -110,14 +116,20 @@ export const loadPublicData = async <T>(
   let loadingDrawn = false;
 
   if (options.snapshot) {
-    renderLoadState(app, subject, language, "loading");
-    loadingDrawn = true;
+    const prerenderedVersion = subject === "website" && language === "en" && app.dataset?.prerendered
+      ? app.dataset.prerenderedVersion
+      : undefined;
+    if (!prerenderedVersion) {
+      renderLoadState(app, subject, language, "loading");
+      loadingDrawn = true;
+    }
     firstAttempt = attemptLoad(load, options.timeoutMs ?? LOAD_TIMEOUT_MS);
     const rawSnapshot = await loadSnapshot<T>(options.snapshot.kind);
     if (rawSnapshot) {
       const normalize = options.snapshot.normalize ?? ((data: T): T => data);
       const snapshot = normalize(rawSnapshot);
       if (options.snapshot.redirect?.(snapshot)) return null;
+      if (prerenderedVersion && options.snapshot.version?.(snapshot) === prerenderedVersion) keepPrerenderedPage(app);
       void (async () => {
         const [liveAttempt, manifest] = await Promise.all([firstAttempt, loadSnapshotManifest()]);
         if (liveAttempt?.data !== undefined) {

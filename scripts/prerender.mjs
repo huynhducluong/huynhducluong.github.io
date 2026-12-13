@@ -30,11 +30,12 @@ const write = async (file, content) => {
   await writeFile(target, content, "utf8");
 };
 
-const renderHtml = (template, model, kind, version, escapeHtml, seo) => {
+const renderHtml = (template, model, kind, version, escapeHtml, seo, languageClass) => {
   const style = Object.entries(model.themeVars).map(([name, value]) => `${name}: ${value};`).join(" ");
   const app = `<div id="app" data-prerendered="${escapeHtml(kind)}" data-prerendered-version="${escapeHtml(version)}">${model.html}</div>`;
   const html = template
     .replace('<html lang="en">', () => `<html lang="en" style="${escapeHtml(style)}">`)
+    .replace("<head>", () => `<head><style>.${languageClass} #app { visibility: hidden; }</style><script>if(new URLSearchParams(location.search).get("lang")==="vi")document.documentElement.classList.add("${languageClass}");</script>`)
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(model.title)}</title>`)
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, () => seo)
     .replace(appSlot, () => app);
@@ -58,12 +59,14 @@ const runPrerender = async () => {
   try {
     const [
       { normalizeWebsiteRuntimeData }, { SITE_ORIGIN, renderSeoMeta }, { detailPath, planPublicDetails }, { escapeHtml, profileName },
+      { PRERENDER_LANGUAGE_CLASS },
       { buildHomePage }, { buildProjectsPage }, { buildToolsPage }, { buildProjectPage }, { buildToolPage },
     ] = await Promise.all([
       server.ssrLoadModule("/src/services/websiteRepository.ts"),
       server.ssrLoadModule("/src/site/seoMeta.ts"),
       server.ssrLoadModule("/src/site/publicDetails.ts"),
       server.ssrLoadModule("/src/shared/format.ts"),
+      server.ssrLoadModule("/src/site/prerenderedPage.ts"),
       server.ssrLoadModule("/src/site/pages/homePage.ts"),
       server.ssrLoadModule("/src/site/pages/projectsPage.ts"),
       server.ssrLoadModule("/src/site/pages/toolsPage.ts"),
@@ -96,7 +99,7 @@ const runPrerender = async () => {
         imagePath: firstImage?.publicUrl || firstImage?.storagePath,
         structuredData,
       });
-      const html = renderHtml(templates[kind], model, kind, version, escapeHtml, seo);
+      const html = renderHtml(templates[kind], model, kind, version, escapeHtml, seo, PRERENDER_LANGUAGE_CLASS);
       return { file, html, entry: { path: route, type: kind, ...(publishedAt ? { lastmod: publishedAt } : {}) } };
     };
     pages = [
