@@ -47,14 +47,40 @@ Phạm vi ngôn ngữ (D3 A): HTML tĩnh **chỉ tiếng Anh**; `?lang=vi` vẫn
 ## 5. Báo cáo của người code
 
 - Đã xong bước: 1–7 và 9. Bước 8 đạt kiểm tra công khai và iframe nháp giả lập, đang chờ phiên Admin mới để kiểm với dữ liệu thật.
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi (ghi rõ file dùng chung):
-- Số liệu chạy thật (số trang dựng, kích thước `dist`, thời gian `prerender`, không nháy):
-- Phụ thuộc mới (nếu có) và lý do:
+- Người code · đã dùng trước / sau: Codex · phiên làm việc không có số liệu token trước/sau.
+- Nhánh `gd3/77-dung-truoc-html` từ `91b1821`. WIP cuối `2591544`, ngay trước commit báo cáo.
+- File đã đổi. Pipeline: `scripts/prerender.mjs`, `package.json`, `.github/workflows/deploy.yml`, `vite.config.ts` (route dev). Dùng chung: `src/shared/loadState.ts`, `src/site/{applyPageModel,homeProjects,pageModel,prerenderedPage,publicDetails,renderers,seoMeta,shell,websiteSnapshot}.ts`. Mô hình: `src/site/pages/{homePage,projectsPage,projectPage,toolsPage,toolPage}.ts`. Điểm vào chi tiết: `src/pages/{project,tool}.ts`. Test: `src/shared/loadState.test.ts`, `src/site/{publicDetails,renderers,seoMeta,shell}.test.ts`, `src/site/pages/pages.test.ts`.
+- Chạy thật `build → snapshot → prerender → vite preview` với release Website `2026.12.12-145827`. Dựng **26 trang** gồm trang chủ, hai danh sách, 19 dự án, 4 công cụ. `dist` từ 18.414.250 → 18.650.172 byte, tăng 235.922 byte, gồm 15.872.074 byte ảnh bản chụp. Phần ngoài ảnh bản chụp là 2.778.098 byte. `prerender` mất 0,60 giây theo script (1,23 giây tính cả npm). Manifest Website lần này thiếu `publishedAt`, nên không sinh `lastmod`.
+- HTTP thô đạt cả 26 trang về nội dung, tiêu đề riêng, description, canonical, Open Graph, Twitter, JSON-LD theo loại và ảnh SEO tải được. Hai khung `?id=` vẫn rỗng trong HTML thô. Tắt JS và chặn Supabase, cả 26 trang vẫn đủ nội dung và tải được ảnh. Đã chặn 56 request Supabase trong loạt kiểm công khai.
+- Trên năm loại trang, ảnh chụp trước JS và hai ảnh tiếp quản cho thấy chữ đã sẵn. Đo 138 khung hình EN/VI không thấy màn trống hoặc đang tải ở EN, cũng không thấy tiếng Anh hiện qua ở VI. Năm phần tử `h1` tiếng Anh giữ nguyên qua tiếp quản. Bàn phím lọc dự án, đổi ngôn ngữ và mở thẻ tới đường dẫn thật. Cả hai URL cũ chuyển đúng và giữ `lang=vi`.
+- Preview Admin: hai iframe dữ liệu nháp giả lập đạt `?id=`, giữ đúng đường dẫn và đổi EN/VI. Phiên Admin ghi sẵn hết hạn, endpoint làm mới trả HTTP 400. Chưa kiểm được trình chọn trang và Zoom Fit bằng phiên thật.
+- Phụ thuộc mới: không.
 - `verify:admin` đạt sau một lần chạy. 94 file, 819 test. Admin tải ban đầu 95,7/115,0 kB JS gzip và 27,8/28,0 kB CSS gzip.
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Chỗ làm khác đề bài và lý do: không có sai khác triển khai đã biết. Lượt kiểm Admin thật đang chờ phiên mới. Đường dẫn tĩnh của slug mới hoặc đổi chỉ có file sau lượt deploy chứa slug đó. Trước lượt deploy, một bản làm tươi có thể hiện thẻ mới mà đích đường dẫn chưa có trong artifact.
+- Câu hỏi: không có câu hỏi thiết kế. Phiên Admin mới là điều kiện để hoàn tất phần kiểm thật.
+
+**Checklist Website §9**
+
+1. Đạt `verify:admin`.
+2. Đạt 40 ca (5 loại × EN/VI × 1.440/900/650/360 px). Tab vào skip link, Enter thao tác lọc, đổi ngôn ngữ và mở thẻ trên trang chủ.
+3. Ở 360 px không cuộn ngang. Ảnh có `alt`, tải được khi chặn Supabase. Link thẻ và chuyển URL cũ giữ `lang=vi`.
+4. Overflow và số trang in: ngoài phạm vi.
+5. Preset theme tài liệu: ngoài phạm vi. HTML thô Website có biến theme ngay từ đầu.
+6. Preview iframe Project/Tool và đồng bộ EN/VI đạt với dữ liệu nháp giả lập. Zoom Fit của Admin thật đang chờ phiên.
+7. Layout Portfolio song ngữ và báo tràn: ngoài phạm vi.
+8. Canh hàng, chrome và rail Portfolio: ngoài phạm vi.
+9. Overlay Portfolio: ngoài phạm vi.
+10. Kiểu chữ và số trang tài liệu: ngoài phạm vi.
+
+**Checklist `docs/92` §2**
+
+1. Đã đối chiếu Website §9 ở trên.
+2. Đã đọc §1. Giữ renderer, nội dung body và CSS hiện có. Đã mở ảnh chụp trước/sau tiếp quản để đối chiếu.
+3. Kiểm trong Vite preview từ artifact thật, gồm bật/tắt hoặc trì hoãn JS, hai ngôn ngữ và chip lọc.
+4. Dùng dữ liệu release công khai thật, cộng test Unicode và escape. Không chạy ca dữ liệu giao diện dài cực trị.
+5. Chênh lệch `scrollWidth - innerWidth` không dương ở bốn chiều rộng. So khung đầu/các khung tiếp quản trên năm loại trang. Không thay bố cục.
+6. Đã liệt kê file dùng chung. Không sửa stylesheet hiện có, token hay preset theme. `vite.config.ts` thêm routing cho dev.
+7. Không ghi nhận lỗi giao diện mới trong các phép kiểm trên.
 
 ## 6. Review của Claude
 
