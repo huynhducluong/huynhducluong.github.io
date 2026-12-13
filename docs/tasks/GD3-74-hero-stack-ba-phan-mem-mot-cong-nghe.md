@@ -34,14 +34,17 @@ W-133, [ADR-089](../../decisions/ADR-REGISTER.md), người vận hành chốt p
 
 ## 5. Báo cáo của người code
 
-- Đã xong bước:
-- Người code · đã dùng trước / sau:
-- Nhánh, commit cuối:
-- File đã đổi:
-- `verify:admin`:
+- Đã xong bước: 1, 2, 3.
+- Người code · đã dùng trước / sau: Codex · phiên không hiển thị bộ đếm token trước / sau.
+- Nhánh, commit cuối: `gd3/74-hero-stack` · `a2409ab` (`wip(GD3-74 bước 3)`).
+- File đã đổi: `src/site/homeHero.ts`, `src/main.ts`, `src/site/homeHero.test.ts`; file đề bài này chỉ điền báo cáo.
+- `verify:admin`: đạt — 86 file test / 739 test; typecheck, build và ngân sách Admin đạt (JS 95,4 / 115,0 kB gzip; CSS 27,8 / 28,0 kB gzip).
 - **Chữ in mới đến từ đâu (E-012):** giá trị tính ra từ công nghệ của dự án và công cụ nổi bật (không có ô nhập, không chuỗi mới)
-- Chỗ làm khác đề bài và lý do:
-- Câu hỏi:
+- Kiểm hero: dữ liệu thật hiện `Revit · Civil 3D · Navisworks · C#`; tại 390 × 844 và 1440 × 731, EN / VI đều đúng 2 dòng, `scrollWidth` bằng bề rộng ô (153 / 154 px), `clipped: false`; đã mở xem cả bốn ảnh và ảnh riêng khung bản vẽ. Preview Website trong Admin để Claude đo khi review như đề bài.
+- Checklist Website §9: (1) đạt; (2) đạt phần liên quan ở desktop và ≤ 650 px bằng EN / VI, ~900 px và bàn phím không đổi tương tác / bố cục; (3) không đổi ảnh, link hay CSS; (4–5, 7–10) không áp dụng tài liệu in / Portfolio; (6) Preview Admin do Claude đo khi review.
+- Checklist `docs/92` §2: (1) đã chạy Website §9; (2) áp UI-19 bằng đo trình duyệt thật và mở ảnh; (3) kiểm trong trang thật, không có toggle; (4) test đủ nhánh dữ liệu của đề bài; (5) số đo 2 dòng, 153 / 154 px, không cắt / tràn; (6) không đổi file dùng chung; (7) không thấy lỗi giao diện mới.
+- Chỗ làm khác đề bài và lý do: không.
+- Câu hỏi: không.
 
 ## 6. Review của Claude
 
